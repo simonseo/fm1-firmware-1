@@ -1,0 +1,580 @@
+<title>K-WASUB Emulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html:not([lang="fr"]) [lang="fr"], html[lang="fr"] [lang="en"] { display: none; }
+/* a hardware emulator: one dark world (the FM-1 and K-WASUB's screen), the device centred, the help below */
+:root {
+  color-scheme: dark;
+  --room: #0a0d0e;          /* behind the device */
+  --body: #1b2124;          /* the FM-1's case */
+  --body-hi: #262e32;
+  --edge: #323c40;
+  --ink: #e8eeee;
+  --mute: #8c9a9c;
+  --lime: #c8f03c;          /* the firmware's accent */
+  --cyan: #50d8d0;
+  --key-w: #dfe5e3;
+  --key-b: #20272a;
+  --f-disp: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+html, body { background: var(--room); color: var(--ink); }
+body { font: 14px/1.5 var(--f-mono); padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 20px; }
+h1 { font: 700 26px/1 var(--f-disp); letter-spacing: .04em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--lime); }
+.tag { color: var(--mute); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: 600 12px/1 var(--f-mono); letter-spacing: .06em; color: var(--ink); background: var(--body-hi);
+  border: 1px solid var(--edge); border-radius: 6px; padding: 9px 12px; cursor: pointer; }
+button:focus-visible, .knob:focus-visible, .key:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+button.primary { background: var(--lime); color: #11160a; border-color: var(--lime); }
+#status { color: var(--mute); font-size: 12px; min-height: 1.5em; }
+
+.device { background: linear-gradient(180deg, var(--body-hi), var(--body)); border: 1px solid var(--edge); border-radius: 18px;
+  padding: 22px; display: grid; gap: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+/* the top: the real FM-1's own layout (M-VAVE's manual) -- left controls, the screen, right controls, each the same
+   three rows tall: (MASTER, SELECT) / (PRESETS, ALGO) / (OCT-, OCT+) beside the screen beside (K1..K4) / (the 6x2 buttons) */
+.top { display: grid; grid-template-columns: minmax(150px, 180px) minmax(0, 460px) minmax(260px, 1fr); gap: 16px 22px; align-items: start; }
+.lcol { display: grid; gap: 14px; align-content: start; }
+.lrow { display: flex; gap: 14px; }
+.screen { background: #000; border: 6px solid #0d1112; border-radius: 10px; width: 100%; aspect-ratio: 1; max-width: 480px; }
+.screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 4px; }
+.rcol { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.encs, .knobs { display: flex; flex-wrap: wrap; gap: 10px; }
+.enc { display: grid; justify-items: center; gap: 6px; width: 64px; }
+.knob { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a565b, #1a2023 70%);
+  border: 1px solid #0c0f10; position: relative; touch-action: none; cursor: ns-resize; }
+.knob::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px;
+  background: var(--ink); transform-origin: 50% 21px; transform: rotate(var(--a, 0deg)); }
+.enc.k .knob::after, .enc.m .knob::after { background: var(--lime); }
+.enc b { font: 700 11px/1.2 var(--f-disp); letter-spacing: .08em; text-align: center; }
+.enc i { font: 400 10px/1.2 var(--f-mono); color: var(--cyan); font-style: normal; min-height: 1.2em; text-align: center; }
+/* the 6x2 button grid, exactly FX SEL ENV LFO EDIT GLO / HOME SAVE ARP SEQ PLAY-STOP REC, and OCT-/OCT+ as their own pair */
+.btns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.btn { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; position: relative; min-width: 0; background: var(--body-hi); padding: 2px; }
+.btn strong { font: 700 9.5px/1.15 var(--f-disp); letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
+.btn.l1 { background: #3c4420; } .btn.l2 { background: #566b1e; box-shadow: 0 0 10px rgba(200,240,60,.45); }
+.btn.l1 strong, .btn.l2 strong { color: var(--lime); }
+.btn.down { background: #39444a; }
+.octs { display: flex; gap: 10px; }
+.oct { flex: 1; border-radius: 8px; padding: 10px 4px; font: 700 11px/1 var(--f-disp); letter-spacing: .04em; background: var(--body-hi); }
+.oct.down { background: #39444a; }
+.keys-scroll { overflow-x: auto; padding-bottom: 4px; }
+.keys { position: relative; height: 130px; min-width: 760px; user-select: none; touch-action: none; }
+.key { position: absolute; top: 0; border-radius: 0 0 6px 6px; cursor: pointer; }
+.key.w { height: 128px; background: var(--key-w); border: 1px solid #9aa4a2; }
+.key.b { height: 80px; background: var(--key-b); border: 1px solid #000; z-index: 2; }
+.key.on.w { background: var(--lime); } .key.on.b { background: #7a9a20; }
+.key span { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 10px; color: #56605e; }
+.help { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.help details { background: var(--body); border: 1px solid var(--edge); border-radius: 12px; min-width: 0; overflow: hidden; }
+.help summary { cursor: pointer; list-style: none; padding: 14px 16px; font: 700 14px/1.2 var(--f-disp); letter-spacing: .08em; color: var(--lime); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.help summary::-webkit-details-marker { display: none; }
+.help summary::after { content: "+"; font: 600 18px/1 var(--f-mono); color: var(--mute); }
+.help details[open] summary { border-bottom: 1px solid var(--edge); }
+.help details[open] summary::after { content: "−"; }
+.help ul { margin: 0; padding: 0 16px 14px 34px; color: var(--mute); }
+.help li { margin: 3px 0; } .help kbd { font: 600 11px var(--f-mono); color: var(--ink); background: var(--body-hi);
+  border: 1px solid var(--edge); border-radius: 4px; padding: 0 4px; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 6px 0 12px; border-bottom: 1px solid var(--edge); }
+.site-nav a { color: var(--mute); text-decoration: none; font: 500 13px/1.4 var(--f-disp); }
+.site-nav a:hover, .site-nav .brand { color: var(--lime); }
+.site-nav .brand { font-weight: 700; font-size: 17px; letter-spacing: .02em; margin-right: auto; }
+.site-nav .brand span { color: var(--ink); }
+@media (max-width: 760px) {
+  .top { grid-template-columns: 1fr; }
+  .screen { margin: 0 auto; order: -1; }   /* on a phone: the screen first, the controls under it */
+  .lrow, .encs, .knobs { justify-content: center; }
+  .btns { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 420px; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap" id="try">
+  <nav class="site-nav" aria-label="K-WASUB site navigation">
+    <a class="brand" href="../index.html">K-WA<span>SUB</span></a>
+    <a href="../emulator/index.html">Emulator</a><a href="../#install">Install</a>
+    <a href="../manual.html">Manual</a><a href="../cheatsheet.html">Cheat sheet</a><a href="../data.html">Data</a>
+    <a href="../#news">What's new</a><a href="../#don">Support</a>
+    <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">GitHub</a>
+    <a href="../fr/index.html" hreflang="fr">FR</a>
+  </nav>
+  <header>
+    <div>
+      <h1>K-WA<span>SUB</span></h1>
+      <div class="tag">FM-1 bass synthesizer &middot; emulator &middot; v__KSUB_VER__</div>
+    </div>
+    <div class="bar">
+      <button id="midi" type="button">MIDI</button>
+    </div>
+  </header>
+  <div id="status" role="status"></div>
+
+  <div class="device">
+    <!-- the FM-1's own panel (M-VAVE's manual): left controls, the screen, right controls -->
+    <div class="top">
+      <div class="lcol">
+        <div class="lrow" id="encs-top"></div>
+        <div class="lrow" id="encs-bot"></div>
+        <div class="octs" id="octs"></div>
+      </div>
+      <div class="screen"><canvas id="lcd" width="240" height="240" aria-label="FM-1 screen"></canvas></div>
+      <div class="rcol">
+        <div class="knobs" id="knobs"></div>
+        <div class="btns" id="btns"></div>
+      </div>
+    </div>
+    <div class="keys-scroll"><div class="keys" id="keys" aria-label="27-key keyboard"></div></div>
+  </div>
+
+  <div class="help">
+    <details>
+      <summary><span class="help-title"><span lang="en">PAGES</span><span lang="fr">PAGES</span></span></summary>
+      <ul>
+        <li><span lang="en"><b>HOME</b> 01 PLAY &middot; <b>EDIT</b> 02 BASS &middot; <b>ENV</b> 03 ENVELOPE &middot; <b>SEQ</b> 04 SEQ BASS, PIANO ROLL, DRUMS &middot; <b>LFO</b> 05 &middot; <b>FX</b> 06 &middot; <b>ARP</b> 07 ARPEGGIATOR &middot; <b>SAVE</b> SAVE, PRESETS &middot; <b>GLO</b> 08 SYSTEM</span><span lang="fr"><b>HOME</b> 01 PLAY &middot; <b>EDIT</b> 02 BASS &middot; <b>ENV</b> 03 ENVELOPE &middot; <b>SEQ</b> 04 SEQ BASS, PIANO ROLL, DRUMS &middot; <b>LFO</b> 05 &middot; <b>FX</b> 06 &middot; <b>ARP</b> 07 ARPEGGIATOR &middot; <b>SAVE</b> SAVE, PRESETS &middot; <b>GLO</b> 08 SYSTEM</span></li>
+        <li><span lang="en">A page button opens the <b>first view</b> of its page; press it again for the next view (the dots at the top right show the views)</span><span lang="fr">Un bouton de page ouvre la <b>première vue</b> de sa page ; appuyer encore : vue suivante (les points en haut à droite montrent les vues)</span></li>
+        <li><span lang="en"><b>SELECT</b> chooses the row, <b>ALGO</b> changes its value, <b>K1–K4</b> do what the bottom of the screen says</span><span lang="fr"><b>SELECT</b> choisit la ligne, <b>ALGO</b> change sa valeur, <b>K1–K4</b> font ce que dit le bas de l'écran</span></li>
+        <li><span lang="en"><b>PRESETS</b> changes the sound at once, on HOME and on the PRESETS page (<b>ARP</b>)</span><span lang="fr"><b>PRESETS</b> change le son tout de suite, sur HOME et sur la page PRESETS (<b>ARP</b>)</span></li>
+      </ul>
+    </details>
+    <details>
+      <summary><span class="help-title"><span lang="en">PLAYING LIVE</span><span lang="fr">JOUER EN LIVE</span></span></summary>
+      <ul>
+        <li><span lang="en"><b>SEL</b> opens: FILTER &rarr; PERFORM (4 macros, morph, pads) &rarr; MORPH X/Y &rarr; FX LIVE &rarr; MACROS &rarr; MORPH A/B</span><span lang="fr"><b>SEL</b> ouvre : FILTER &rarr; PERFORM (4 macros, morph, pads) &rarr; MORPH X/Y &rarr; FX LIVE &rarr; MACROS &rarr; MORPH A/B</span></li>
+        <li><span lang="en">Hold <b>LFO</b> and turn a knob: LFO 2 goes on what that knob sets (LFO 1 or 2: SYSTEM)</span><span lang="fr"><b>LFO</b> maintenu + un potard : le LFO 2 va sur ce que règle le potard (LFO 1 ou 2 : SYSTEM)</span></li>
+        <li><span lang="en">Hold <b>FX</b>: FX PADS, the keys play effects (white: wobble speed, black: reverse, stutter, pitch dive, tape stop&hellip;)</span><span lang="fr"><b>FX</b> maintenu : FX PADS, les touches jouent des effets (blanches : vitesse du wobble, noires : reverse, stutter, pitch dive, tape stop&hellip;)</span></li>
+        <li><span lang="en"><b>PLAY</b> held = HOLD (the note stays, hands free for the wobble); <b>REC</b> = TAP tempo</span><span lang="fr"><b>PLAY</b> maintenu = HOLD (la note reste, mains libres pour le wobble) ; <b>REC</b> = TAP tempo</span></li>
+        <li><span lang="en">Held buttons (mouse): <b>OCT-</b> 1 s = UNDO, <b>OCT+</b> = REDO, <b>SAVE</b> = UNDO / REDO window, <b>HOME</b> = PANIC, <b>GLO</b> = HELP of the page, <b>SEL</b> = A/B</span><span lang="fr">Boutons maintenus (souris) : <b>OCT-</b> 1 s = UNDO, <b>OCT+</b> = REDO, <b>SAVE</b> = fenêtre UNDO / REDO, <b>HOME</b> = PANIC, <b>GLO</b> = AIDE de la page, <b>SEL</b> = A/B</span></li>
+        <li><span lang="en"><b>SEQ</b>: SEQ BASS, PIANO ROLL, DRUMS, then <b>GROOVE</b>: K1 drum style, K2 density, K3 variation, K4 fill, then kit, scale, root and the bassline &middot; <b>OCT-</b> held + black key 10 clears the pattern; the METRONOME ticks while recording &middot; not only basses: CAT <b>SYNTH</b> (plucks, dub chords, guitars, keys, DnB leads, pads)</span><span lang="fr"><b>SEQ</b> : SEQ BASS, PIANO ROLL, DRUMS, puis <b>GROOVE</b> : K1 style de batterie, K2 densité, K3 variation, K4 fill, puis kit, gamme, tonique et la ligne de basse &middot; <b>OCT-</b> maintenu + touche noire 10 efface le pattern ; le METRONOME bat pendant l’enregistrement &middot; pas que des basses : CAT <b>SYNTH</b> (plucks, accords dub, guitares, claviers, leads DnB, nappes)</span></li>
+        <li><span lang="en"><b>EDIT</b> opens <b>BASS</b>: the two engines, <b>MUTATE</b> (turn up for a new sound near this one, back to 0 to undo), <b>BOUNCE</b> to OSC C</span><span lang="fr"><b>EDIT</b> ouvre <b>BASS</b> : les deux moteurs, <b>MUTATE</b> (monter pour un nouveau son proche, revenir à 0 pour annuler), <b>BOUNCE</b> vers OSC C</span></li>
+        <li><span lang="en"><b>OCT-</b> + <b>OCT+</b> together: everything off</span><span lang="fr"><b>OCT-</b> + <b>OCT+</b> ensemble : tout couper</span></li>
+      </ul>
+    </details>
+    <details>
+      <summary><span class="help-title"><span lang="en">COMPUTER KEYBOARD</span><span lang="fr">CLAVIER DE L'ORDINATEUR</span></span></summary>
+      <ul>
+        <li><span lang="en">Notes: <kbd>Z</kbd><kbd>S</kbd><kbd>X</kbd>… and <kbd>Q</kbd><kbd>2</kbd><kbd>W</kbd>…</span><span lang="fr">Notes : <kbd>Z</kbd><kbd>S</kbd><kbd>X</kbd>… et <kbd>Q</kbd><kbd>2</kbd><kbd>W</kbd>…</span></li>
+        <li><span lang="en"><kbd>↑</kbd><kbd>↓</kbd> row &middot; <kbd>←</kbd><kbd>→</kbd> value &middot; <kbd>PgUp</kbd><kbd>PgDn</kbd> preset</span><span lang="fr"><kbd>↑</kbd><kbd>↓</kbd> ligne &middot; <kbd>←</kbd><kbd>→</kbd> valeur &middot; <kbd>PgUp</kbd><kbd>PgDn</kbd> preset</span></li>
+        <li><span lang="en"><kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>8</kbd> pages &middot; <kbd>Tab</kbd> SEL &middot; <kbd>Space</kbd> SEQ PLAY/STOP &middot; <kbd>Enter</kbd> TAP (SEQ view: REC) &middot; <kbd>⌫</kbd> SAVE (held: undo) &middot; <kbd>-</kbd> / <kbd>=</kbd> OCT− / OCT+ (held, in SHIFT: the columns)</span><span lang="fr"><kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>8</kbd> pages &middot; <kbd>Tab</kbd> SEL &middot; <kbd>Espace</kbd> SEQ PLAY/STOP &middot; <kbd>Entrée</kbd> TAP (vue SEQ : REC) &middot; <kbd>⌫</kbd> SAVE (maintenu : undo) &middot; <kbd>-</kbd> / <kbd>=</kbd> OCT− / OCT+ (maintenus, en SHIFT : les colonnes)</span></li>
+        <li><span lang="en">Mouse wheel or drag on a knob</span><span lang="fr">Molette ou glisser sur un bouton rotatif</span></li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+
+<template id="site-content-template"><style>
+
+:host{--bg:#0b0f10;--panel:#131a1c;--panel2:#1a2326;--rule:#2a3639;--ink:#f1f6f6;--mut:#9db0b2;--lime:#c8f03c;--cyan:#50d8d0;--vio:#aa8cfa;--or:#f08c3c;color-scheme:dark;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+:host{display:block;margin-top:24px;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--sans);background-image:radial-gradient(900px 420px at 50% -120px,#1c2a12,transparent 70%);background-repeat:no-repeat}
+a{color:var(--cyan)}a:hover{color:var(--lime)}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 70px}
+nav.bar{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding:6px 0 14px}nav.bar a{color:var(--mut);text-decoration:none;font-size:.92rem}nav.bar a:hover{color:var(--lime)}
+.logo{font:800 1.3rem var(--sans);letter-spacing:-.02em;color:var(--lime)!important}.logo b{color:var(--ink)}nav.bar .sp{flex:1}nav.bar .lang{color:var(--mut);font-size:.9rem}nav.bar .lang b{color:var(--lime)}
+.hero img{width:100%;display:block;border-radius:18px;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}
+.betab{margin:0 0 .7rem;text-align:center;color:var(--mut);font-size:.9rem}.beta{display:inline-block;background:var(--lime);color:#10150a;font-weight:800;border-radius:8px;padding:2px 10px;letter-spacing:.04em}
+.src{margin:.5rem 0 0;font-size:.85rem;text-align:center}.src a{color:var(--mut);text-decoration:none;word-break:break-all}.src a:hover{color:var(--lime);text-decoration:underline}
+h1{font-size:clamp(1.6rem,4.6vw,2.4rem);line-height:1.15;margin:1.2rem 0 .4rem;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--lime)}
+h2{font-size:1.5rem;margin:0 0 .5rem;letter-spacing:-.01em}.sec{margin-top:52px}
+.lead{color:var(--mut);font-size:1.12rem;max-width:46rem;margin:.2rem 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 20px;font:700 1rem var(--sans);text-decoration:none;border:2px solid var(--lime);color:var(--lime);background:transparent;cursor:pointer}
+.btn.p{background:var(--lime);color:#10150a}.btn:hover{filter:brightness(1.12);color:inherit}.btn.p:hover{color:#10150a}
+.btn.d{border-color:var(--or);color:var(--or)}.btn.d.p{background:var(--or);color:#1b0e02}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.card h3{margin:0 0 .3rem;font-size:1.05rem;color:var(--lime)}.card p{margin:.3rem 0;color:#cfdadb;font-size:.96rem}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#10150a;font-weight:800;margin-right:8px}
+.shots{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:14px}
+.shots figure{margin:0}.shots img{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--rule);display:block;background:#000}
+.shots figcaption{font-size:.8rem;color:var(--mut);text-align:center;margin-top:4px}
+.emu{margin-top:14px;background:var(--panel);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--rule);flex-wrap:wrap;align-items:center}
+.tabs button{font:600 .9rem var(--sans);background:var(--panel2);color:var(--ink);border:1px solid var(--rule);border-radius:9px;padding:6px 12px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--lime);color:#10150a;border-color:var(--lime)}.tabs span{color:var(--mut);font-size:.85rem;margin-left:auto}
+.frame{position:relative;height:min(86vh,820px);background:#06090a}.frame iframe{width:100%;height:100%;border:0;display:none}
+.frame .go{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden;font-size:.95rem;margin-top:12px}th,td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{background:var(--panel2);color:var(--lime);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);border:1px solid var(--rule);border-radius:6px;padding:0 .35em;white-space:nowrap}
+.donate{border-color:#7a4a18;background:linear-gradient(180deg,#241a0e,#151a1c);text-align:center;padding:26px 20px}
+.donate p{max-width:38rem;margin:.4rem auto}
+details{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:10px 16px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:var(--mut);font-size:.9rem}
+
+.fab{position:fixed;right:14px;bottom:14px;z-index:20;display:inline-flex;align-items:center;gap:8px;background:#f08c3c;color:#1b0e02;font:800 .95rem system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:11px 18px;box-shadow:0 8px 26px #000a,0 0 0 2px #1b0e02}
+.fab:hover{filter:brightness(1.1);color:#1b0e02}
+.dbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;margin:14px 0;color:var(--mut);font-size:.98rem;text-align:center}
+.dbar a{background:var(--lime);color:#10150a;font-weight:800;text-decoration:none;border-radius:10px;padding:8px 16px}
+.news{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}.news li{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;align-items:start;padding:8px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;font-size:.92rem;line-height:1.45}.news .v{font:700 .85rem var(--mono);color:var(--lime);padding-top:1px}.news ul{margin:0;padding-left:16px}.news ul li{display:list-item;padding:0;border:0;background:none;font-size:inherit}.news.old li{padding:5px 12px;font-size:.86rem;color:var(--mut)}.news.old .v{color:var(--mut)}details.olds{margin-top:8px}details.olds summary{cursor:pointer;color:var(--cyan);font-size:.92rem;padding:6px 2px}@media(max-width:520px){.news li{grid-template-columns:1fr}}
+
+.emuimg{display:block;position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}.emuimg img{width:100%;display:block}.emuimg .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);box-shadow:0 8px 30px #000c}
+</style><main>
+
+
+<div class="dbar"><span>K-WASUB is free. If it helps your sounds, a coffee keeps it going.</span><a href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div><section class="hero"><p class="betab"><span class="beta">BETA __KSUB_VER__</span> · a work in progress: tell me what you see on your FM-1</p><img src="../docs/img/promo.png" alt="K-WASUB, a modern bass synth for the FM-1: wobble, X/Y morph, FX PADS, EQ, SHIFT mode">
+<p class="src"><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/">https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/</a></p>
+<h1>Turn your FM-1 into a modern <em>bass synth</em></h1>
+<p class="lead">K-WASUB is a free firmware for the M-VAVE FM-1. It is made to build and play <b>DnB, dub, dubstep and techno basses</b>: growling reeses, deep subs, 808s, and above all a <b>wobble you shape live</b> with the knobs and the keys.</p>
+<div class="cta"><a class="btn p" href="../#try">▶ Try it in the browser</a><a class="btn" href="#install">⬇ Install on the FM-1</a><a class="btn" href="../manual.html">📖 Read the manual</a><a class="btn" href="../cheatsheet.html">🧾 Cheat sheet</a></div></section>
+
+
+<section class="sec"><h2>What is it for?</h2>
+<div class="cards">
+<div class="card"><h3>Play a living bass</h3><p>The 27 keys play the bass, <b>K1–K4</b> set the four settings that matter on each page. Hold LFO and turn a knob: LFO 2 is wired to whatever that knob sets (with OCT−: LFO 1, with OCT+: <b>LFO 3</b>, the global one). <b>Three LFOs</b>, almost every setting a destination, the EQ included.</p></div>
+<div class="card"><h3>Effects on the keys</h3><p><b>FX PADS</b>: white keys set the wobble speed (4, 8, 16, 24, 32, 48), black keys play stutters, tape stop, DJ filter, saturation, phaser…</p></div>
+<div class="card"><h3>A real bass sound</h3><p>2 oscillators with 9 engines (ANALOG, 808, CS, wavetable, 4-operator FM with 8 algorithms, GROWL (FM into vowel formants), ADDITIVE (16 partials, drawbars), phase dist, hard sync), each with a FOLD (CS: a RING) after it, a sub locked on A, a sample layer and <b>resample</b>, 7 filters, <b>multiband OTT</b>, mono bass, compressor with pump, 4-band EQ, limiter and automatic level.</p></div>
+<div class="card"><h3>Morph between sounds</h3><p><b>MORPH X/Y</b>: four sounds in the corners of a square, a dot that blends them (an LFO can walk it). <b>MORPH A/B</b>: a fade on the beat.</p></div>
+<div class="card"><h3>Sequencers with parameter locks</h3><p><b>SEQ BASS</b> and a <b>DRUMS</b> sequencer (808, 909, dub techno, acoustic): up to 64 steps, chance and trig conditions on every step, and <b>parameter locks</b>: hold a step and turn a knob to give that step its own tune, decay, tone, level, ratchet (2–4 hits) or dub echo; on the bass, its own cutoff, resonance, filter envelope, drive, wobble rate, shape or sample start. <b>Automation</b>: hold REC while it plays and turn any knob, it is recorded step by step; hold REC alone to erase it.</p></div>
+<div class="card"><h3>In sync</h3><p>MIDI clock in and out, and a <b>sync out</b> for Pocket Operators and Volcas (a pulse every eighth on the left output). Live REC of the bass and the drums, OCT− / OCT+ to turn the pages of 16 steps.</p></div>
+<div class="card"><h3>Simple or fast</h3><p><b>CLASSIC</b> mode (lists) or <b>SHIFT</b> mode (3 columns, OCT− and OCT+ as Shift keys). 8 themes (CLASSIC GLOW, TECH and RIBBON with gradients), 13 palettes + their RAD gradient versions, 4 brightness levels.</p></div>
+<div class="card"><h3>Safe and open</h3><p>Free, open source (GPL-3.0), can be reinstalled or removed over USB, with a rescue mode. If the FM-1 stops, the screen tells you why.</p></div></div></section>
+
+
+
+<section class="sec" id="try"><h2>Try it in the browser</h2>
+<p class="lead">The same firmware, compiled for your browser: no FM-1 needed. Click the screen, then play with the computer keyboard, the mouse on the buttons, the wheel on the knobs. Sound starts at the first press.</p>
+<a class="emuimg" href="../emulator/index.html"><img src="../docs/img/emulator.webp" alt="The K-WASUB emulator: the FM-1 in your browser" loading="lazy"><span class="btn p">▶ Open the emulator</span></a></section>
+
+<section class="sec" id="install"><h2>Install on the FM-1</h2>
+<div class="cards">
+<div class="card"><h3><span class="n">1</span>Plug in</h3><p>The FM-1 over USB to the computer, with a <b>data</b> cable (not a charge-only one). Close any other MIDI software.</p></div>
+<div class="card"><h3><span class="n">2</span>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>: <a href="../installer.html"><b>installer.html</b></a>. Click “Install K-WASUB” and confirm. Unplug nothing until it is done.</p></div>
+<div class="card"><h3><span class="n">3</span>Play</h3><p>After the restart, the start screen shows. Press any button. The manual covers the first 3 minutes.</p></div></div>
+<div class="cta"><a class="btn p" href="../installer.html">⬇ Open the installer</a><a class="btn" href="../install/">All files (.fwsc)</a></div>
+<p style="color:var(--mut);font-size:.92rem">Without Chrome or Edge: <code>install/INSTALL-Windows.bat</code>, <code>install/INSTALL-Mac.command</code> or <code>install/INSTALL-Linux.sh</code> (Python 3). You can go back to KAWA or to the stock firmware at any time; holding <code>OCT−</code> at power-on opens the USB rescue mode.</p></section>
+
+<section class="sec"><h2>A quick look</h2><div class="shots">
+<figure><img src="../docs/img/p-home.png" alt=""><figcaption>HOME</figcaption></figure><figure><img src="../docs/img/g-lfo.png" alt=""><figcaption>Wobble</figcaption></figure>
+<figure><img src="../docs/img/t-purered.png" alt=""><figcaption>PURE</figcaption></figure><figure><img src="../docs/img/t-magma.png" alt=""><figcaption>RACK</figcaption></figure>
+<figure><img src="../docs/img/k-presets.png" alt=""><figcaption>Presets</figcaption></figure><figure><img src="../docs/img/t-ribbon-ice.png" alt=""><figcaption>RIBBON</figcaption></figure>
+<figure><img src="../docs/img/rbc-env.png" alt=""><figcaption>RIBBON CLASSIC</figcaption></figure><figure><img src="../docs/img/t-glow-sky.png" alt=""><figcaption>SKY</figcaption></figure>
+<figure><img src="../docs/img/t-tech-cyber.png" alt=""><figcaption>TECH</figcaption></figure><figure><img src="../docs/img/t-blaze.png" alt=""><figcaption>BLAZE</figcaption></figure>
+<figure><img src="../docs/img/t-rad-pink.png" alt=""><figcaption>PINK RAD</figcaption></figure><figure><img src="../docs/img/t-rad-red.png" alt=""><figcaption>RED RAD</figcaption></figure></div>
+<p style="margin-top:12px"><a href="../manual.html">See every screen in the manual →</a></p></section>
+
+__KSUB_NEWS__
+
+<section class="sec" id="don"><div class="card donate"><h2>Support K-WASUB</h2>
+<p>K-WASUB is free and will stay free. If it helps your sounds, you can chip in for the time and the test hardware (FM-1, cables…). Thank you!</p>
+<p><a id="donate" class="btn d p" href="#don" aria-disabled="true">☕ Make a donation</a></p><p id="dnote" style="color:var(--mut);font-size:.88rem">The donation link is coming soon.</p></div></section>
+
+<section class="sec"><h2>FAQ</h2>
+<details><summary>Do I lose the stock firmware?</summary><p>No. You can reinstall the stock firmware (M-UPGRADE) whenever you like.</p></details>
+<details><summary>No sound on the FM-1?</summary><p>Check the volume (the MASTER knob, and FX › MASTER › OUTPUT). If the FM-1 switched off, read <code>LAST STOP</code> in GLO › ADVANCED and note what it says.</p></details>
+<details><summary>Which engines?</summary><p>Nine, on both oscillators: <b>ANALOG</b>, <b>808</b> (a sine falling from PUNCH over DROP, DRIVE, CLICK), <b>CS</b> (a CS-80 voice's two channels), <b>WAVETABLE</b>, <b>FM</b> (4 operators, 8 algorithms), <b>GROWL</b> (FM into vowel formants: the yoy), <b>ADDITIVE</b> (16 partials, drawbar registers), <b>PHASE DIST</b> and <b>HARD SYNC</b>. Each has a 4th setting: <b>FOLD</b> (the wave folded back, west coast style), on CS <b>RING</b>, on 808 <b>CLICK</b>, on FM <b>ALGO</b>, on GROWL <b>TYPE</b>, on ADDITIVE <b>REGISTER</b>.</p></details>
+<details><summary>Is it finished?</summary><p>No: K-WASUB is a <b>BETA</b> (version __KSUB_VER__). It is tested on the FM-1 hardware, in the emulator and by automatic tests; as a beta, something may still misbehave. All feedback is welcome: please let me know about any bugs you find or features you would like to see. I am open to every suggestion. You can always reinstall the stock firmware (M-UPGRADE) or KAWA.</p></details></section>
+
+<footer>K-WASUB · GPL-3.0 · born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE. <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Source code</a> · <a href="../LICENSE">License</a></footer>
+
+</main></template>
+<script>
+"use strict";
+const FR = /[?&]lang=fr/.test(location.search), T = (en, fr) => (FR ? fr : en);
+if (FR) document.documentElement.lang = "fr";
+const WASM_B64 = "__KSUB_WASM__";
+const BTN = { OCT_DOWN: 0, OCT_UP: 1, FX: 2, SEL: 3, ENV: 4, LFO: 5, EDIT: 6, GLO: 7, HOME: 8, SAVE: 9, ARP: 10, SEQ: 11, PLAY: 12, REC: 13 };
+/* the FM-1's own 6x2 button grid, left to right, top row then bottom row (M-VAVE's manual) */
+const BTN_GRID = [["FX", "FX"], ["SEL", "SEL"], ["ENV", "ENV"], ["LFO", "LFO"], ["EDIT", "EDIT"], ["GLO", "GLO"],
+                  ["HOME", "HOME"], ["SAVE", "SAVE"], ["ARP", "ARP"], ["SEQ", "SEQ"], ["PLAY", "PLAY<br>STOP"], ["REC", "REC"]];
+const BTN_TITLE = { HOME: "HOME \xB7 PLAY", EDIT: "EDIT \xB7 BASS", ENV: "ENV \xB7 ENVELOPE", SEQ: "SEQ \xB7 SEQ BASS \xB7 PIANO ROLL \xB7 DRUMS", LFO: "LFO",
+                    FX: "FX \xB7 held: FX PADS", ARP: "ARP \xB7 ARPEGGIATOR", GLO: "GLO \xB7 SYSTEM \xB7 held: CLASSIC/SHIFT",
+                    SEL: "SEL \xB7 FILTER \xB7 PERFORM \xB7 MORPH \xB7 FX LIVE \xB7 held: A/B", SAVE: "SAVE \xB7 SOUNDS A / B \xB7 held: WRITE (on SAVE) / UNDO-REDO",
+                    PLAY: "PLAY/STOP \xB7 held: HOLD", REC: "REC \xB7 TAP tempo" };
+const ENC = { SELECT: 0, ALGO: 1, K1: 2, K2: 3, K3: 4, K4: 5, PRESETS: 6 };
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const $ = id => document.getElementById(id);
+const b64dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64enc = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const wasmBytes = b64dec(WASM_B64);
+
+/* ---- the engine: the firmware as WebAssembly; the same code runs in the audio worklet or on the page */
+const ENGINE_SRC = `
+class Engine {
+  constructor(bytes, boot) {
+    this.x = new WebAssembly.Instance(new WebAssembly.Module(bytes), {}).exports;
+    const x = this.x;
+    if (boot.mem) {                                 /* the running engine handed over whole: same patch, same notes */
+      const grow = boot.mem.length - x.memory.buffer.byteLength;
+      if (grow > 0) x.memory.grow(Math.ceil(grow / 65536));
+      new Uint8Array(x.memory.buffer).set(boot.mem);
+    } else {
+      if (boot.store) new Uint8Array(x.memory.buffer, x.ksub_store(), x.ksub_store_size()).set(boot.store);
+      if (boot.settings) new Uint8Array(x.memory.buffer, x.ksub_settings(), 260).set(boot.settings);
+      x.ksub_init();
+    }
+    this.pos = 256; this.buf = null; this.n = 0; this.sg = -1; this.stg = x.ksub_store_gen(); this.seg = x.ksub_settings_gen(); this.lab = "";
+    this.emit = () => {};
+  }
+  input(d) {
+    const x = this.x;
+    if (d.t === "keys") x.ksub_keys(d.mask >>> 0);
+    else if (d.t === "btn") x.ksub_button(d.id, d.down ? 1 : 0);
+    else if (d.t === "turn") x.ksub_turn(d.enc, d.steps | 0);
+    else if (d.t === "master") x.ksub_master(d.v | 0);
+    else if (d.t === "midi") x.ksub_midi(d.st, d.d1, d.d2);
+  }
+  str(p, n) { const m = new Uint8Array(this.x.memory.buffer, p, n); let s = ""; for (let i = 0; i < n && m[i]; i++) s += String.fromCharCode(m[i]); return s; }
+  publish() {
+    const x = this.x, g = x.ksub_screen_gen(), out = { t: "ui" };
+    if (g !== this.sg) { this.sg = g; out.fb = new Uint16Array(x.memory.buffer, x.ksub_screen(), 57600).slice(); }
+    out.leds = new Uint8Array(x.memory.buffer, x.ksub_leds(), 41).slice();
+    const lab = [0, 1, 2, 3].map(i => this.str(x.ksub_knob_label(i), 16)).join("|");
+    if (lab !== this.lab) { this.lab = lab; out.labels = lab.split("|"); }
+    if (x.ksub_store_gen() !== this.stg) { this.stg = x.ksub_store_gen(); out.store = new Uint8Array(x.memory.buffer, x.ksub_store(), x.ksub_store_size()).slice(); }
+    if (x.ksub_settings_gen() !== this.seg) { this.seg = x.ksub_settings_gen(); out.settings = new Uint8Array(x.memory.buffer, x.ksub_settings(), 260).slice(); }
+    this.emit(out, out.fb ? [out.fb.buffer] : []);
+  }
+  render(L, R) {
+    const x = this.x;
+    for (let i = 0; i < L.length; i++) {
+      if (this.pos >= 256) { this.buf = new Float32Array(x.memory.buffer, x.ksub_audio(), 512); this.pos = 0; x.ksub_step(); }
+      L[i] = this.buf[2 * this.pos]; R[i] = this.buf[2 * this.pos + 1]; this.pos++;
+    }
+    if ((++this.n & 7) === 0) this.publish();
+  }
+}`;
+const WORKLET_SRC = ENGINE_SRC + `
+class KsubProc extends AudioWorkletProcessor {
+  constructor(o) {
+    super();
+    this.e = new Engine(o.processorOptions.bytes, o.processorOptions.boot);
+    this.e.emit = (m, tr) => this.port.postMessage(m, tr);
+    this.port.onmessage = ev => this.e.input(ev.data);
+  }
+  process(_, outs) { const o = outs[0]; this.e.render(o[0], o[1] || o[0]); return true; }
+}
+registerProcessor("ksub", KsubProc);`;
+const Engine = new Function(ENGINE_SRC + "; return Engine;")();
+
+/* ---- the screen, the LEDs, the knob labels */
+const lcd = $("lcd").getContext("2d"), img = lcd.createImageData(240, 240);
+function drawScreen(fb) {
+  const d = img.data;
+  for (let i = 0; i < 57600; i++) {
+    const v = fb[i], j = i * 4;
+    d[j] = (v >> 11) * 255 / 31; d[j + 1] = ((v >> 5) & 63) * 255 / 63; d[j + 2] = (v & 31) * 255 / 31; d[j + 3] = 255;
+  }
+  lcd.putImageData(img, 0, 0);
+}
+const btnEls = [], knobLab = [];
+function onUi(m) {
+  if (m.fb) drawScreen(m.fb);
+  if (m.leds) btnEls.forEach((b, id) => { if (b) { b.el.classList.toggle("l1", m.leds[id] === 1); b.el.classList.toggle("l2", m.leds[id] === 2); } });
+  if (m.labels) m.labels.forEach((s, i) => { knobLab[i].textContent = s || " "; });
+  if (m.store) LS.set("ksub.store", b64enc(m.store));
+  if (m.settings) LS.set("ksub.settings", b64enc(m.settings));
+}
+
+/* ---- one engine runs from the start (screen, LFOs); the first touch or key adds the sound.
+   Browsers only open audio inside a gesture, so the context is created and resumed right there, before any await. */
+let send = () => {}, idle = null, eng = null, ac = null;
+function boot() {
+  const b = {}, s = LS.get("ksub.store"), t = LS.get("ksub.settings");
+  try { if (s) b.store = b64dec(s); if (t) b.settings = b64dec(t); } catch (e) {}
+  return b;
+}
+function startIdle() {
+  $("status").textContent = T("Sound starts at the first press (a key, a button or the computer keyboard).", "Le son démarre au premier appui (touche, bouton ou clavier de l'ordinateur).");
+  try {
+    const L = new Float32Array(256), R = new Float32Array(256);
+    eng = new Engine(wasmBytes, boot());
+    eng.emit = onUi;
+    send = d => eng.input(d);
+    idle = setInterval(() => { for (let k = 0; k < 4; k++) eng.render(L, R); }, 23);
+  } catch (err) {
+    $("status").textContent = T("This browser refuses WebAssembly here: open emulator/index.html from the repository.", "Ce navigateur refuse WebAssembly ici : ouvrez emulator/index.html depuis le dépôt.");
+  }
+}
+function onPage(why) {                              /* the worklet can't run here: the same engine feeds the speakers */
+  const sp = ac.createScriptProcessor(1024, 0, 2);
+  clearInterval(idle);
+  sp.onaudioprocess = ev => eng.render(ev.outputBuffer.getChannelData(0), ev.outputBuffer.getChannelData(1));
+  sp.connect(ac.destination);
+  send = d => eng.input(d);
+  $("status").textContent = T("Sound on (engine on the page, ", "Son actif (moteur sur la page, ") + ac.sampleRate + " Hz).";
+  if (why) console.info("audio worklet unavailable:", why);
+}
+function startAudio() {
+  if (ac) { if (ac.state !== "running") ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !eng) { $("status").textContent = T("No Web Audio in this browser.", "Pas d'audio Web dans ce navigateur."); return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   /* iPhone: play even on silent */
+  try { ac = new AC({ sampleRate: 44100, latencyHint: "interactive" }); } catch (e) { ac = new AC(); }
+  ac.resume();
+  const one = ac.createBufferSource(); one.buffer = ac.createBuffer(1, 1, ac.sampleRate); one.connect(ac.destination); one.start();
+  (async () => {
+    try {
+      if (!ac.audioWorklet) throw new Error("no audioWorklet");
+      const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: "application/javascript" }));
+      await ac.audioWorklet.addModule(url);
+      const mem = new Uint8Array(eng.x.memory.buffer).slice();
+      const node = new AudioWorkletNode(ac, "ksub", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { bytes: wasmBytes, boot: { mem } } });
+      clearInterval(idle);                          /* same tick as the snapshot: no input lost */
+      node.port.onmessage = ev => onUi(ev.data);
+      node.onprocessorerror = () => { node.disconnect(); onPage("processor error"); };
+      node.connect(ac.destination);
+      send = d => node.port.postMessage(d);
+      $("status").textContent = T("Sound on (audio worklet, ", "Son actif (audio worklet, ") + ac.sampleRate + " Hz).";
+    } catch (err) { onPage(err && err.message); }
+    setMaster();
+  })();
+}
+["pointerdown", "keydown", "touchstart"].forEach(t => window.addEventListener(t, startAudio, { capture: true, passive: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ac && ac.state !== "running") ac.resume(); });
+
+/* ---- the panel */
+let masterV = 0.7;
+function setMaster() { send({ t: "master", v: Math.round(masterV * masterV * 4096) }); }
+function press(id, down) { send({ t: "btn", id, down }); const b = btnEls[id]; if (b) b.el.classList.toggle("down", down); }
+for (const [name, label] of BTN_GRID) {
+  const id = BTN[name], el = document.createElement("button");
+  el.type = "button"; el.className = "btn"; el.title = BTN_TITLE[name] || name;
+  el.innerHTML = `<strong>${label}</strong>`;
+  el.addEventListener("pointerdown", e => { e.preventDefault(); press(id, true); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(t => el.addEventListener(t, () => { if (el.classList.contains("down")) press(id, false); }));
+  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); press(id, true); setTimeout(() => press(id, false), 80); } });
+  $("btns").appendChild(el);
+  btnEls[id] = { el };
+}
+for (const name of ["OCT_DOWN", "OCT_UP"]) {
+  const id = BTN[name], el = document.createElement("button");
+  el.type = "button"; el.className = "oct"; el.title = name === "OCT_DOWN" ? "OCT- \xB7 held: UNDO" : "OCT+ \xB7 held: REDO";
+  el.textContent = name === "OCT_DOWN" ? "OCT-" : "OCT+";
+  el.addEventListener("pointerdown", e => { e.preventDefault(); press(id, true); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(t => el.addEventListener(t, () => { if (el.classList.contains("down")) press(id, false); }));
+  $("octs").appendChild(el);
+  btnEls[id] = { el };
+}
+function makeEnc(parent, name, enc, cls) {
+  const w = document.createElement("div"), k = document.createElement("div"), b = document.createElement("b"), i = document.createElement("i");
+  w.className = "enc" + (cls ? " " + cls : ""); k.className = "knob"; k.tabIndex = 0; k.setAttribute("role", "slider"); k.setAttribute("aria-label", name);
+  b.textContent = name; i.textContent = " ";
+  w.append(k, b, i); parent.appendChild(w);
+  let ang = 0, y0 = null, acc = 0;
+  const turn = s => { if (!s) return; ang += s * 12; k.style.setProperty("--a", ang + "deg"); send({ t: "turn", enc, steps: s }); };
+  k.addEventListener("pointerdown", e => { y0 = e.clientY; acc = 0; k.setPointerCapture(e.pointerId); });
+  k.addEventListener("pointermove", e => { if (y0 === null) return; acc += (y0 - e.clientY); y0 = e.clientY; const s = Math.trunc(acc / 6); if (s) { acc -= s * 6; turn(s); } });
+  k.addEventListener("pointerup", () => { y0 = null; });
+  k.addEventListener("wheel", e => { e.preventDefault(); turn(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  k.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); turn(1); } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); turn(-1); } });
+  return { turn, label: i };
+}
+const encs = {};
+/* the left column, the FM-1's own order: (MASTER, SELECT) above (PRESETS, ALGO) */
+function makeMaster(parent) {
+  const w = document.createElement("div"), k = document.createElement("div"), b = document.createElement("b"), i = document.createElement("i");
+  w.className = "enc m"; k.className = "knob"; k.tabIndex = 0; k.setAttribute("role", "slider"); k.setAttribute("aria-label", "MASTER");
+  b.textContent = "MASTER"; i.textContent = " ";
+  w.append(k, b, i); parent.appendChild(w);
+  let ang = (masterV - 0.5) * 240, y0 = null, acc = 0;
+  const apply = () => { k.style.setProperty("--a", ang + "deg"); masterV = Math.max(0, Math.min(1, ang / 240 + 0.5)); setMaster(); };
+  const turn = s => { if (!s) return; ang = Math.max(-120, Math.min(120, ang + s * 6)); apply(); };
+  k.addEventListener("pointerdown", e => { y0 = e.clientY; acc = 0; k.setPointerCapture(e.pointerId); });
+  k.addEventListener("pointermove", e => { if (y0 === null) return; acc += (y0 - e.clientY); y0 = e.clientY; const s = Math.trunc(acc / 3); if (s) { acc -= s * 3; turn(s); } });
+  k.addEventListener("pointerup", () => { y0 = null; });
+  k.addEventListener("wheel", e => { e.preventDefault(); turn(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  k.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); turn(1); } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); turn(-1); } });
+  apply();
+}
+makeMaster($("encs-top"));
+encs.SELECT = makeEnc($("encs-top"), "SELECT", ENC.SELECT);
+encs.PRESETS = makeEnc($("encs-bot"), "PRESETS", ENC.PRESETS);
+encs.ALGO = makeEnc($("encs-bot"), "ALGO", ENC.ALGO);
+encs.SELECT.label.textContent = T("row", "ligne"); encs.ALGO.label.textContent = T("value", "valeur"); encs.PRESETS.label.textContent = T("sound", "son");
+["K1", "K2", "K3", "K4"].forEach((n, i) => { encs[n] = makeEnc($("knobs"), n, ENC[n], "k"); knobLab[i] = encs[n].label; });
+
+/* ---- the 27 keys, F3 .. G5 */
+const NAMES = ["F", "F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#", "E"];
+const keyEls = [];
+let mask = 0;
+(function layoutKeys() {
+  const host = $("keys"), whites = [];
+  for (let k = 0; k < 27; k++) if (!NAMES[k % 12].includes("#")) whites.push(k);
+  const ww = 100 / whites.length;
+  for (let k = 0; k < 27; k++) {
+    const el = document.createElement("div"), black = NAMES[k % 12].includes("#");
+    el.className = "key " + (black ? "b" : "w");
+    if (black) { const wi = whites.indexOf(k - 1); el.style.left = `calc(${(wi + 1) * ww}% - ${ww * 0.3}%)`; el.style.width = ww * 0.6 + "%"; }
+    else { const wi = whites.indexOf(k); el.style.left = wi * ww + "%"; el.style.width = `calc(${ww}% - 2px)`; if (NAMES[k % 12] === "C") el.innerHTML = "<span>C</span>"; }
+    el.addEventListener("pointerdown", e => { e.preventDefault(); el.setPointerCapture(e.pointerId); setKey(k, true); });
+    ["pointerup", "pointercancel"].forEach(t => el.addEventListener(t, () => setKey(k, false)));
+    host.appendChild(el); keyEls[k] = el;
+  }
+})();
+function setKey(k, on) {
+  const m = mask;
+  mask = on ? mask | (1 << k) : mask & ~(1 << k);
+  if (m !== mask) { send({ t: "keys", mask }); keyEls[k].classList.toggle("on", on); }
+}
+
+/* ---- the computer's keyboard */
+const LOW = ["KeyZ", "KeyS", "KeyX", "KeyD", "KeyC", "KeyF", "KeyV", "KeyB", "KeyH", "KeyN", "KeyJ", "KeyM", "Comma", "KeyL", "Period", "Semicolon", "Slash"];
+const HIGH = ["KeyQ", "Digit2", "KeyW", "Digit3", "KeyE", "Digit4", "KeyR", "KeyT", "Digit6", "KeyY", "Digit7", "KeyU", "KeyI", "Digit9", "KeyO"];
+const PAGE_KEYS = ["HOME", "EDIT", "ENV", "SEQ", "LFO", "FX", "ARP", "GLO"];
+function keyOf(code) { let i = LOW.indexOf(code); if (i >= 0) return i; i = HIGH.indexOf(code); return i >= 0 ? 12 + i : -1; }
+function tapBtn(id) { press(id, true); setTimeout(() => press(id, false), 70); }
+window.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === "INPUT") return;
+  if (e.shiftKey && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); tapBtn(BTN[PAGE_KEYS[+e.code[5] - 1]]); return; }
+  const k = keyOf(e.code);
+  if (k >= 0) { e.preventDefault(); if (!e.repeat) setKey(k, true); return; }
+  if (e.code === "Backspace") { e.preventDefault(); if (!e.repeat) press(BTN.SAVE, true); return; }   /* held: undo */
+  if (e.code === "Minus" || e.code === "Equal") { e.preventDefault(); if (!e.repeat) press(e.code === "Minus" ? BTN.OCT_DOWN : BTN.OCT_UP, true); return; }   /* held: SHIFT */
+  const map = { ArrowUp: () => encs.SELECT.turn(-1), ArrowDown: () => encs.SELECT.turn(1), ArrowLeft: () => encs.ALGO.turn(-1),
+    ArrowRight: () => encs.ALGO.turn(1), PageUp: () => encs.PRESETS.turn(-1), PageDown: () => encs.PRESETS.turn(1),
+    Tab: () => tapBtn(BTN.SEL), Space: () => tapBtn(BTN.PLAY), Enter: () => tapBtn(BTN.REC) };
+  const f = map[e.code];
+  if (f && !(e.code === "Enter" && e.target.tagName === "BUTTON")) { e.preventDefault(); if (!e.repeat || e.code.startsWith("Arrow") || e.code.startsWith("Page")) f(); }
+});
+window.addEventListener("keyup", e => { const k = keyOf(e.code); if (k >= 0) setKey(k, false); if (e.code === "Backspace") press(BTN.SAVE, false);
+  if (e.code === "Minus") press(BTN.OCT_DOWN, false); if (e.code === "Equal") press(BTN.OCT_UP, false); });
+window.addEventListener("blur", () => { for (let k = 0; k < 27; k++) setKey(k, false); });
+
+/* ---- MIDI in (a controller, a DAW's clock) */
+$("midi").addEventListener("click", async () => {
+  if (!navigator.requestMIDIAccess) { $("status").textContent = T("Web MIDI is not available in this browser.", "Web MIDI n'est pas disponible dans ce navigateur."); return; }
+  try {
+    const acc = await navigator.requestMIDIAccess();
+    const hook = () => { let n = 0; acc.inputs.forEach(i => { n++; i.onmidimessage = m => { const d = m.data; if (d.length && d[0] !== 0xFE) send({ t: "midi", st: d[0], d1: d[1] || 0, d2: d[2] || 0 }); }; }); $("status").textContent = n + " entrée(s) MIDI branchée(s)."; };
+    acc.onstatechange = hook; hook();
+  } catch (err) { $("status").textContent = T("MIDI access refused.", "Accès MIDI refusé."); }
+});
+
+startIdle();
+</script>
+<script>
+(() => {
+  const host = document.createElement('div');
+  host.className = 'site-content';
+  host.setAttribute('aria-label', 'K-WASUB website content');
+  const template = document.getElementById('site-content-template');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.append(template.content.cloneNode(true));
+  const donate = shadow.getElementById('donate');
+  const note = shadow.getElementById('dnote');
+  if (donate) { donate.href = 'https://ko-fi.com/omnipotard'; donate.target = '_blank'; donate.rel = 'noopener'; donate.removeAttribute('aria-disabled'); }
+  if (note) note.hidden = true;
+  if (document.getElementById('lcd')) { const t = shadow.getElementById('try'); if (t) t.remove(); }   /* on the emulator page itself */
+  template.replaceWith(host);
+  document.querySelector('.wrap').append(host);
+  /* the anchors (#install, #news, #don…) live in the shadow root: the page's own links cannot reach them, so they are followed here */
+  const go = (h, smooth) => { const id = decodeURIComponent((h || '').slice(1)); if (!id) return false;
+    const t = document.getElementById(id) || shadow.getElementById(id); if (!t) return false;
+    t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); return true; };
+  const onClick = ev => { const a = ev.composedPath().find(n => n.tagName === 'A'); if (!a) return;
+    const h = a.getAttribute('href') || ''; const i = h.indexOf('#'); if (i < 0) return;
+    const base = h.slice(0, i); if (base && base !== 'index.html' && base !== '../' && base !== './') return;
+    if (base === '../' && !/\/emulator\/?(index\.html)?$/.test(location.pathname)) { /* from the home page: the same page */ } else if (base === '../') return;
+    if (go(h.slice(i), true)) { ev.preventDefault(); history.replaceState(null, '', h.slice(i)); } };
+  document.addEventListener('click', onClick); shadow.addEventListener('click', onClick);
+  window.addEventListener('hashchange', () => go(location.hash, true));
+  if (location.hash) setTimeout(() => go(location.hash, false), 50);
+})();
+</script>

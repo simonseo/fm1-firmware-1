@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K-WASUB - FM1 modern Bass firmware</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html:not([lang="fr"]) [lang="fr"], html[lang="fr"] [lang="en"] { display: none; }
+/* a hardware emulator: one dark world (the FM-1 and K-WASUB's screen), the device centred, the help below */
+:root {
+  color-scheme: dark;
+  --room: #0a0d0e;          /* behind the device */
+  --body: #1b2124;          /* the FM-1's case */
+  --body-hi: #262e32;
+  --edge: #323c40;
+  --ink: #e8eeee;
+  --mute: #8c9a9c;
+  --lime: #c8f03c;          /* the firmware's accent */
+  --cyan: #50d8d0;
+  --key-w: #dfe5e3;
+  --key-b: #20272a;
+  --f-disp: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+html, body { background: var(--room); color: var(--ink); }
+body { font: 14px/1.5 var(--f-mono); padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 20px; }
+h1 { font: 700 26px/1 var(--f-disp); letter-spacing: .04em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--lime); }
+.tag { color: var(--mute); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: 600 12px/1 var(--f-mono); letter-spacing: .06em; color: var(--ink); background: var(--body-hi);
+  border: 1px solid var(--edge); border-radius: 6px; padding: 9px 12px; cursor: pointer; }
+button:focus-visible, .knob:focus-visible, .key:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+button.primary { background: var(--lime); color: #11160a; border-color: var(--lime); }
+#status { color: var(--mute); font-size: 12px; min-height: 1.5em; }
+
+.device { background: linear-gradient(180deg, var(--body-hi), var(--body)); border: 1px solid var(--edge); border-radius: 18px;
+  padding: 22px; display: grid; gap: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+/* the top: the real FM-1's own layout (M-VAVE's manual) -- left controls, the screen, right controls, each the same
+   three rows tall: (MASTER, SELECT) / (PRESETS, ALGO) / (OCT-, OCT+) beside the screen beside (K1..K4) / (the 6x2 buttons) */
+.top { display: grid; grid-template-columns: minmax(150px, 180px) minmax(0, 460px) minmax(260px, 1fr); gap: 16px 22px; align-items: start; }
+.lcol { display: grid; gap: 14px; align-content: start; }
+.lrow { display: flex; gap: 14px; }
+.screen { background: #000; border: 6px solid #0d1112; border-radius: 10px; width: 100%; aspect-ratio: 1; max-width: 480px; }
+.screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 4px; }
+.rcol { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.encs, .knobs { display: flex; flex-wrap: wrap; gap: 10px; }
+.enc { display: grid; justify-items: center; gap: 6px; width: 64px; }
+.knob { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a565b, #1a2023 70%);
+  border: 1px solid #0c0f10; position: relative; touch-action: none; cursor: ns-resize; }
+.knob::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px;
+  background: var(--ink); transform-origin: 50% 21px; transform: rotate(var(--a, 0deg)); }
+.enc.k .knob::after, .enc.m .knob::after { background: var(--lime); }
+.enc b { font: 700 11px/1.2 var(--f-disp); letter-spacing: .08em; text-align: center; }
+.enc i { font: 400 10px/1.2 var(--f-mono); color: var(--cyan); font-style: normal; min-height: 1.2em; text-align: center; }
+/* the 6x2 button grid, exactly FX SEL ENV LFO EDIT GLO / HOME SAVE ARP SEQ PLAY-STOP REC, and OCT-/OCT+ as their own pair */
+.btns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.btn { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; position: relative; min-width: 0; background: var(--body-hi); padding: 2px; }
+.btn strong { font: 700 9.5px/1.15 var(--f-disp); letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
+.btn.l1 { background: #3c4420; } .btn.l2 { background: #566b1e; box-shadow: 0 0 10px rgba(200,240,60,.45); }
+.btn.l1 strong, .btn.l2 strong { color: var(--lime); }
+.btn.down { background: #39444a; }
+.octs { display: flex; gap: 10px; }
+.oct { flex: 1; border-radius: 8px; padding: 10px 4px; font: 700 11px/1 var(--f-disp); letter-spacing: .04em; background: var(--body-hi); }
+.oct.down { background: #39444a; }
+.keys-scroll { overflow-x: auto; padding-bottom: 4px; }
+.keys { position: relative; height: 130px; min-width: 760px; user-select: none; touch-action: none; }
+.key { position: absolute; top: 0; border-radius: 0 0 6px 6px; cursor: pointer; }
+.key.w { height: 128px; background: var(--key-w); border: 1px solid #9aa4a2; }
+.key.b { height: 80px; background: var(--key-b); border: 1px solid #000; z-index: 2; }
+.key.on.w { background: var(--lime); } .key.on.b { background: #7a9a20; }
+.key span { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 10px; color: #56605e; }
+.help { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.help details { background: var(--body); border: 1px solid var(--edge); border-radius: 12px; min-width: 0; overflow: hidden; }
+.help summary { cursor: pointer; list-style: none; padding: 14px 16px; font: 700 14px/1.2 var(--f-disp); letter-spacing: .08em; color: var(--lime); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.help summary::-webkit-details-marker { display: none; }
+.help summary::after { content: "+"; font: 600 18px/1 var(--f-mono); color: var(--mute); }
+.help details[open] summary { border-bottom: 1px solid var(--edge); }
+.help details[open] summary::after { content: "−"; }
+.help ul { margin: 0; padding: 0 16px 14px 34px; color: var(--mute); }
+.help li { margin: 3px 0; } .help kbd { font: 600 11px var(--f-mono); color: var(--ink); background: var(--body-hi);
+  border: 1px solid var(--edge); border-radius: 4px; padding: 0 4px; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 6px 0 12px; border-bottom: 1px solid var(--edge); }
+.site-nav a { color: var(--mute); text-decoration: none; font: 500 13px/1.4 var(--f-disp); }
+.site-nav a:hover, .site-nav .brand { color: var(--lime); }
+.site-nav .brand { font-weight: 700; font-size: 17px; letter-spacing: .02em; margin-right: auto; }
+.site-nav .brand span { color: var(--ink); }
+@media (max-width: 760px) {
+  .top { grid-template-columns: 1fr; }
+  .screen { margin: 0 auto; order: -1; }   /* on a phone: the screen first, the controls under it */
+  .lrow, .encs, .knobs { justify-content: center; }
+  .btns { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 420px; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="K-WASUB site navigation">
+    <a class="brand" href="index.html">K-WA<span>SUB</span></a>
+    <a href="emulator/index.html">Emulator</a><a href="#install">Install</a>
+    <a href="manual.html">Manual</a><a href="cheatsheet.html">Cheat sheet</a><a href="data.html">Data</a>
+    <a href="#news">What's new</a><a href="#don">Support</a>
+    <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">GitHub</a>
+    <a href="fr/index.html" hreflang="fr">FR</a>
+  </nav>
+</div>
+
+
+<template id="site-content-template"><style>
+
+:host{--bg:#0b0f10;--panel:#131a1c;--panel2:#1a2326;--rule:#2a3639;--ink:#f1f6f6;--mut:#9db0b2;--lime:#c8f03c;--cyan:#50d8d0;--vio:#aa8cfa;--or:#f08c3c;color-scheme:dark;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+:host{display:block;margin-top:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--sans);background-image:radial-gradient(900px 420px at 50% -120px,#1c2a12,transparent 70%);background-repeat:no-repeat}
+a{color:var(--cyan)}a:hover{color:var(--lime)}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 70px}
+nav.bar{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding:6px 0 14px}nav.bar a{color:var(--mut);text-decoration:none;font-size:.92rem}nav.bar a:hover{color:var(--lime)}
+.logo{font:800 1.3rem var(--sans);letter-spacing:-.02em;color:var(--lime)!important}.logo b{color:var(--ink)}nav.bar .sp{flex:1}nav.bar .lang{color:var(--mut);font-size:.9rem}nav.bar .lang b{color:var(--lime)}
+.hero img{width:100%;display:block;border-radius:18px;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}
+.betab{margin:0 0 .7rem;text-align:center;color:var(--mut);font-size:.9rem}.beta{display:inline-block;background:var(--lime);color:#10150a;font-weight:800;border-radius:8px;padding:2px 10px;letter-spacing:.04em}
+.src{margin:.5rem 0 0;font-size:.85rem;text-align:center}.src a{color:var(--mut);text-decoration:none;word-break:break-all}.src a:hover{color:var(--lime);text-decoration:underline}
+h1{font-size:clamp(1.6rem,4.6vw,2.4rem);line-height:1.15;margin:1.2rem 0 .4rem;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--lime)}
+h2{font-size:1.5rem;margin:0 0 .5rem;letter-spacing:-.01em}.sec{margin-top:52px}
+.lead{color:var(--mut);font-size:1.12rem;max-width:46rem;margin:.2rem 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 20px;font:700 1rem var(--sans);text-decoration:none;border:2px solid var(--lime);color:var(--lime);background:transparent;cursor:pointer}
+.btn.p{background:var(--lime);color:#10150a}.btn:hover{filter:brightness(1.12);color:inherit}.btn.p:hover{color:#10150a}
+.btn.d{border-color:var(--or);color:var(--or)}.btn.d.p{background:var(--or);color:#1b0e02}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.card h3{margin:0 0 .3rem;font-size:1.05rem;color:var(--lime)}.card p{margin:.3rem 0;color:#cfdadb;font-size:.96rem}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#10150a;font-weight:800;margin-right:8px}
+.shots{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:14px}
+.shots figure{margin:0}.shots img{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--rule);display:block;background:#000}
+.shots figcaption{font-size:.8rem;color:var(--mut);text-align:center;margin-top:4px}
+.emu{margin-top:14px;background:var(--panel);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--rule);flex-wrap:wrap;align-items:center}
+.tabs button{font:600 .9rem var(--sans);background:var(--panel2);color:var(--ink);border:1px solid var(--rule);border-radius:9px;padding:6px 12px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--lime);color:#10150a;border-color:var(--lime)}.tabs span{color:var(--mut);font-size:.85rem;margin-left:auto}
+.frame{position:relative;height:min(86vh,820px);background:#06090a}.frame iframe{width:100%;height:100%;border:0;display:none}
+.frame .go{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden;font-size:.95rem;margin-top:12px}th,td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{background:var(--panel2);color:var(--lime);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);border:1px solid var(--rule);border-radius:6px;padding:0 .35em;white-space:nowrap}
+.donate{border-color:#7a4a18;background:linear-gradient(180deg,#241a0e,#151a1c);text-align:center;padding:26px 20px}
+.donate p{max-width:38rem;margin:.4rem auto}
+details{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:10px 16px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:var(--mut);font-size:.9rem}
+
+.fab{position:fixed;right:14px;bottom:14px;z-index:20;display:inline-flex;align-items:center;gap:8px;background:#f08c3c;color:#1b0e02;font:800 .95rem system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:11px 18px;box-shadow:0 8px 26px #000a,0 0 0 2px #1b0e02}
+.fab:hover{filter:brightness(1.1);color:#1b0e02}
+.dbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;margin:14px 0;color:var(--mut);font-size:.98rem;text-align:center}
+.dbar a{background:var(--lime);color:#10150a;font-weight:800;text-decoration:none;border-radius:10px;padding:8px 16px}
+.news{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}.news li{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;align-items:start;padding:8px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;font-size:.92rem;line-height:1.45}.news .v{font:700 .85rem var(--mono);color:var(--lime);padding-top:1px}.news ul{margin:0;padding-left:16px}.news ul li{display:list-item;padding:0;border:0;background:none;font-size:inherit}.news.old li{padding:5px 12px;font-size:.86rem;color:var(--mut)}.news.old .v{color:var(--mut)}details.olds{margin-top:8px}details.olds summary{cursor:pointer;color:var(--cyan);font-size:.92rem;padding:6px 2px}@media(max-width:520px){.news li{grid-template-columns:1fr}}
+
+.emuimg{display:block;position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}.emuimg img{width:100%;display:block}.emuimg .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);box-shadow:0 8px 30px #000c}
+</style><main>
+
+
+<div class="dbar"><span>K-WASUB is free. If it helps your sounds, a coffee keeps it going.</span><a href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div><section class="hero"><p class="betab"><span class="beta">BETA 1.2.20b</span> · a work in progress: tell me what you see on your FM-1</p><img src="docs/img/promo.png" alt="K-WASUB, a modern bass synth for the FM-1: wobble, X/Y morph, FX PADS, EQ, SHIFT mode">
+<p class="src"><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/">https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/</a></p>
+<h1>Turn your FM-1 into a modern <em>bass synth</em></h1>
+<p class="lead">K-WASUB is a free firmware for the M-VAVE FM-1. It is made to build and play <b>DnB, dub, dubstep and techno basses</b>: growling reeses, deep subs, 808s, and above all a <b>wobble you shape live</b> with the knobs and the keys.</p>
+<div class="cta"><a class="btn p" href="#try">▶ Try it in the browser</a><a class="btn" href="#install">⬇ Install on the FM-1</a><a class="btn" href="manual.html">📖 Read the manual</a><a class="btn" href="cheatsheet.html">🧾 Cheat sheet</a></div></section>
+
+
+<section class="sec"><h2>What is it for?</h2>
+<div class="cards">
+<div class="card"><h3>Play a living bass</h3><p>The 27 keys play the bass, <b>K1–K4</b> set the four settings that matter on each page. Hold LFO and turn a knob: LFO 2 is wired to whatever that knob sets (with OCT−: LFO 1, with OCT+: <b>LFO 3</b>, the global one). <b>Three LFOs</b>, almost every setting a destination, the EQ included.</p></div>
+<div class="card"><h3>Effects on the keys</h3><p><b>FX PADS</b>: white keys set the wobble speed (4, 8, 16, 24, 32, 48), black keys play stutters, tape stop, DJ filter, saturation, phaser…</p></div>
+<div class="card"><h3>A real bass sound</h3><p>2 oscillators with 9 engines (ANALOG, 808, CS, wavetable, 4-operator FM with 8 algorithms, GROWL (FM into vowel formants), ADDITIVE (16 partials, drawbars), phase dist, hard sync), each with a FOLD (CS: a RING) after it, a sub locked on A, a sample layer and <b>resample</b>, 7 filters, <b>multiband OTT</b>, mono bass, compressor with pump, 4-band EQ, limiter and automatic level.</p></div>
+<div class="card"><h3>Morph between sounds</h3><p><b>MORPH X/Y</b>: four sounds in the corners of a square, a dot that blends them (an LFO can walk it). <b>MORPH A/B</b>: a fade on the beat.</p></div>
+<div class="card"><h3>Sequencers with parameter locks</h3><p><b>SEQ BASS</b> and a <b>DRUMS</b> sequencer (808, 909, dub techno, acoustic): up to 64 steps, chance and trig conditions on every step, and <b>parameter locks</b>: hold a step and turn a knob to give that step its own tune, decay, tone, level, ratchet (2–4 hits) or dub echo; on the bass, its own cutoff, resonance, filter envelope, drive, wobble rate, shape or sample start. <b>Automation</b>: hold REC while it plays and turn any knob, it is recorded step by step; hold REC alone to erase it.</p></div>
+<div class="card"><h3>In sync</h3><p>MIDI clock in and out, and a <b>sync out</b> for Pocket Operators and Volcas (a pulse every eighth on the left output). Live REC of the bass and the drums, OCT− / OCT+ to turn the pages of 16 steps.</p></div>
+<div class="card"><h3>Simple or fast</h3><p><b>CLASSIC</b> mode (lists) or <b>SHIFT</b> mode (3 columns, OCT− and OCT+ as Shift keys). 8 themes (CLASSIC GLOW, TECH and RIBBON with gradients), 13 palettes + their RAD gradient versions, 4 brightness levels.</p></div>
+<div class="card"><h3>Safe and open</h3><p>Free, open source (GPL-3.0), can be reinstalled or removed over USB, with a rescue mode. If the FM-1 stops, the screen tells you why.</p></div></div></section>
+
+
+
+<section class="sec" id="try"><h2>Try it in the browser</h2>
+<p class="lead">The same firmware, compiled for your browser: no FM-1 needed. Click the screen, then play with the computer keyboard, the mouse on the buttons, the wheel on the knobs. Sound starts at the first press.</p>
+<a class="emuimg" href="emulator/index.html"><img src="docs/img/emulator.webp" alt="The K-WASUB emulator: the FM-1 in your browser" loading="lazy"><span class="btn p">▶ Open the emulator</span></a></section>
+
+<section class="sec" id="install"><h2>Install on the FM-1</h2>
+<div class="cards">
+<div class="card"><h3><span class="n">1</span>Plug in</h3><p>The FM-1 over USB to the computer, with a <b>data</b> cable (not a charge-only one). Close any other MIDI software.</p></div>
+<div class="card"><h3><span class="n">2</span>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>: <a href="installer.html"><b>installer.html</b></a>. Click “Install K-WASUB” and confirm. Unplug nothing until it is done.</p></div>
+<div class="card"><h3><span class="n">3</span>Play</h3><p>After the restart, the start screen shows. Press any button. The manual covers the first 3 minutes.</p></div></div>
+<div class="cta"><a class="btn p" href="installer.html">⬇ Open the installer</a><a class="btn" href="install/">All files (.fwsc)</a></div>
+<p style="color:var(--mut);font-size:.92rem">Without Chrome or Edge: <code>install/INSTALL-Windows.bat</code>, <code>install/INSTALL-Mac.command</code> or <code>install/INSTALL-Linux.sh</code> (Python 3). You can go back to KAWA or to the stock firmware at any time; holding <code>OCT−</code> at power-on opens the USB rescue mode.</p></section>
+
+<section class="sec"><h2>A quick look</h2><div class="shots">
+<figure><img src="docs/img/p-home.png" alt=""><figcaption>HOME</figcaption></figure><figure><img src="docs/img/g-lfo.png" alt=""><figcaption>Wobble</figcaption></figure>
+<figure><img src="docs/img/t-purered.png" alt=""><figcaption>PURE</figcaption></figure><figure><img src="docs/img/t-magma.png" alt=""><figcaption>RACK</figcaption></figure>
+<figure><img src="docs/img/k-presets.png" alt=""><figcaption>Presets</figcaption></figure><figure><img src="docs/img/t-ribbon-ice.png" alt=""><figcaption>RIBBON</figcaption></figure>
+<figure><img src="docs/img/rbc-env.png" alt=""><figcaption>RIBBON CLASSIC</figcaption></figure><figure><img src="docs/img/t-glow-sky.png" alt=""><figcaption>SKY</figcaption></figure>
+<figure><img src="docs/img/t-tech-cyber.png" alt=""><figcaption>TECH</figcaption></figure><figure><img src="docs/img/t-blaze.png" alt=""><figcaption>BLAZE</figcaption></figure>
+<figure><img src="docs/img/t-rad-pink.png" alt=""><figcaption>PINK RAD</figcaption></figure><figure><img src="docs/img/t-rad-red.png" alt=""><figcaption>RED RAD</figcaption></figure></div>
+<p style="margin-top:12px"><a href="manual.html">See every screen in the manual →</a></p></section>
+
+<section class="sec" id="news"><h2>Latest updates</h2>
+<!-- news: newest first; the first four in full -->
+<ol class="news">
+<li><span class="v">1.2.20b</span><ul><li>Touches of colour in every theme: the line of the picture goes from the palette’s colour to a soft second one (gold beside green or blue), and the rows K1–K4 turn are marked in the knobs’ colours. The windows and the dark ground behind the picture stay as they were; BLACK / WHITE and INVERTED stay plain.</li></ul></li>
+<li><span class="v">1.2.19b</span><ul><li><b>GROOVE</b> no longer puts the <b>PERC</b> track (the cowbell) in its beats.</li></ul></li>
+<li><span class="v">1.2.18b</span><ul><li><b>RIBBON</b> and <b>RIBBON CLASSIC</b> in colour: each page has its own tint (tab, window rim and head), and the K1-K4 rows are marked in the knobs’ colours. New installs start with the <b>ICE</b> palette and the <b>OUTFIT</b> font.</li></ul></li>
+<li><span class="v">1.2.17b</span><ul><li><b>HOME</b>: K2 is the wobble’s <b>RATE / SYNC</b> again; K1 CUTOFF, K3 and K4 the sound’s two macros (the wobble’s depth: the WOBBLE macro or the LFO page)</li></ul></li>
+</ol>
+<details class="olds"><summary>Older versions (130)</summary>
+<ol class="news old">
+<li><span class="v">1.2.16b</span><div><b>The sounds’ MACROS</b>: a bass that does not wobble gets <b>BITE</b> (filter envelope, X-MOD, shape), a synth <b>MOTION</b> (LFO 2 and chorus), so DIRT and SPACE are not twice (they stay on 3 and 4) · MACROS window: each macro’s name (GROWL, BITE, TONE...) · PERFORM: the pads’ names as they are now (REV, DIVE, FRZ...)</div></li>
+<li><span class="v">1.2.15b</span><div><b>GROOVE PRESETS</b>: the first row of GROOVE sets everything in one turn: drums, kit, bass line, scale, tempo and a sound to go with it (12: DNB ROLLER, NEURO, JUNGLE, DUBSTEP HALF, TRAP 808, DUB TECHNO, DUB SKANK, TECHNO DRIVE, HOUSE PLUCK, UK GARAGE, MINIMAL, ELECTRO ACID) · <b>VISUAL</b>: HOME a third time: an abstract shape the sound bends, swells with the level, breathes on the beat; the knobs as on HOME · <b>FX PADS LATCH</b>: OCT+ in the pads, a black pad stays on until pressed again · <b>“GLO ?”</b> on screen in every theme: where the HELP is · TECH: the title readable over the picture · UI MODE: CLASSIC, SHIFT, SHIFT with its green / yellow / orange columns</div></li>
+<li><span class="v">1.2.14b</span><div><b>HELP</b>: hold GLO: what each button, key and knob does on the page shown (CLASSIC / SHIFT: GLO › UI MODE) · <b>MACROS 1 and 2 belong to the sound</b>: each factory sound brings two that suit it, SAVE keeps yours; K3 and K4 on HOME · <b>Texts kept in their boxes</b> in every theme (smaller, or cut with a dot), shorter names in the small cells · <b>More colour</b>: the window’s rim and the pop-ups in a warmer tint of the theme</div></li>
+<li><span class="v">1.2.13b</span><div><b>CLEAR PATTERN</b>: the last row of SEQ BASS (the bass), DRUMS (the drums) and GROOVE (both); turn it twice: steps, locks and automation gone · SYSTEM › MIDI: <b>MIDI IN</b> shows the last note / CC and the last start / stop on one row</div></li>
+<li><span class="v">1.2.12b</span><div><b>Clearing, shown on screen</b>: on SEQ BASS and DRUMS the bottom band says “OCT- HELD + BLACK 10: CLEAR THE PATTERN”, and OCT- shows it too · <b>LOUPE</b> on for everyone (once), the hints and subtitles bigger with it</div></li>
+<li><span class="v">1.2.11b</span><div><b>METRONOME</b>: a tick on each beat (higher on the bar’s first) while you record, or while it plays, or OFF; on SEQ BASS, DRUMS and GLO (it takes GLO’s old PRESETS ALL / FAVORITES row: K2 in the lists still does it) · <b>Clear the whole pattern</b>: OCT− held + black key 10, on DRUMS (every track) and SEQ BASS (every step) · <b>LOUPE</b>: the hints and subtitles a size up where they fit · <b>SEQ BASS</b>: the everyday rows first, COPY, the locks and the CHAIN at the bottom · a <b>quick start</b> in the manual and the cheat sheet</div></li>
+<li><span class="v">1.2.10b</span><div><b>Stuck notes, more fixed</b> (found by long random tests): a note held when the ARP or the SEQ’s KEYS TRANSPOSE was turned on stayed on; so did one let go while FX PADS or WOBBLE TAP (LFO held) used the keys, the preview of a SEQ BASS step held while its note changed or PLAY started, and a MIDI note when the MIDI channel changed under it</div></li>
+<li><span class="v">1.2.9b</span><div><b>Stuck notes fixed</b>: a note held on a POLY sound (the SYNTH presets) stayed on when the sound changed to a MONO one before the key was let go · <b>HOME › ALGO</b> no longer changes the preset lists’ CAT filter · <b>ARP</b>: its window is a thin band, the rows show under it</div></li>
+<li><span class="v">1.2.8b</span><div><b>No more false “LAST STOP: CRASH”</b>: on some FM-1s the memory held, at power-on, what looked like a crash mark; a crash now counts only with its full report (the one the red screen shows); the false one already kept is cleared</div></li>
+<li><span class="v">1.2.7b</span><div><b>LFO GRID</b> right under DEST on the LFO views, and in GLO › GLOBAL SETUP under DEEP BASS · <b>UI MODE</b> under FONT</div></li>
+<li><span class="v">1.2.6b</span><div><b>HOME</b>: the SELECT knob goes to the next view (as pressing HOME again); the ALGO knob changes the kind of sound (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE, SYNTH) and loads the first one of that kind</div></li>
+<li><span class="v">1.2.5b</span><div><b>MIDI IN over the TRS jack</b>: an external keyboard or sequencer on the FM-1’s MIDI jack plays it like USB MIDI (notes, CC, program change, clock, start / stop); USB and TRS together</div></li>
+<li><span class="v">1.2.4b</span><div><b>MIDI OUT</b> (SYSTEM › MIDI): KEYS sends the FM-1’s keys over USB MIDI, on the MIDI channel (1 when OMNI), to play or record a DAW; CLOCK sends the tempo; or both. KEYS is on by default · <b>RIBBON CLASSIC</b> is the theme at the first start (MINT palette, CLASSIC mode)</div></li>
+<li><span class="v">1.2.3b</span><div><b>A crash fixed</b>: the DRUMS view's subtitle (kit, instrument, page and the hint) could write past its space since 1.1.02 and could make the FM-1 crash; room made for every title · <b>Easier to report a crash</b>: the start screen shows LAST STOP: CRASH and its details on a second line (R the return address, B the last branch, V the type, T the seconds after power-on, # how many), with the version; they stay in SYSTEM › ADVANCED, even after a power off; the red crash screen shows the last branches and the time too</div></li>
+<li><span class="v">1.2.2b</span><div><b>MUTATE</b>: a setting turned by hand while MUTATE is up is kept (turning MUTATE again or back to 0 no longer undoes it) · <b>GROOVE</b>: “KEYS LOCKED TO THE SCALE” / “KEYS FREE” when the SCALE changes, so a locked keyboard is no surprise · checked: every setting over its whole range, every view in every theme and font, every preset, long random sessions (buttons, knobs, keys, MIDI, the new tools) with memory checks: clean</div></li>
+<li><span class="v">1.2.1b</span><div><b>Not only basses</b>: 24 SYNTH presets after the basses (CAT SYNTH): plucks, dub chords and echoes, guitars, piano, e-piano, organ, house keys, DnB lead, liquid pad, stab, bells, super saw, sync lead, warm pad, and INIT SYNTH; the style SYNTH leaves DEEP BASS out · <b>ATTACK fixed</b>: the envelopes' attack longer than ~2 ms works again (it was cut short since 1.0.42): pads swell · <b>SEQ</b>: SEQ BASS, PIANO ROLL, DRUMS, then GROOVE; the drum KIT chosen in GROOVE too · <b>ARP</b>: a small window shows how many octaves it repeats over and the notes held · <b>First start</b>: no questions, CLASSIC mode, RIBBON theme, MINT palette</div></li>
+<li><span class="v">1.2.0b</span><div><b>Simpler pages</b>: EDIT opens <b>BASS</b> (both engines, A/B mix, X-MOD), SEL opens <b>FILTER</b> with its envelope, FX is DIRT · SPACE · DYNAMICS · EQ · MASTER · <b>GROOVE</b> (SEQ): a beat and a bassline in a few turns: drum style, density, variation, fill, <b>scale lock</b> and root, bass density, octaves, slides, on or between the kicks; the SEQ BASS presets stay · <b>MUTATE</b> (BASS view): a new sound near yours as you turn, back to 0 to undo, LOCK the engines or the filter · <b>WOBBLE RECIPES</b> (LFO 1): YOY, WUB, NEURO, TALK in one turn · ready macros <b>GROWL · WOBBLE · DIRT · SPACE</b> · <b>BOUNCE</b> to OSC C from the BASS view · FX PADS: <b>REVERSE</b> and <b>PITCH DIVE</b> · 3 fonts (SANS, OUTFIT, TEKTUR), 3 textures shortened: room for the new tools; settings, sounds and MIDI LEARN kept</div></li>
+<li><span class="v">1.1.03</span><div><b>Start animation</b>: a green scan line reveals the logo, which brightens from green to white, then the sound and the version appear (1.4 s; a touch skips it) · <b>Presets in a new order</b>: the 16 most impressive first (HOOVER DNB, WOBBLE 01, ROLLING REESE, VOWEL WOBBLE, DEEP SUB 30, REESE CLASSIC, BROSTEP SAW, ACID SQUELCH, TECHNO ROLLER, 808 BOOMER…), then by music (DNB, dubstep, dub, techno, house, 808), the noisiest, hardest and quietest last; your favourites, MORPH sounds, the sound chosen and the autosave follow · <b>The first sounds polished</b>: multiband OTT for punch on the wobbles and reeses, chorus on ROLLING REESE, a little room on HOOVER DNB, levels evened</div></li>
+<li><span class="v">1.1.02</span><div><b>Newer FM-1s</b>: the UC25HQ80 flash chip (0xB36014) of the units sold since autumn 2026 is recognised (same size and commands as the first units' Puya): sounds and settings are saved and updates install on them too · <b>Fixes</b>: the DRUMS title showed the wrong rhythm name; SEQ BASS said KEYS TRANSPOSE while playing whatever SEQUENCE said; RIBBON: two long values under the dials no longer run into each other · <b>Presets</b>: DUBTECH PULSE (+5 dB), TALKBOX BASS (+3 dB) and ACID SQUARE (even across the notes) levelled; 5 settings written over their maximum cleaned · <b>Manual</b>: every screen captured again from this version (RIBBON CLASSIC, orange), new pictures of SEL, the PIANO ROLL, SAVE and the sound lists; the text follows the SAVE button (presets, writing) · <b>Spanish</b>: a home page (es/) and the cheat sheet in Spanish, French and English</div></li>
+<li><span class="v">1.1.01</span><div><b>PATTERN LENGTH</b> goes down again (on a SEQ BASS preset it went back to 64): 64, 48, 32, 24, 16, 12, 8, then 7 to 1 one by one · <b>MIDI with a sequencer (MPC…)</b>: at PLAY, the program change of the sound already loaded no longer reloads it (the wobble and effects you set stay); CC 77 and 76 no longer set the wobble's depth and division by themselves (a sequencer sent them at PLAY / STOP: depth 0 or 100 %; MIDI LEARN still maps them); CC 123 (ALL NOTES OFF) stops the notes only, the delay, reverb and FX PADS go on · tested on the FM-1 hardware, in the emulator and by automatic tests</div></li>
+<li><span class="v">1.0.60</span><div><b>SEQ BASS with the keys</b>: on SEQ BASS the white keys are the steps of the page shown (OCT− / OCT+ the page): tap one to turn it on or off, hold it and turn K1 NOTE, K2 LENGTH, K3 CONDITION, K4 VELOCITY, heard at once (each step now has its own velocity); REC still writes the notes played · <b>SAVE button</b>: SAVE, then SELECT PATCH A, then B, round; <b>SAVE held</b> on SAVE writes; ARP opens the ARPEGGIATOR only · <b>CAT</b> (was TAG): the category on its own bar at the top of the sound lists, in every theme · the knobs' line at the bottom (K1 RATE · K2 DEPTH…) lighter in every theme · TAPE HISS loop 0.6 s (the same hiss; room for the code)</div></li>
+<li><span class="v">1.0.59</span><div><b>PIANO ROLL</b>: stopped, the keys write the notes straight in, one step after the other from the cursor (no REC needed); playing, REC records live · <b>Preset levels</b> evened again: 26 presets moved toward the same loudness (the loudest down, the quietest up); every preset checked: all its settings load (cutoff, effects…), no new bug</div></li>
+<li><span class="v">1.0.58</span><div><b>SEQ BASS, DRUMS, OSC C</b>: a smaller picture in every theme, so the first four settings (what K1-K4 turn) show under it · <b>SEQ BASS</b> rows: PRESET first, then PATTERN LENGTH, STEP, NOTE (K1-K4), SEQUENCE ON / OFF at the bottom</div></li>
+<li><span class="v">1.0.57</span><div><b>SAVE</b>: the SELECT knob now moves between the rows (SLOT, PLACE, LETTER, STYLE, NEW) and ALGO changes the one chosen, as on the other pages (SELECT used to do the same as K1); K1-K4 still go straight to theirs</div></li>
+<li><span class="v">1.0.56</span><div><b>LOAD from SAVE</b>: on the SAVE page, SEL loads the sound in the slot chosen with K1, and you stay on SAVE (an empty slot says EMPTY SLOT); it is written on the screen: SLOT · SEL LOAD, SAVE: WRITE · SEL: LOAD THIS SLOT, and in the footer</div></li>
+<li><span class="v">1.0.55</span><div><b>SEQ BASS grows</b> (the work of a second session, merged): 32 patterns (17 to 32 on two more flash sectors; older backups still restore) · <b>COPY / PASTE</b> a whole pattern (steps, chances, conditions, lengths, locks, automation) · <b>CHAIN</b>: up to 16 patterns played in turn, the page follows · <b>PIANO ROLL</b>: press SEQ again on SEQ BASS, the notes drawn as lengths on a little keyboard, K1 step, K2 note, K3 length, K4 type, PRESETS the pattern; SAVE names the pattern · SEQ now goes SEQ BASS → PIANO ROLL → DRUMS</div></li>
+<li><span class="v">1.0.54</span><div><b>Menus reordered, the most used first</b>: HOME gets a QUICK view (CUTOFF, RESONANCE, ENV AMOUNT, DRIVE) · EDIT opens on COMBINE A + B · ENV on the FILTER ENVELOPE · LFO 3 right after LFO 1 and 2 · FX in 8 views: DYNAMICS (compressor + OTT) and MOD FX (chorus + phaser), their rows named (COMPRESSOR, OTT AMOUNT, CHORUS MIX, PHASER MIX…) · SYSTEM in 4: GLOBAL SETUP (14 rows, what you touch playing), DISPLAY, ADVANCED, MIDI · SEQ BASS: PATTERN, PRESET, LENGTH right after the step rows; DRUMS: PATTERN, PRESET, KIT, LENGTH right after the sound (K1-K4 unchanged) · <b>SEL lit</b> in its windows and the filter, the page button under it dark</div></li>
+<li><span class="v">1.0.53</span><div><b>The filter on SEL</b>: SEL opens FILTER / COLOUR, then FILTER MOD, then the windows (PERFORM, MORPH X/Y, FX LIVE, MACROS, MORPH A/B) and back to the filter; the SEQ button now opens SEQ BASS and DRUMS only (in SHIFT, SEL shows the filter's 3 columns first) · <b>RIBBON CLASSIC</b> second: in the look chosen at the very first start and in SYSTEM › THEME</div></li>
+<li><span class="v">1.0.52</span><div><b>GLIDE in tune</b>: a glide going up stopped about 0.2 semitone short of the note (20 cents flat, more or less each time); it now lands on the note, up as down · <b>SAVE</b>: the PRESETS knob no longer changes the sound while you name and save it</div></li>
+<li><span class="v">1.0.51</span><div><b>Play over the sequence</b>: while SEQ BASS (and the drums) play, the keys now play free notes, HOLD too (they used to transpose the line, even an empty one, so nothing was heard) · SEQ BASS › SEQUENCE has three values: ON · KEYS PLAY (the new default), ON · KEYS TRANSPOSE (as before), OFF (BASS LIVE)</div></li>
+<li><span class="v">1.0.50</span><div><b>New preset aCiD StUff</b> (the 97th, at the end of the list): ACID LINE with the cutoff at 1.1 kHz and the PITCH / MOD envelope on the cutoff (806 ms up, 26 ms down, +53 %): each held note opens slowly · favourites: room for 160 (your user slots' favourites and MORPH sounds follow, once)</div></li>
+<li><span class="v">1.0.49</span><div><b>31 presets fixed</b>: since 1.0.26, a factory preset that sets an oscillator's 4th setting (FOLD, CLICK, ALGO) lost every setting written after it (LFO, drive, filter, levels, effects): the GROWL, ADDITIVE, FM and 808 presets (SNARL GROWL, TALK GROWL, HOLLOW GROWL, METAL YOY, DX BASS, FM STACK, 808 BOOMER, TEAROUT, the organs…) now sound as they were made · <b>HOOVER DNB</b> is the sound at start (once, if you were on the first preset) · <b>ACID LINE</b>: CUTOFF 616 Hz (was 130 Hz, the high notes faded) · ACID SQUARE (447 Hz) and CS SQUELCH (291 Hz) brighter, even across the notes · levels checked again on the fixed presets (16 adjusted, toward the same loudness)</div></li>
+<li><span class="v">1.0.48</span><div><b>FREEZE</b> (FX PADS, black key 10, where PHASER was; PHASER stays on the FX page): the delay's last echo is held as a loop, a true freeze of its memory and not a 100 % feedback: it does not grow or drift, and it fades out when released; the delay must be on · <b>WOBBLE TAP</b>: hold LFO and press white keys 1–8 (1/2 to 1/32, triplets): LFO 1 takes that division, synced, on the next QUANTIZE step · <b>SUB HARMONICS</b>: DEEP BASS 3 (SUB HARMONICS) and 4 (DEEP + HARMONICS) add harmonics of the sub (about 120 to 350 Hz) so it is heard on small speakers, without making the low end louder</div></li>
+<li><span class="v">1.0.47</span><div><b>Stability</b>: the effects' memories (delay, reverb, about 150 KB) are emptied a word at a time instead of a byte at a time when a sound loads, in the audio interrupt (no late block on a preset change) · the internal clock no longer runs slow (up to 10 ms a minute at 60 BPM) · NOTCH with RESONANCE no longer loses 7.5 dB · tested on the FM-1</div></li>
+<li><span class="v">1.0.46</span><div><b>MIDI page</b>: two new read-only rows, LAST NOTE / CC (the last channel message in, in hex: B0 4D 7F = CC 77 at 127) and LAST START / STOP (FA, FB, FC), to see what a sequencer sends, for instance when it stops</div></li>
+<li><span class="v">1.0.45</span><div><b>ARP button</b>: it opens the ARPEGGIATOR first; pressing it again goes through the presets (BANK A, BANK B) and back to the ARPEGGIATOR</div></li>
+<li><span class="v">1.0.44</span><div><b>SEQ BASS recording</b>: a note recorded on a step now plays at the pitch you played it (it came back an octave lower at the default octave: the octave was left out of the recording); the note shown on the step is the one heard · patterns recorded before keep their notes</div></li>
+<li><span class="v">1.0.43</span><div><b>Presets checked one by one</b> (4 notes each, level, evenness, clipping): ACID FM ZAP (cutoff 30 → 48: the high notes were nearly silent), DUB STAB and DUBTECH PULSE (cutoff raised), VOWEL WOBBLE and REESE DRAWBAR (too loud, volume down), CLEAN PICK (too quiet, up), HOLLOW GROWL; GROWL has a little more of the note itself under the vowels, so its low notes carry</div></li>
+<li><span class="v">1.0.42</span><div><b>ACID SQUELCH</b> audible: CUTOFF up to 765 Hz (it was 76 Hz, the sub-bass notes were filtered away), a soft attack on its envelopes · <b>Softer attack click</b> on every sound: the amplitude envelope's shortest attack is ~2.2 ms (was ~0.5 ms), the filter envelope's ~1.1 ms</div></li>
+<li><span class="v">1.0.41</span><div><b>Crackles when notes overlap</b> (MONO and POLY): a new note over a held one made the SUB LOCK jump the sub's phase (a click on almost every sound with the sub on, up to half the level); now only a note starting from silence takes A's phase · resonant filter at the very top of the cutoff could ring at fs/2 (a 22 kHz crackle on acid sounds): its top is limited when RESONANCE is high · the amp envelope's attack is never faster than 1.5 ms (a hard attack could tick)</div></li>
+<li><span class="v">1.0.40</span><div><b>Start screen</b>: BETA on the left, the version number on the right, both a little darker</div></li>
+<li><span class="v">1.0.39</span><div><b>BETA</b>: K-WASUB is marked as a beta again, everywhere: the start screen (BETA on the left, V1.0.48 on the right), SYSTEM › FIRMWARE, the home page (badge and FAQ), the manual, the README in three languages, the specifications and the picture · LFO pages: LFO 1 / LFO 2 in the big title</div></li>
+<li><span class="v">1.0.38</span><div><b>LFO pages</b>: the big title now says LFO 1 or LFO 2 (with the rate), WOBBLE and MOTION stay in the small header</div></li>
+<li><span class="v">1.0.37</span><div><b>FX page</b>: SATURATION, then REVERB, then DELAY come first (then MULTIBAND, COMPRESSOR, EQ, CHORUS, PHASER, CRUSH, MASTER); in each effect the first row (K1) is its ON / OFF</div></li>
+<li><span class="v">1.0.36</span><div><b>PANIC</b>: OCT− + OCT+ works any time, playing too, in CLASSIC as in SHIFT (it only did in SHIFT, and REC held only when stopped); it also empties the delay, reverb and dub echo · <b>Delays that rang on for ever</b>: TAPE, DIGITAL and DUB with a high FEEDBACK (or one pushed by an LFO, a macro, MORPH) fed themselves and kept playing behind every sound; the loop now always fades · loading a sound empties the last one's echoes and reverb, and a delay switched back on starts empty</div></li>
+<li><span class="v">1.0.35</span><div><b>CUTOFF glides</b>: turned while it plays, the filter moves smoothly (~15 ms) instead of in steps; the envelopes and LFOs stay as sharp as before; the FX LIVE DJ filter glides too · <b>Freeze fixed</b>: PRESETS with FAVORITES and a TAG that no favourite has froze the FM-1 (it searched for ever); now it says NO SOUND: FAVORITES + TAG · tested with ~450,000 random presses, turns, keys and MIDI messages under memory checkers: nothing else found</div></li>
+<li><span class="v">1.0.34</span><div><b>Crash fixed</b>: EDIT, choosing ADDITIVE (the engine after GROWL) crashed the FM-1 every time (its 4th setting's short name was read past the end of a table); three more memory slips found and fixed with the same tools (the MIDI page's subtitle one character too long, the destination list reading LFO 3's from the patch, a RIBBON window sliding past the screen's edge) · the crash screen stays 30 s (was 8 s), each number labelled VEC / PC / RET</div></li>
+<li><span class="v">1.0.33</span><div><b>Crackles with drums and bass</b>: GROWL and ADDITIVE about twice lighter (GROWL's formants in 32-bit, ADDITIVE 16 partials); the load governor now thins the sound at the first late block (and waits 10 s before giving it back); a block cut short fades out instead of clicking</div></li>
+<li><span class="v">1.0.32</span><div><b>DRUMS</b>: the kick much louder in every kit; <b>KICK DRIVE</b> (OFF, 1..7), <b>SNARE SNAPPY</b> (OFF, 1..7), <b>DUB ECHO</b> ON / OFF; ACOUSTIC's snare, hats and cymbal drier · <b>Library patterns follow the length</b>: one entry per pattern, 32 steps the riff and its fill, 64 twice as long, 16 the riff alone; change LENGTH and the preset follows; new patterns start at 32 steps · <b>96 factory sounds</b>: 16 more on the newer engines (VOWEL WOBBLE, HOLLOW GROWL, SUB GROWL DNB, METAL YOY, TALKBOX BASS, REESE DRAWBAR, HOLLOW ORGAN, FLUTE SUB, CHURCH BASS, PERC ORGAN, FM KNOCK, FM ORGAN BASS, NEURO STACK, 808 GROWL, 808 FOLDED, CS VOX)</div></li>
+<li><span class="v">1.0.31</span><div><b>80 factory sounds</b>: 16 more, one per kind of modern bass: ROLL GROWL, TECH ROLL FM, CS ROLLER (rolling), CLEAN PICK, GLASS BASS, DX BASS (clean), BOUNCE SQUARE, BOUNCY FM (bouncy), DEEP SUB 30, SUB DRAWBAR (deep sub), SNARL GROWL, TALK GROWL, SCREECH RIP, FM STACK, GOSPEL ORGAN, 808 SLIDE; your favourites and MORPH sounds follow · SEQ BASS library: DNB ROLLER, BOUNCE, OFF BOUNCE, SUB PULSE · GROWL holds its level when BITE narrows the formants; TEAROUT re-voiced · the additive engine's title: ADD DRAWBAR</div></li>
+<li><span class="v">1.0.30</span><div><b>TECHNO ROLL</b> in the SEQ BASS library (after TECHNO OFF): the kick's step left free, three 16ths after it, the off-beat pushed, an octave at the end of the bar; in 16, 32 and 64 steps · <b>TECHNO ROLLER</b>, a new sound (CS engine: a saw, a little detune, a LP24 that snaps shut, drive, a touch of room), made for it; it takes FM 808's place, the 808 engine does that better now</div></li>
+<li><span class="v">1.0.29</span><div><b>GROWL</b>, a new engine for neuro and dubstep: an FM pair driven into three vowel formants; GROWL the FM, VOWEL glides U O A E I (an LFO on it: the yoy), BITE the resonance and the drive; TYPE: CLASSIC, HOLLOW, SUB GROWL, SNARL, METAL, TALK, SCREECH, RIP; the screen draws the formants · <b>ADDITIVE</b>, a new engine: 24 partials like drawbars, from the 16' sub up; TILT, HARMONICS, ODD/EVEN; REGISTER: SAW, JAZZ 888, SUB 880, FULL, GOSPEL, HOLLOW, FLUTE, CHURCH; the screen shows the bars · NEURO GROWL and TEAROUT now on GROWL, HOUSE ORGAN on ADDITIVE · 13 KB of flash back: identical font sizes stored once</div></li>
+<li><span class="v">1.0.28</span><div><b>FM, 4 operators</b> like the FM-1's own: the 4th row is now <b>ALGO</b>, 8 ways to wire them (2>1 the classic pair, 4>3>2>1, 34>2>1, 3>2>1<4, 4>3>1<2, 2>1 4>3, 4>123, 1+2+3+4 drawbars), one per click, drawn on the screen; RATIO sets operators 2, 3 and 4; FEEDBACK on the top one · <b>The EQ belongs to the song</b>: NEW SONG puts it back flat · <b>SAVE K4</b>: left NEW PRESET, right NEW SONG</div></li>
+<li><span class="v">1.0.27</span><div>New engine <b>808 / KICK</b>: a sine falling from PUNCH (up to 4 octaves above) to the note over DROP (5 to 300 ms), DRIVE (a soft clip up to 8 times), and a 4th row CLICK (a 3 ms bite); the drop starts again at every attack, the sine from zero (the same punch each time) · 808 DROP, TRAP 808, 808 BOOMER and 808 DIST now play it (instead of ANALOG and the mod envelope on the pitch)</div></li>
+<li><span class="v">1.0.26</span><div><b>6 engines</b> on both oscillators, no more ESSENTIAL / ALL: ANALOG, CS, WAVETABLE, FM, <b>PHASE DIST</b> and <b>HARD SYNC</b>; WAVEFOLDER and VOCAL are gone (a sound saved with WAVEFOLDER plays ANALOG with its FOLD up, VOCAL plays FM) · each oscillator has a 4th setting, <b>FOLD</b>: the wave folded back past full level, 1 to 6 times, after any engine (on CS: <b>RING</b>, channel I times channel II); an LFO can move it (A FOLD, B FOLD)</div></li>
+<li><span class="v">1.0.25</span><div><b>OSC C · SAMPLE</b>: the waveform a little lower, three rows under it, and the row chosen always shown lit (a short list of rows could hide it)</div></li>
+<li><span class="v">1.0.24</span><div>New engine <b>CS</b>, in the place of SUPER / REESE (one of the 4 ESSENTIAL): a CS-80 voice's two channels, after twochannels' CS-1. WAVE: saw, both, pulse (narrowing at the top); DETUNE: channel II apart, up to 35 cents (the beating); MOTION: each channel's own PWM, then the voice cards' drift and a breath of noise · the 8 presets that used SUPER now play CS · 4 new presets: CS BRASS BASS, CS SQUELCH, CS XMAS BASS, CS DRIFT PAD (your user slots' favourites and MORPH sounds follow the new numbering)</div></li>
+<li><span class="v">1.0.23</span><div><b>KNOB ACCEL</b> is <b>FAST</b> by default (new installs, and once on a machine that updates; change it in SYSTEM)</div></li>
+<li><span class="v">1.0.22</span><div><b>WAVETABLE</b>: the TABLE setting changes one table per click (BASIC, HARMONIC, GROWL, VOCAL, FM, PWM, DIGITAL, SYNC) instead of one every 16 clicks</div></li>
+<li><span class="v">1.0.21</span><div>The FM-1 now reports the identity <b>FM-1_1990</b> (it was FM-1_980), for every 1.x version from now on; nothing else changes</div></li>
+<li><span class="v">1.0.20</span><div>The very first start's <b>look</b> question: the four looks as four little pictures on one page, 2 x 2, each in its own colours (CLASSIC, STUDIO, PURE, RIBBON CLASSIC); OCT− / OCT+ or a knob moves the frame, SEL takes it</div></li>
+<li><span class="v">1.0.19</span><div><b>TECH</b>: the pages with four settings (HOME, ENV, FX…) get a smaller picture and the four as big 2 x 2 tiles · new theme <b>CLASSIC</b>: CLASSIC GLOW's layout and colours, without the gradients · the <b>very first start</b> asks for a look: CLASSIC, STUDIO, PURE or RIBBON CLASSIC (each one shown as you go through them)</div></li>
+<li><span class="v">1.0.18</span><div><b>EQ</b>: a narrow <b>NOTCH</b> (or any narrow band) no longer whistles or rumbles: the filter keeps what its rounding drops and feeds it back, and its coefficients are worked out exactly (the low notches were off: a sub rumble that clipped). Moving the notch is clean too</div></li>
+<li><span class="v">1.0.17</span><div><b>LFO 3</b>: a third LFO, global (it stays when you change sound), the LFO page's last view: RATE / DIVISION, DEPTH, SHAPE, DEST, SYNC. Hold LFO + OCT+ and turn a knob to send it there; it is a source in the matrix too · README, manual and promo picture: 3 LFOs</div></li>
+<li><span class="v">1.0.16</span><div><b>LFO assign</b> (LFO held + a knob) now works in the <b>EQ</b> window (each band's FREQ and GAIN, swept smoothly between the steps), in FX PADS and in MORPH · 37 new destinations for the LFOs, the matrix and the macros: the EQ, the three envelopes, GLIDE, DRIFT, KEY TRACK, FILTER VELOCITY, STEP depth, OSC C (level, tune, speed, start, end), the compressor (attack, release, pump), OTT (amount, low, high), phaser feedback, delay time · a knob that cannot be assigned says so</div></li>
+<li><span class="v">1.0.15</span><div><b>NEW SONG</b>: start a piece from zero in one gesture. On the SAVE screen, K4 to the left twice (to the right: NEW PRESET); or SYSTEM › NEW SONG, ALGO twice. The INIT sound, every drum and SEQ BASS pattern, the parameter locks and the automation are emptied; saved patches, macros, EQ and settings stay</div></li>
+<li><span class="v">1.0.14</span><div><b>SAVE</b>: one row per knob, its name written in a column in the middle (SLOT K1, PLACE K2, LETTER K3, STYLE ALGO, NEW PRESET K4); the slot's current name sits on the SLOT row</div></li>
+<li><span class="v">1.0.13</span><div><b>SAVE</b>: a 4th row, <b>NEW PRESET</b>: turn K4 twice and the patch becomes the INIT sound with an empty name, ready to be typed (SAVE held + OCT− brings the old sound back); the style moves to ALGO · Manual: which pages the PRESETS knob changes, and what HOLD (PLAY held) and PANIC (REC held, or OCT− + OCT+) do</div></li>
+<li><span class="v">1.0.12</span><div><b>SEQ BASS</b>: a <b>SEQUENCE</b> ON / OFF at the very top of the list; OFF, the bass sequence stays silent while the drums run, and the keys play the bass live (no transposing of the sequence, the arpeggiator works). It is saved with the drums</div></li>
+<li><span class="v">1.0.11</span><div><b>DRUMS</b>: the white keys of the FM-1 stay lit where the chosen instrument hits on the page shown (kick, snare, hats…), a landmark you can see on the keyboard; it follows the instrument you choose and OCT− / OCT+</div></li>
+<li><span class="v">1.0.10</span><div><b>SAVE</b>: the black keys of the drawn keyboard have no outline any more, so their letters read better</div></li>
+<li><span class="v">1.0.9</span><div><b>SAVE</b>: the letter keyboard is drawn on the screen, as the keys are laid out (black A to K on top, white L to Z and a space at the foot); the keys you press light up</div></li>
+<li><span class="v">1.0.8</span><div><b>DRUMS</b>: shaded spheres (no gleam) with a thick black outline, all in the theme's accent colour; the track chosen has a bigger sphere · Promo picture: the DRUMS tile is now the full-screen STUDIO GOLD view</div></li>
+<li><span class="v">1.0.7</span><div><b>Naming a sound</b>: on the SAVE screen the keys are a letter keyboard — black A B C · D E · F G H · I J · K, white L to Z then a space; each key writes its letter and moves on (K2 the place, K3 digits and signs)</div></li>
+<li><span class="v">1.0.6</span><div><b>DRUMS</b>: plain round dots with a black outline again, and their colours follow the palette: two neighbouring hues of its accent, alternating (green and yellow, violet and pink, red and orange…) · Promo picture: the DRUMS tile in RIBBON CLASSIC (labelled DRUMS · RIBBON GOLD)</div></li>
+<li><span class="v">1.0.5</span><div><b>DRUMS in 3D</b>: every step is a lit sphere (light from the top left, a shadowed rim, a gleam), a soft glow under the steps that play, bigger with a lighter shade on an accent; empty steps are small sockets; new colours (coral, mint, rose, gold, amber, azure, violet, ice) · Manual and promo pictures redone</div></li>
+<li><span class="v">1.0.4</span><div><b>DRUMS, a modern look</b>: every step is a round dot, an accent has a halo, an empty step a small dim dot (bigger on the beat), a hollow dot marks a chance or a condition, a white spark a parameter lock, a light column the step playing; the track chosen has a bigger dot and a tint · Manual and promo pictures redone</div></li>
+<li><span class="v">1.0.3</span><div>New defaults, on the FM-1 and in the emulator: theme <b>CLASSIC GLOW</b>, palette <b>FLUO GREEN</b>, font <b>TEKTUR</b>, <b>LOUPE</b> on · An FM-1 or an emulator that already has settings gets them once at this update; SYSTEM changes any of them as before</div></li>
+<li><span class="v">1.0.2</span><div>DRUMS: <b>OCT− held + a black key 1–8</b> mutes that instrument (or brings it back) without choosing it; the muted tracks go grey</div></li>
+<li><span class="v">1.0.1</span><div><b>9 new presets</b>: 808 BOOMER, 808 DIST, 808 KNOCK, ACID SQUELCH, ACID SQUARE, ACID FM ZAP, PURE SUB, WARM TRI SUB, FM SUB GROWL · Every factory sound now uses the four ESSENTIAL engines (ANALOG, CS, WAVE, FM): CONCRETE, YOI TALKER, NEURO GROWL, PHASE HORN, SYNC RIPPER, TEAROUT, NEURO STAB, MINIMAL CLICK and YOI RIDDIM rebuilt; their levels evened out · The update screen on the FM-1 shows text and a bar instead of the picture, which did not show during installs</div></li>
+<li><span class="v">1.0</span><div><b>Version 1.0</b>: K-WASUB is out of beta, with the drum sequencer (4 kits, conditions), parameter locks, automation, PO / Volca sync, OSC C samples and a bassline and rhythm library · The start screen shows V1.0 · Package identity FM-1_980 (the installer and the update work as before)</div></li>
+<li><span class="v">0.9.59</span><div><b>Automation</b>: while it plays, hold <b>REC</b> and turn the knobs you want (any sound setting, any page): recorded step by step on SEQ BASS, played back every round, the sound's own values back at STOP · <b>Erase</b>: hold REC again without touching anything, the steps it passes are cleared (ERASING AUTOMATION…, then AUTOMATION ERASED) · A violet line marks the automated steps; REC held while stopped is still PANIC</div></li>
+<li><span class="v">0.9.58</span><div>The <b>PRESETS knob</b> now turns the views on EDIT, ENV, SEQ, LFO, FX and GLO (both ways, round), and goes from one SEL window to the next; on HOME and PRESETS it still changes the sound</div></li>
+<li><span class="v">0.9.57</span><div><b>Parameter locks</b> on the drums: hold a step (white key) and turn K1–K4 for its own LEVEL, TUNE, DECAY, TONE, ALGO for a RATCHET (2–4 hits), SELECT for its dub ECHO; a white corner marks it · <b>Parameter locks</b> on SEQ BASS: rows P-LOCK and LOCK VALUE (CUTOFF, RESO, FILT ENV, DRIVE, WOB RATE, A SHAPE, SAMPLE START), a cyan corner marks it · REC while it plays stays on in every view and records the knobs as locks · Backups from 0.9.53–0.9.56 still restore</div></li>
+<li><span class="v">0.9.56</span><div><b>Sync out</b> for Pocket Operators and Volcas (SYSTEM › MIDI › SYNC OUT): a pulse every eighth on the left, the sound in mono on the right · <b>USB audio</b>: a larger buffer, so recording the FM-1 into a computer no longer clicks when the sound is heavy · <b>OUTFIT</b> font and <b>LOUPE</b> by default · DRUMS, SEQ BASS and OSC C show their pattern or sample big in every theme; BLACK / WHITE draws the drums in shades of white · The manual has a SEQ BASS and DRUMS chapter</div></li>
+<li><span class="v">0.9.55</span><div><b>OSC C: 12 new samples</b>: attacks PICK, MALLET, CHIFF, HAMMER, ZAP, SLAP, CLICK, SCRATCH and textures SHIMMER, DARK PAD, BUBBLES, MACHINE · <b>START / END</b> (K3 / K4) cut the sample's beginning and end, shown on its picture · <b>SPEED</b> now also faster (up to 400 %, turn left), the pitch kept · <b>DIR</b>: FORWARD, REVERSE or PING-PONG · MIDI LEARN maps kept (moved to the new ids)</div></li>
+<li><span class="v">0.9.54</span><div><b>DRUMS: two new kits</b> (KIT): <b>DUB TECHNO</b> (deep soft kick, noisy hats, a minor chord stab on PERC, its own dark dub echo on snare, clap, toms, chord and open hat) and <b>ACOUSTIC</b> (beater kick, snare wires, toms with an overtone, conga, brighter hats, ride) · 4 new rhythm presets: DUB TECHNO, ROCK, FUNK, JAZZ RIDE (fills on the toms with ACOUSTIC) · Hats and cymbals of every kit much louder (they were barely audible)</div></li>
+<li><span class="v">0.9.53</span><div><b>DRUMS</b> (SEQ, 4th view): 808 / 909 kits, 8 coloured tracks; black keys = instrument, white keys = steps, OCT−/OCT+ = page; chance and conditions per step; 14 rhythm presets (techno, dub, dnb…) in 16 / 32 / 64 steps · <b>SEQ BASS</b>: a NOTE LEN per step (up to 64 steps or HOLD), 30 presets (continuous, drone…) in 16 / 32 / 64 steps · <b>REC live</b> while playing, bass and drums · Knobs on FAST / ULTRA: still single steps when turned slowly</div></li>
+<li><span class="v">0.9.52</span><div><b>AUDIO CORES removed</b>: K-WASUB now runs on one core only (the second core caused crashes for some); SYSTEM no longer offers the choice</div></li>
+<li><span class="v">0.9.51</span><div>The update screen now shows the start-screen picture with a rounded loading bar in place of the patch name and "press any button"</div></li>
+<li><span class="v">0.9.50</span><div>The start screen shows <b>BETA 0.9</b> small, bottom right</div></li>
+<li><span class="v">0.9.49</span><div><b>OSC C</b> (SAMPLE): the level goes twice as loud, the sample is heard over the rest</div></li>
+<li><span class="v">0.9.48</span><div><b>AUDIO CORES</b>: two cores no longer fall back to one for good after a power off or when core 1 is too slow once; SYSTEM and the start screen say why core 1 is not running</div></li>
+<li><span class="v">0.9.47</span><div><b>SEQ BASS</b>: patterns of up to <b>64 steps</b> (LENGTH 32, 64), a <b>PROBABILITY</b> (%) and a <b>TRIG CONDITION</b> on every step: 1/2, 2/2, 1/4…4/4, START, NOT START, IF BEFORE, IF AFTER</div></li>
+<li><span class="v">0.9.46</span><div><b>LANGUAGE</b> (SYSTEM, English by default): English, Français or Español translate the view titles at the top of every screen · a Spanish README (<code>es/README.md</code>)</div></li>
+<li><span class="v">0.9.45</span><div><b>FX PADS</b>: <b>QUANTIZE</b> on ALGO (OFF, 1 BAR, 1/2, 1/4, 1/8, 1/16, 1/24, 1/32, 1/64): a key waits for the next division, the wobble changes land on time · the knobs: K1 CUTOFF, K2 RESONANCE, K3 FILTER TYPE, K4 MORPH A/B</div></li>
+<li><span class="v">0.9.44</span><div><b>A/B MIX</b> as a destination (LFO, matrix, quick assign) · LFO held: <b>LFO 2</b> on the knobs; with <b>OCT−</b> held too, in either order: <b>LFO 1</b> (by default on the cutoff) · <b>HOME</b> held: <b>A + B</b>, the two oscillators together · <b>REC</b> held: <b>PANIC</b></div></li>
+<li><span class="v">0.9.43</span><div><b>EMBER</b> lighter; EMBER and <b>ICE NEON</b> (RIBBON's own) now keep their lighter navy grounds (DEEP BLACK no longer turns them black)</div></li>
+<li><span class="v">0.9.42</span><div>Palettes retouched: <b>ICE NEON</b> lighter · <b>SYNTHWAVE</b> a light pink from the bottom · <b>FLUO</b> a yellow glow at the top · <b>PINK</b> synthwave (fluo pink edges, darker pale pink inside, blue around) · <b>SKY</b> a blue-grey, navy second blue · RAD: ICE NEON (cyan into a pale dark blue-green), SYNTHWAVE (lighter top, darker bottom), BLACK / WHITE (dark top, lighter bottom), INVERTED (the gradient outside, plain light grey boxes, black text)</div></li>
+<li><span class="v">0.9.41</span><div><b>KNOB ACCEL</b>: OFF, ON, FAST and now <b>ULTRA</b>: a knob turned for more than a second goes faster and faster (up to 4 times FAST)</div></li>
+<li><span class="v">0.9.40</span><div><b>RIBBON</b> and <b>RIBBON CLASSIC</b>: a see-through band at the bottom says what the knobs do, then the buttons (4 s on each new view; always on PRESETS and SAVE: how to load, how to save)</div></li>
+<li><span class="v">0.9.39</span><div><b>RIBBON CLASSIC</b>: the window on the whole page, no arrows at the sides, no sliding · <b>RACK</b>: the left rail rounded, a notch between two pages</div></li>
+<li><span class="v">0.9.38</span><div><b>SKY RAD</b> turned over: an off-white touched with blue at the top, the blue at the bottom · <b>RACK</b> rounder: the page chosen and the rows</div></li>
+<li><span class="v">0.9.37</span><div>Every session starts at <b>octave −1</b></div></li>
+<li><span class="v">0.9.36</span><div><b>MONO</b> and <b>HYPER</b> fonts in capitals only (units read HZ, MS, DB with them) · 13 KB more room: about 99 KB free</div></li>
+<li><span class="v">0.9.35</span><div>More room: the fonts and the start picture packed (75 KB freed), nothing changes on the screen</div></li>
+<li><span class="v">0.9.34</span><div>New theme <b>RIBBON</b>: the views side by side, each a tall window full of pictures that scrolls down · <b>RIBBON CLASSIC</b>: the same look with the classic rows · <b>5 new fonts</b> (OUTFIT, INSTRUMENT, TEKTUR, JETBRAINS, BIG SHOULDERS)</div></li>
+<li><span class="v">0.9.33</span><div>The start screen stays locked until a button or key is pressed · <b>AUTOSAVE</b> (on): the sound being made is kept every minute and comes back at the next start</div></li>
+<li><span class="v">0.9.32</span><div><b>Sleep</b>: 2 minutes untouched, the screen goes dim until the next touch · turning <b>FONT</b> shows the fonts above and below, each in itself</div></li>
+<li><span class="v">0.9.31</span><div>New palettes for every theme: <b>SKY</b> (light, office-like: square windows in relief with shadows, shades of blue, the readable HYPER font) and <b>BLAZE</b> (black, greys, fluo orange, white text) · <b>LOUPE</b> on by default · FLUO GREEN RAD (CLASSIC GLOW) and SYNTHWAVE RAD recoloured, with a yellow / yellow-to-red oscillator line</div></li>
+<li><span class="v">0.9.30</span><div>Quick assign: hold <b>LFO</b>, then hold <b>OCT−</b> too: the knobs put <b>LFO 1</b> on (LFO alone: LFO 2)</div></li>
+<li><span class="v">0.9.29</span><div><b>EQ</b> redone: one band at a time (SELECT), each knob one job written on screen (K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE); the curve shows where the band acts, its width and its gain</div></li>
+<li><span class="v">0.9.28</span><div><a href="data.html"><b>Data</b></a> page complete: backup / restore of your sounds, <b>WAV export</b> of a RESAMPLE recording, and <b>send a sample</b> of yours (WAV, MP3…) to OSC C</div></li>
+<li><span class="v">0.9.27</span><div><a href="data.html"><b>Data</b></a> page: <b>export as WAV</b> the portion of sound recorded with RESAMPLE</div></li>
+<li><span class="v">0.9.26</span><div>New <a href="data.html"><b>Data</b></a> page: <b>backup</b> your sound design (32 user slots, SEQ, ARP, macros, CC map, EQ, MORPH) to a .kwsub file and restore it later, over USB (Chrome / Edge)</div></li>
+<li><span class="v">0.9.25</span><div>The <b>CONTRAST</b> setting is gone: the screen is always on <b>MAX (DEEP BLACK)</b>, the only look that shows right on the FM-1</div></li>
+<li><span class="v">0.9.24</span><div><b>Screen fix</b>: BRIGHTNESS no longer sends commands to the panel (they ate the letters and hid the grey cards on the FM-1) · MAX shows the colours as drawn · the text always keeps a minimum gap from its background (grey and white palettes)</div></li>
+<li><span class="v">0.9.23</span><div><b>CLASSIC GLOW</b> replaces CLASSIC (5 themes) · default look STUDIO + RED · new <b>RAD</b> gradient palettes at the end of the list, for every theme · smaller battery icon · TECH: a much smaller picture, rows under the tiles</div></li>
+<li><span class="v">0.9.22</span><div>No more K-WASUB title on the pages (room for the picture and the help) · <b>battery</b> icon (5 segments) top right, the percentage in SYSTEM · smaller page dots</div></li>
+<li><span class="v">0.9.21</span><div>Only one firmware, everywhere (the B leftovers are gone) · voice mode and glide are the last rows of the oscillator list in every theme, STUDIO included</div></li>
+<li><span class="v">0.9.20</span><div>New <b>start screen</b>: the K-WASUB picture · the voice mode (MONO / LEGATO / POLY) and the glide at the bottom of each oscillator view</div></li>
+<li><span class="v">0.9.19</span><div><b>One firmware</b>: <code>SYSTEM › ENGINES</code> picks ESSENTIAL (4 engines, the default) or ALL (8). The separate version B is gone.</div></li>
+<li><span class="v">0.9.18</span><div>Default look: <b>STUDIO</b> theme with the <b>GOLD</b> palette (new installs and resets) · <b>INVERTED</b>: black text · <b>PALETTE</b> now sits right under THEME in the options</div></li>
+<li><span class="v">0.9.17</span><div>The <b>CLASSIC or SHIFT question</b> is back at the very first start (and once after updating): choose the classic lists or the SHIFT mode with OCT− / OCT+. Also: hold LFO + a knob assigns LFO 2 (or LFO 1, in the options); GLIDE under THEME in the options.</div></li>
+<li><span class="v">0.9.14</span><div><b>Versions swapped</b>: A is now the 4-engine version (efficient engines for modern basses), B the 8-engine one (deeper sound design: pads, synth and FX). Download links and names follow.</div></li>
+<li><span class="v">0.9.13</span><div>New <b>TECH</b> theme: the picture (oscillator, envelope, filter…) fills almost the whole page, four tiles, gradients running in different directions (VOLT and CYBER palettes) · GLOW becomes <b>CLASSIC GLOW</b> · <b>BRIGHTNESS</b> ECO / NORMAL / BRIGHT / <b>MAX</b></div></li>
+<li><span class="v">0.9.12</span><div><b>GLOW</b> theme: simple, gradients, fluo green (FLUO GREEN and TOXIC palettes) · new <b>PINK</b> and <b>GOLD</b> palettes for every theme</div></li>
+<li><span class="v">0.9.11</span><div><b>PERFORM</b> (4 named macros, morph, pads on one screen) · <b>MULTIBAND / OTT</b> · <b>MONO BASS</b> and <b>SUB LOCK</b> · <b>RESAMPLE</b> into OSC C · preset <b>tags</b> (sub, reese, growl…) · MORPH X/Y: the same sound in the 4 corners (as is, cutoff ¼ res ¾, wobble 1/8, wobble 1/16) · presets load without a question · each page opens on its first view · pages ordered by importance · K1–K4 hints everywhere · CLASSIC/SHIFT asked on the first start only · <b>FLUO</b> palette</div></li>
+<li><span class="v">0.9.10</span><div><b>FX PADS</b> · long presses everywhere (OCT− UNDO, OCT+ REDO, HOME PANIC, GLO CLASSIC/SHIFT) · EQ in the FX page · deeper bass, limiter, auto level · start screen with the FM-1 seen from the front · the software is called K-WASUB</div></li>
+<li><span class="v">0.9.9-9 → -7</span><div>MORPH X/Y (with gradient) and A/B · CONTRAST HIGH/MAX · LAST STOP (why it stopped) · audio budget for the effects (stability)</div></li>
+</ol></details>
+<p><a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1/blob/main/docs/SPECIFICATIONS.md">Specifications: what is done, what is left, ideas →</a> · <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1/commits/main">Full history</a></p></section>
+
+<section class="sec" id="don"><div class="card donate"><h2>Support K-WASUB</h2>
+<p>K-WASUB is free and will stay free. If it helps your sounds, you can chip in for the time and the test hardware (FM-1, cables…). Thank you!</p>
+<p><a id="donate" class="btn d p" href="#don" aria-disabled="true">☕ Make a donation</a></p><p id="dnote" style="color:var(--mut);font-size:.88rem">The donation link is coming soon.</p></div></section>
+
+<section class="sec"><h2>FAQ</h2>
+<details><summary>Do I lose the stock firmware?</summary><p>No. You can reinstall the stock firmware (M-UPGRADE) whenever you like.</p></details>
+<details><summary>No sound on the FM-1?</summary><p>Check the volume (the MASTER knob, and FX › MASTER › OUTPUT). If the FM-1 switched off, read <code>LAST STOP</code> in GLO › ADVANCED and note what it says.</p></details>
+<details><summary>Which engines?</summary><p>Nine, on both oscillators: <b>ANALOG</b>, <b>808</b> (a sine falling from PUNCH over DROP, DRIVE, CLICK), <b>CS</b> (a CS-80 voice's two channels), <b>WAVETABLE</b>, <b>FM</b> (4 operators, 8 algorithms), <b>GROWL</b> (FM into vowel formants: the yoy), <b>ADDITIVE</b> (16 partials, drawbar registers), <b>PHASE DIST</b> and <b>HARD SYNC</b>. Each has a 4th setting: <b>FOLD</b> (the wave folded back, west coast style), on CS <b>RING</b>, on 808 <b>CLICK</b>, on FM <b>ALGO</b>, on GROWL <b>TYPE</b>, on ADDITIVE <b>REGISTER</b>.</p></details>
+<details><summary>Is it finished?</summary><p>No: K-WASUB is a <b>BETA</b> (version 1.2.20b). It is tested on the FM-1 hardware, in the emulator and by automatic tests; as a beta, something may still misbehave. All feedback is welcome: please let me know about any bugs you find or features you would like to see. I am open to every suggestion. You can always reinstall the stock firmware (M-UPGRADE) or KAWA.</p></details></section>
+
+<footer>K-WASUB · GPL-3.0 · born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE. <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Source code</a> · <a href="LICENSE">License</a></footer>
+
+</main></template>
+<script>
+(() => {
+  const host = document.createElement('div');
+  host.className = 'site-content';
+  host.setAttribute('aria-label', 'K-WASUB website content');
+  const template = document.getElementById('site-content-template');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.append(template.content.cloneNode(true));
+  const donate = shadow.getElementById('donate');
+  const note = shadow.getElementById('dnote');
+  if (donate) { donate.href = 'https://ko-fi.com/omnipotard'; donate.target = '_blank'; donate.rel = 'noopener'; donate.removeAttribute('aria-disabled'); }
+  if (note) note.hidden = true;
+  if (document.getElementById('lcd')) { const t = shadow.getElementById('try'); if (t) t.remove(); }   /* on the emulator page itself */
+  template.replaceWith(host);
+  document.querySelector('.wrap').append(host);
+  /* the anchors (#install, #news, #don…) live in the shadow root: the page's own links cannot reach them, so they are followed here */
+  const go = (h, smooth) => { const id = decodeURIComponent((h || '').slice(1)); if (!id) return false;
+    const t = document.getElementById(id) || shadow.getElementById(id); if (!t) return false;
+    t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); return true; };
+  const onClick = ev => { const a = ev.composedPath().find(n => n.tagName === 'A'); if (!a) return;
+    const h = a.getAttribute('href') || ''; const i = h.indexOf('#'); if (i < 0) return;
+    const base = h.slice(0, i); if (base && base !== 'index.html' && base !== '../' && base !== './') return;
+    if (base === '../' && !/\/emulator\/?(index\.html)?$/.test(location.pathname)) { /* from the home page: the same page */ } else if (base === '../') return;
+    if (go(h.slice(i), true)) { ev.preventDefault(); history.replaceState(null, '', h.slice(i)); } };
+  document.addEventListener('click', onClick); shadow.addEventListener('click', onClick);
+  window.addEventListener('hashchange', () => go(location.hash, true));
+  if (location.hash) setTimeout(() => go(location.hash, false), 50);
+})();
+</script></body>
+</html>
