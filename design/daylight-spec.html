@@ -413,6 +413,100 @@
     cursor: pointer;
   }
   .ov-btn:hover { background: #2c3140; }
+
+  /* 6-Theme Palette Switcher & Side-by-Side Showcase */
+  .theme-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 28px;
+    background: #15171c;
+    border-bottom: 1px solid var(--page-border);
+  }
+  .theme-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--page-card);
+    border: 1px solid var(--page-border);
+    color: var(--page-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 0.12s, color 0.12s, background 0.12s;
+  }
+  .theme-pill:hover { color: var(--page-ink); border-color: rgba(255,255,255,0.22); }
+  .theme-pill.active {
+    background: rgba(26,86,219,0.2);
+    border-color: var(--page-accent-soft);
+    color: #fff;
+  }
+  .theme-dots { display: inline-flex; gap: 3px; }
+  .theme-dots i { width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.22); display: inline-block; }
+
+  .themes-wrap {
+    padding: 18px 28px 6px;
+  }
+  .themes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .theme-card {
+    background: var(--page-card);
+    border: 1px solid var(--page-border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .theme-card.active { border-color: var(--page-accent-soft); }
+  .theme-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .theme-card-title { font-size: 13px; font-weight: 700; color: var(--page-ink); }
+  .theme-card-sub { font-size: 11px; color: var(--page-muted); margin-top: 2px; }
+  .theme-card-canvases {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    background: #0d0e11;
+    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .theme-card-canvases canvas {
+    width: 156px;
+    height: 156px;
+    border-radius: 4px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .swatch-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+  .swatch-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 9px;
+    color: var(--page-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .swatch-box {
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
 </style>
 </head>
 <body>
@@ -439,7 +533,12 @@
     <a href="#overlaysSection" style="font-size:12px;font-weight:600;color:var(--page-accent-soft);text-decoration:none;padding:6px 10px;background:var(--page-card);border:1px solid var(--page-border);border-radius:6px;">Jump to Overlays &amp; Modals ↓</a>
     <a href="#matrixSection" style="font-size:12px;font-weight:600;color:var(--page-muted);text-decoration:none;padding:6px 10px;background:var(--page-card);border:1px solid var(--page-border);border-radius:6px;">Jump to 23×9 Matrix ↓</a>
   </div>
-  <div class="stats" id="matrixStats">23 pages × (1 live Daylight Studio + 8 real firmware themes) = 207 screens</div>
+  <div class="stats" id="matrixStats">23 pages × (6 Studio themes + 8 real firmware themes)</div>
+</div>
+
+<!-- Live 6-Theme Switcher (Pure Palette Swap, Zero Layout Changes) -->
+<div class="theme-bar" id="themeBar">
+  <span style="font-size:12px;color:var(--page-muted);font-weight:600;">Active Spec Theme:</span>
 </div>
 
 <!-- Interactive K1-K4 Sandbox -->
@@ -474,6 +573,15 @@
   </div>
 </section>
 
+<!-- 6 Studio Color Themes Side-by-Side (Same Layout, Pure Palette Swap) -->
+<section class="themes-wrap" id="themesSection">
+  <div class="overlays-head">
+    <h2>6 Studio Color Themes (Identical Layout · Pure Palette Swap)</h2>
+    <span>Click any theme card or top pill to apply it live across the Hero, Overlays, and 23-screen Matrix</span>
+  </div>
+  <div class="themes-grid" id="themesGrid"></div>
+</section>
+
 <!-- Other Fullscreen Windows, Alternate Mode, Modals & Overlays in Daylight Studio -->
 <section class="overlays-wrap" id="overlaysSection">
   <div class="overlays-head">
@@ -499,12 +607,58 @@
 
 <script>
 (() => {
-  const C = {
-    bg: "#ece9e1", surf: "#dfdbd0", surf2: "#d2cdc0", track: "#c2bdb0", border: "#b9b3a4",
-    ink: "#141414", muted: "#585650", acc: "#1a56db", accInk: "#ffffff",
-    wave: "#1a56db", waveFill: "rgba(26,86,219,0.14)",
-    mod: "#8b3dff", lock: "#c26a00", warn: "#d9381e"
-  };
+  const STUDIO_THEMES = [
+    {
+      id: "daylight", name: "Daylight Studio", sub: "Warm stone paper + Cobalt · Default",
+      bg: "#ece9e1", bgZero: "rgba(236,233,225,0)", scrim: "rgba(236,233,225,0.74)", shadow: "rgba(20,20,20,0.12)",
+      surf: "#dfdbd0", surf2: "#d2cdc0", track: "#c2bdb0", border: "#b9b3a4",
+      ink: "#141414", muted: "#585650", acc: "#1a56db", accInk: "#ffffff",
+      wave: "#1a56db", waveFill: "rgba(26,86,219,0.14)",
+      mod: "#8b3dff", lock: "#c26a00", warn: "#d9381e"
+    },
+    {
+      id: "midnight", name: "Midnight Studio", sub: "Deep graphite + Sky Cyan · Dim studio",
+      bg: "#111317", bgZero: "rgba(17,19,23,0)", scrim: "rgba(17,19,23,0.76)", shadow: "rgba(0,0,0,0.45)",
+      surf: "#1b1e25", surf2: "#252a34", track: "#313744", border: "#3b4252",
+      ink: "#f0f3f7", muted: "#8e96a4", acc: "#38bdf8", accInk: "#091118",
+      wave: "#38bdf8", waveFill: "rgba(56,189,248,0.16)",
+      mod: "#a78bfa", lock: "#f59e0b", warn: "#f87171"
+    },
+    {
+      id: "braun", name: "Braun Amber", sub: "Warm charcoal + Signal Orange · Industrial",
+      bg: "#141413", bgZero: "rgba(20,20,19,0)", scrim: "rgba(20,20,19,0.76)", shadow: "rgba(0,0,0,0.48)",
+      surf: "#1f1e1c", surf2: "#2b2926", track: "#3a3733", border: "#47433e",
+      ink: "#f2efe9", muted: "#9a948a", acc: "#f97316", accInk: "#14100b",
+      wave: "#f97316", waveFill: "rgba(249,115,22,0.16)",
+      mod: "#c084fc", lock: "#eab308", warn: "#ef4444"
+    },
+    {
+      id: "matcha", name: "Matcha Paper", sub: "Sage e-ink paper + Deep Pine · Calm daylight",
+      bg: "#e7ece4", bgZero: "rgba(231,236,228,0)", scrim: "rgba(231,236,228,0.74)", shadow: "rgba(21,28,22,0.12)",
+      surf: "#d9e1d4", surf2: "#cad5c4", track: "#b8c5b1", border: "#a9b7a2",
+      ink: "#151c16", muted: "#4d5c4f", acc: "#0f766e", accInk: "#ffffff",
+      wave: "#0f766e", waveFill: "rgba(15,118,110,0.14)",
+      mod: "#7c3aed", lock: "#b45309", warn: "#dc2626"
+    },
+    {
+      id: "acidlab", name: "Acid Lab", sub: "Olive-black + Acid Lime · Stage & club",
+      bg: "#0d100d", bgZero: "rgba(13,16,13,0)", scrim: "rgba(13,16,13,0.76)", shadow: "rgba(0,0,0,0.50)",
+      surf: "#171c16", surf2: "#21281f", track: "#2d362b", border: "#394437",
+      ink: "#eef5ec", muted: "#849481", acc: "#a3e635", accInk: "#0d100d",
+      wave: "#a3e635", waveFill: "rgba(163,230,53,0.15)",
+      mod: "#c084fc", lock: "#fbbf24", warn: "#fb7185"
+    },
+    {
+      id: "crimson", name: "Crimson Tape", sub: "Warm bone paper + Vermilion · Tape machine",
+      bg: "#f0ece6", bgZero: "rgba(240,236,230,0)", scrim: "rgba(240,236,230,0.74)", shadow: "rgba(25,22,20,0.12)",
+      surf: "#e3ddd4", surf2: "#d6cfc4", track: "#c5bdb0", border: "#b8afa1",
+      ink: "#191614", muted: "#635c54", acc: "#c8281e", accInk: "#ffffff",
+      wave: "#c8281e", waveFill: "rgba(200,40,30,0.13)",
+      mod: "#7c3aed", lock: "#b45309", warn: "#991b1b"
+    }
+  ];
+  let activeThemeIdx = 0;
+  let C = STUDIO_THEMES[0];
 
   const THEMES = [
     { id: "daylight", name: "Daylight Studio", tag: "NEW SPEC", target: true, bg: C.bg, surf: C.surf, acc: C.acc, ink: C.ink },
@@ -626,13 +780,13 @@
     if (scrollX > 2) {
       const gL = ctx.createLinearGradient(viewX0, 0, viewX0 + 20, 0);
       gL.addColorStop(0, C.bg);
-      gL.addColorStop(1, "rgba(236,233,225,0)");
+      gL.addColorStop(1, C.bgZero);
       ctx.fillStyle = gL;
       ctx.fillRect(viewX0, 0, 20, 23);
     }
     if (totalW - scrollX > viewW + 2) {
       const gR = ctx.createLinearGradient(viewX1 - 20, 0, viewX1, 0);
-      gR.addColorStop(0, "rgba(236,233,225,0)");
+      gR.addColorStop(0, C.bgZero);
       gR.addColorStop(1, C.bg);
       ctx.fillStyle = gR;
       ctx.fillRect(viewX1 - 20, 0, 20, 23);
@@ -709,13 +863,13 @@
     ctx.fillText(eyebrow, 16, 154);
   }
 
-  // Tier 3: Blocking Centered Modal Sheet (70% paper scrim + 216px card + 24px header w/ 2px left bar + 20px footer)
+  // Tier 3: Blocking Centered Modal Sheet (70% scrim + 216px card + 24px header w/ 2px left bar + 20px footer)
   function drawModalSheet(ctx, y, h, title, rightMeta, footerText, accentColor = C.acc) {
-    ctx.fillStyle = "rgba(236,233,225,0.72)";
+    ctx.fillStyle = C.scrim;
     ctx.fillRect(0, 24, 240, 216);
 
     // Subtle elevation shadow
-    ctx.fillStyle = "rgba(20,20,20,0.12)";
+    ctx.fillStyle = C.shadow;
     ctx.fillRect(15, y + 3, 216, h);
 
     // Paper card body
@@ -1144,7 +1298,7 @@
       });
       ctx.textAlign = "left";
       ctx.fillStyle = C.surf; ctx.fillRect(6, 48, 228, 92);
-      ctx.fillStyle = "rgba(26,86,219,0.12)"; ctx.fillRect(40, 48, 34, 92);
+      ctx.fillStyle = C.waveFill; ctx.fillRect(40, 48, 34, 92);
       ctx.strokeStyle = C.border; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(6, 94); ctx.lineTo(234, 94);
       ctx.moveTo(138, 48); ctx.lineTo(138, 140); ctx.moveTo(206, 48); ctx.lineTo(206, 140); ctx.stroke();
@@ -1872,6 +2026,7 @@
   ];
 
   const ovGrid = document.getElementById("overlayGrid");
+  const overlayRedraws = [];
   OVERLAY_SPECS.forEach((sp) => {
     const card = document.createElement("div");
     card.className = "ov-card";
@@ -1902,10 +2057,100 @@
       };
       card.querySelector(".h-up").addEventListener("click", () => { hScroll = Math.max(0, hScroll - 1); redraw(); });
       card.querySelector(".h-dn").addEventListener("click", () => { hScroll = Math.min(maxS, hScroll + 1); redraw(); });
+      overlayRedraws.push(redraw);
       redraw();
     } else {
-      sp.draw(ctx);
+      const redraw = () => sp.draw(ctx);
+      overlayRedraws.push(redraw);
+      redraw();
     }
+  });
+
+  // Build 6-Theme Switcher Bar + Side-by-Side Showcase Cards
+  const themeBar = document.getElementById("themeBar");
+  const themesGrid = document.getElementById("themesGrid");
+  const themePills = [];
+  const themeCards = [];
+
+  function applyStudioTheme(idx) {
+    activeThemeIdx = idx;
+    C = STUDIO_THEMES[idx];
+    themePills.forEach((p, i) => p.classList.toggle("active", i === idx));
+    themeCards.forEach((c, i) => c.classList.toggle("active", i === idx));
+    // Update Column 1 header name & swatches
+    const col1Th = headTr.querySelector("th.target-col");
+    if (col1Th) {
+      col1Th.innerHTML = `
+        <div class="th-name">${C.name} <span class="th-tag">STUDIO ${idx + 1}/6</span></div>
+        <div class="th-swatches">
+          <i style="background:${C.bg}" title="Ground"></i>
+          <i style="background:${C.surf}" title="Surface"></i>
+          <i style="background:${C.acc}" title="Accent"></i>
+          <i style="background:${C.ink}" title="Ink"></i>
+        </div>
+      `;
+    }
+    const t = performance.now() / 1000;
+    renderHero(t);
+    cells.forEach((cell) => renderScreen(cell.ctx, cell.pageId, t));
+    overlayRedraws.forEach((fn) => fn());
+  }
+
+  STUDIO_THEMES.forEach((th, idx) => {
+    // Top bar pill
+    const pill = document.createElement("button");
+    pill.className = "theme-pill" + (idx === 0 ? " active" : "");
+    pill.innerHTML = `
+      <span class="theme-dots">
+        <i style="background:${th.bg}"></i>
+        <i style="background:${th.surf}"></i>
+        <i style="background:${th.acc}"></i>
+      </span>
+      <span>${th.name}</span>
+    `;
+    pill.addEventListener("click", () => applyStudioTheme(idx));
+    themeBar.appendChild(pill);
+    themePills.push(pill);
+
+    // Side-by-side showcase card (Home + Filter rendered in this palette + key hex swatches)
+    const card = document.createElement("div");
+    card.className = "theme-card" + (idx === 0 ? " active" : "");
+    card.style.cursor = "pointer";
+    card.innerHTML = `
+      <div class="theme-card-head">
+        <div>
+          <div class="theme-card-title">${idx + 1}. ${th.name}</div>
+          <div class="theme-card-sub">${th.sub}</div>
+        </div>
+        <span class="ov-tag">${idx === 0 ? "DEFAULT" : "PALETTE"}</span>
+      </div>
+      <div class="theme-card-canvases">
+        <canvas class="tc-home" width="240" height="240"></canvas>
+        <canvas class="tc-filt" width="240" height="240"></canvas>
+      </div>
+      <div class="swatch-strip">
+        ${[
+          ["BG", th.bg], ["SURF", th.surf], ["ACT", th.surf2],
+          ["INK", th.ink], ["ACC", th.acc], ["WARN", th.lock]
+        ].map(([lbl, hex]) => `
+          <div class="swatch-item">
+            <div class="swatch-box" style="background:${hex}"></div>
+            <span>${lbl}</span>
+            <span>${hex}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    card.addEventListener("click", () => applyStudioTheme(idx));
+    themesGrid.appendChild(card);
+    themeCards.push(card);
+
+    // Render static preview snapshots in this specific theme without disturbing active C
+    const savedC = C;
+    C = th;
+    renderScreen(card.querySelector(".tc-home").getContext("2d"), "home", 0);
+    renderScreen(card.querySelector(".tc-filt").getContext("2d"), "filter", 0);
+    C = savedC;
   });
 
   document.querySelectorAll("#sizeBtns button").forEach((btn) => {
