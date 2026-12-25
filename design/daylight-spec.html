@@ -1440,16 +1440,16 @@
     }
   }
 
-  // Scrollable Help Overlay (16.5px line spacing preserved + 50% richer detail on selected param + SELECT scrollbar)
+  // Scrollable Help Overlay (16.5px line spacing preserved + 50% richer detail on selected param + 8px scrollbar gutter)
   const HELP_LINES = [
     { kind: "sec", text: "SELECTED · K1 CUTOFF (3.2 kHz)" },
-    { kind: "body", text: "Low-pass filter cutoff (20 Hz – 18 kHz)." },
-    { kind: "body", text: "Controls brightness by rolling off highs" },
-    { kind: "body", text: "above the cutoff frequency (24 dB/oct)." },
-    { kind: "body", text: "Turn K1 or ALGO to sweep in real time." },
-    { kind: "body", text: "Hold LFO + turn K1 to assign wobble." },
-    { kind: "body", text: "Hold ENV + turn K1 to add filter env." },
-    { kind: "meta", text: "Active mod: LFO 1 (+0%) · Filter Env (0%)" },
+    { kind: "body", text: "Low-pass cutoff (20 Hz – 18 kHz)." },
+    { kind: "body", text: "Rolls off highs above the cutoff" },
+    { kind: "body", text: "frequency at 24 dB per octave." },
+    { kind: "body", text: "Turn K1 or ALGO to sweep live." },
+    { kind: "body", text: "Hold LFO + turn K1 for wobble." },
+    { kind: "body", text: "Hold ENV + turn K1 for filt env." },
+    { kind: "meta", text: "Mod: LFO 1 (+0%) · F.Env (0%)" },
     { kind: "sec", text: "HOME · PLAY CONTROLS" },
     { kind: "kv", k: "K1–K4",       d: "Cutoff · Wobble · Growl · Bite" },
     { kind: "kv", k: "SELECT",      d: "Step highlighted parameter" },
@@ -1655,7 +1655,7 @@
         ctx.fillStyle = C.track; ctx.fillRect(16, 200, 208, 9);
         ctx.fillStyle = C.acc; ctx.fillRect(16, 200, 140, 9);
         ctx.font = F.xxs; ctx.fillStyle = C.muted;
-        ctx.fillText("KEEP HOLDING TO ACTIVATE · RELEASE TO CANCEL", 16, 217);
+        ctx.fillText("HOLD TO CONFIRM · RELEASE TO CANCEL", 16, 217);
       }
     },
     {
@@ -1666,12 +1666,22 @@
       draw(ctx) {
         renderScreen(ctx, "home", 0);
         drawBottomToast(ctx, "SAVE HELD · UNDO / REDO", C.acc);
-        ctx.font = F.lg; ctx.textBaseline = "top"; ctx.fillStyle = C.ink;
-        ctx.fillText("OCT−  UNDO 4", 16, 178);
-        ctx.textAlign = "right"; ctx.fillStyle = C.muted;
-        ctx.fillText("REDO 1  OCT+", 224, 178);
-        ctx.textAlign = "left"; ctx.font = F.xxs; ctx.fillStyle = C.muted;
-        ctx.fillText("RELEASE SAVE WHEN DONE", 16, 212);
+        // Two clean side-by-side stone mini-cards (no text collision)
+        ctx.fillStyle = C.surf; ctx.fillRect(16, 172, 100, 32);
+        ctx.fillStyle = C.acc; ctx.fillRect(16, 172, 2, 32);
+        ctx.font = F.xxs; ctx.textBaseline = "top"; ctx.fillStyle = C.acc;
+        ctx.fillText("OCT−", 23, 176);
+        ctx.font = F.md; ctx.fillStyle = C.ink;
+        ctx.fillText("UNDO  4", 23, 188);
+
+        ctx.fillStyle = C.surf; ctx.fillRect(124, 172, 100, 32);
+        ctx.font = F.xxs; ctx.fillStyle = C.muted;
+        ctx.fillText("OCT+", 131, 176);
+        ctx.font = F.md; ctx.fillStyle = C.muted;
+        ctx.fillText("REDO  1", 131, 188);
+
+        ctx.font = F.xxs; ctx.fillStyle = C.muted;
+        ctx.fillText("RELEASE SAVE WHEN DONE", 16, 213);
       }
     },
     {
@@ -1747,12 +1757,23 @@
       desc: "Same centered Modal Sheet anatomy overlaid on Piano Roll for naming a sequence pattern.",
       draw(ctx) {
         renderScreen(ctx, "pianoroll", 0);
-        drawModalSheet(ctx, 58, 126, "PATTERN P01 · NAME", "4 / 12", "SAVE: CONFIRM · SEL: CANCEL", C.acc);
-        ctx.font = F.xl; ctx.textBaseline = "top"; ctx.fillStyle = C.ink;
-        ctx.fillText("DNB ROLL", 22, 94);
-        ctx.fillStyle = C.acc; ctx.fillRect(64, 118, 13, 2);
+        drawModalSheet(ctx, 58, 126, "PATTERN P01 · NAME", "5 / 12", "SAVE: CONFIRM · SEL: CANCEL", C.acc);
+        // Fixed-pitch 12-character grid so active cursor aligns 100% accurately
+        const chars = "DNB ROLL    ";
+        const activePos = 4; // 'R'
+        for (let i = 0; i < 12; i++) {
+          const cx = 20 + i * 16.5;
+          const act = i === activePos;
+          ctx.fillStyle = act ? C.surf2 : C.surf;
+          ctx.fillRect(cx, 96, 14.5, 24);
+          if (act) { ctx.fillStyle = C.acc; ctx.fillRect(cx, 118, 14.5, 2); }
+          ctx.font = F.md; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = act ? C.acc : C.ink;
+          ctx.fillText(chars[i], cx + 7.25, 107);
+        }
+        ctx.textAlign = "left"; ctx.textBaseline = "top";
         ctx.font = F.xs; ctx.fillStyle = C.muted;
-        ctx.fillText("K1 PLACE · K2 LETTER (R)", 22, 136);
+        ctx.fillText("K1 PLACE (5/12) · K2 LETTER (R)", 20, 134);
       }
     },
     {
