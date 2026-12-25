@@ -1783,7 +1783,7 @@
       desc: "Amber warning header + structured stone preview card for the incoming preset + all 3 actions cleanly in the footer.",
       draw(ctx) {
         renderScreen(ctx, "presets", 0);
-        drawModalSheet(ctx, 60, 126, "UNSAVED EDITS · DISCARD?", "", "PRESETS: NEXT · SEL: LOAD · ANY: KEEP", C.lock);
+        drawModalSheet(ctx, 60, 126, "DISCARD EDITS & LOAD?", "", "SEL: LOAD · ANY: CANCEL · PRESETS: NEXT", C.lock);
         // Structured incoming preset preview card (instead of 3 plain text lines)
         ctx.fillStyle = C.surf; ctx.fillRect(20, 92, 200, 62);
         ctx.fillStyle = C.acc; ctx.fillRect(20, 92, 2, 62);
