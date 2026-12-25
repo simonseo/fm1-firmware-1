@@ -1780,15 +1780,23 @@
       id: "pend",
       title: "UNSAVED PATCH PROMPT (pend_on)",
       tag: "TIER 3 · MODAL SHEET (WARN)",
-      desc: "Same centered Modal Sheet anatomy with Amber (#c26a00) 2px header accent for destructive/unsaved warning.",
+      desc: "Amber warning header + structured stone preview card for the incoming preset + all 3 actions cleanly in the footer.",
       draw(ctx) {
         renderScreen(ctx, "presets", 0);
-        drawModalSheet(ctx, 64, 122, "SOUND CHANGED · NOT SAVED", "", "SEL: LOAD · OTHER: KEEP", C.lock);
-        ctx.font = F.md; ctx.textAlign = "center"; ctx.textBaseline = "top";
-        ctx.fillStyle = C.ink; ctx.fillText("LOAD 02 WOBBLE 01", 120, 102);
-        ctx.font = F.xs; ctx.fillStyle = C.muted; ctx.fillText("DUBSTEP · ANALOG + ANALOG", 120, 122);
-        ctx.font = F.xxs; ctx.fillStyle = C.muted; ctx.fillText("PRESETS: PICK ANOTHER", 120, 142);
+        drawModalSheet(ctx, 60, 126, "UNSAVED EDITS · DISCARD?", "", "PRESETS: NEXT · SEL: LOAD · ANY: KEEP", C.lock);
+        // Structured incoming preset preview card (instead of 3 plain text lines)
+        ctx.fillStyle = C.surf; ctx.fillRect(20, 92, 200, 62);
+        ctx.fillStyle = C.acc; ctx.fillRect(20, 92, 2, 62);
+        ctx.textBaseline = "top"; ctx.textAlign = "left";
+        ctx.font = F.xxs; ctx.fillStyle = C.acc;
+        ctx.fillText("INCOMING · A02", 28, 99);
+        ctx.textAlign = "right"; ctx.fillStyle = C.muted;
+        ctx.fillText("DUBSTEP", 212, 99);
         ctx.textAlign = "left";
+        ctx.font = F.lg; ctx.fillStyle = C.ink;
+        ctx.fillText("WOBBLE 01", 28, 113);
+        ctx.font = F.xxs; ctx.fillStyle = C.muted;
+        ctx.fillText("ANALOG + ANALOG", 28, 136);
       }
     },
     {
