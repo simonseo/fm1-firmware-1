@@ -15,7 +15,7 @@ enum { KC_BG, KC_PANEL, KC_LINE, KC_LIME, KC_LIMED, KC_CYAN, KC_WHITE, KC_GREY, 
 static uint16_t kc[KC_N];
 static uint8_t theme;
 static uint16_t g_mix(uint16_t a, uint16_t b, uint32_t t);
-static uint8_t g_con, g_bri = 3;                /* BRIGHTNESS: 0 ECO, 1 NORMAL, 2 BRIGHT, 3 MAX */
+static uint8_t g_bri = 3;                /* BRIGHTNESS: 0 ECO, 1 NORMAL, 2 BRIGHT, 3 MAX */
 static uint32_t bri_ch(uint32_t v, uint32_t f, uint32_t max) { v = v * f >> 8; return v > max ? max : v; }
 static uint16_t bri_px(uint16_t c, uint32_t f)  /* every channel x f / 256 (f > 256: brighter, to the channel's top) */
 {
@@ -53,10 +53,9 @@ static const struct { uint16_t warn, key_w, key_b, key_bi; uint8_t dark; } STUDI
 static uint16_t kc_warn, kc_keyw, kc_keyb, kc_keybi, kc_wavefill;
 static uint8_t kc_dark;
 
-static void theme_set(uint32_t t, uint32_t pal)
+static void theme_set(uint32_t t)
 {
     uint32_t i;
-    (void)pal;
     theme = (uint8_t)(t < NSTUDIO_THEMES ? t : 0u);
     for (i = 0; i < KC_N; i++) kc[i] = STUDIO_PALS[theme][i];
     kc_warn = STUDIO_EX[theme].warn;
@@ -95,7 +94,6 @@ static void theme_set(uint32_t t, uint32_t pal)
 #define K_KEYB kc_keyb
 #define K_KEYBI kc_keybi
 #define K_DARK kc_dark
-#define K_WARM kc[KC_LIME]
 
 /* the fonts: three families (1.2.0b: SANS DejaVu Sans Bold, OUTFIT, TEKTUR; the six others went, 60 KB of flash for the
  * code), five sizes; OUTFIT and TEKTUR in the three small sizes, the big titles in SANS */
@@ -104,7 +102,6 @@ static const ks_font_t *const FAMS[NFONT][5] = {{&F_XS, &F_S, &F_M, &F_B, &F_L},
                                            {&F_TXS, &F_TS, &F_TM, &F_B, &F_L}};
 static uint8_t g_bold;                          /* (drawn twice, a pixel apart: none of the three now) */
 static const ks_font_t *tf[5] = {&F_XS, &F_S, &F_M, &F_B, &F_L};
-static const ks_font_t *tf_hint;
 static void font_set(uint32_t f, uint32_t zoom)
 {
     uint32_t i;
@@ -113,7 +110,6 @@ static void font_set(uint32_t f, uint32_t zoom)
     if (zoom && !f) { tf[1] = &F_FZS; tf[2] = &F_FZM; }
     else if (zoom) { tf[1] = FAMS[f][2]; tf[2] = &F_FZM; }   /* (OUTFIT, TEKTUR: S as their M, M as SANS's bigger M) */
     g_bold = 0;
-    tf_hint = zoom ? FAMS[f][1] : FAMS[f][0];   /* (1.2.11b: LOUPE: the hints and subtitles a size up, where they fit) */
 }
 #define T_XS tf[0]
 #define T_S tf[1]
@@ -254,21 +250,6 @@ static void g_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t fill, uin
     g_px(x + 1, y + h - 2, edge);
     g_px(x + w - 2, y + h - 2, edge);
 }
-static void g_vbar(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t frac, uint16_t c)   /* frac 0..256 */
-{
-    int32_t f = (int32_t)((uint32_t)(w - 2) * frac >> 8), i;
-    uint16_t soft = g_mix(K_TRACK, c, 150);
-    if (!g_vis(y, h)) return;
-    g_rect(x, y, w, h, K_TRACK);
-    if (f > 0) g_rect(x, y, f, h, soft);
-    for (i = 1; i <= 6; i++) {
-        uint32_t t = 256u - (uint32_t)i * 34u;
-        if (f - i >= 0) g_rect(x + f - i, y, 1, h, g_mix(soft, c, t));
-        if (f + 1 + i < w) g_rect(x + f + 1 + i, y, 1, h, g_mix(K_TRACK, c, t * 3u / 4u));
-    }
-    g_rect(x + f, y, 2, h, c);
-    if (h > 3) { g_px(x, y, K_BG); g_px(x, y + h - 1, K_BG); g_px(x + w - 1, y, K_BG); g_px(x + w - 1, y + h - 1, K_BG); }
-}
 static void g_bar(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t frac, uint16_t c)   /* frac 0..256 */
 {
     int32_t f = (int32_t)((uint32_t)w * frac >> 8);
@@ -342,7 +323,6 @@ static void g_text_c(const ks_font_t *f, int32_t xc, int32_t y, const char *s, u
 
 static char *str_cat(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
 static int32_t g_text_w(const ks_font_t *f, const char *s);
-static const ks_font_t *g_hint(const char *t, int32_t w) { return tf_hint && tf_hint != tf[0] && g_text_w(tf_hint, t) <= w ? tf_hint : tf[0]; }   /* (a hint, a subtitle: bigger with the LOUPE when it fits w) */
 static const ks_font_t *g_fit(const ks_font_t *f, const char *t, int32_t w)   /* f, or the next size down that fits w */
 {
     int32_t i;

@@ -55,18 +55,6 @@ static int32_t dest_of(uint32_t id)             /* the destination that moves th
     }
     }
 }
-static const char *mod_tag(uint32_t id)         /* what modulates it, in two or three letters */
-{
-    int32_t d = dest_of(id), k;
-    if (d < 0) return 0;
-    if (patch[L1_DEP] && patch[L1_DST] == d) return "L1";
-    if (patch[L2_DEP] && patch[L2_DST] == d) return "L2";
-    if (set.l3[L3_DEP] && set.l3[L3_DST] == d) return "L3";
-    if (patch[ST_ON] && patch[ST_DEP] && patch[ST_DST] == d) return "STP";
-    if ((patch[ME_AMT] && patch[ME_DST] == d) || (d == D_CUT && patch[F_ENV])) return "ENV";
-    for (k = 0; k < 4; k++) if (patch[M1_SRC + 3 * k] && patch[M1_AMT + 3 * k] && patch[M1_DST + 3 * k] == d) return "MX";
-    return 0;
-}
 
 /* ---------------------------------------------------------------- the visuals */
 static void vis_env(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t k)
@@ -716,7 +704,7 @@ static const char *view_title(uint32_t vi, char *t, char *sub)   /* (t: 48 bytes
     case LY_SYS:
         if (vi == PAGE_V0[PG_SYS] + 1u) { str_cat(sub, rst_info[0] ? rst_info : "CPU \xB7 LAST STOP \xB7 KNOBS \xB7 NEW SONG"); return "ADVANCED"; }   /* (1.2.3b: a crash's details, kept) */
         if (vi != PAGE_V0[PG_SYS]) { str_cat(sub, "LEARN \xB7 CHANNEL \xB7 CLOCK \xB7 START / STOP \xB7 PROGRAM"); return "MIDI"; }
-        str_cat(sub, "1.2.20b \xB7 STUDIO"); return "DEVICE SETUP";
+        str_cat(sub, APP_VER " \xB7 STUDIO"); return "DEVICE SETUP";
     case LY_LFO: {
         uint32_t k = vi - PAGE_V0[PG_LFO];
         const int8_t *q = patch + k * LFO_2;
@@ -864,21 +852,22 @@ static void draw_c3(void)
     }
 }
 /* ---------------------------------------------------------------- the SEL windows: FX LIVE, MACROS, MORPH X/Y, MORPH A/B, PERFORM */
+static const char *const T_SEL[]  = {"Filter", "Perform", "Morph X/Y", "Live Effects", "Macros", "Morph A/B"};   /* the top bar's tabs */
+static const char *const T_SEQ[]  = {"Bass Sequencer", "Piano Roll", "Drum Sequencer", "Groove Generator"};
+static const char *const T_FX[]   = {"Distortion", "Space Effects", "Dynamics", "4-Band Equalizer", "Master Output"};
+static const char *const T_HOME[] = {"Play", "Live Mix", "Visualizer"};
 static void ds_sel_topbar(int32_t active)
 {
-    static const char *const T_SEL[] = {"Filter", "Perform", "Morph X/Y", "Live Effects", "Macros", "Morph A/B"};
     ds_topbar("SEL", T_SEL, 6, active);
 }
-static void win_head(const char *ti, const char *sub, const char *k)
+static void win_head(const char *ti, const char *sub)
 {
-    (void)k;
     ds_sel_topbar(win == 7u ? 1 : win == 4u ? 2 : win == 1u ? 3 : win == 2u ? 4 : 5);
     ds_subtitle(ti, sub, "");
 }
-static void win_row(int32_t y, const char *kn, uint32_t id, int sel, int on, int bip)
+static void win_row(int32_t y, uint32_t id, int sel, int on, int bip)
 {
     char b[24];
-    (void)kn;
     if (!g_vis(y, 21)) return;
     g_rect(6, y, 228, 21, sel || on ? K_SURF2 : K_PANEL);
     if (sel || on) g_rect(6, y, 2, 21, K_LIME);
@@ -905,7 +894,7 @@ static void draw_mxy(void)
     w[0] = (127 - ex) * ey; w[1] = ex * ey; w[2] = (127 - ex) * (127 - ey); w[3] = ex * (127 - ey);
     p = str_cat(t, "X "); p = fmt_u(p, (uint32_t)ex * 100u / 127u, 0); p = str_cat(p, " \xB7 Y "); p = fmt_u(p, (uint32_t)ey * 100u / 127u, 0);
     if (ex != mx_x || ey != mx_y) str_cat(p, " \xB7 Mod");
-    win_head("4-Corner", t, "");
+    win_head("4-Corner", t);
     if (g_vis(py, ph)) {
         int32_t dx = px + 8 + ex * (pw - 16) / 127, dy = py + 8 + (127 - ey) * (ph - 16) / 127;
         g_rect(px, py, pw, ph, K_PANEL);
@@ -1065,7 +1054,7 @@ static void draw_perf(void)
     p = str_cat(t, "Wob "); item_text(I_L1RATE, b); p = str_cat(p, b);
     p = str_cat(p, " \xB7 X "); p = fmt_u(p, (uint32_t)ex * 100u / 127u, 0);
     p = str_cat(p, " \xB7 Y "); fmt_u(p, (uint32_t)ey * 100u / 127u, 0);
-    win_head(pname, t, "");
+    win_head(pname, t);
     for (k = 0; k < 4u; k++) {
         int32_t x = 6 + (int32_t)(k & 1u) * 76, y = 43 + (int32_t)(k >> 1) * 45;
         int on = mc_val[k] != 0;
@@ -1138,7 +1127,6 @@ static void draw_roll(void)
     lo = roll_lo;
     { uint32_t j, n = pl.n <= PL_MAX ? pl.n : 0u; for (j = 0; j < n; j++) if (pl.l[j].step < 64u) { if (pl.l[j].pat == (PL_BASS | k)) lkd |= 1ull << pl.l[j].step; else if (pl.l[j].pat == (PL_AUTO | k)) aud |= 1ull << pl.l[j].step; } }
     {
-        static const char *const T_SEQ[] = {"Bass Sequencer", "Piano Roll", "Drum Sequencer", "Groove Generator"};
         char pstr[8] = "";
         ds_topbar("SEQ", T_SEQ, 4, 1);
         p = str_cat(b, "P"); p = fmt_u(p, k + 1u, 2);
@@ -1266,10 +1254,10 @@ static void draw_win(void)
         p = str_cat(t, "Pump "); item_text(LV_IT[4], b); p = str_cat(p, b);
         p = str_cat(p, " \xB7 Res "); item_text(LV_IT[5], b); p = str_cat(p, b);
         str_cat(p, " \xB7 Temp");
-        win_head("Live FX", t, "");
+        win_head("Live FX", t);
         for (k = 0; k < 4u; k++) {
             uint32_t id = LV_IT[k];
-            win_row(44 + (int32_t)k * 24, KN[k], id, win_cur == k, item_get(id) != 0, id == G_LV_FLT);
+            win_row(44 + (int32_t)k * 24, id, win_cur == k, item_get(id) != 0, id == G_LV_FLT);
         }
         for (k = 0; k < 4u; k++) {
             int32_t col = (int32_t)(k & 1u), row = (int32_t)(k >> 1);
@@ -1320,7 +1308,6 @@ static void draw_win(void)
 /* ---------------------------------------------------------------- the EQ (FX held): Daylight Studio curve + 4 bands */
 static void draw_eq(void)
 {
-    static const char *const T_FX[] = {"Distortion", "Space Effects", "Dynamics", "4-Band Equalizer", "Master Output"};
     static const uint16_t BWO[8] = {320, 230, 174, 139, 101, 72, 48, 29};
     static const char *const KN[4] = {"K1", "K2", "K3", "K4"};
     static const char *const KL[4] = {"Freq", "Gain", "Q", "Shape"};
@@ -1401,33 +1388,6 @@ static void draw_ask(void)
         {"CLASSIC", "PAGES OF LISTS, LIKE A SYNTH", "SELECT: ROW  ALGO: ITS VALUE", "K1-K4: THE FIRST 4 ROWS"},
         {"SHIFT", "12 SETTINGS A PAGE, 3 COLUMNS", "KNOBS: LEFT  HOLD OCT-: MIDDLE", "HOLD OCT+: RIGHT  TAP: OCTAVE"}};
     uint32_t k;
-    if (ask_on == 2u) {                         /* first start: 4 Studio theme previews */
-        static const char *const TT[4] = {"Daylight", "Midnight", "Braun Amber", "Matcha Paper"};
-        g_text_c(T_XS, 120, 6, "Choose a theme", K_GREY);
-        for (k = 0; k < 4u; k++) {
-            int32_t x = 6 + (int32_t)(k & 1u) * 116, y = 20 + (int32_t)(k >> 1) * 98, sx = x + 6, sy = y + 6, i;
-            if (!g_vis(y, 94)) continue;
-            theme_set(ASK_TH[k], set.pal);
-            g_rect(x, y, 112, 92, K_BG);
-            g_rect(x, y, 112, 1, K_LINE); g_rect(x, y + 91, 112, 1, K_LINE);
-            g_rect(x, y, 1, 92, K_LINE); g_rect(x + 111, y, 1, 92, K_LINE);
-            g_rect(sx, sy, 26, 3, K_LIME); g_rect(sx, sy + 7, 100, 1, K_LINE);
-            g_rect(sx, sy + 12, 100, 26, K_PANEL);
-            for (i = 0; i < 94; i += 4) g_line(sx + 3 + i, sy + 25 - (int32_t)(sin32((uint32_t)i << 25) >> 12), sx + 7 + i, sy + 25 - (int32_t)(sin32((uint32_t)(i + 4) << 25) >> 12), K_LIME);
-            g_rect(sx, sy + 42, 48, 22, K_SURF2); g_rect(sx, sy + 42, 2, 22, K_LIME);
-            g_pie(sx + 38, sy + 53, 6, 180u, K_TRACK, K_LIME);
-            g_rect(sx + 52, sy + 42, 48, 22, K_PANEL);
-            g_pie(sx + 90, sy + 53, 6, 96u, K_TRACK, K_LIME);
-            g_text_c(T_S, x + 56, y + 75, TT[k], K_WHITE);
-        }
-        theme_set(ASK_TH[ask_sel], set.pal);
-        {
-            int32_t x = 6 + (int32_t)(ask_sel & 1u) * 116, y = 20 + (int32_t)(ask_sel >> 1) * 98;
-            if (g_vis(y - 2, 96)) { g_rect(x - 2, y - 2, 116, 2, K_LIME); g_rect(x - 2, y + 92, 116, 2, K_LIME); g_rect(x - 2, y - 2, 2, 96, K_LIME); g_rect(x + 112, y - 2, 2, 96, K_LIME); }
-        }
-        g_text_c(T_XS, 120, 222, "OCT- / OCT+ or knob \xB7 SEL: OK", K_WHITE);
-        return;
-    }
     if (rst_bad) { char t[40]; str_cat(str_cat(t, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 22, t, K_ORANGE); }
     else g_text_c(T_XS, 120, 22, "HOW DO YOU WANT TO PLAY?", K_GREY);
     for (k = 0; k < 2u; k++) {
@@ -1589,13 +1549,9 @@ static void ds_topbar(const char *grp, const char *const *tabs, int32_t ntabs, i
 
 static void ds_page_topbar(uint32_t vi)
 {
-    static const char *const T_HOME[] = {"Play", "Live Mix", "Visualizer"};
     static const char *const T_EDIT[] = {"Bass", "Oscillator A", "Oscillator B", "Sub & Noise", "Sampler"};
     static const char *const T_ENV[]  = {"Amplitude Envelope", "Modulation Envelope"};
-    static const char *const T_SEL[]  = {"Filter", "Perform", "Morph X/Y", "Live Effects", "Macros", "Morph A/B"};
-    static const char *const T_SEQ[]  = {"Bass Sequencer", "Piano Roll", "Drum Sequencer", "Groove Generator"};
     static const char *const T_LFO[]  = {"Low Freq Osc 1", "Low Freq Osc 2", "Global LFO 3", "Step Effects", "Modulation Matrix"};
-    static const char *const T_FX[]   = {"Distortion", "Space Effects", "Dynamics", "4-Band Equalizer", "Master Output"};
     static const char *const T_SAVE[] = {"Preset Bank A", "Preset Bank B", "Save Patch", "Arpeggiator"};
     static const char *const T_GLO[]  = {"Device Setup", "Advanced", "MIDI"};
     if (page == PG_PLAY) ds_topbar("HOME", T_HOME, 3, (int32_t)(vi - PAGE_V0[PG_PLAY]));
@@ -1799,7 +1755,7 @@ static void ds_save_view(uint32_t vi)
 
 static void ds_matrix_slots(uint32_t vi)
 {
-    uint32_t i, cur_slot = cursor[vi] & 3u;
+    uint32_t i, c = cursor[vi], cur_slot = c < 4u ? c : (c - 4u) / 2u;   /* (the rows: 4 amounts, then a SRC, DST pair a slot) */
     for (i = 0; i < 4u; i++) {
         int32_t y = 44 + (int32_t)i * 23;
         char num[2] = {(char)('1' + i), 0}, rt[40], amt[12], *p;
@@ -1864,7 +1820,6 @@ static void ds_view(const view_t *v, uint32_t vi)
 
 static void draw_visual_scr(void)
 {
-    static const char *const T_HOME[] = {"Play", "Live Mix", "Visualizer"};
     int32_t i, j, r;
     if (g_y0 == 0) vis_frame();
     ds_topbar("HOME", T_HOME, 3, 2);
@@ -1984,7 +1939,7 @@ static void draw_all(void)
                 g_text_c(FAMS[i][1], 120, y + 3, FN[i], i == cur ? K_WHITE : K_GREY);
             }
         }
-    } else if (vpop_ms && !dpop_ms && !pend_on && !C3_ON && !win && g_vis(146, 88)) {
+    } else if (vpop_ms && !dpop_ms && !pend_on && !win && g_vis(146, 88)) {
         char now[32], hdr[40], was[40];
         str_cat(str_cat(hdr, vpop_pre), item_name(vpop_id));
         item_text(vpop_id, now);
@@ -2055,15 +2010,16 @@ static void draw_all(void)
         const char *l[16];
         uint32_t n = help_lines(l), total, vis = 9u, s, i;
         char hdr[32], pos[16], sel_sec[64], sel_val[32], *p;
-        int has_sel = v->n > 0u && cursor[vi] < v->n;
+        uint32_t sel = help_sel();
+        int has_sel = sel != I_NONE;
         total = (has_sel ? 3u : 0u) + (n > 1u ? n - 1u : 0u) + 1u;
         s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);
         str_cat(str_cat(hdr, "Help \xB7 "), l[0]);
         p = fmt_u(pos, s + 1u, 0); *p++ = '-'; p = fmt_u(p, s + vis < total ? s + vis : total, 0); *p++ = '/'; fmt_u(p, total, 0);
         ds_modal_sheet(28, 204, hdr, pos, "SELECT: Scroll \xB7 Any button: Close", K_LIME);
         if (has_sel) {
-            item_text(v->it[cursor[vi]], sel_val);
-            p = str_cat(sel_sec, "Selected \xB7 "); p = str_cat(p, item_name(v->it[cursor[vi]]));
+            item_text(sel, sel_val);
+            p = str_cat(sel_sec, "Selected \xB7 "); p = str_cat(p, item_name(sel));
             p = str_cat(p, " ("); p = str_cat(p, sel_val); str_cat(p, ")");
         }
         for (i = 0; i < vis && s + i < total; i++) {
@@ -2075,7 +2031,7 @@ static void draw_all(void)
                 g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
                 g_text(T_XS, 22, y + 1, sel_sec, K_LIME);
             } else if (has_sel && idx == 1u) {
-                g_text(T_XS, 20, y + 1, "Turn ALGO or K1-K4 to edit live.", K_WHITE);
+                g_text(T_XS, 20, y + 1, page == PG_PLAY && !C3_ON ? "Turn K1-K4 to edit live." : "Turn ALGO or K1-K4 to edit live.", K_WHITE);
             } else if (has_sel && idx == 2u) {
                 g_text(T_XS, 20, y + 1, "Hold LFO or ENV + knob to modulate.", K_GREY);
             } else {

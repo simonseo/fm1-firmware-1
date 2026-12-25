@@ -22,7 +22,7 @@ enum { I_L1RATE = 140, I_L2RATE, I_ABMIX, G_MIDICH, G_BPM, G_CLOCK, G_OCT, G_MUT
        G_EQ_F, G_EQ_G, G_EQ_T, G_EQ_Q,                                               /* FX held: the EQ (the band eq_cur) */
        G_RST, G_CON, G_NORM, G_DEEP,                                                 /* SYSTEM: why the last stop; CONTRAST; AUTO LEVEL; DEEP BASS */
        G_RS_GO, G_RS_LEN,                                                            /* OSC C: RESAMPLE (record), its length */
-       G_BRI, G_QLFO, G_WOB_RCP, G_ASAVE, G_LANG,                                        /* SYSTEM: BRIGHTNESS; which LFO LFO held assigns; ENGINES (4 or 8); AUTOSAVE; LANGUAGE */
+       G_BRI, G_QLFO, G_WOB_RCP, G_ASAVE, G_LANG,                                        /* SYSTEM: BRIGHTNESS; which LFO LFO held assigns; ENGINES (4 or 8); AUTOSAVE; G_LANG unused, its number kept */
        G_SQ_PROB, G_SQ_COND,                                                         /* SEQ BASS: the step's chance, its condition (last: MIDI LEARN keeps the ids) */
        G_SQ_GATE, G_SQ_PRESET,                                                       /* SEQ BASS: the step's note length; a pattern from the library */
        G_DK_LVL, G_DK_TUNE, G_DK_DEC, G_DK_TONE, G_DK_TRK, G_DK_STEP, G_DK_HIT, G_DK_PROB, G_DK_COND,   /* DRUMS: the track's sound; the step */
@@ -79,7 +79,7 @@ static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main 
     {LY_PRESET, "PRESET BANK B", 0, {0}, "PRESET"},
     {LY_SAVE, "SAVE PATCH", 0, {0}, "PRESET"},
     {LY_LIST, "ARPEGGIATOR", 5, {G_AR_ON, G_AR_MODE, G_AR_RATE, G_AR_OCT, G_AR_GATE}, "ARP"},
-    {LY_SYS, "GLOBAL SETUP", 17, {G_BPM, V_MODE, V_GLIDE, G_DEEP, G_GRID, G_THEME, G_FONT, G_UI, G_ZOOM, G_BRI, G_QLFO, G_ASAVE, G_LANG, G_NORM, V_BEND, V_VEL,
+    {LY_SYS, "GLOBAL SETUP", 16, {G_BPM, V_MODE, V_GLIDE, G_DEEP, G_GRID, G_THEME, G_FONT, G_UI, G_ZOOM, G_BRI, G_QLFO, G_ASAVE, G_NORM, V_BEND, V_VEL,
                                   G_CLICK}, "SYSTEM"},   /* (1.2.0b: the display's rows here too) */
     {LY_SYS, "ADVANCED", 6, {G_CPU, G_RST, G_ACCEL, G_ASK, G_CON, G_NEWSONG}, "SYSTEM"},
     {LY_SYS, "MIDI", 9, {G_MLEARN, G_MMAP, G_MIDICH, G_CLOCK, G_MSTART, G_MPROG, G_MCLK, G_SYNC, G_MIDIMON}, "SYSTEM"},
@@ -155,11 +155,11 @@ static struct {
     uint8_t ver, midich, clock, oct;            /* midich 0: omni; clock 0 internal, 1 MIDI */
     uint16_t bpm10;
     uint8_t bank, idx, cores;                   /* cores 1: both (the voices on core 1) */
-    uint8_t theme, pal, font;                   /* CLASSIC STUDIO PURE RACK; its palettes; the font */
+    uint8_t theme, pal, font;                   /* the Studio colour theme; pal unused (kept so older saves load); the font */
     uint8_t grid;                               /* LFO GRID: 0 ALL, 1 STRAIGHT (round divisions only) */
     uint8_t browse, fav[12];                    /* PRESETS: 0 all, 1 favorites only; the favorites (A then B) */
     uint8_t accel;                              /* the knobs' acceleration: 0 OFF, 1 ON, 2 FAST (appended: older saves load) */
-    uint8_t c3col;                              /* SHIFT's three columns: 0 the theme's colour, 1 green / yellow / orange */
+    uint8_t c3col;                              /* (SHIFT's colours until 1.2.20b: unused, kept so older saves load) */
     uint8_t ui, ask;                            /* UI MODE: 0 CLASSIC, 1 SHIFT; ask which at each start */
     uint8_t zoom;                               /* LOUPE: the rows' and values' type as big as they fit */
     uint8_t mstart, mprog, mclk;                /* MIDI: start/stop the SEQ, program change loads, the clock out */
@@ -170,7 +170,7 @@ static struct {
     uint8_t eng8;                               /* ENGINES: 0 ESSENTIAL (the first four: ANALOG CS WAVE FM), 1 ALL (eight) */
     uint8_t asave;                              /* AUTOSAVE: the sound being made kept every minute (back at the next start) */
     uint8_t pquant;                             /* FX PADS: the keys wait for the next 0 OFF, 1 BAR, 1/2, 1/4, 1/8, 1/16, 1/24, 1/32, 1/64 */
-    uint8_t lang;                               /* LANGUAGE: 0 ENGLISH, 1 FRANCAIS, 2 ESPANOL (the view titles; the rest stays in English) */
+    uint8_t lang;                               /* (LANGUAGE until 1.2.20b: unused, kept so older saves load) */
     uint8_t sync;                               /* SYNC OUT: 1 a pulse every eighth on the left (POCKET OPERATOR SY, VOLCA), the sound in mono on the right */
     int8_t l3[NL3];                             /* LFO 3: shape, sync, rate, division, depth, destination (whatever the patch: 1.0.17) */
     uint8_t fav2[4];                            /* the favourites 96 .. 127 (1.0.32: 96 factory presets, 32 user) */
@@ -542,16 +542,6 @@ static void eq_coef(uint32_t k, int32_t *o, int32_t fq8, int32_t gdb)   /* RBJ's
     /* (each one divided by a0 in full: the old 1/a0 in Q16 left the low narrow notches' */
     o[0] = q24_div(b0, a0); o[1] = q24_div(b1, a0); o[2] = q24_div(b2, a0);   /* sums off, a rumble and a hiss) */
     o[3] = q24_div(a1, a0); o[4] = q24_div(a2, a0);
-}
-static void p_eqhead(char *t)                  /* the band being set, its type and width (the EQ's top line) */
-{
-    char *p = str_cat(t, "BAND ");
-    *p++ = (char)('1' + (eq_cur & 3u)); *p = 0;
-    p = str_cat(p, " \xB7 ");
-    p = str_cat(p, L_EQT[perf.eq_t[eq_cur & 3u] % NEQT]);
-    p = str_cat(p, " \xB7 Q ");
-    p = fmt_u(p, KS_EQ_Q10[perf.eq_q[eq_cur & 3u] & 7u] / 10u, 0);
-    *p++ = '.'; fmt_u(p, KS_EQ_Q10[perf.eq_q[eq_cur & 3u] & 7u] % 10u, 0);
 }
 static int eq_coefs(void)                       /* the coefficients to the audio (once it took the last), an LFO's move included */
 {
@@ -1068,10 +1058,7 @@ static uint8_t c3_show[NPAGE] = {1, 1, 1, 1, 1, 1, 0, 0}, c3_cur;
 static int filt_zone(void);
 #define FILT_N 1u                               /* (1.2.0b) the PG_FILT page: the filter's view(s), SEL's, then SEQ's */
 #define SEQ_N ((uint32_t)(PAGE_V0[PG_FILT + 1] - PAGE_V0[PG_FILT]) - FILT_N)
-static uint8_t ask_on, ask_sel;                 /* the start's question: CLASSIC or SHIFT (ask_on 2: then the look, the very first start only) */
-static uint8_t theme_ask;                       /* the very first start (no settings yet): the look is asked too */
-static const uint8_t ASK_TH[4] = {0, 1, 2, 3};  /* Daylight, Midnight, Braun Amber, Matcha Paper */
-static const uint8_t TH_ORD[6] = {0, 1, 2, 3, 4, 5}, TH_POS[6] = {0, 1, 2, 3, 4, 5};
+static uint8_t ask_on, ask_sel;                 /* the start's question: CLASSIC or SHIFT */
 static uint32_t ask_ms;
 #define C3_ON (set.ui && COL3[page].title && c3_show[page])
 static uint32_t c3_col(void) { return hb.b == BTN_OCT_DOWN ? 1u : hb.b == BTN_OCT_UP ? 2u : 0u; }
@@ -1080,6 +1067,13 @@ static uint32_t hold_time(uint32_t b);
 static const char *hold_label(uint32_t b);
 /* ---- HELP (1.2.14b): GLO held shows what each button, key and knob does on the page shown; SELECT scrolls, any button closes it */
 static uint8_t help_on, help_scroll;
+static uint32_t help_sel(void)                  /* the setting ALGO / the knobs edit once the HELP is closed (I_NONE: a window, a list of sounds) */
+{
+    const view_t *v = view();
+    if (win) return I_NONE;
+    if (C3_ON) return COL3[page].id[c3_cur >> 2][c3_cur & 3u];
+    return cursor[vidx()] < v->n ? v->it[cursor[vidx()]] : I_NONE;
+}
 static uint32_t help_lines(const char **l)      /* the lines for where we are; returns how many (the title first) */
 {
     uint32_t n = 0, vi = vidx();
@@ -1883,7 +1877,7 @@ static void item_range(uint32_t id, int32_t *lo, int32_t *hi)
         return;
     }
     *lo = 0;
-    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_GR_PRE ? (int32_t)NGRP : id == G_UI ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? (int32_t)NSTUDIO_THEMES - 1 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_OCT ? 6 : 0;
+    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_GR_PRE ? (int32_t)NGRP : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? (int32_t)NSTUDIO_THEMES - 1 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_OCT ? 6 : 0;
     if (id >= G_GR_STYLE && id <= G_GR_LEN) {     /* GROOVE */
         static const uint8_t GL[11] = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, GH[11] = {(uint8_t)NDKP, 10, 99, 3, 7, 11, 10, 10, 10, 2, 2};
         *lo = GL[id - G_GR_STYLE]; *hi = GH[id - G_GR_STYLE];
@@ -1893,7 +1887,6 @@ static void item_range(uint32_t id, int32_t *lo, int32_t *hi)
     if (id == G_MU_LOCK) *hi = 3;
     if (id == G_WOB_RCP) *hi = 4;
     if (id == G_ACCEL) *hi = 3;                 /* (OFF, ON, FAST, ULTRA) */
-    if (id == G_LANG) *hi = 2;                  /* (ENGLISH, FRANCAIS, ESPANOL) */
     if (id == G_BPM) *lo = 600;
     if (id == G_L3_RATE) *hi = set.l3[L3_SYNC] ? 15 : 127;
     if (id == G_L3_DEP) { *lo = -64; *hi = 63; }
@@ -1951,13 +1944,12 @@ static int32_t item_get(uint32_t id)
     case G_L3_SYNC: return set.l3[L3_SYNC];
     case G_OCT: return OCT + 3;
     case G_THEME: return set.theme < NSTUDIO_THEMES ? set.theme : 0;
-    case G_PAL: return set.pal;
     case G_FONT: return set.font;
     case G_GRID: return set.grid;
     case G_CLICK: return set.click;
     case G_ACCEL: return set.accel;
     case G_GR_PRE: return grp_cur;
-    case G_UI: return set.ui ? (set.c3col ? 2 : 1) : 0;   /* (1.2.15b: SHIFT's colours here too, the row freed for GROOVE PRESET) */
+    case G_UI: return set.ui;
     case G_ASK: return set.ask;
     case G_ZOOM: return set.zoom;
     case G_CON: return set.contrast;
@@ -1965,7 +1957,6 @@ static int32_t item_get(uint32_t id)
     case G_BRI: return set.bri;
     case G_QLFO: return set.qlfo;
     case G_ASAVE: return set.asave;
-    case G_LANG: return set.lang;
     case G_RS_GO: return rs_want ? 1 : 0;
     case G_MUTATE: return mu_amt;
     case G_MU_LOCK: return mu_lock;
@@ -2261,23 +2252,19 @@ static void item_set(uint32_t id, int32_t v)
     case G_L3_DST: set.l3[L3_DST] = (int8_t)v; l3_push(); break;
     case G_L3_SYNC: set.l3[L3_SYNC] = (int8_t)v; l3_push(); break;
     case G_OCT: set.oct = (uint8_t)(int8_t)(v - 3); break;
-    case G_THEME: set.theme = TH_ORD[(uint32_t)v % NSTUDIO_THEMES]; theme_set(set.theme, set.pal); g_force = 1; break;
-    case G_PAL:
-        set.pal = (uint8_t)v;
-        theme_set(set.theme, set.pal); font_set(set.font, set.zoom); g_force = 1; break;
+    case G_THEME: set.theme = (uint8_t)((uint32_t)v % NSTUDIO_THEMES); theme_set(set.theme); g_force = 1; break;
     case G_FONT: set.font = (uint8_t)v; font_set(set.font, set.zoom); g_force = 1; break;
     case G_GRID: set.grid = (uint8_t)v; ks_straight = set.grid; break;
     case G_CLICK: set.click = (uint8_t)v; break;
     case G_ACCEL: set.accel = (uint8_t)v; break;
     case G_GR_PRE: grp_cur = (uint8_t)v; if (v) grp_apply((uint32_t)v); g_force = 1; return;
-    case G_UI: set.ui = (uint8_t)(v != 0); set.c3col = (uint8_t)(v == 2); c3_show[page] = set.ui; vcur[page] = 0; break;
+    case G_UI: set.ui = (uint8_t)(v != 0); c3_show[page] = set.ui; vcur[page] = 0; break;
     case G_ASK: set.ask = (uint8_t)v; break;
     case G_ZOOM: set.zoom = (uint8_t)v; font_set(set.font, set.zoom); g_force = 1; break;
     case G_NORM: set.norm = (uint8_t)v; ks_norm = (uint8_t)v; break;
     case G_QLFO: set.qlfo = (uint8_t)v; break;
     case G_ASAVE: set.asave = (uint8_t)v; break;
-    case G_LANG: set.lang = (uint8_t)v; g_force = 1; break;
-    case G_BRI: set.bri = (uint8_t)v; g_bri = (uint8_t)v; theme_set(set.theme, set.pal); g_force = 1; break;
+    case G_BRI: set.bri = (uint8_t)v; g_bri = (uint8_t)v; theme_set(set.theme); g_force = 1; break;
     case G_RS_LEN: rs_secs = (uint8_t)v; return;
     case G_MUTATE:
         if (!mu_amt && !v) return;              /* (nothing drawn: nothing to put back) */
@@ -2290,7 +2277,7 @@ static void item_set(uint32_t id, int32_t v)
         else if (!v && rs_want) { rs_desc.len = rs_pos; rs_want = 0; }
         return;
     case G_DEEP: set.deep = (uint8_t)v; ks_deep = (uint8_t)v; break;
-    case G_CON: set.contrast = (uint8_t)v; g_con = set.contrast; lcd_contrast(v); theme_set(set.theme, set.pal); g_force = 1; break;
+    case G_CON: set.contrast = (uint8_t)v; lcd_contrast(v); theme_set(set.theme); g_force = 1; break;
     case G_MLEARN: ml_state = (uint8_t)v; toast(v ? "LEARN: TURN A KNOB" : "LEARN OFF"); return;
     case G_MMAP: if (!v) { memset(perf.cc_num, 0xFF, sizeof perf.cc_num); perf_touch(); toast("CC MAP CLEARED"); } return;
     case G_MSTART: set.mstart = (uint8_t)v; break;
@@ -2337,7 +2324,6 @@ static const char *item_name(uint32_t id)
     case G_OCT: return "KEYS OCTAVE";
     case G_CPU: return "CPU LOAD";
     case G_THEME: return "THEME";
-    case G_PAL: return "PALETTE";
     case G_FONT: return "FONT";
     case G_GRID: return "LFO GRID";
     case G_CLICK: return "METRONOME";
@@ -2351,7 +2337,6 @@ static const char *item_name(uint32_t id)
     case G_BRI: return "BRIGHTNESS";
     case G_QLFO: return "LFO HELD = LFO";
     case G_ASAVE: return "AUTOSAVE";
-    case G_LANG: return "LANGUAGE";
     case G_RS_GO: return "BOUNCE TO OSC C";
     case G_MUTATE: return "MUTATE";
     case G_MU_LOCK: return "MUTATE LOCK";
@@ -2461,7 +2446,7 @@ static const char *item_sname(uint32_t id)
     if (id == G_MUTATE) return "MUTATE";
     if (id == G_MU_LOCK) return "LOCK";
     if (id == G_WOB_RCP) return "RECIPE";
-    return id == G_MIDICH ? "MIDI" : id == G_BPM ? "BPM" : id == G_CLOCK ? "CLOCK" : id == G_OCT ? "OCT" : id == G_THEME ? "THEME" : id == G_PAL ? "PALETTE" : id == G_FONT ? "FONT" : id == G_GRID ? "GRID" : id == G_CLICK ? "CLICK" : id == G_ACCEL ? "ACCEL" : id == G_GR_PRE ? "PRESET" : id == G_UI ? "UI" : id == G_ASK ? "ASK" : id == G_ZOOM ? "LOUPE" : id == G_CON ? "CONTRAST" : id == G_NORM ? "LEVEL" : id == G_BRI ? "BRIGHT" : id == G_QLFO ? "QLFO" : id == G_ASAVE ? "AUTOSAVE" : id == G_LANG ? "LANGUAGE" : id == G_RS_GO ? "BOUNCE" : id == G_RS_LEN ? "LENGTH" : id == G_DEEP ? "DEEP" : id == G_MLEARN ? "LEARN" : id == G_MMAP ? "CC MAP" : id == I_ABMIX ? "A/B" : id == G_SQ_TYPE ? "TYPE" : id == G_SQ_PROB ? "PROB" : id == G_SQ_COND ? "COND" : id == G_SQ_PAT ? "PAT" : id == G_SQ_LEN || id == G_DK_LEN ? "STEPS" : id == G_SQ_GATE ? "NOTE LEN" : id == G_DK_LVL ? "LVL" : id == G_DK_DEC ? "DEC" : id == G_DK_TRK ? "INSTR" : id == G_DK_PROB ? "PROB" : id == G_DK_COND ? "COND" : id == G_DK_PAT ? "PAT" : id == G_DK_VOL ? "VOL" : id == G_AR_OCT ? "OCT" : item_name(id);
+    return id == G_MIDICH ? "MIDI" : id == G_BPM ? "BPM" : id == G_CLOCK ? "CLOCK" : id == G_OCT ? "OCT" : id == G_THEME ? "THEME" : id == G_FONT ? "FONT" : id == G_GRID ? "GRID" : id == G_CLICK ? "CLICK" : id == G_ACCEL ? "ACCEL" : id == G_GR_PRE ? "PRESET" : id == G_UI ? "UI" : id == G_ASK ? "ASK" : id == G_ZOOM ? "LOUPE" : id == G_CON ? "CONTRAST" : id == G_NORM ? "LEVEL" : id == G_BRI ? "BRIGHT" : id == G_QLFO ? "QLFO" : id == G_ASAVE ? "AUTOSAVE" : id == G_RS_GO ? "BOUNCE" : id == G_RS_LEN ? "LENGTH" : id == G_DEEP ? "DEEP" : id == G_MLEARN ? "LEARN" : id == G_MMAP ? "CC MAP" : id == I_ABMIX ? "A/B" : id == G_SQ_TYPE ? "TYPE" : id == G_SQ_PROB ? "PROB" : id == G_SQ_COND ? "COND" : id == G_SQ_PAT ? "PAT" : id == G_SQ_LEN || id == G_DK_LEN ? "STEPS" : id == G_SQ_GATE ? "NOTE LEN" : id == G_DK_LVL ? "LVL" : id == G_DK_DEC ? "DEC" : id == G_DK_TRK ? "INSTR" : id == G_DK_PROB ? "PROB" : id == G_DK_COND ? "COND" : id == G_DK_PAT ? "PAT" : id == G_DK_VOL ? "VOL" : id == G_AR_OCT ? "OCT" : item_name(id);
 }
 static uint32_t ilog2q8(uint32_t x)             /* log2(x) in Q8, x >= 1 */
 {
@@ -2577,12 +2562,11 @@ static void item_text(uint32_t id, char *b)
         case G_L3_SYNC: lk_text(L1_SYNC, v, b); break;
         case G_OCT: fmt_s(b, v - 3); break;
         case G_THEME: { static const char *const TN[NSTUDIO_THEMES] = {"Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"}; str_cat(b, TN[(uint32_t)v % NSTUDIO_THEMES]); break; }
-        case G_PAL: str_cat(b, "STUDIO"); break;
         case G_GRID: str_cat(b, v ? "STRAIGHT" : "ALL (T, D)"); break;
         case G_CLICK: str_cat(b, v == 2 ? "WHILE PLAYING" : v ? "WHILE RECORDING" : "OFF"); break;   /* (1.2.11b: the id was PRESETS ALL / FAVORITES, kept on K2 in the lists) */
         case G_ACCEL: str_cat(b, v == 3 ? "ULTRA" : v == 2 ? "FAST" : v ? "ON" : "OFF"); break;
         case G_GR_PRE: str_cat(b, v ? GRP[(uint32_t)(v - 1) % NGRP].name : "- (TURN)"); break;
-        case G_UI: str_cat(b, v == 2 ? "SHIFT \xB7 G Y O COLOURS" : v ? "SHIFT (3 COLUMNS)" : "CLASSIC"); break;
+        case G_UI: str_cat(b, v ? "SHIFT (3 COLUMNS)" : "CLASSIC"); break;
         case G_ASK: str_cat(b, v ? "YES" : "NO"); break;
         case G_ZOOM: str_cat(b, v ? "ON (BIG TYPE)" : "OFF"); break;
         case G_RS_GO: {
@@ -2598,7 +2582,6 @@ static void item_text(uint32_t id, char *b)
         case G_WOB_RCP: { static const char *const L[5] = {"-", "YOY", "WUB", "NEURO", "TALK"}; str_cat(b, L[(uint32_t)v % 5u]); break; }
         case G_QLFO: str_cat(b, v ? "LFO 2" : "LFO 1"); break;
         case G_ASAVE: str_cat(b, v ? "EVERY MINUTE" : "OFF"); break;
-        case G_LANG: { static const char *const LN[3] = {"ENGLISH", "FRANCAIS", "ESPANOL"}; str_cat(b, LN[v % 3]); break; }
         case G_BRI: str_cat(b, v == 3 ? "MAX" : v == 2 ? "BRIGHT" : v == 1 ? "NORMAL" : "ECO"); break;
         case G_NORM: str_cat(b, v ? "ON (EVEN LEVEL)" : "OFF"); break;
         case G_DEEP: str_cat(b, v == 4 ? "DEEP + HARMONICS" : v == 3 ? "SUB HARMONICS" : v == 2 ? "MAX (+7 dB UNDER 90 Hz)" : v ? "DEEP (+4 dB)" : "OFF"); break;
@@ -3261,7 +3244,7 @@ static void on_enc(uint32_t e, int32_t d)
     if (help_on) {
         if (e == ENC_SELECT) {
             const char *hl[16];
-            uint32_t hn = help_lines(hl), tot = (v->n > 0u && cursor[vi] < v->n ? 3u : 0u) + (hn > 1u ? hn - 1u : 0u) + 1u;
+            uint32_t hn = help_lines(hl), tot = (help_sel() != I_NONE ? 3u : 0u) + (hn > 1u ? hn - 1u : 0u) + 1u;
             int32_t maxs = tot > 9u ? (int32_t)(tot - 9u) : 0;
             help_scroll = (uint8_t)clampi((int32_t)help_scroll + d, 0, maxs);
             g_force = 1;
@@ -3609,26 +3592,8 @@ static void favorite(void)                       /* the preset under the PRESETS
     toast(fav_is(bk, k) ? "* FAVORITE" : "NOT A FAVORITE");
 }
 
-static void ask_theme_done(uint32_t sel)       /* the very first start: the look chosen */
-{
-    static const char *const N[4] = {"Daylight", "Midnight", "Braun Amber", "Matcha Paper"};
-    ask_on = 0;
-    set.theme = ASK_TH[sel & 3u];
-    theme_set(set.theme, set.pal); font_set(set.font, set.zoom);
-    set_dirty = 1; set_ms = fm1_ms;
-    toast(N[sel & 3u]);
-    g_force = 1;
-}
 static void ask_done(uint32_t sel)
 {
-    if (theme_ask) {                            /* (the very first start: on to the look) */
-        theme_ask = 0;
-        if (set.ui != sel || first_run || set.askv < 2u) { set.ui = (uint8_t)sel; if (set.askv < 10u) set.askv = 10; set_dirty = 1; set_ms = fm1_ms; first_run = 0; }
-        ask_on = 2; ask_sel = 0; ask_ms = fm1_ms;
-        theme_set(ASK_TH[0], set.pal);          /* (each one shown as it is chosen) */
-        g_force = 1;
-        return;
-    }
     ask_on = 0;
     splash_until = 0;
     if (set.ui != sel || first_run || set.askv < 2u) { set.ui = (uint8_t)sel; if (set.askv < 10u) set.askv = 10; set_dirty = 1; set_ms = fm1_ms; first_run = 0; }
@@ -3644,7 +3609,7 @@ static void dim_set(int on)
     if (dimmed == (uint8_t)on) return;
     dimmed = (uint8_t)on;
     g_bri = on ? 0u : set.bri;
-    theme_set(set.theme, set.pal);
+    theme_set(set.theme);
     g_force = 1;
 }
 static void ui_input(void)
@@ -3662,15 +3627,6 @@ static void ui_input(void)
     } else if (help_on && (pr || ne)) {         /* (1.2.14b) the HELP open: any button or key closes it, and does nothing else */
         help_on = 0; g_force = 1; pr = 0; prev_keys = now;
         return;
-    } else if (ask_on == 2u) {                  /* the very first start: the look, OCT- / OCT+ or a knob go through four, any other button says yes */
-        int32_t mv = 0;
-        for (b = 0; b < 7u; b++) if ((d = fm1_enc_take(b)) != 0) mv += d > 0 ? 1 : -1;
-        if (pr & (1u << BTN_OCT_DOWN)) mv--;
-        if (pr & (1u << BTN_OCT_UP)) mv++;
-        if (mv) { ask_sel = (uint8_t)((ask_sel + 4 + (mv > 0 ? 1 : 3)) % 4u); theme_set(ASK_TH[ask_sel], set.pal); ask_ms = fm1_ms; g_force = 1; }
-        else if (pr & ~3u) ask_theme_done(ask_sel);
-        else if (fm1_ms - ask_ms > 30000u) ask_theme_done(ask_sel);
-        pr = 0;
     } else if (ask_on) {                        /* the start's question: OCT- CLASSIC, OCT+ SHIFT, a knob turns, SEL says yes */
         for (b = 0; b < 7u; b++) if ((d = fm1_enc_take(b)) != 0) ask_sel = (uint8_t)(d > 0);
         if (pr & (1u << BTN_OCT_DOWN)) ask_done(0);
@@ -3956,7 +3912,6 @@ static void app_init(void)
         const uint32_t LEN[20] = {sizeof set, (uint32_t)(((uint8_t *)&set.click - (uint8_t *)&set + 1u) & ~1u), (uint32_t)(((uint8_t *)set.cr - (uint8_t *)&set + 1u) & ~1u), (uint32_t)(((uint8_t *)&set.scale - (uint8_t *)&set + 1u) & ~1u), (uint32_t)(((uint8_t *)set.fav3 - (uint8_t *)&set + 1u) & ~1u), (uint32_t)((uint8_t *)set.fav2 - (uint8_t *)&set), (uint32_t)((uint8_t *)set.l3 - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.sync - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.lang - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.pquant - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.asave - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.eng8 - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.qlfo - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.bri - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.norm - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.contrast - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.mstart - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.zoom - (uint8_t *)&set),
                                  (uint32_t)((uint8_t *)&set.ui - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.accel - (uint8_t *)&set)};
         for (ok = 0, i = 0; i < 20u && !ok; i++) ok = !settings_load(&set, LEN[i]) && set.ver == 6u;
-        theme_ask = 0;                          /* (1.2.1b: the first start asks nothing: CLASSIC mode; 1.2.4b: RIBBON CLASSIC, MINT) */
         l3_push();
     }
     first_run = !ok || set.askv < 2u;           /* (the very first start, or a save from before 0.9.17: the question once) */
@@ -3965,7 +3920,7 @@ static void app_init(void)
     if (!ok) {
         set.grid = set.browse = 0; set.font = 0; set.theme = 0; set.pal = 0;   /* Daylight Studio + Sans */
         memset(set.fav, 0, sizeof set.fav); memset(set.fav2, 0, sizeof set.fav2); memset(set.fav3, 0, sizeof set.fav3);
-        set.ver = 6; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.c3col = 0; set.ui = 0; set.ask = 0; set.zoom = 0; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.lang = 0; set.askv = 18;
+        set.ver = 6; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.ui = 0; set.ask = 0; set.zoom = 0; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.askv = 18;
     }
     set.eng8 = set.eng8 ? 1u : 0u;
     set.qlfo = set.qlfo ? 1u : 0u;
@@ -3984,10 +3939,10 @@ static void app_init(void)
     ks_norm = set.norm; ks_deep = set.deep;
     set.sync = set.sync ? 1u : 0u; ks_sync = set.sync;
     set.contrast = 2;                           /* no CONTRAST setting any more: always MAX (DEEP BLACK), the one look that shows right on the FM-1 */
-    g_con = 2; lcd_contrast(2);
+    lcd_contrast(2);
     set.cores = set.cores ? 1u : 0u;
     if (set.theme >= NSTUDIO_THEMES) { set.theme = 0; set_dirty = 1; set_ms = fm1_ms; }
-    theme_set(set.theme, set.pal);
+    theme_set(set.theme);
     font_set(set.font, set.zoom);
     set.grid = set.grid ? 1u : 0u;
     ks_straight = set.grid;
