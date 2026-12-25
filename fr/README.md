@@ -31,9 +31,8 @@
 9. **Sound design** (1.2.0b) : **MUTATE** (un nouveau son proche du tien, retour à 0 pour annuler ; moteurs ou filtre verrouillables), **WOBBLE RECIPES** (YOY, WUB, NEURO, TALK), **BOUNCE** vers OSC C, **FX PADS** avec REVERSE et PITCH DIVE. Moins de pages, plus claires : BASS, FILTER, DIRT, SPACE.
 10. Visuels d'oscillateur animés, en direct.
 11. Un **EQ** visuel.
-12. Des **thèmes** complètement différents, pour s'adapter à ta façon de jouer.
+12. Six **thèmes** de couleur (Daylight, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape) : une seule disposition, tes couleurs.
 13. **Luminosité**, contraste, polices et taille.
-14. **Langue du firmware** (`SYSTEM › LANGUAGE`) : English, Français ou Español ; anglais par défaut.
 
 ## Installer
 

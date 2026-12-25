@@ -52,10 +52,10 @@ This document says where the project stands: what is done, what has to be checke
 | Themes | **CLASSIC GLOW** (gradients, fluo green; 0.9.12) and **TECH** (the picture on almost the whole page, four tiles, gradients running in different directions; 0.9.13) |
 | Palettes | PINK, GOLD for every theme; VOLT and CYBER for TECH: 19 in all |
 | Brightness | **BRIGHTNESS** ECO / NORMAL / BRIGHT / MAX (0.9.13): MAX = every colour at its top, pure white, panel at 255 |
-| Languages | Everything is in English by default; the home page, manual, README, specifications and notes also exist in French under `fr/`; the emulator and the installer switch with `?lang=fr` |
+| Languages | The firmware is in English only; the home page, manual, README, specifications and notes also exist in French under `fr/`; the emulator and the installer switch with `?lang=fr` |
 
 ### Interface
-8 themes (CLASSIC, flat, since 1.0.19), 13 palettes + RAD gradient versions (INVERTED grey, RED, ICE, FLUO, PINK, GOLD…), 3 fonts (SANS, OUTFIT, TEKTUR since 1.2.0b), LOUPE, contrast fixed on MAX (DEEP BLACK), visuals everywhere (waves, envelopes with a dot, wavetable, FM operators, EQ…).
+6 colour themes on one layout (Daylight by default, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape; the older themes and palettes are gone), 3 fonts (SANS, OUTFIT, TEKTUR since 1.2.0b), LOUPE, contrast fixed on MAX (DEEP BLACK), visuals everywhere (waves, envelopes with a dot, wavetable, FM operators, EQ…).
 
 ### Stability and tooling
 Load governor; measured audio budget for the effects (the watchdog no longer sees the audio block); fallback to one core; **LAST STOP** (watchdog, low voltage, crash + address); automatic load tests (UBSan, A and B); web emulator A and B; one-page installer; standalone build.

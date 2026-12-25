@@ -47,10 +47,10 @@ Ce document dit où en est le projet : ce qui est fait, ce qui est à vérifier,
 | Thème | Palette **FLUO** (vert fluo sur noir) |
 
 ### Langues (0.9.13 et après)
-Tout est en anglais par défaut ; l'accueil, le manuel, le README, le cahier des charges et les notes existent aussi en français dans `fr/` ; l'émulateur et l'installateur basculent avec `?lang=fr`.
+Le firmware est en anglais seulement ; l'accueil, le manuel, le README, le cahier des charges et les notes existent aussi en français dans `fr/` ; l'émulateur et l'installateur basculent avec `?lang=fr`.
 
 ### Interface
-6 thèmes dont **CLASSIC GLOW** (dégradés, vert fluo, 0.9.12) et **TECH** (image sur presque toute la page, 0.9.13), **BRIGHTNESS** ECO / NORMAL / BRIGHT / MAX (0.9.13), 19 palettes (dont INVERTED gris, RED, ICE, FLUO, PINK, GOLD), 4 polices, LOUPE, **CONTRAST** HIGH / MAX, visuels partout (ondes, enveloppes avec point, wavetable, opérateurs FM, EQ…).
+6 thèmes de couleur sur une seule disposition (Daylight par défaut, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape ; les anciens thèmes et palettes ont disparu), **BRIGHTNESS** ECO / NORMAL / BRIGHT / MAX (0.9.13), 3 polices (SANS, OUTFIT, TEKTUR), LOUPE, **CONTRAST** HIGH / MAX, visuels partout (ondes, enveloppes avec point, wavetable, opérateurs FM, EQ…).
 
 ### Stabilité et outillage
 Gouverneur de charge ; budget audio mesuré pour les effets (le watchdog ne voit plus l'audio bloquer) ; repli sur un cœur ; **LAST STOP** (watchdog, tension basse, plantage + adresse) ; tests de charge automatiques (UBSan, A et B) ; émulateur web A et B ; installateur en une page ; build autonome.

@@ -32,9 +32,8 @@
 9. **Sound design** (1.2.0b): **MUTATE** (a new sound near yours, back to 0 to undo; lock the engines or the filter), **WOBBLE RECIPES** (YOY, WUB, NEURO, TALK), **BOUNCE** to OSC C, **FX PADS** with REVERSE and PITCH DIVE. Fewer, clearer pages: BASS, FILTER, DIRT, SPACE.
 10. Animated oscillator visuals, live.
 11. A visual **EQ**.
-12. Totally different **themes**, to fit the way you work.
+12. Six colour **themes** (Daylight, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape): one layout, your colours.
 13. **Brightness**, contrast, fonts and size.
-14. **Firmware language** (`SYSTEM › LANGUAGE`): English, Français or Español; English by default.
 
 ## Install
 
