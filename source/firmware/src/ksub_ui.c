@@ -1070,16 +1070,16 @@ static int filt_zone(void);
 #define SEQ_N ((uint32_t)(PAGE_V0[PG_FILT + 1] - PAGE_V0[PG_FILT]) - FILT_N)
 static uint8_t ask_on, ask_sel;                 /* the start's question: CLASSIC or SHIFT (ask_on 2: then the look, the very first start only) */
 static uint8_t theme_ask;                       /* the very first start (no settings yet): the look is asked too */
-static const uint8_t ASK_TH[4] = {7, 6, 1, 2};  /* CLASSIC, RIBBON CLASSIC, STUDIO, PURE (1.0.53: RIBBON CLASSIC second) */
-static const uint8_t TH_ORD[8] = {0, 6, 1, 2, 3, 4, 5, 7}, TH_POS[8] = {0, 2, 3, 4, 5, 6, 1, 7};   /* SYSTEM > THEME: the order shown (RIBBON CLASSIC second) */
+static const uint8_t ASK_TH[4] = {0, 1, 2, 3};  /* Daylight, Midnight, Braun Amber, Matcha Paper */
+static const uint8_t TH_ORD[6] = {0, 1, 2, 3, 4, 5}, TH_POS[6] = {0, 1, 2, 3, 4, 5};
 static uint32_t ask_ms;
 #define C3_ON (set.ui && COL3[page].title && c3_show[page])
 static uint32_t c3_col(void) { return hb.b == BTN_OCT_DOWN ? 1u : hb.b == BTN_OCT_UP ? 2u : 0u; }
 static uint32_t hold_time(uint32_t b);
 #define PRE_BROWSING (page == PG_PRE && vcur[PG_PRE] < 2u)   /* (SAVE held there: a favorite) */
 static const char *hold_label(uint32_t b);
-/* ---- HELP (1.2.14b): GLO held shows what each button, key and knob does on the page shown; any button closes it */
-static uint8_t help_on;
+/* ---- HELP (1.2.14b): GLO held shows what each button, key and knob does on the page shown; SELECT scrolls, any button closes it */
+static uint8_t help_on, help_scroll;
 static uint32_t help_lines(const char **l)      /* the lines for where we are; returns how many (the title first) */
 {
     uint32_t n = 0, vi = vidx();
@@ -1883,7 +1883,7 @@ static void item_range(uint32_t id, int32_t *lo, int32_t *hi)
         return;
     }
     *lo = 0;
-    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_GR_PRE ? (int32_t)NGRP : id == G_UI ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? 7 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_PAL ? (int32_t)(2u * NPAL_BASE - 1u) : id == G_OCT ? 6 : 0;
+    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_GR_PRE ? (int32_t)NGRP : id == G_UI ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? (int32_t)NSTUDIO_THEMES - 1 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_PAL ? (int32_t)(2u * NPAL_BASE - 1u) : id == G_OCT ? 6 : 0;
     if (id >= G_GR_STYLE && id <= G_GR_LEN) {     /* GROOVE */
         static const uint8_t GL[11] = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, GH[11] = {(uint8_t)NDKP, 10, 99, 3, 7, 11, 10, 10, 10, 2, 2};
         *lo = GL[id - G_GR_STYLE]; *hi = GH[id - G_GR_STYLE];
@@ -1950,7 +1950,7 @@ static int32_t item_get(uint32_t id)
     case G_L3_DST: return set.l3[L3_DST];
     case G_L3_SYNC: return set.l3[L3_SYNC];
     case G_OCT: return OCT + 3;
-    case G_THEME: return TH_POS[set.theme % 8u];
+    case G_THEME: return TH_POS[set.theme % NSTUDIO_THEMES];
     case G_PAL: return set.pal;
     case G_FONT: return set.font;
     case G_GRID: return set.grid;
@@ -2261,7 +2261,7 @@ static void item_set(uint32_t id, int32_t v)
     case G_L3_DST: set.l3[L3_DST] = (int8_t)v; l3_push(); break;
     case G_L3_SYNC: set.l3[L3_SYNC] = (int8_t)v; l3_push(); break;
     case G_OCT: set.oct = (uint8_t)(int8_t)(v - 3); break;
-    case G_THEME: set.theme = TH_ORD[(uint32_t)v % 8u]; theme_set(set.theme, set.pal); g_force = 1; break;
+    case G_THEME: set.theme = TH_ORD[(uint32_t)v % NSTUDIO_THEMES]; theme_set(set.theme, set.pal); g_force = 1; break;
     case G_PAL:
         set.pal = (uint8_t)v;
         theme_set(set.theme, set.pal); font_set(set.font, set.zoom); g_force = 1; break;
@@ -2576,7 +2576,7 @@ static void item_text(uint32_t id, char *b)
         case G_L3_DST: str_cat(b, dst_name((uint32_t)v)); break;
         case G_L3_SYNC: lk_text(L1_SYNC, v, b); break;
         case G_OCT: fmt_s(b, v - 3); break;
-        case G_THEME: { static const char *const TN[8] = {"CLASSIC GLOW", "RIBBON CLASSIC", "STUDIO", "PURE", "RACK", "TECH", "RIBBON", "CLASSIC"}; str_cat(b, TN[(uint32_t)v % 8u]); break; }
+        case G_THEME: { static const char *const TN[NSTUDIO_THEMES] = {"Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"}; str_cat(b, TN[(uint32_t)v % NSTUDIO_THEMES]); break; }
         case G_PAL: { static const char *const PN[11] = {"SYNTHWAVE", "MINT", "BLACK / WHITE", "INVERTED", "RED", "ICE", "FLUO", "PINK", "GOLD", "SKY", "BLAZE"}; int32_t q = v >= (int32_t)NPAL_BASE ? v - (int32_t)NPAL_BASE : v; str_cat(b, q < 2 ? PAL_NAME[set.theme % 7u][q] : PN[(q - 2) % 11]); if (v >= (int32_t)NPAL_BASE) str_cat(b, " RAD"); break; }
         case G_GRID: str_cat(b, v ? "STRAIGHT" : "ALL (T, D)"); break;
         case G_CLICK: str_cat(b, v == 2 ? "WHILE PLAYING" : v ? "WHILE RECORDING" : "OFF"); break;   /* (1.2.11b: the id was PRESETS ALL / FAVORITES, kept on K2 in the lists) */
@@ -3258,6 +3258,10 @@ static void on_enc(uint32_t e, int32_t d)
 {
     const view_t *v = view();
     uint32_t vi = vidx();
+    if (help_on) {
+        if (e == ENC_SELECT) { help_scroll = (uint8_t)clampi((int32_t)help_scroll + d, 0, 24); g_force = 1; }
+        return;
+    }
     if (sb_hold && sb_view() && e >= ENC_KNOB1 && e <= ENC_KNOB4) { sb_knob(e - ENC_KNOB1, d); g_force = 1; return; }   /* (SEQ BASS: a step held) */
     if (dk_view() && e != ENC_PRESETS) {        /* DRUMS: a step held, its locks (K1-K4 LEVEL TUNE DECAY TONE, ALGO RATCHET, SELECT ECHO); REC playing: K1-K4 locked on the step now */
         if (dk_hold) { dk_lock_at(dk_hold - 1u, e == ENC_ALGORITHM ? PK_RAT : e == ENC_SELECT ? PK_ECHO : e - ENC_KNOB1, d); return; }
@@ -3706,7 +3710,7 @@ static void ui_input(void)
                 vcur[page] = (uint8_t)(j - PAGE_V0[page]); win = 0; vpop_ms = 0; g_force = 1; hb.next = 0;
             }
             else if (hb.b == BTN_REC) { panic_all(); hb.next = 0; }
-            else if (hb.b == BTN_GLO) { help_on = (uint8_t)!help_on; g_force = 1; hb.next = 0; }   /* (1.2.14b: the HELP of the page shown) */
+            else if (hb.b == BTN_GLO) { help_on = (uint8_t)!help_on; help_scroll = 0; g_force = 1; hb.next = 0; }   /* (1.2.14b: the HELP of the page shown) */
             else if (hb.b <= BTN_OCT_UP) { if (hb.b == BTN_OCT_DOWN) undo(); else redo(); hb.next = 0; }
             else { randomize((uint32_t)page_of_btn(hb.b)); hb.next = 0; }
             hb.fired = 1;
@@ -3953,9 +3957,9 @@ static void app_init(void)
     pre_old = ok && set.askv < 13u;             /* (a save from before 1.1.03: the factory sounds' old order) */
     font_old = ok && set.askv < 14u;            /* (a save from before 1.2.0b: nine fonts) */
     if (!ok) {
-        set.grid = set.browse = 0; set.font = 1; set.theme = 6; set.pal = 7;   /* (1.2.4b: RIBBON CLASSIC; 1.2.18b: ICE, OUTFIT) */
+        set.grid = set.browse = 0; set.font = 0; set.theme = 0; set.pal = 0;   /* Daylight Studio + Sans */
         memset(set.fav, 0, sizeof set.fav); memset(set.fav2, 0, sizeof set.fav2); memset(set.fav3, 0, sizeof set.fav3);
-        set.ver = 6; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.c3col = 0; set.ui = 0; set.ask = 0; set.zoom = 1; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.lang = 0; set.askv = 7;
+        set.ver = 6; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.c3col = 0; set.ui = 0; set.ask = 0; set.zoom = 0; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.lang = 0; set.askv = 18;
     }
     set.eng8 = set.eng8 ? 1u : 0u;
     set.qlfo = set.qlfo ? 1u : 0u;

@@ -2585,29 +2585,28 @@ static void draw_logo_pic(void)             /* the start-screen picture (216 x 2
     }
 }
 /* SAVE: the keyboard the keys are, as on the FM-1: the 16 white keys (L .. Z, a space) with their letters at the foot, the
- * 11 black ones (A .. K) with theirs on top; the keys down light up */
+ * 11 black ones (A .. K) with theirs on top; theme-aware K_KEYW / K_KEYB / K_KEYBI */
 static void draw_save_kbd(void)
 {
     static const char BL[11] = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'}, WH[16] = {'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '_'};
-    const int32_t kx = 4, ky = 176, kw = 14, kh = 48;
+    const int32_t kx = 6, ky = 176, kw = 14, kh = 58;
     int32_t i;
     char t[2] = {0, 0};
-    if (!g_vis(ky - 2, kh + 4)) return;
-    g_rect(kx - 2, ky - 2, 16 * kw + 4, kh + 4, 0x0000u);
+    if (!g_vis(ky, kh)) return;
     for (i = 0; i < 16; i++) {                  /* the white keys */
         int on = kb_down >> PK_WHITE[i] & 1u;
-        g_box(kx + i * kw, ky, kw - 1, kh, on ? K_LIME : K_PANEL, on ? K_WHITE : K_LINE);
+        g_rect(kx + i * kw, ky, kw - 1, kh, on ? K_LIME : K_KEYW);
         t[0] = WH[i];
-        g_text_c(T_XS, kx + i * kw + kw / 2, ky + kh - 13, t, on ? K_INK : K_WHITE);
+        g_text_c(T_XS, kx + i * kw + kw / 2, ky + kh - 12, t, on ? K_INK : K_WHITE);
     }
     for (i = 0; i < 11; i++) {                  /* the black ones, between the white keys before and after them */
         int32_t b = PK_BLACK[i], w = 0, bx;
         int on = kb_down >> b & 1u;
         while (w < 16 && PK_WHITE[w] != b - 1) w++;
-        bx = kx + (w + 1) * kw - 5;
-        g_rect(bx, ky, 10, kh * 55 / 100, on ? K_LIME : 0x0000u);   /* (no outline: the letter reads better) */
+        bx = kx + (w + 1) * kw - 6;
+        g_rect(bx, ky, 11, 32, on ? K_LIME : K_KEYB);
         t[0] = BL[i];
-        g_text_c(T_XS, bx + 5, ky + 6, t, on ? K_INK : K_LIME);
+        g_text_c(T_XS, bx + 5, ky + 12, t, on ? K_INK : K_KEYBI);
     }
 }
 /* ---- VISUAL (1.2.15b): HOME's third screen: an abstract shape the sound bends. Three rings drawn from the output: the
@@ -2641,212 +2640,581 @@ static void vis_frame(void)
         }
     }
 }
-static void draw_visual_scr(void)
+/* ================================================================ DAYLIGHT STUDIO DESIGN SYSTEM
+ * Unified across all 6 Studio color themes (Daylight, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape):
+ *  - Scoped Top Bar (y=0..23): Active button group left | Spelled-out auto-scrolling sub-page tabs w/ 2px underline & edge fades | Lightning + 2-digit battery right
+ *  - Strict 3-Slot Subtitle Strip (y=25..42): Entity title left | Live status middle | Page indicator (1/N) right
+ *  - Option A Paged 2x2 Tactile Pie Deck (y=146..234, 111x41px cards, r=11px pie sectors, 2px left accent bar)
+ *  - Unified 3-Tier Modals & Overlays: Tier 1 Top Status Strip | Tier 2 Bottom Docked Toast | Tier 3 Centered Modal Sheet */
+
+static void ds_batt(void)
 {
-    static const uint16_t *const RC[3] = {&kc[KC_LIME], &kc[KC_ORANGE], &kc[KC_CYAN]};
-    int32_t i, j, r;
-    if (g_y0 == 0) vis_frame();
-    for (r = 104; r > 0; r -= 26)               /* faint circles behind */
-        for (i = 0; i < 64; i++) { uint32_t a = (uint32_t)i * (0xFFFFFFFFu / 64u); g_pxa(120 + ((r * sin32(a + 0x40000000u)) >> 15), 122 + ((r * sin32(a)) >> 15), K_LINE, 180); }
-    for (r = 0; r < 18; r++) {                  /* a glow in the middle, as loud as the sound */
-        int32_t rr = 6 + (vs_lvl >> 10), y;
-        for (y = -rr; y <= rr; y++) if (g_vis(122 + y, 1)) for (i = -rr; i <= rr; i++) if (i * i + y * y <= rr * rr) g_pxa(120 + i, 122 + y, g_mix(K_WARM, 0xFFFFu, 60), (uint32_t)(140 - (i * i + y * y) * 140 / (rr * rr + 1)));
-        break;
+    uint32_t v = batt_pct > 99u ? 99u : batt_pct;
+    uint16_t ic = v <= 20u ? K_WARN : K_LIME;
+    char s[4];
+    if (!g_vis(0, 24)) return;
+    /* Crisp pixel lightning bolt at x=210..216, y=6..17 */
+    g_rect(213, 6, 2, 2, ic);
+    g_rect(212, 8, 2, 2, ic);
+    g_rect(211, 10, 5, 2, ic);
+    g_rect(213, 12, 2, 2, ic);
+    g_rect(212, 14, 2, 2, ic);
+    g_rect(211, 16, 2, 2, ic);
+    s[0] = (char)('0' + v / 10u);
+    s[1] = (char)('0' + v % 10u);
+    s[2] = 0;
+    g_text_r(T_XS, 234, 8, s, K_WHITE);
+}
+
+static void ds_topbar(const char *grp, const char *const *tabs, int32_t ntabs, int32_t active)
+{
+    int32_t widths[8], xs[8], i, total = 0, scroll = 0;
+    const int32_t vx0 = 42, vx1 = 205, vw = vx1 - vx0, gap = 12;
+    if (!g_vis(0, 24)) return;
+    g_rect(0, 0, 240, 23, K_BG);
+    g_rect(0, 23, 240, 1, K_LINE);
+    g_text(T_XS, 7, 8, grp, K_LIME);
+    if (ntabs > 8) ntabs = 8;
+    for (i = 0; i < ntabs; i++) {
+        widths[i] = g_text_w(T_XS, tabs[i]);
+        xs[i] = total;
+        total += widths[i] + gap;
     }
-    for (i = 0; i < VS_N; i += 2) g_line(vs_x[2][i], vs_y[2][i], vs_x[0][i], vs_y[0][i], g_mix(K_BG, K_WARM, 70));   /* (spokes: inner to outer) */
-    for (j = 2; j >= 0; j--) {
-        uint16_t c = j == 1 ? K_WARM : *RC[j];
-        for (i = 0; i < VS_N; i++) {
-            g_line(vs_x[j][i], vs_y[j][i], vs_x[j][i + 1], vs_y[j][i + 1], c);
-            g_line(vs_x[j][i] + 1, vs_y[j][i], vs_x[j][i + 1] + 1, vs_y[j][i + 1], c);
-            g_line(vs_x[j][i], vs_y[j][i] + 1, vs_x[j][i + 1], vs_y[j][i + 1] + 1, g_mix(K_BG, c, 150));
+    if (total > 0) total -= gap;
+    if (active >= 0 && active < ntabs && total > vw) {
+        int32_t center = xs[active] + widths[active] / 2;
+        scroll = center - vw / 2;
+        if (scroll < 0) scroll = 0;
+        if (scroll > total - vw) scroll = total - vw;
+    }
+    g_clip(vx0, 0, vx1, 24);
+    for (i = 0; i < ntabs; i++) {
+        int32_t tx = vx0 + xs[i] - scroll;
+        g_text(T_XS, tx, 8, tabs[i], i == active ? K_WHITE : K_GREY);
+        if (i == active) g_rect(tx, 21, widths[i], 2, K_LIME);
+    }
+    if (scroll > 2) g_fade_x(vx0, 0, 18, 23, K_BG, 0);
+    if (total - scroll > vw + 2) g_fade_x(vx1 - 18, 0, 18, 23, K_BG, 1);
+    g_clip(0, 0, 240, 240);
+    ds_batt();
+}
+
+static void ds_page_topbar(uint32_t vi)
+{
+    static const char *const T_HOME[] = {"Play", "Live Mix", "Visualizer"};
+    static const char *const T_EDIT[] = {"Bass", "Oscillator A", "Oscillator B", "Sub & Noise", "Sampler"};
+    static const char *const T_ENV[]  = {"Amplitude Envelope", "Modulation Envelope"};
+    static const char *const T_SEL[]  = {"Filter", "Perform", "Morph X/Y", "Live Effects", "Macros", "Morph A/B"};
+    static const char *const T_SEQ[]  = {"Bass Sequencer", "Piano Roll", "Drum Sequencer", "Groove Generator"};
+    static const char *const T_LFO[]  = {"Low Freq Osc 1", "Low Freq Osc 2", "Global LFO 3", "Step Effects", "Modulation Matrix"};
+    static const char *const T_FX[]   = {"Distortion", "Space Effects", "Dynamics", "4-Band Equalizer", "Master Output"};
+    static const char *const T_SAVE[] = {"Preset Bank A", "Preset Bank B", "Save Patch", "Arpeggiator"};
+    static const char *const T_GLO[]  = {"Device Setup", "Advanced", "MIDI"};
+    if (page == PG_PLAY) ds_topbar("HOME", T_HOME, 3, (int32_t)(vi - PAGE_V0[PG_PLAY]));
+    else if (page == PG_BASS) ds_topbar("EDIT", T_EDIT, 5, (int32_t)(vi - PAGE_V0[PG_BASS]));
+    else if (page == PG_ENV) ds_topbar("ENV", T_ENV, 2, (int32_t)(vi - PAGE_V0[PG_ENV]));
+    else if (page == PG_FILT) {
+        if (vi == PAGE_V0[PG_FILT]) ds_topbar("SEL", T_SEL, 6, 0);
+        else if (vi == V_SEQ) ds_topbar("SEQ", T_SEQ, 4, 0);
+        else if (vi == V_DRUM) ds_topbar("SEQ", T_SEQ, 4, 2);
+        else ds_topbar("SEQ", T_SEQ, 4, 3);
+    } else if (page == PG_LFO) ds_topbar("LFO", T_LFO, 5, (int32_t)(vi - PAGE_V0[PG_LFO]));
+    else if (page == PG_FX) ds_topbar("FX", T_FX, 5, (int32_t)(vi - PAGE_V0[PG_FX]));
+    else if (page == PG_PRE) ds_topbar("SAVE", T_SAVE, 4, (int32_t)(vi - PAGE_V0[PG_PRE]));
+    else ds_topbar("GLO", T_GLO, 3, (int32_t)(vi - PAGE_V0[PG_SYS]));
+}
+
+static void ds_subtitle(const char *title, const char *status, const char *pg_str)
+{
+    int32_t tw, max_x = 233;
+    if (!g_vis(25, 18)) return;
+    g_text(T_M, 7, 29, title, K_WHITE);
+    if (pg_str && pg_str[0]) {
+        g_text_r(T_XS, 233, 30, pg_str, K_LIME);
+        max_x = 229 - g_text_w(T_XS, pg_str);
+    }
+    if (status && status[0]) {
+        tw = g_text_w(T_M, title);
+        if (7 + tw + 10 < max_x) {
+            g_clip(7 + tw + 8, 25, max_x, 43);
+            g_text(T_XS, 7 + tw + 8, 30, status, K_GREY);
+            g_clip(0, 0, 240, 240);
         }
     }
-    if (g_vis(0, 14)) { text_in(T_XS, 6, 3, 160, pname, K_WHITE); g_text_r(T_XS, 234, 3, "VISUAL", g_mix(K_GREY, K_WARM, 140)); }
-    if (g_vis(226, 14)) text_c_in(g_hint("K1-K4 AS ON HOME \xB7 HOME: BACK", 228), 120, 228, 228, "K1-K4 AS ON HOME \xB7 HOME: BACK", K_FOOT);
 }
+
+static void ds_pie_cell(int32_t x, int32_t y, int32_t w, int32_t h, const char *knum, const char *label, const char *val, uint32_t frac, int active)
+{
+    int32_t lx = x + 7, pie_x = x + w - 15, max_tx = pie_x - 13;
+    const ks_font_t *vf;
+    if (!g_vis(y, h)) return;
+    g_rect(x, y, w, h, active ? K_SURF2 : K_PANEL);
+    if (active) g_rect(x, y, 2, h, K_LIME);
+    g_clip(x + 3, y, max_tx, y + h);
+    if (knum && knum[0]) {
+        g_text(T_XS, lx, y + 6, knum, active ? K_LIME : K_GREY);
+        lx += g_text_w(T_XS, knum) + 4;
+    }
+    g_text(T_XS, lx, y + 6, label, K_GREY);
+    vf = g_fit(T_B, val, max_tx - (x + 7));
+    g_text(vf, x + 7, y + h - vf->h - 6, val, K_WHITE);
+    g_clip(0, 0, 240, 240);
+    g_pie(pie_x, y + h / 2, 11, frac, K_TRACK, K_LIME);
+}
+
+static void ds_pie_deck(const view_t *v, uint32_t vi, int32_t y0, int32_t h, uint32_t start, int show_knum)
+{
+    static const char *const KN[4] = {"K1", "K2", "K3", "K4"};
+    const int32_t cw = 111, ch = (h - 6) / 2;
+    uint32_t i, c = cursor[vi];
+    for (i = 0; i < 4u; i++) {
+        uint32_t idx = start + i;
+        int32_t col = (int32_t)(i & 1u), row = (int32_t)(i >> 1);
+        int32_t x = 6 + col * (cw + 6), y = y0 + row * (ch + 6);
+        char val[24];
+        if (idx >= v->n) continue;
+        item_text(v->it[idx], val);
+        ds_pie_cell(x, y, cw, ch, (show_knum && start == 0u) ? KN[i] : "", item_sname(v->it[idx]), val, item_frac(v->it[idx]), idx == c);
+    }
+}
+
+static void ds_top_banner(const char *txt, uint16_t bg_c)
+{
+    if (!g_vis(0, 24)) return;
+    g_rect(0, 0, 240, 24, bg_c);
+    g_text_c(g_fit(T_XS, txt, 230), 120, 8, txt, K_INK);
+}
+
+static void ds_bottom_toast(const char *kicker, uint16_t acc_c)
+{
+    if (!g_vis(146, 88)) return;
+    g_rect(6, 146, 228, 88, K_SURF2);
+    g_rect(6, 146, 228, 1, K_LINE);
+    g_rect(6, 233, 228, 1, K_LINE);
+    g_rect(233, 146, 1, 88, K_LINE);
+    g_rect(6, 146, 2, 88, acc_c);
+    g_text(T_XS, 16, 155, kicker, acc_c);
+}
+
+static void ds_modal_sheet(int32_t y, int32_t h, const char *title, const char *meta, const char *footer, uint16_t acc_c)
+{
+    if (g_vis(24, 216)) g_dim_rect(0, 24, 240, 216, K_BG, 190u);
+    if (!g_vis(y, h + 4)) return;
+    /* Subtle elevation shadow */
+    g_dim_rect(15, y + 3, 216, h, K_DARK ? 0x0000u : K_WHITE, K_DARK ? 115u : 32u);
+    /* Card body + 1px border */
+    g_rect(12, y, 216, h, K_BG);
+    g_rect(12, y, 216, 1, K_LINE);
+    g_rect(12, y + h - 1, 216, 1, K_LINE);
+    g_rect(12, y, 1, h, K_LINE);
+    g_rect(227, y, 1, h, K_LINE);
+    /* 24px Header strip + 2px left accent bar */
+    g_rect(13, y + 1, 214, 23, K_PANEL);
+    g_rect(12, y, 2, 24, acc_c);
+    g_rect(13, y + 24, 214, 1, K_LINE);
+    g_text(T_XS, 21, y + 9, title, acc_c);
+    if (meta && meta[0]) g_text_r(T_XS, 220, y + 9, meta, K_GREY);
+    /* 20px Footer bar */
+    if (footer && footer[0]) {
+        g_rect(13, y + h - 20, 214, 19, K_PANEL);
+        g_rect(13, y + h - 21, 214, 1, K_LINE);
+        g_text_c(g_fit(T_XS, footer, 208), 120, y + h - 14, footer, K_GREY);
+    }
+}
+
+static void ds_presets_view(uint32_t bank)
+{
+    uint32_t c = pre_cur[bank], n = bank ? NUSER : NFACTORY, top, i, m = 0, ci = 0, k;
+    uint8_t lst[NFACTORY > NUSER ? NFACTORY : NUSER];
+    char p1[16], p3[8], *q;
+    for (k = 0; k < n; k++) if (pre_match(bank, k)) { if (k == c) ci = m; lst[m++] = (uint8_t)k; }
+    /* Dedicated Category row */
+    if (g_vis(44, 18)) {
+        char ct[28];
+        g_rect(6, 44, 228, 18, K_PANEL);
+        str_cat(str_cat(ct, "Category \xB7 "), L_TAG[pre_tag]);
+        g_text(T_XS, 13, 49, ct, K_WHITE);
+        g_text_r(T_XS, 226, 49, "K4: Category", K_GREY);
+    }
+    /* 3 rich 2-line patch rows at y=65..140 */
+    if (!m) {
+        if (g_vis(78, 24)) g_text_c(T_S, 120, 86, "No sound in category", K_GREY);
+    } else {
+        uint32_t vis = m < 3u ? m : 3u;
+        top = ci >= 1u ? ci - 1u : 0u;
+        if (top + vis > m) top = m - vis;
+        for (i = 0; i < vis; i++) {
+            int32_t y = 65 + (int32_t)i * 26;
+            char idb[8];
+            const char *nm;
+            k = lst[top + i];
+            if (!g_vis(y, 23)) continue;
+            nm = bank ? (up_valid(k) ? ustore[k].name : "- EMPTY -") : FACTORY[k].name;
+            g_rect(6, y, 228, 23, k == c ? K_SURF2 : K_PANEL);
+            if (k == c) g_rect(6, y, 2, 23, K_LIME);
+            q = fmt_u(idb, k + 1u, 2);
+            if (fav_is(bank, k)) *q++ = '*';
+            *q = 0;
+            g_text(T_XS, 13, y + 8, idb, k == c ? K_LIME : K_GREY);
+            g_clip(32, y, 160, y + 23);
+            g_text(T_S, 32, y + 7, nm, K_WHITE);
+            g_clip(0, 0, 240, 240);
+            if (!bank || up_valid(k)) {
+                int8_t pp[NP_MAX];
+                char nb[14], e[32];
+                if (bank) user_get(k, pp); else preset_factory(k, pp, nb);
+                eng_str(e, pp);
+                g_text_r(T_XS, 226, y + 3, L_STYLE[clampi(pp[P_STYLE], 0, NSTYLE - 1)], K_LIME);
+                g_text_r(T_XS, 226, y + 13, e, K_GREY);
+            }
+        }
+    }
+    /* K1-K4 Preset Deck */
+    q = fmt_u(p1, c + 1u, 2); *q++ = '/'; fmt_u(q, n, 0);
+    q = p3; *q++ = bank ? 'B' : 'A'; fmt_u(q, c + 1u, 2);
+    ds_pie_cell(6,   146, 111, 41, "K1", "Scroll", p1, n > 1u ? c * 256u / (n - 1u) : 0u, 1);
+    ds_pie_cell(123, 146, 111, 41, "K2", "Favs",   set.browse ? "On" : "Off", set.browse ? 256u : 0u, 0);
+    ds_pie_cell(6,   193, 111, 41, "K3", "Load",   p3, n > 1u ? c * 256u / (n - 1u) : 0u, 0);
+    ds_pie_cell(123, 193, 111, 41, "K4", "Cat",    L_TAG[pre_tag], (uint32_t)pre_tag * 256u / (NTAG ? NTAG : 1u), 0);
+}
+
+static void ds_save_view(uint32_t vi)
+{
+    static const char *const KN[5] = {"K1", "K2", "K3", "", "K4"};
+    const char *lab[5] = {up_valid(save_slot) ? "Slot (SEL load)" : "Slot", "Place", "Letter", "Style", "New"};
+    char v1[24], v2[8], v3[4], *q;
+    const char *val[5];
+    int32_t i, cx = 7;
+    /* Active character underline under subtitle title */
+    for (i = 0; i < (int32_t)save_pos; i++) { char ch[2] = {pname[i], 0}; cx += g_text_w(T_M, ch); }
+    if (g_vis(41, 2)) { char ch[2] = {pname[save_pos] ? pname[save_pos] : ' ', 0}; g_rect(cx, 41, g_text_w(T_M, ch), 2, K_LIME); }
+    q = str_cat(v1, "B"); q = fmt_u(q, save_slot + 1u, 2); q = str_cat(q, " \xB7 ");
+    str_cat(q, up_valid(save_slot) ? ustore[save_slot].name : "Empty");
+    q = fmt_u(v2, save_pos + 1u, 0); str_cat(q, " / 13");
+    v3[0] = pname[save_pos] && pname[save_pos] != ' ' ? pname[save_pos] : '_'; v3[1] = 0;
+    val[0] = v1; val[1] = v2; val[2] = v3;
+    val[3] = L_STYLE[clampi(patch[P_STYLE], 0, NSTYLE - 1)];
+    val[4] = new_arm == 1u ? "< Preset: again" : new_arm == 2u ? "Song: again >" : "<Preset Song>";
+    for (i = 0; i < 5; i++) {
+        int32_t y = 50 + i * 24;
+        int act = (uint32_t)i == cursor[vi] % 5u;
+        if (!g_vis(y, 21)) continue;
+        g_rect(6, y, 228, 21, act ? K_SURF2 : K_PANEL);
+        if (act) g_rect(6, y, 2, 21, K_LIME);
+        g_text(T_S, 13, y + 6, lab[i], K_WHITE);
+        if (KN[i][0]) g_text(T_XS, 102, y + 7, KN[i], K_LIME);
+        g_text_r(T_S, 226, y + 6, val[i], act ? K_LIME : K_WHITE);
+    }
+}
+
+static void ds_matrix_slots(uint32_t vi)
+{
+    uint32_t i, cur_slot = cursor[vi] & 3u;
+    for (i = 0; i < 4u; i++) {
+        int32_t y = 44 + (int32_t)i * 23;
+        char num[2] = {(char)('1' + i), 0}, rt[40], amt[12], *p;
+        int act = i == cur_slot;
+        if (!g_vis(y, 20)) continue;
+        g_rect(6, y, 228, 20, act ? K_SURF2 : K_PANEL);
+        if (act) g_rect(6, y, 2, 20, K_LIME);
+        g_text(T_XS, 12, y + 6, num, K_GREY);
+        p = str_cat(rt, L_SRC[clampi(patch[M1_SRC + i * 3u], 0, NSRC - 1)]);
+        p = str_cat(p, " > ");
+        str_cat(p, patch[M1_DST + i * 3u] ? dst_name((uint32_t)patch[M1_DST + i * 3u]) : "Off");
+        g_clip(24, y, 182, y + 20);
+        g_text(T_S, 25, y + 5, rt, K_WHITE);
+        g_clip(0, 0, 240, 240);
+        item_text(M1_AMT + i * 3u, amt);
+        g_text_r(T_S, 226, y + 5, amt, act ? K_LIME : K_GREY);
+    }
+}
+
+static void ds_view(const view_t *v, uint32_t vi)
+{
+    char tbuf[48], sub[96], pg[12] = "";
+    const char *title = view_title(vi, tbuf, sub);
+    uint32_t vz = VZ_OF[vi], c = cursor[vi];
+    ds_page_topbar(vi);
+
+    if (v->lay == LY_PRESET) {
+        ds_subtitle(vi == PAGE_V0[PG_PRE] ? "Bank A" : "Bank B", sub, "");
+        ds_presets_view(vi - PAGE_V0[PG_PRE]);
+        return;
+    }
+    if (v->lay == LY_SAVE) {
+        ds_subtitle(pname, "Hold SAVE to write", "");
+        ds_save_view(vi);
+        return;
+    }
+    if (vi == 17u) {                            /* MOD MATRIX: 4 routing rows + paged 2x2 pie deck */
+        uint32_t npg = (v->n + 3u) / 4u, cur_pg = c / 4u;
+        if (npg > 1u) { char *p = fmt_u(pg, cur_pg + 1u, 0); *p++ = '/'; fmt_u(p, npg, 0); }
+        ds_subtitle("Routing", "4 slots \xB7 Src > Dst", pg);
+        ds_matrix_slots(vi);
+        ds_pie_deck(v, vi, 146, 88, cur_pg * 4u, 1);
+        return;
+    }
+    if (vz != VZ_NONE) {                        /* Hero visual (y=44..140) + Option A paged 2x2 pie deck (y=146..234) */
+        uint32_t npg = (v->n + 3u) / 4u, cur_pg = c / 4u;
+        if (npg > 1u) { char *p = fmt_u(pg, cur_pg + 1u, 0); *p++ = '/'; fmt_u(p, npg, 0); }
+        ds_subtitle(title, sub, pg);
+        if (g_vis(44, 96)) {
+            g_rect(6, 44, 228, 96, K_PANEL);
+            draw_visual(vz, 6, 44, 228, 96, 0);
+        }
+        ds_pie_deck(v, vi, 146, 88, cur_pg * 4u, 1);
+    } else {                                    /* List-only page: 2x4 (8 pie blocks per page) */
+        uint32_t npg = (v->n + 7u) / 8u, cur_pg = c / 8u;
+        if (npg > 1u) { char *p = fmt_u(pg, cur_pg + 1u, 0); *p++ = '/'; fmt_u(p, npg, 0); }
+        ds_subtitle(title, sub, pg);
+        ds_pie_deck(v, vi, 46, 88, cur_pg * 8u, 1);
+        if (cur_pg * 8u + 4u < v->n) ds_pie_deck(v, vi, 140, 88, cur_pg * 8u + 4u, 0);
+    }
+}
+
+static void draw_visual_scr(void)
+{
+    static const char *const T_HOME[] = {"Play", "Live Mix", "Visualizer"};
+    int32_t i, j, r;
+    if (g_y0 == 0) vis_frame();
+    ds_topbar("HOME", T_HOME, 3, 2);
+    ds_subtitle(pname, L_STYLE[clampi(patch[P_STYLE], 0, NSTYLE - 1)], "");
+    if (g_vis(44, 168)) g_rect(6, 44, 228, 168, K_PANEL);
+    for (r = 66; r > 0; r -= 22)
+        for (i = 0; i < 64; i++) { uint32_t a = (uint32_t)i * (0xFFFFFFFFu / 64u); g_pxa(120 + ((r * sin32(a + 0x40000000u)) >> 15), 128 + ((r * sin32(a)) >> 15), K_LINE, 160); }
+    for (i = 0; i < VS_N; i += 2) g_line(vs_x[2][i], vs_y[2][i] + 6, vs_x[0][i], vs_y[0][i] + 6, K_LINE);
+    for (j = 2; j >= 0; j--) {
+        uint16_t c = j == 0 ? K_LIME : j == 1 ? K_WHITE : K_GREY;
+        for (i = 0; i < VS_N; i++) {
+            g_line(vs_x[j][i], vs_y[j][i] + 6, vs_x[j][i + 1], vs_y[j][i + 1] + 6, c);
+            g_line(vs_x[j][i] + 1, vs_y[j][i] + 6, vs_x[j][i + 1] + 1, vs_y[j][i + 1] + 6, c);
+        }
+    }
+    if (g_vis(216, 18)) {
+        g_rect(6, 216, 228, 18, K_SURF2);
+        g_text_c(T_XS, 120, 221, "K1-K4 as on HOME \xB7 HOME: Back", K_GREY);
+    }
+}
+
 static void draw_all(void)
 {
     const view_t *v = view();
     uint32_t vi = vidx();
     g_rect(0, g_y0, 240, (int32_t)BAND_H, K_BG);
-    if (g_rad) {                                /* RAD palettes: the accent poured in from the top into the second colour at the bottom, on every theme */
-        g_vgrad(0, 0, 240, 240, g_rtop, g_rbot);
-    } else if (theme_pal == 2u) {   /* SYNTHWAVE: a light pink rising from the bottom */
-        g_vgrad(0, 150, 240, 90, K_BG, g_mix(K_BG, RGB(255, 170, 220), 80));
-    } else if (theme_pal == 8u) {               /* FLUO: a yellow glow from the top */
-        g_vgrad(0, 0, 240, 80, g_mix(K_BG, RGB(240, 255, 40), 60), K_BG);
-    } else if (theme_pal == 9u) {               /* PINK: synthwave, blue above and a pink haze below */
-        g_vgrad(0, 0, 240, 120, g_mix(K_BG, RGB(40, 60, 160), 90), K_BG);
-        g_vgrad(0, 160, 240, 80, K_BG, g_mix(K_BG, RGB(255, 60, 170), 50));
-    } else if (theme == TH_RIBBON || theme == TH_RIBBONC) {   /* RIBBON: a deep night, a little lighter at the top */
-        g_vgrad(0, 0, 240, 240, g_mix(K_BG, K_LINE, 60), g_mix(K_BG, 0x0000u, 140));
-    } else if (g_sky) {                         /* SKY: a pale blue sky, deeper toward the bottom */
-        g_vgrad(0, 0, 240, 240, g_mix(K_BG, 0xFFFFu, 90), g_mix(K_BG, RGB(120, 160, 220), 80));
-    } else if (theme == TH_GLOW) {              /* GLOW: the accent glowing in from the top, the second colour from the bottom */
-        g_vgrad(0, 0, 240, 96, g_mix(K_BG, K_LIME, 46), K_BG);
-        g_vgrad(0, 196, 240, 44, K_BG, g_mix(K_BG, K_CYAN, 30));
-    }
-    if (theme == TH_TECH && !g_rad) {           /* TECH: a glow from the top (the accent), another from the bottom (the second colour) */
-        g_vgrad(0, 0, 240, 130, g_mix(K_BG, K_LIME, 40), K_BG);
-        g_vgrad(0, 130, 240, 110, K_BG, g_mix(K_BG, K_CYAN, 44));
-    }
-    if (ask_on && !splash_until) { draw_ask(); return; }   /* (the picture first) */
+    if (ask_on && !splash_until) { draw_ask(); return; }
     if (win == 3u) draw_eq();
     else if (win == 8u || win == 9u) draw_roll();
     else if (win == 10u) draw_visual_scr();
     else if (win) draw_win();
     else if (C3_ON) draw_c3();
-    else
-    switch (theme) {
-    case TH_STUDIO: th_studio(v, vi); break;
-    case TH_PURE: th_pure(v, vi); break;
-    case TH_RACK: th_rack(v, vi); break;
-    case TH_TECH: th_tech(v, vi); break;
-    case TH_RIBBON: th_ribbon(v, vi, 0); break;
-    case TH_RIBBONC: th_ribbon(v, vi, 1); break;
-    default: th_glow(v, vi); break;
-    }
+    else ds_view(v, vi);
     if (VIEWS[vidx()].lay == LY_SAVE && !win && !ask_on && !C3_ON && !splash_until) draw_save_kbd();
-    if (dpop_ms && g_vis(22, 200)) {            /* the destination list: the ones before and after, the group of each */
-        static const char *const GR[] = {"", "FILTER", "FILTER", "PITCH", "OSC A", "OSC A", "OSC B", "OSC B", "OSC A", "OSC B",
-                                         "MIX", "FILTER", "AMP", "MIX", "MIX", "MOD", "OSC A", "OSC B", "OSC A", "OSC B", "MIX",
-                                         "FILTER", "MOD", "MOD", "MOD", "STEP", "SAT", "SAT", "CRUSH", "CRUSH", "CRUSH", "CHORUS",
-                                         "CHORUS", "CHORUS", "DELAY", "DELAY", "DELAY", "REVERB", "REVERB", "REVERB", "MASTER",
-                                         "MASTER", "MASTER", "COMP", "PHASER", "PHASER", "PHASER", "MORPH", "MORPH", "MORPH"};
+
+    /* ---- TIER 3: DESTINATION / SOURCE PICKER (dpop_ms) ---- */
+    if (dpop_ms && g_vis(24, 216)) {
+        static const char *const GR[] = {"", "Filter", "Filter", "Pitch", "Osc A", "Osc A", "Osc B", "Osc B", "Osc A", "Osc B",
+                                         "Mix", "Filter", "Amp", "Mix", "Mix", "Mod", "Osc A", "Osc B", "Osc A", "Osc B", "Mix",
+                                         "Filter", "Mod", "Mod", "Mod", "Step", "Sat", "Sat", "Crush", "Crush", "Crush", "Chorus",
+                                         "Chorus", "Chorus", "Delay", "Delay", "Delay", "Reverb", "Reverb", "Reverb", "Master",
+                                         "Master", "Master", "Comp", "Phaser", "Phaser", "Phaser", "Morph", "Morph", "Morph"};
         uint8_t ls[ND];
         int src = dpop_id < NP && PD[dpop_id].list == L_SRC, mc = dpop_id == G_MC_DST;
-        int32_t n = 0, at = 0, i, cur = mc ? perf.mc_dst[(mc_pos >> 1) & 15u] : item_get(dpop_id), y;   /* (item_get: LFO 3's destination is not in the patch) */
-        char hd[24], pos[12], *p;
+        int32_t n = 0, at = 0, i, cur = mc ? perf.mc_dst[(mc_pos >> 1) & 15u] : item_get(dpop_id), top, vis = 9;
+        char hd[28], pos[12], *p;
         if (src) for (i = 0; i < NSRC; i++) { if (i == cur) at = n; ls[n++] = (uint8_t)i; }
         else
             for (i = 0; i < ND; i++)
                 if (mc || dst_on(DST_ORDER[i]) || DST_ORDER[i] == cur) { if (DST_ORDER[i] == cur) at = n; ls[n++] = DST_ORDER[i]; }
-        g_box(18, 22, 204, 198, K_PANEL, K_LIME);
-        if (mc) { p = str_cat(hd, "MACRO "); *p++ = (char)('1' + ((mc_pos >> 3) & 3u)); *p = 0; p = str_cat(p, " \xB7 TARGET"); }
-        else if (src) { p = str_cat(hd, "MATRIX "); *p++ = (char)('1' + (dpop_id - M1_SRC) / 3); *p = 0; p = str_cat(p, " \xB7 SOURCE"); }
+        if (mc) { p = str_cat(hd, "Macro "); *p++ = (char)('1' + ((mc_pos >> 3) & 3u)); *p = 0; str_cat(p, " \xB7 Target"); }
+        else if (src) { p = str_cat(hd, "Matrix "); *p++ = (char)('1' + (dpop_id - M1_SRC) / 3); *p = 0; str_cat(p, " \xB7 Source"); }
         else {
-            p = str_cat(hd, dpop_id == ME_DST ? "MOD ENV" : dpop_id == ST_DST ? "STEP" : dpop_id == L2_DST ? "LFO 2" :
-                            dpop_id == L1_DST ? "LFO 1" : "MATRIX");
-            str_cat(p, " \xB7 DEST");
+            p = str_cat(hd, dpop_id == ME_DST ? "Mod Env" : dpop_id == ST_DST ? "Step FX" : dpop_id == L2_DST ? "LFO 2" :
+                            dpop_id == L1_DST ? "LFO 1" : "Matrix");
+            str_cat(p, " \xB7 Destination");
         }
-        g_text(T_XS, 26, 27, hd, K_LIME);
-        p = fmt_u(pos, (uint32_t)at + 1u, 0);
-        p = str_cat(p, "/");
-        fmt_u(p, (uint32_t)n, 0);
-        g_text_r(T_XS, 214, 27, pos, K_GREY);
-        for (i = -5; i <= 5; i++) {
-            int32_t k = at + i;
-            y = 112 + i * 16;
-            if (k < 0 || k >= n) continue;
-            if (!i) g_box(22, y - 2, 196, 16, K_LIME, K_LIME);
-            g_text(T_S, 30, y + 1, src ? L_SRC[ls[k]] : ls[k] ? dst_name(ls[k]) : "OFF", !i ? K_INK : (i == -1 || i == 1) ? K_WHITE : K_GREY);
-            if (!src) g_text_r(T_XS, 212, y + 2, GR[ls[k] < sizeof GR / sizeof GR[0] ? ls[k] : 0], !i ? K_INK : K_MOD);
+        p = fmt_u(pos, (uint32_t)at + 1u, 0); *p++ = '/'; fmt_u(p, (uint32_t)n, 0);
+        ds_modal_sheet(28, 204, hd, pos, "ALGO: Choose \xB7 Any: Close", K_LIME);
+        if (vis > n) vis = n;
+        top = at - vis / 2;
+        if (top < 0) top = 0;
+        if (top + vis > n) top = n - vis;
+        for (i = 0; i < vis; i++) {
+            int32_t k = top + i, y = 58 + i * 16;
+            int act = k == at;
+            if (!g_vis(y - 2, 16)) continue;
+            if (act) { g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME); }
+            g_clip(22, y - 2, 168, y + 14);
+            g_text(T_XS, 22, y + 1, src ? L_SRC[ls[k]] : ls[k] ? dst_name(ls[k]) : "Off", act ? K_LIME : K_WHITE);
+            g_clip(0, 0, 240, 240);
+            if (!src) g_text_r(T_XS, 214, y + 1, GR[ls[k] < sizeof GR / sizeof GR[0] ? ls[k] : 0], K_GREY);
         }
-        if (at > 5) g_text_c(T_XS, 120, 38, "\x5E", K_GREY);
-        if (n - at > 6) g_text_c(T_XS, 120, 206, "v", K_GREY);
+        if (n > vis && g_vis(58, 148)) {
+            int32_t th = 148 * vis / n, ty;
+            if (th < 18) th = 18;
+            ty = 58 + (148 - th) * top / (n - vis);
+            g_rect(221, 58, 3, 148, K_TRACK);
+            g_rect(221, ty, 3, th, K_LIME);
+        }
     }
-    if (pend_on && g_vis(126, 90)) {            /* the question */
-        char q[32], e[32], *p;
+
+    /* ---- TIER 3: UNSAVED PATCH PROMPT (pend_on) ---- */
+    if (pend_on && g_vis(24, 216)) {
+        char idb[20], e[32], nb[14], *p;
         int8_t pp[NP_MAX];
-        char nb[14];
-        g_box(14, 126, 212, 88, K_PANEL, K_ORANGE);
-        g_text_c(T_XS, 120, 134, "SOUND CHANGED \xB7 NOT SAVED", K_ORANGE);
-        p = str_cat(q, "LOAD ");
-        if (pend_bank) { p = str_cat(p, "B"); p = fmt_u(p, pend_k + 1u, 2); user_get(pend_k, pp); }
-        else { p = fmt_u(p, pend_k + 1u, 2); preset_factory(pend_k, pp, nb); }
-        p = str_cat(p, " ");
-        str_cat(p, pend_bank ? ustore[pend_k].name : FACTORY[pend_k].name);
-        g_text_c(T_S, 120, 150, q, K_WHITE);
-        p = str_cat(e, L_STYLE[clampi(pp[P_STYLE], 0, NSTYLE - 1)]);
-        p = str_cat(p, " \xB7 ");
-        eng_str(p, pp);
-        g_text_c(T_XS, 120, 168, e, K_CYAN);
-        g_text_c(T_XS, 120, 188, "SEL = LOAD \xB7 OTHER BUTTON = KEEP", K_LIME);
-        g_text_c(T_XS, 120, 200, "PRESETS: ANOTHER ONE", K_GREY);
-    }
-    {                                           /* the value turned, big: before -> now (below the picture, when there is one) */
-        int32_t vy = VZ_OF[vidx()] ? 146 : 72;   /* (below the picture, the scope included) */
-        if (vpop_ms && vpop_id == G_FONT) {     /* FONT: the ones around, each in itself */
-            if (!dpop_ms && !pend_on && !win && g_vis(60, 112)) {
-                static const char *const FN[NFONT] = {"SANS  AA 123", "OUTFIT  AA 123", "TEKTUR  AA 123"};
-                int32_t cur = (int32_t)(set.font % NFONT), i, y;
-                uint8_t bold = g_bold;
-                g_box(20, 60, 200, 112, g_mix(K_PANEL, K_WARM, 22), K_WARM);
-                g_text_c(T_XS, 120, 64, "FONT", K_GREY);
-                for (i = cur - 2, y = 78; i <= cur + 2; i++, y += 18) {
-                    if (i < 0 || i >= (int32_t)NFONT) continue;
-                    if (i == cur) g_box(26, y - 2, 188, 18, K_LIMED, K_LIME);
-                    g_text_c(FAMS[i][1], 120, y + 1, FN[i], i == cur ? K_WHITE : K_GREY);
-                }
-                g_bold = bold;
-            }
-        } else if (vpop_ms && !dpop_ms && !pend_on && !C3_ON && !win && g_vis(vy, 66)) {
-            char now[24], t[40];
-            str_cat(str_cat(t, vpop_pre), item_name(vpop_id));
-            item_text(vpop_id, now);
-            g_box(20, vy, 200, 66, g_mix(K_PANEL, K_WARM, 34), K_WARM);   /* (1.2.14b: the pop-ups warmer) */
-            text_c_in(T_XS, 120, vy + 5, 192, t, g_mix(K_GREY, K_WARM, 140));
-            g_text_c(g_fit(T_L, now, 190), 120, vy + 20, now, K_WHITE);   /* (1.2.14b: smaller still if need be: nothing past the box) */
-            if (!str_eq(now, vpop_before)) { str_cat(str_cat(t, "WAS "), vpop_before); g_text_c(T_XS, 120, vy + 52, t, K_MOD); }
+        const char *nm = pend_bank ? ustore[pend_k].name : FACTORY[pend_k].name;
+        if (pend_bank) user_get(pend_k, pp); else preset_factory(pend_k, pp, nb);
+        ds_modal_sheet(60, 126, "Discard Edits & Load?", "", "SEL: Load \xB7 PRESETS: Next \xB7 Any: Keep", K_ORANGE);
+        if (g_vis(92, 62)) {
+            g_rect(20, 92, 200, 62, K_PANEL);
+            g_rect(20, 92, 2, 62, K_LIME);
+            p = str_cat(idb, pend_bank ? "Incoming \xB7 B" : "Incoming \xB7 A");
+            fmt_u(p, pend_k + 1u, 2);
+            g_text(T_XS, 28, 99, idb, K_LIME);
+            g_text_r(T_XS, 212, 99, L_STYLE[clampi(pp[P_STYLE], 0, NSTYLE - 1)], K_GREY);
+            g_text(g_fit(T_B, nm, 184), 28, 113, nm, K_WHITE);
+            eng_str(e, pp);
+            g_text(T_XS, 28, 136, e, K_GREY);
         }
     }
-    if (cmp_on && g_vis(0, 18)) {               /* A/B: the saved sound is playing */
-        g_rect(0, 0, 240, 18, K_ORANGE);
-        g_text_c(T_XS, 120, 4, "A/B \xB7 SAVED SOUND \xB7 RELEASE SEL", K_INK);
+
+    /* ---- TIER 3: FONT PICKER (G_FONT) & TIER 2: VALUE CHANGE TOAST (vpop_ms) ---- */
+    if (vpop_ms && vpop_id == G_FONT) {
+        if (!dpop_ms && !pend_on && !win && g_vis(24, 216)) {
+            static const char *const FN[NFONT] = {"Sans   Aa 123", "OUTFIT  AA 123", "TEKTUR  AA 123"};
+            int32_t cur = (int32_t)(set.font % NFONT), i;
+            char pos[8];
+            pos[0] = (char)('1' + cur); pos[1] = '/'; pos[2] = '3'; pos[3] = 0;
+            ds_modal_sheet(56, 134, "Display Font", pos, "ALGO: Choose \xB7 Any: Close", K_LIME);
+            for (i = 0; i < (int32_t)NFONT; i++) {
+                int32_t y = 90 + i * 24;
+                if (!g_vis(y - 3, 22)) continue;
+                if (i == cur) { g_rect(18, y - 3, 204, 21, K_SURF2); g_rect(18, y - 3, 2, 21, K_LIME); }
+                g_text_c(FAMS[i][1], 120, y + 3, FN[i], i == cur ? K_WHITE : K_GREY);
+            }
+        }
+    } else if (vpop_ms && !dpop_ms && !pend_on && !C3_ON && !win && g_vis(146, 88)) {
+        char now[24], hdr[40], was[32];
+        str_cat(str_cat(hdr, vpop_pre), item_name(vpop_id));
+        item_text(vpop_id, now);
+        ds_bottom_toast(hdr, K_LIME);
+        g_text(g_fit(T_L, now, 152), 16, 174, now, K_WHITE);
+        if (!str_eq(now, vpop_before)) {
+            str_cat(str_cat(was, "Was "), vpop_before);
+            g_text(T_XS, 16, 208, was, K_GREY);
+        }
+        g_pie(202, 190, 22, item_frac(vpop_id), K_TRACK, K_LIME);
     }
-    if (hb.b != 0xFF && (hb.b > BTN_OCT_UP || hb.next) && !hb.used && !hb.fired && fm1_ms - hb.at > 180u && g_vis(178, 42)) {   /* a button held: what comes */
+
+    /* ---- TIER 1: A/B COMPARE TOP STATUS STRIP (cmp_on) ---- */
+    if (cmp_on) ds_top_banner("A/B \xB7 Saved sound \xB7 Release SEL", K_ORANGE);
+
+    /* ---- TIER 2: BUTTON HOLD PROGRESS TOAST (hb) ---- */
+    if (hb.b != 0xFF && (hb.b > BTN_OCT_UP || hb.next) && !hb.used && !hb.fired && fm1_ms - hb.at > 180u && g_vis(146, 88)) {
         uint32_t el = fm1_ms - hb.at, fr = hb.next ? (el >= hb.next ? 256u : el * 256u / hb.next) : 0u;
-        g_box(14, 180, 212, 38, g_mix(K_PANEL, K_WARM, 22), hb.next ? K_WARM : K_MOD);
-        g_text_c(T_XS, 120, 186, hold_label(hb.b), hb.next ? K_WHITE : K_MOD);
-        if (hb.next) g_bar(24, 202, 192, 7, fr, K_LIME);
-        else g_text_c(T_XS, 120, 202, "WAITING FOR A KNOB...", K_GREY);
+        ds_bottom_toast(hb.next ? "Holding button" : "Modifier held", hb.next ? K_LIME : K_MOD);
+        g_text(g_fit(T_M, hold_label(hb.b), 208), 16, 174, hold_label(hb.b), K_WHITE);
+        if (hb.next) {
+            g_rect(16, 200, 208, 9, K_TRACK);
+            if (fr) g_rect(16, 200, (int32_t)(208u * fr >> 8), 9, K_LIME);
+            g_text(T_XS, 16, 217, "Hold to confirm \xB7 Release to cancel", K_GREY);
+        } else {
+            g_text(T_XS, 16, 206, "Waiting for a knob...", K_GREY);
+        }
     }
-    if (ur_on && g_vis(136, 52)) {               /* SAVE held: undo or redo, how many of each */
-        char u[24], r[24];
-        str_cat(fmt_u(str_cat(u, "OCT-  UNDO "), undo_n, 0), "");
-        str_cat(fmt_u(str_cat(r, "REDO "), redo_n, 0), "  OCT+");
-        g_box(10, 136, 220, 50, g_mix(K_PANEL, K_WARM, 22), K_WARM);
-        g_text_c(T_XS, 120, 141, "SAVE HELD \xB7 UNDO / REDO", K_LIME);
-        g_text(T_S, 18, 156, u, undo_n ? K_WHITE : K_GREY);
-        g_text_r(T_S, 222, 156, r, redo_n ? K_WHITE : K_GREY);
-        g_text_c(T_XS, 120, 174, "RELEASE SAVE: DONE", K_GREY);
+
+    /* ---- TIER 2: UNDO / REDO BOTTOM TOAST (ur_on) ---- */
+    if (ur_on && g_vis(146, 88)) {
+        char ub[16], rb[16];
+        fmt_u(str_cat(ub, "Undo "), undo_n, 0);
+        fmt_u(str_cat(rb, "Redo "), redo_n, 0);
+        ds_bottom_toast("SAVE held \xB7 Undo / Redo", K_LIME);
+        g_rect(16, 172, 100, 32, K_PANEL);
+        if (undo_n) g_rect(16, 172, 2, 32, K_LIME);
+        g_text(T_XS, 23, 176, "OCT-", undo_n ? K_LIME : K_GREY);
+        g_text(T_M, 23, 188, ub, undo_n ? K_WHITE : K_GREY);
+        g_rect(124, 172, 100, 32, K_PANEL);
+        if (redo_n) g_rect(124, 172, 2, 32, K_LIME);
+        g_text(T_XS, 131, 176, "OCT+", redo_n ? K_LIME : K_GREY);
+        g_text(T_M, 131, 188, rb, redo_n ? K_WHITE : K_GREY);
+        g_text(T_XS, 16, 213, "Release SAVE when done", K_GREY);
     }
-    if (splash_until) {                         /* the start: the picture (216 x 216, 16 greys), the patch and the cores beneath */
+
+    /* ---- SPLASH SCREEN ---- */
+    if (splash_until) {
         char b[40], *p;
         draw_logo_pic();
         p = str_cat(b, pname);
         p = str_cat(p, " \xB7 ");
         eng_str(p, patch);
-        if (g_vis(218, 22) && fm1_ms - splash_t0 >= 1000u) {   /* (the words once the logo is there) */
-            if (rst_bad && rst_why[0] == 'C' && rst_info[0]) { str_cat(str_cat(b, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 220, b, RGB(255, 150, 60)); g_text(T_XS, 4, 232, rst_info, RGB(255, 150, 60)); }   /* (1.2.3b: a crash, its details, the version: a photo says it all) */
+        if (g_vis(218, 22) && fm1_ms - splash_t0 >= 1000u) {
+            if (rst_bad && rst_why[0] == 'C' && rst_info[0]) { str_cat(str_cat(b, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 220, b, RGB(255, 150, 60)); g_text(T_XS, 4, 232, rst_info, RGB(255, 150, 60)); }
             else {
             g_text_c(T_XS, 120, 220, b, RGB(255, 255, 255));
             if (rst_bad) { str_cat(str_cat(b, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 231, b, RGB(255, 150, 60)); }
             else g_text_c(T_XS, 120, 231, dual_on ? "TWO CORES \xB7 PRESS ANY BUTTON OR KEY" : dual_why == DW_SILENT ? "CORE 1 SILENT \xB7 ONE CORE" : dual_why == DW_SAFE ? "ONE CORE (SAFE) \xB7 PRESS A KEY" : "PRESS ANY BUTTON OR KEY", RGB(150, 150, 150));
-            g_text(T_XS, 4, 232, "BETA", RGB(88, 93, 95));            /* (a beta: on the left, the version on the right, both a little darker) */
+            g_text(T_XS, 4, 232, "BETA", RGB(88, 93, 95));
             }
             g_text_r(T_XS, 238, 232, "V" APP_VER, RGB(88, 93, 95));
         }
     }
-    if (help_on && g_vis(4, 234)) {            /* (1.2.14b) the HELP of this page: GLO held */
+
+    /* ---- TIER 3: SCROLLABLE HELP MODAL SHEET (help_on) ---- */
+    if (help_on && g_vis(24, 216)) {
         const char *l[16];
-        uint32_t n = help_lines(l), i;
-        int32_t y = 34;
-        g_box(4, 4, 232, 234, g_mix(K_BG, K_WARM, 24), K_WARM);
-        g_rect(5, 5, 230, 22, g_mix(K_PANEL, K_WARM, 80));
-        text_c_in(T_S, 120, 10, 220, l[0], K_WHITE);
-        for (i = 1; i < n && y < 214; i++, y += 15) {
-            int last = i + 2u >= n;                /* (the two lines for everywhere: dimmer) */
-            text_in(g_hint(l[i], 216), 12, y, 216, l[i], last ? K_GREY : K_WHITE);
+        uint32_t n = help_lines(l), total, vis = 9u, s, i;
+        char hdr[32], pos[16], sel_sec[40], sel_val[24], *p;
+        int has_sel = v->n > 0u && cursor[vi] < v->n;
+        total = (has_sel ? 3u : 0u) + (n > 1u ? n - 1u : 0u) + 1u;
+        s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);
+        str_cat(str_cat(hdr, "Help \xB7 "), l[0]);
+        p = fmt_u(pos, s + 1u, 0); *p++ = '-'; p = fmt_u(p, s + vis < total ? s + vis : total, 0); *p++ = '/'; fmt_u(p, total, 0);
+        ds_modal_sheet(28, 204, hdr, pos, "SELECT: Scroll \xB7 Any button: Close", K_LIME);
+        if (has_sel) {
+            item_text(v->it[cursor[vi]], sel_val);
+            p = str_cat(sel_sec, "Selected \xB7 "); p = str_cat(p, item_name(v->it[cursor[vi]]));
+            p = str_cat(p, " ("); p = str_cat(p, sel_val); str_cat(p, ")");
         }
-        text_c_in(T_XS, 120, 224, 220, "ANY BUTTON: CLOSE \xB7 GLO HELD: HELP", g_mix(K_GREY, K_WARM, 140));
+        for (i = 0; i < vis && s + i < total; i++) {
+            uint32_t idx = s + i;
+            int32_t y = 58 + (int32_t)i * 16;
+            if (!g_vis(y - 2, 16)) continue;
+            g_clip(16, y - 2, 218, y + 14);
+            if (has_sel && idx == 0u) {
+                g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
+                g_text(T_XS, 22, y + 1, sel_sec, K_LIME);
+            } else if (has_sel && idx == 1u) {
+                g_text(T_XS, 20, y + 1, "Turn ALGO or K1-K4 to edit live.", K_WHITE);
+            } else if (has_sel && idx == 2u) {
+                g_text(T_XS, 20, y + 1, "Hold LFO or ENV + knob to modulate.", K_GREY);
+            } else {
+                uint32_t li = idx - (has_sel ? 3u : 0u);
+                if (li == 0u) {
+                    g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
+                    g_text(T_XS, 22, y + 1, "Page controls", K_LIME);
+                } else if (li < n) {
+                    g_text(T_XS, 20, y + 1, l[li], K_WHITE);
+                }
+            }
+            g_clip(0, 0, 240, 240);
+        }
+        if (total > vis && g_vis(58, 148)) {
+            int32_t th = (int32_t)(148u * vis / total), ty;
+            if (th < 20) th = 20;
+            ty = 58 + (int32_t)((148 - th) * (int32_t)s / (int32_t)(total - vis));
+            g_rect(221, 58, 3, 148, K_TRACK);
+            g_rect(221, ty, 3, th, K_LIME);
+        }
     }
-    if (toast_ms && g_vis(196, 22)) {
-        int32_t tw = g_text_w(T_S, toast_txt) + 24;   /* (a long one: wider, then smaller type) */
-        tw = tw < 180 ? 180 : tw > 228 ? 228 : tw;
-        g_box(120 - tw / 2, 196, tw, 22, g_mix(K_PANEL, K_WARM, 26), K_WARM);
-        g_text_c(g_fit(T_S, toast_txt, tw - 8), 120, 202, toast_txt, K_WHITE);
+
+    /* ---- TRANSIENT TOAST ---- */
+    if (toast_ms && g_vis(196, 24)) {
+        int32_t tw = g_text_w(T_S, toast_txt) + 24;
+        tw = tw < 160 ? 160 : tw > 228 ? 228 : tw;
+        g_rect(120 - tw / 2, 196, tw, 24, K_SURF2);
+        g_rect(120 - tw / 2, 196, 2, 24, K_LIME);
+        g_rect(120 - tw / 2, 196, tw, 1, K_LINE);
+        g_rect(120 - tw / 2, 219, tw, 1, K_LINE);
+        g_text_c(g_fit(T_S, toast_txt, tw - 12), 120, 203, toast_txt, K_WHITE);
     }
 }
 
