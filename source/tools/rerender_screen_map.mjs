@@ -86,6 +86,7 @@ function rgb565ToPng(raw) {
 }
 
 const wasmBytes = fs.readFileSync(WASM_PATH);
+const dataUriById = new Map();
 
 async function makeSim() {
   const { instance } = await WebAssembly.instantiate(wasmBytes, {});
@@ -126,7 +127,9 @@ async function makeSim() {
     const png = rgb565ToPng(raw);
     const file = `${id}.png`;
     fs.writeFileSync(path.join(IMG_DIR, file), png);
-    return `screens/${file}`;
+    const uri = `data:image/png;base64,${png.toString("base64")}`;
+    dataUriById.set(id, uri);
+    return uri;
   }
   step(180);
   // Hold a note briefly so oscilloscopes show a live waveform
@@ -439,28 +442,28 @@ const auditCases = [
     id: "ribbon",
     label: "Top ribbon vs. physical buttons",
     summary: "The top bar scrolls linearly across 30+ sub-views, while physical buttons jump into pockets of 1 to 6 views and modal windows break out of the ribbon altogether.",
-    screen: "screens/nav-home-1.png",
+    screen: dataUriById.get("nav-home-1"),
     caption: "HOME ×1 · RIBBON CLASSIC shows PLAY, MIX, BASS across the top, while the bottom hint bar collides with the 4th row.",
   },
   {
     id: "sel",
     label: "SEL mixes two unrelated worlds",
     summary: "Pressing SEL once opens Filter (sound design); pressing SEL two to six times cycles five fullscreen performance windows (Perform, Morph X/Y, FX Live, Macros, Morph A/B).",
-    screen: "screens/nav-sel-2.png",
+    screen: dataUriById.get("nav-sel-2"),
     caption: "SEL ×2 · PERFORM sits directly after FILTER in the same button cycle.",
   },
   {
     id: "hidden",
     label: "Presets hide behind SAVE",
     summary: "Preset Banks A and B require pressing SAVE twice or three times. Meanwhile Filter Envelope lives inside SEL rather than ENV, and Piano Roll is a modal window inside SEQ.",
-    screen: "screens/nav-save-2.png",
+    screen: dataUriById.get("nav-save-2"),
     caption: "SAVE ×2 · PRESET BANK A is reached from the Save button rather than Home or Arp.",
   },
   {
     id: "engines",
     label: "Nine incompatible layout engines",
     summary: "Thirty-nine core screens mix list layouts, box layouts, knob arcs, custom windows, and modal overlays, causing inconsistent K1–K4 bindings and clipped rows.",
-    screen: "screens/nav-fx-4.png",
+    screen: dataUriById.get("nav-fx-4"),
     caption: "FX ×4 · 4-BAND EQ uses a completely different visual grammar from DIRT, SPACE, and DYNAMICS.",
   },
 ];
@@ -1150,16 +1153,16 @@ const html = `<!doctype html>
       </div>
       <div class="hero-mosaic">
         <div class="hero-main-shot">
-          <img id="hero-live-img" src="screens/nav-home-1.png" alt="Live captured K-WASUB FM-1 screen" width="240" height="240">
+          <img id="hero-live-img" src="${dataUriById.get("nav-home-1")}" alt="Live captured K-WASUB FM-1 screen" width="240" height="240">
           <div class="hero-main-cap">
             <span id="hero-live-name">CURRENT PATCH · HOME ×1</span>
             <span id="hero-live-idx">1 / 6</span>
           </div>
         </div>
         <div class="hero-side-stack">
-          <div class="hero-mini"><img src="screens/nav-fx-4.png" alt="4-Band Visual EQ screen" width="240" height="240"></div>
-          <div class="hero-mini"><img src="screens/nav-seq-2.png" alt="Seq Bass Piano Roll screen" width="240" height="240"></div>
-          <div class="hero-mini"><img src="screens/eng-4.png" alt="FM 4-Op Oscillator screen" width="240" height="240"></div>
+          <div class="hero-mini"><img src="${dataUriById.get("nav-fx-4")}" alt="4-Band Visual EQ screen" width="240" height="240"></div>
+          <div class="hero-mini"><img src="${dataUriById.get("nav-seq-2")}" alt="Seq Bass Piano Roll screen" width="240" height="240"></div>
+          <div class="hero-mini"><img src="${dataUriById.get("eng-4")}" alt="FM 4-Op Oscillator screen" width="240" height="240"></div>
         </div>
       </div>
     </div>
@@ -1344,12 +1347,12 @@ const html = `<!doctype html>
 (() => {
   // 1. Live cycling hero specimen
   const heroSlides = [
-    ["screens/nav-home-1.png", "CURRENT PATCH · HOME ×1"],
-    ["screens/nav-fx-4.png", "4-BAND EQ · FX ×4"],
-    ["screens/nav-sel-2.png", "PERFORM · SEL ×2"],
-    ["screens/nav-seq-2.png", "PIANO ROLL · SEQ ×2"],
-    ["screens/eng-4.png", "FM 4-OP · EDIT ×2"],
-    ["screens/shift-1.png", "SHIFT OSCILLATORS · SHIFT MODE"],
+    [${JSON.stringify(dataUriById.get("nav-home-1"))}, "CURRENT PATCH · HOME ×1"],
+    [${JSON.stringify(dataUriById.get("nav-fx-4"))}, "4-BAND EQ · FX ×4"],
+    [${JSON.stringify(dataUriById.get("nav-sel-2"))}, "PERFORM · SEL ×2"],
+    [${JSON.stringify(dataUriById.get("nav-seq-2"))}, "PIANO ROLL · SEQ ×2"],
+    [${JSON.stringify(dataUriById.get("eng-4"))}, "FM 4-OP · EDIT ×2"],
+    [${JSON.stringify(dataUriById.get("shift-1"))}, "SHIFT OSCILLATORS · SHIFT MODE"],
   ];
   const heroImg = document.getElementById("hero-live-img");
   const heroName = document.getElementById("hero-live-name");
