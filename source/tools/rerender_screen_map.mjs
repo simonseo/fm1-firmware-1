@@ -376,28 +376,27 @@ const transientCards = [];
   sim.x.ksub_button(BTN.LFO, 0);
 }
 
-// ---------- 3. All 8 Themes (side by side on HOME and OSC A) ----------
-// In GLOBAL SETUP (GLO ×1): row 5 = THEME (TH_ORD: 0=GLOW, 1=RIBBON CLASSIC, 2=STUDIO, 3=PURE, 4=RACK, 5=TECH, 6=RIBBON, 7=CLASSIC)
+// ---------- 3. All 6 Studio Themes (side by side on HOME and OSC A) ----------
+// In GLOBAL SETUP (GLO ×1): row 5 = THEME (0=Daylight, 1=Midnight, 2=Braun Amber, 3=Matcha Paper, 4=Acid Lab, 5=Crimson Tape)
 const THEMES = [
-  { pos: 0, name: "CLASSIC GLOW", desc: "Gradient cards & glowing borders; K1–K4 tiles + list rows." },
-  { pos: 1, name: "RIBBON CLASSIC (Default)", desc: "Top horizontal tab ribbon + framed card + 4 list rows with color-coded K1–K4 bars." },
-  { pos: 2, name: "STUDIO", desc: "Dark matte tiles with thin borders; 2×2 K1–K4 grid on HOME." },
-  { pos: 3, name: "PURE", desc: "Neutral slate/charcoal surfaces with soft lavender/lime accents." },
-  { pos: 4, name: "RACK", desc: "Rounded hardware-rack frames with recessed panels." },
-  { pos: 5, name: "TECH", desc: "Large hero visual taking most of the screen + 4 compact gradient tiles." },
-  { pos: 6, name: "RIBBON", desc: "Top horizontal tab ribbon + 4 circular arc knobs on HOME/OSC." },
-  { pos: 7, name: "CLASSIC (Flat)", desc: "Same layout as CLASSIC GLOW, but flat fills without gradients." },
+  { pos: 0, name: "DAYLIGHT STUDIO (Default)", desc: "Warm architectural stone (#ece9e1) + Cobalt (#1a56db) — Braun/TE daylight studio." },
+  { pos: 1, name: "MIDNIGHT STUDIO", desc: "Deep graphite (#111317) + Sky Cyan (#38bdf8) — dark room / club mode." },
+  { pos: 2, name: "BRAUN AMBER", desc: "Warm charcoal (#141413) + Signal Orange (#f97316) — Dieter Rams hardware." },
+  { pos: 3, name: "MATCHA PAPER", desc: "Sage paper (#e7ece4) + Deep Pine (#0f766e) — calm studio daylight." },
+  { pos: 4, name: "ACID LAB", desc: "Olive-black (#0d100d) + Acid Lime (#a3e635) — TB-303 / jungle lab." },
+  { pos: 5, name: "CRIMSON TAPE", desc: "Warm bone (#f0ece6) + Vermilion (#c8281e) — reel-to-reel studio." },
 ];
 
 const themeCards = [];
 for (const th of THEMES) {
   const sim = await makeSim();
-  sim.tap(BTN.GLO);
-  sim.turn(ENC.SELECT, 5, 80); // row 5 = THEME (starts at pos 1 = RIBBON CLASSIC)
-  const delta = th.pos - 1;
-  if (delta !== 0) sim.turn(ENC.ALGO, delta, 120);
-  sim.step(1400);
-  sim.tap(BTN.HOME);
+  if (th.pos !== 0) {
+    sim.tap(BTN.GLO);
+    sim.turn(ENC.SELECT, 5, 80); // row 5 = THEME (starts at pos 0 = Daylight)
+    sim.turn(ENC.ALGO, th.pos, 120);
+    sim.step(1400);
+    sim.tap(BTN.HOME);
+  }
   const homeImg = sim.capture(`th-${th.pos}-home`);
   sim.tap(BTN.EDIT);
   sim.tap(BTN.EDIT);
@@ -406,12 +405,12 @@ for (const th of THEMES) {
 }
 
 // ---------- 4. SHIFT Mode (3-column workflow) ----------
-// In GLOBAL SETUP (GLO ×1): row 8 = UI MODE (0=CLASSIC, 1=SHIFT, 2=SHIFT COLOURS)
+// In GLOBAL SETUP (GLO ×1): row 7 = UI MODE (0=CLASSIC, 1=SHIFT, 2=SHIFT COLOURS)
 const shiftCards = [];
 {
   const sim = await makeSim();
   sim.tap(BTN.GLO);
-  sim.turn(ENC.SELECT, 8, 80); // row 8 = UI MODE
+  sim.turn(ENC.SELECT, 7, 80); // row 7 = UI MODE
   sim.turn(ENC.ALGO, 1, 120);  // switch to SHIFT mode
   sim.step(1400);
   const shiftPages = [
@@ -1146,7 +1145,7 @@ const html = `<!doctype html>
         <p class="hero-sub">Every page, engine, theme, and Shift view of K-WASUB 1.2.20b, rendered live from WebAssembly.</p>
         <div class="hero-actions">
           <a class="btn-primary" href="#atlas">Open button deck</a>
-          <span class="hero-stat">10 panel buttons · 39 core screens · 9 engines · 8 themes</span>
+          <span class="hero-stat">10 panel buttons · 39 core screens · 9 engines · 6 themes</span>
         </div>
       </div>
       <div class="hero-mosaic">
@@ -1294,7 +1293,7 @@ const html = `<!doctype html>
 
   <section class="chapter ch-dark" id="themes">
     <div class="wrap">
-      <h2 class="sec-head reveal">Eight themes and Shift mode</h2>
+      <h2 class="sec-head reveal">Six Studio themes and Shift mode</h2>
       <p class="sec-lead reveal">Every theme in Global Setup rendered on the exact same Hoover DnB patch (Home left, Oscillator A right), followed by all six three-column Shift views.</p>
       <div class="theme-list">
         ${themeCards.map(t => `

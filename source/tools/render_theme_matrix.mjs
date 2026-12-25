@@ -115,11 +115,11 @@ async function makeThemeSim(themePos) {
   keyOn(5);
   step(80);
 
-  // Switch to the target theme (row 5 in GLO ×1; default boot theme is pos 1 = RIBBON CLASSIC)
-  if (themePos !== 1) {
+  // Switch to the target theme (row 5 in GLO ×1; default boot theme is pos 0 = Daylight Studio)
+  if (themePos !== 0) {
     tap(BTN.GLO);
     turn(ENC.SELECT, 5, 80);
-    turn(ENC.ALGO, themePos - 1, 120);
+    turn(ENC.ALGO, themePos, 120);
     step(1300); // let theme change popup clear
     tap(BTN.HOME);
   }
@@ -127,9 +127,9 @@ async function makeThemeSim(themePos) {
   return { step, tap, hold, turn, capture };
 }
 
-// 8 Original Themes in TH_ORD:
-// 0: CLASSIC GLOW, 1: RIBBON CLASSIC, 2: STUDIO, 3: PURE, 4: RACK, 5: TECH, 6: RIBBON, 7: CLASSIC (Flat)
-const THEME_POSITIONS = [0, 1, 2, 3, 4, 5, 6, 7];
+// 6 Studio Themes:
+// 0: Daylight, 1: Midnight, 2: Braun Amber, 3: Matcha Paper, 4: Acid Lab, 5: Crimson Tape
+const THEME_POSITIONS = [0, 1, 2, 3, 4, 5];
 
 let total = 0;
 for (const pos of THEME_POSITIONS) {

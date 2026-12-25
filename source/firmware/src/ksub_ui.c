@@ -79,7 +79,7 @@ static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main 
     {LY_PRESET, "PRESET BANK B", 0, {0}, "PRESET"},
     {LY_SAVE, "SAVE PATCH", 0, {0}, "PRESET"},
     {LY_LIST, "ARPEGGIATOR", 5, {G_AR_ON, G_AR_MODE, G_AR_RATE, G_AR_OCT, G_AR_GATE}, "ARP"},
-    {LY_SYS, "GLOBAL SETUP", 18, {G_BPM, V_MODE, V_GLIDE, G_DEEP, G_GRID, G_THEME, G_PAL, G_FONT, G_UI, G_ZOOM, G_BRI, G_QLFO, G_ASAVE, G_LANG, G_NORM, V_BEND, V_VEL,
+    {LY_SYS, "GLOBAL SETUP", 17, {G_BPM, V_MODE, V_GLIDE, G_DEEP, G_GRID, G_THEME, G_FONT, G_UI, G_ZOOM, G_BRI, G_QLFO, G_ASAVE, G_LANG, G_NORM, V_BEND, V_VEL,
                                   G_CLICK}, "SYSTEM"},   /* (1.2.0b: the display's rows here too) */
     {LY_SYS, "ADVANCED", 6, {G_CPU, G_RST, G_ACCEL, G_ASK, G_CON, G_NEWSONG}, "SYSTEM"},
     {LY_SYS, "MIDI", 9, {G_MLEARN, G_MMAP, G_MIDICH, G_CLOCK, G_MSTART, G_MPROG, G_MCLK, G_SYNC, G_MIDIMON}, "SYSTEM"},
@@ -1086,7 +1086,7 @@ static uint32_t help_lines(const char **l)      /* the lines for where we are; r
 #define HL(x) l[n++] = (x)
     if (win == 6u) { HL("FX PADS"); HL("WHITE 1-8: WOBBLE SPEED"); HL("WHITE 9-16: WOBBLE DEPTH, SHAPE"); HL("BLACK: EFFECTS WHILE HELD (OR LATCHED)"); HL("REVERSE, STUTTER, DIVE, TAPE, DJ..."); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 TYPE"); HL("ALGO: QUANTIZE \xB7 OCT+: LATCH"); HL("FX HELD AGAIN: BACK"); return n; }
     switch (page) {
-    case 0: HL("HOME"); HL("K1 CUTOFF \xB7 K2 RATE/SYNC \xB7 K3-K4 MACROS"); HL("SELECT: NEXT VIEW (LIVE MIX)"); HL("ALGO: KIND OF SOUND (SUB, REESE...)"); HL("PRESETS: NEXT SOUND"); HL("HOME HELD: THE BASS VIEW"); HL("FX HELD: THE KEYS PLAY EFFECTS"); HL("PLAY HELD: NOTES STAY ON (HOLD)"); break;
+    case 0: HL("HOME"); HL("K1 CUT \xB7 K2 RATE \xB7 K3-K4 MACROS"); HL("SELECT: NEXT VIEW (LIVE MIX)"); HL("ALGO: KIND OF SOUND (SUB, REESE...)"); HL("PRESETS: NEXT SOUND"); HL("HOME HELD: THE BASS VIEW"); HL("FX HELD: THE KEYS PLAY EFFECTS"); HL("PLAY HELD: NOTES STAY ON (HOLD)"); break;
     case PG_BASS: HL("EDIT \xB7 THE SOUND"); HL("EDIT AGAIN: BASS, OSC A, B, SUB, C"); HL("SELECT: ROW \xB7 ALGO: ITS VALUE"); HL("K1-K4: THE FIRST FOUR ROWS"); HL("MUTATE (BASS): A NEW SOUND NEARBY"); HL("  BACK TO 0: THE SOUND AS IT WAS"); HL("EDIT HELD: A RANDOM SOUND"); break;
     case PG_ENV: HL("ENV \xB7 ENVELOPES"); HL("ENV AGAIN: AMP, PITCH / MOD"); HL("K1-K4: ATTACK DECAY SUSTAIN RELEASE"); HL("ENV HELD + A KNOB: MOD ENV ON IT"); break;
     case PG_FILT:
@@ -1883,7 +1883,7 @@ static void item_range(uint32_t id, int32_t *lo, int32_t *hi)
         return;
     }
     *lo = 0;
-    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_GR_PRE ? (int32_t)NGRP : id == G_UI ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? (int32_t)NSTUDIO_THEMES - 1 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_PAL ? (int32_t)(2u * NPAL_BASE - 1u) : id == G_OCT ? 6 : 0;
+    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_GR_PRE ? (int32_t)NGRP : id == G_UI ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? (int32_t)NSTUDIO_THEMES - 1 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_OCT ? 6 : 0;
     if (id >= G_GR_STYLE && id <= G_GR_LEN) {     /* GROOVE */
         static const uint8_t GL[11] = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, GH[11] = {(uint8_t)NDKP, 10, 99, 3, 7, 11, 10, 10, 10, 2, 2};
         *lo = GL[id - G_GR_STYLE]; *hi = GH[id - G_GR_STYLE];
@@ -2577,7 +2577,7 @@ static void item_text(uint32_t id, char *b)
         case G_L3_SYNC: lk_text(L1_SYNC, v, b); break;
         case G_OCT: fmt_s(b, v - 3); break;
         case G_THEME: { static const char *const TN[NSTUDIO_THEMES] = {"Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"}; str_cat(b, TN[(uint32_t)v % NSTUDIO_THEMES]); break; }
-        case G_PAL: { static const char *const PN[11] = {"SYNTHWAVE", "MINT", "BLACK / WHITE", "INVERTED", "RED", "ICE", "FLUO", "PINK", "GOLD", "SKY", "BLAZE"}; int32_t q = v >= (int32_t)NPAL_BASE ? v - (int32_t)NPAL_BASE : v; str_cat(b, q < 2 ? PAL_NAME[set.theme % 7u][q] : PN[(q - 2) % 11]); if (v >= (int32_t)NPAL_BASE) str_cat(b, " RAD"); break; }
+        case G_PAL: str_cat(b, "STUDIO"); break;
         case G_GRID: str_cat(b, v ? "STRAIGHT" : "ALL (T, D)"); break;
         case G_CLICK: str_cat(b, v == 2 ? "WHILE PLAYING" : v ? "WHILE RECORDING" : "OFF"); break;   /* (1.2.11b: the id was PRESETS ALL / FAVORITES, kept on K2 in the lists) */
         case G_ACCEL: str_cat(b, v == 3 ? "ULTRA" : v == 2 ? "FAST" : v ? "ON" : "OFF"); break;
@@ -3605,7 +3605,7 @@ static void favorite(void)                       /* the preset under the PRESETS
 
 static void ask_theme_done(uint32_t sel)       /* the very first start: the look chosen */
 {
-    static const char *const N[4] = {"CLASSIC", "RIBBON CLASSIC", "STUDIO", "PURE"};
+    static const char *const N[4] = {"Daylight", "Midnight", "Braun Amber", "Matcha Paper"};
     ask_on = 0;
     set.theme = ASK_TH[sel & 3u];
     theme_set(set.theme, set.pal); font_set(set.font, set.zoom);
