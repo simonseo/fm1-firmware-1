@@ -974,7 +974,7 @@
 
     if (screenId === "home") {
       drawTopBar(ctx, "HOME", ["Play", "Live Mix", "Visualizer"], 0);
-      drawSubtitle(ctx, "Hoover DnB", "A01 · Jungle · 140 BPM");
+      drawSubtitle(ctx, "HOOVER DNB", "A01 · Jungle · 140 BPM");
 
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 96);
       const cutPct = customK ? customK[0].pct : 0.72;
@@ -999,7 +999,7 @@
       ]);
     } else if (screenId === "visual") {
       drawTopBar(ctx, "HOME", ["Play", "Live Mix", "Visualizer"], 2);
-      drawSubtitle(ctx, "Hoover DnB", "Jungle · 140 BPM");
+      drawSubtitle(ctx, "HOOVER DNB", "Jungle · 140 BPM");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 168);
       // Real firmware circular 3-ring radial visualizer in Daylight Studio
       const cx = 120, cy = 128;
@@ -1097,7 +1097,7 @@
       ]);
     } else if (screenId === "seq") {
       drawTopBar(ctx, "SEQ", ["Bass Sequencer", "Piano Roll", "Drum Sequencer", "Groove Generator"], 0);
-      drawSubtitle(ctx, "P01 DnB Roll", "1/16 · 16 steps", "1/4");
+      drawSubtitle(ctx, "P01 DNB ROLL", "1/16 · 16 steps", "1/4");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 90);
       const step = Math.floor(t * 4) % 16;
       const pattern = [1,0,0,1, 0,0,1,0, 0,0,1,0, 1,0,1,0];
@@ -1125,7 +1125,7 @@
       ]);
     } else if (screenId === "pianoroll") {
       drawTopBar(ctx, "SEQ", ["Bass Sequencer", "Piano Roll", "Drum Sequencer", "Groove Generator"], 1);
-      drawSubtitle(ctx, "P01 DnB Roll", "1/16 · C2–C4");
+      drawSubtitle(ctx, "P01 DNB ROLL", "1/16 · C2–C4");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 94);
       const step = Math.floor(t * 4) % 16;
       const isBlack = [0,1,0,1,0,0,1,0];
@@ -1379,7 +1379,7 @@
     } else if (screenId === "perform") {
       // Specialized Daylight Studio PERFORM
       drawTopBar(ctx, "SEL", ["Filter", "Perform", "Morph X/Y", "Live Effects", "Macros", "Morph A/B"], 1);
-      drawSubtitle(ctx, "Hoover DnB", "Wob 1/8 · X 64 · Y 38");
+      drawSubtitle(ctx, "HOOVER DNB", "Wob 1/8 · X 64 · Y 38");
       const macros = [
         { k: "Growl", v: "68%", pct: 0.68, active: true },
         { k: "Bite",  v: "24%", pct: 0.24 },
@@ -1434,10 +1434,10 @@
       ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
 
       [
-        { id: "A", pct: 46, name: "Hoover",   active: true },
-        { id: "B", pct: 32, name: "Cut 1/4" },
-        { id: "C", pct: 14, name: "Wob 1/8" },
-        { id: "D", pct: 8,  name: "Wob 1/16" }
+        { id: "A", pct: 46, name: "HOOVER",   active: true },
+        { id: "B", pct: 32, name: "CUT 1/4" },
+        { id: "C", pct: 14, name: "WOB 1/8" },
+        { id: "D", pct: 8,  name: "WOB 1/16" }
       ].forEach((c, i) => {
         const y = 44 + i * 36;
         ctx.fillStyle = c.active ? C.surf2 : C.surf; ctx.fillRect(144, y, 90, 32);
@@ -1484,8 +1484,8 @@
       drawSubtitle(ctx, "Morph A/B", `${Math.round(pos*100)}% · All · 2 bars`);
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 94);
       ctx.font = F.sm; ctx.textBaseline = "top"; ctx.fillStyle = C.ink;
-      ctx.fillText("A · Hoover DnB", 14, 52);
-      ctx.textAlign = "right"; ctx.fillText("B · Wob 1/8", 226, 52); ctx.textAlign = "left";
+      ctx.fillText("A · HOOVER DNB", 14, 52);
+      ctx.textAlign = "right"; ctx.fillText("B · WOB 1/8", 226, 52); ctx.textAlign = "left";
       ctx.fillStyle = C.track; ctx.fillRect(14, 70, 212, 10);
       ctx.fillStyle = C.acc; ctx.fillRect(14, 70, Math.round(pos * 212), 10);
       ctx.fillStyle = C.ink; ctx.fillRect(12 + Math.round(pos * 212), 67, 4, 16);
@@ -1506,7 +1506,7 @@
     } else if (screenId === "save") {
       // Specialized Daylight Studio SAVE PATCH
       drawTopBar(ctx, "SAVE", ["Save Patch", "Preset Bank A", "Preset Bank B"], 0);
-      drawSubtitle(ctx, "Hoover DnB", "Hold SAVE to write");
+      drawSubtitle(ctx, "HOOVER DNB", "Hold SAVE to write");
       ctx.fillStyle = C.acc; ctx.fillRect(8, 41, 8, 2);
 
       [
@@ -1552,9 +1552,9 @@
       ctx.textAlign = "right"; ctx.fillStyle = C.muted; ctx.fillText("K4: Category", 226, 53); ctx.textAlign = "left";
 
       [
-        { id: "01", name: "Hoover DnB",    tag: "Jungle",  eng: "CS + Analog", active: true },
-        { id: "02", name: "Wobble 01",     tag: "Dubstep", eng: "VA + VA" },
-        { id: "03", name: "Rolling Reese", tag: "DnB",     eng: "CS + Analog" },
+        { id: "01", name: "HOOVER DNB",    tag: "Jungle",  eng: "CS + Analog", active: true },
+        { id: "02", name: "WOBBLE 01",     tag: "Dubstep", eng: "VA + VA" },
+        { id: "03", name: "ROLLING REESE", tag: "DnB",     eng: "CS + Analog" },
       ].forEach((p, idx) => {
         const y = 65 + idx * 26;
         ctx.fillStyle = p.active ? C.surf2 : C.surf; ctx.fillRect(6, y, 228, 23);
@@ -1911,23 +1911,23 @@
       desc: "Same centered Modal Sheet anatomy overlaid on Piano Roll for naming a sequence pattern.",
       draw(ctx) {
         renderScreen(ctx, "pianoroll", 0);
-        drawModalSheet(ctx, 58, 126, "Pattern P01 · Name", "5 / 12", "SAVE: Confirm · SEL: Cancel", C.acc);
-        // Fixed-pitch 12-character grid so active cursor aligns 100% accurately
-        const chars = "DnB Roll    ";
+        drawModalSheet(ctx, 58, 126, "Pattern P01 · Name", "5 / 10", "SAVE: Confirm · SEL: Cancel", C.acc);
+        // Fixed-pitch 10-character grid matching firmware sq_nbuf[10] (uppercase A–Z / 0–9)
+        const chars = "DNB ROLL  ";
         const activePos = 4; // 'R'
-        for (let i = 0; i < 12; i++) {
-          const cx = 20 + i * 16.5;
+        for (let i = 0; i < 10; i++) {
+          const cx = 21 + i * 20;
           const act = i === activePos;
           ctx.fillStyle = act ? C.surf2 : C.surf;
-          ctx.fillRect(cx, 96, 14.5, 24);
-          if (act) { ctx.fillStyle = C.acc; ctx.fillRect(cx, 118, 14.5, 2); }
+          ctx.fillRect(cx, 96, 18, 24);
+          if (act) { ctx.fillStyle = C.acc; ctx.fillRect(cx, 118, 18, 2); }
           ctx.font = F.md; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillStyle = act ? C.acc : C.ink;
-          ctx.fillText(chars[i], cx + 7.25, 107);
+          ctx.fillText(chars[i], cx + 9, 107);
         }
         ctx.textAlign = "left"; ctx.textBaseline = "top";
         ctx.font = F.xs; ctx.fillStyle = C.muted;
-        ctx.fillText("K1 Place (5/12) · K2 Letter (R)", 20, 134);
+        ctx.fillText("K1 Place (5/10) · K2 Letter (R)", 21, 134);
       }
     },
     {
@@ -1948,7 +1948,7 @@
         ctx.fillText("Dubstep", 212, 99);
         ctx.textAlign = "left";
         ctx.font = F.lg; ctx.fillStyle = C.ink;
-        ctx.fillText("Wobble 01", 28, 113);
+        ctx.fillText("WOBBLE 01", 28, 113);
         ctx.font = F.xxs; ctx.fillStyle = C.muted;
         ctx.fillText("Analog + Analog", 28, 136);
       }
