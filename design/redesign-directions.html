@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-WASUB FM-1 · 5 Redesign Directions (50 × 240×240 Mockups)</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111214;
+    --surface: #181a1f;
+    --surface-2: #20232a;
+    --ink: #e8eaed;
+    --muted: #a4acb8;
+    --accent: #e07b39;
+    --accent-ink: #0f1012;
+    --margin: clamp(16px, 2.5vw, 32px);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 0 var(--margin); }
+
+  /* Header */
+  .topbar {
+    background: var(--surface);
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topbar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; text-decoration: none; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    padding: 8px 14px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  }
+  .pill:hover { background: #2b303a; }
+  .pill[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+  /* Hero */
+  .hero { padding: 56px 0 40px; }
+  .hero h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    max-width: 18ch;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 66ch;
+  }
+
+  /* Unified Architecture Proposal */
+  .arch {
+    background: var(--surface);
+    padding: 36px 0;
+    margin-bottom: 40px;
+  }
+  .arch h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .arch-lead { margin: 0 0 24px; color: var(--muted); max-width: 72ch; }
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .arch-box {
+    background: var(--surface-2);
+    padding: 20px 22px;
+  }
+  .arch-box h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--accent); }
+  .arch-box p { margin: 0; font-size: 15px; color: var(--ink); }
+
+  /* Mode Toolbar */
+  .view-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 0 28px;
+  }
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Direction Sections */
+  .dir-section {
+    padding: 40px 0 56px;
+    background: var(--surface);
+    margin-bottom: 28px;
+  }
+  .dir-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 24px 48px;
+    align-items: end;
+    margin-bottom: 28px;
+  }
+  .dir-head h2 {
+    margin: 0 0 8px;
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .dir-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  .swatch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .swatch i { width: 14px; height: 14px; display: inline-block; }
+
+  .screen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+    gap: 20px;
+  }
+  .screen-grid.zoom-lg {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+  .mockup {
+    background: var(--bg);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .canvas-frame {
+    background: #000;
+    display: flex;
+    justify-content: center;
+    padding: 6px;
+  }
+  canvas.fm1 {
+    width: 240px;
+    height: 240px;
+    image-rendering: pixelated;
+    display: block;
+  }
+  .screen-grid.zoom-lg canvas.fm1 {
+    width: 336px;
+    height: 336px;
+  }
+  .mockup-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .mockup-meta strong { font-size: 15px; font-weight: 600; }
+  .mockup-meta span { font-size: 13px; color: var(--muted); }
+  .mockup-desc { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+
+  /* Compare-by-screen view */
+  .compare-panel[hidden], .dir-section[hidden] { display: none; }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+    gap: 20px;
+  }
+  .compare-grid.zoom-lg {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+
+  footer {
+    padding: 40px 0 64px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .arch-grid, .dir-head { grid-template-columns: 1fr; }
+    .swatches { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="screen-map.html">K-WASUB FM-1 · Redesign Directions</a>
+    <div class="controls">
+      <button class="pill" id="mode-by-style" aria-pressed="true" type="button">By style (5 × 10)</button>
+      <button class="pill" id="mode-by-screen" aria-pressed="false" type="button">Compare 1 screen across 5 styles</button>
+      <button class="pill" id="toggle-zoom" aria-pressed="false" type="button">Zoom: 1× (240px)</button>
+      <button class="pill" id="toggle-anim" aria-pressed="true" type="button">Live motion: On</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Five directions for the 240×240 FM-1.</h1>
+      <p>Fifty live-rendered 240×240 RGB565-faithful mockups (10 distinct functional screens per style). Every direction fixes the collisions, 1px wireframe cages, RGB565 gradient banding, and fractured top-bar navigation found in the current firmware.</p>
+    </div>
+  </section>
+
+  <section class="arch">
+    <div class="wrap">
+      <h2>Shared Navigation &amp; Layout Architecture (Applies to All 5 Styles)</h2>
+      <p class="arch-lead">Before picking a visual skin, all five directions share a unified 3-zone 240×240 skeleton and predictable button-to-page model.</p>
+      <div class="arch-grid">
+        <div class="arch-box">
+          <h3>Zone 1 · Scoped Top Bar (24px)</h3>
+          <p>Shows only the active button's own 1–4 sub-pages (e.g. <strong>EDIT:</strong> BASS · A · B · SUB · SMP) plus BPM/Octave. Never scrolls across 30 unrelated pages.</p>
+        </div>
+        <div class="arch-box">
+          <h3>Zone 2 · Dedicated Hero Visual (116px)</h3>
+          <p>One clean graphic per screen (scope, FM routing, filter curve, ADSR, 4-row Mod Matrix, Piano Roll, 8-track Drums, EQ, X/Y pad) with zero overlapping text.</p>
+        </div>
+        <div class="arch-box">
+          <h3>Zone 3 · Consistent K1–K4 Deck (100px)</h3>
+          <p>Hardware-aligned 4-encoder zone on every screen. Permanent tutorial footers move to <strong>Hold GLO</strong> help, reclaiming 15% of the screen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="view-bar" id="filter-bar"></div>
+    <div id="directions-root"></div>
+    <div id="compare-root" class="compare-panel" hidden></div>
+  </div>
+</main>
+
+<footer class="wrap">
+  All 50 mockups render onto native 240×240 HTML5 canvases using integer-friendly geometry and flat RGB565-safe palettes (no gradients, no translucent blurs, no sub-pixel anti-aliasing that fails on ST7789V SPI1). · <a href="screen-map.html">Back to Existing Screen Map</a>
+</footer>
+
+<script>
+(() => {
+  // 5 genuinely distinct hardware UI directions
+  const STYLES = [
+    {
+      id: "monolith",
+      name: "1. Industrial Monolith",
+      ref: "Inspired by Teenage Engineering / Dieter Rams / Elektron",
+      desc: "Flat anodized charcoal surfaces separated by crisp tone steps (zero 1px borders). Bold Swiss tabular numerals, single International Orange active accent, and calm semantic violet strictly for live modulation.",
+      c: {
+        bg: "#0c0d10", surf: "#17191f", surf2: "#222630", hi: "#2b303c",
+        ink: "#f2f3f5", muted: "#8c93a3",
+        acc: "#ff5500", accInk: "#0c0d10",
+        mod: "#a78bfa", lock: "#f5b841", warn: "#ff3b30",
+        wave: "#f2f3f5", waveFill: "rgba(255,85,0,0.16)",
+        font: "600 12px Switzer, -apple-system, sans-serif",
+        fontLg: "600 18px Switzer, -apple-system, sans-serif",
+        fontSm: "500 10px Switzer, -apple-system, sans-serif",
+        fontXs: "600 9px Switzer, -apple-system, sans-serif",
+        style: "flat-blocks",
+      },
+    },
+    {
+      id: "tektronix",
+      name: "2. Tektronix Lab",
+      ref: "Inspired by precision laboratory oscilloscopes & spectrum analyzers",
+      desc: "Deep phosphor-black ground with subtle calibrated graticule dots, crisp phosphor-mint traces, amber cursor markers, and laboratory telemetry bars. Built for exact visual sound-design feedback.",
+      c: {
+        bg: "#060c0a", surf: "#0d1714", surf2: "#13221d", hi: "#1b3029",
+        ink: "#dff7ec", muted: "#6c9183",
+        acc: "#38f2a2", accInk: "#060c0a",
+        mod: "#ffb340", lock: "#58c7f3", warn: "#ff5c5c",
+        wave: "#38f2a2", waveFill: "rgba(56,242,162,0.12)",
+        font: "600 11px ui-monospace, SFMono-Regular, Menlo, monospace",
+        fontLg: "600 16px ui-monospace, SFMono-Regular, Menlo, monospace",
+        fontSm: "500 10px ui-monospace, SFMono-Regular, Menlo, monospace",
+        fontXs: "600 9px ui-monospace, SFMono-Regular, Menlo, monospace",
+        style: "lab-grid",
+      },
+    },
+    {
+      id: "tracker",
+      name: "3. Monome / M8 Pixel",
+      ref: "Inspired by Dirtywave M8 / Monome Norns / high-contrast OLEDs",
+      desc: "Pure pitch-black canvas with razor-sharp high-contrast typography, zero decorative chrome, and strict semantic color tags (white = data, cyan = cursor, magenta = modulation, yellow = parameter lock).",
+      c: {
+        bg: "#000000", surf: "#0f1116", surf2: "#181c24", hi: "#222836",
+        ink: "#ffffff", muted: "#7d8597",
+        acc: "#38e8ff", accInk: "#000000",
+        mod: "#ff3b8d", lock: "#ffe047", warn: "#ff453a",
+        wave: "#38e8ff", waveFill: "rgba(56,232,255,0.14)",
+        font: "600 11px ui-monospace, Menlo, monospace",
+        fontLg: "700 16px ui-monospace, Menlo, monospace",
+        fontSm: "600 10px ui-monospace, Menlo, monospace",
+        fontXs: "700 9px ui-monospace, Menlo, monospace",
+        style: "pixel-minimal",
+      },
+    },
+    {
+      id: "daylight",
+      name: "4. Daylight Studio",
+      ref: "Inspired by Teenage Engineering Field / Braun / E-Ink & print manuals",
+      desc: "High-contrast warm matte off-white paper ground with deep charcoal ink and bold cobalt focus. Effortlessly readable in bright studios, outdoor jams, or under harsh stage lights without glare.",
+      c: {
+        bg: "#ece9e1", surf: "#dfdbd0", surf2: "#d2cdc0", hi: "#c4beb0",
+        ink: "#141414", muted: "#585650",
+        acc: "#1a56db", accInk: "#ffffff",
+        mod: "#8b3dff", lock: "#c26a00", warn: "#d9381e",
+        wave: "#141414", waveFill: "rgba(26,86,219,0.14)",
+        font: "600 12px Switzer, -apple-system, sans-serif",
+        fontLg: "600 18px Switzer, -apple-system, sans-serif",
+        fontSm: "500 10px Switzer, -apple-system, sans-serif",
+        fontXs: "600 9px Switzer, -apple-system, sans-serif",
+        style: "daylight-print",
+      },
+    },
+    {
+      id: "console",
+      name: "5. Warm Console",
+      ref: "Inspired by Neve / SSL hardware consoles & amber LED studio gear",
+      desc: "Warm walnut-charcoal chassis with cream-brass typography, amber active rotary arcs, and tactile recessed fader channels. Brings analog studio warmth to RGB565 with zero muddy gradients.",
+      c: {
+        bg: "#141210", surf: "#201c18", surf2: "#2b2620", hi: "#383129",
+        ink: "#f3eadb", muted: "#9e9282",
+        acc: "#f59e0b", accInk: "#141210",
+        mod: "#6ee7b7", lock: "#f97316", warn: "#ef4444",
+        wave: "#f59e0b", waveFill: "rgba(245,158,11,0.16)",
+        font: "600 12px Switzer, -apple-system, sans-serif",
+        fontLg: "600 17px Switzer, -apple-system, sans-serif",
+        fontSm: "500 10px Switzer, -apple-system, sans-serif",
+        fontXs: "600 9px Switzer, -apple-system, sans-serif",
+        style: "warm-rotary",
+      },
+    },
+  ];
+
+  // 10 genuinely different functional screens per style
+  const SCREENS = [
+    { id: "home", title: "HOME · PLAY", btn: "HOME ×1", desc: "Patch hero, live oscilloscope, and 4 performance macros/controls." },
+    { id: "fm", title: "OSC A · FM 4-OP", btn: "EDIT ×2", desc: "4-operator FM routing diagram with feedback loop and engine controls." },
+    { id: "filter", title: "FILTER · LP24", btn: "EDIT ×5 / FILT", desc: "Interactive filter frequency-response curve with cutoff & resonance peak." },
+    { id: "env", title: "AMP ENVELOPE", btn: "ENV ×1", desc: "ADSR envelope geometry with moving phase dot and direct K1–K4 sliders." },
+    { id: "lfo", title: "LFO 1 · WOBBLE", btn: "LFO ×1", desc: "Tempo-synced wobble wave with phase cursor, division grid, and target badge." },
+    { id: "matrix", title: "MOD MATRIX", btn: "LFO ×5", desc: "All 4 routing slots (SRC → DST + AMT) visible in one glance instead of 12 list rows." },
+    { id: "seq", title: "SEQ BASS · ROLL", btn: "SEQ ×1", desc: "16-step bass piano roll with pitch lane, accent/p-lock markers, and playhead." },
+    { id: "drums", title: "DRUMS · 8 TRACKS", btn: "SEQ ×3", desc: "8 synthesized drum tracks with active track row, 16-step dots, and sound locks." },
+    { id: "eq", title: "4-BAND VISUAL EQ", btn: "FX ×4", desc: "4-band parametric EQ curve with active band handle and direct Freq/Gain/Q/Shape." },
+    { id: "perform", title: "PERFORM · X/Y", btn: "SEL ×1", desc: "Live stage view: 4 named Macros, 4-corner Morph X/Y pad, and active FX pad strip." },
+  ];
+
+  // Helper drawing primitives
+  function rr(ctx, x, y, w, h, r) {
+    if (!r) { ctx.fillRect(x, y, w, h); return; }
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawTopBar(ctx, c, pageLabel, tabs, activeIdx, rightInfo) {
+    // Zone 1: 24px tall
+    ctx.fillStyle = c.style === "pixel-minimal" ? c.bg : c.surf;
+    ctx.fillRect(0, 0, 240, 24);
+    if (c.style === "pixel-minimal" || c.style === "lab-grid") {
+      ctx.fillStyle = c.surf2;
+      ctx.fillRect(0, 23, 240, 1);
+    }
+    // Page badge
+    ctx.font = c.fontXs;
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = c.acc;
+    if (c.style === "flat-blocks" || c.style === "daylight-print") {
+      ctx.fillRect(6, 5, 34, 14);
+      ctx.fillStyle = c.accInk;
+      ctx.textAlign = "center";
+      ctx.fillText(pageLabel, 23, 12);
+    } else {
+      ctx.textAlign = "left";
+      ctx.fillText(pageLabel, 8, 12);
+    }
+    // Scoped sub-tabs (ONLY this button's own 2-4 views!)
+    ctx.textAlign = "left";
+    let tx = 46;
+    tabs.forEach((t, i) => {
+      const w = ctx.measureText(t).width;
+      if (i === activeIdx) {
+        if (c.style === "warm-rotary" || c.style === "lab-grid") {
+          ctx.fillStyle = c.acc;
+          ctx.fillRect(tx, 21, w, 2);
+          ctx.fillStyle = c.ink;
+        } else {
+          ctx.fillStyle = c.ink;
+        }
+      } else {
+        ctx.fillStyle = c.muted;
+      }
+      ctx.fillText(t, tx, 12);
+      tx += w + 10;
+    });
+    // Right telemetry (BPM / Oct)
+    ctx.textAlign = "right";
+    ctx.fillStyle = c.muted;
+    ctx.fillText(rightInfo, 233, 12);
+    ctx.textAlign = "left";
+  }
+
+  function drawK4Deck(ctx, c, items, y0 = 148, h = 86) {
+    // 2x2 hardware-aligned K1-K4 deck (or 4-col rotary for warm-rotary)
+    if (c.style === "warm-rotary") {
+      const colW = 55;
+      items.forEach((it, i) => {
+        const x = 6 + i * (colW + 2.5);
+        ctx.fillStyle = it.active ? c.surf2 : c.surf;
+        rr(ctx, x, y0, colW, h, 3);
+        // Rotary arc
+        const cx = x + colW / 2, cy = y0 + 34, rad = 16;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.strokeStyle = c.hi;
+        ctx.arc(cx, cy, rad, Math.PI * 0.75, Math.PI * 2.25);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.strokeStyle = it.mod ? c.mod : (it.active ? c.acc : c.ink);
+        ctx.arc(cx, cy, rad, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * it.pct));
+        ctx.stroke();
+        // Label
+        ctx.textAlign = "center";
+        ctx.font = c.fontXs;
+        ctx.fillStyle = it.active ? c.acc : c.muted;
+        ctx.fillText("K" + (i + 1) + " " + it.k, cx, y0 + 10);
+        // Value
+        ctx.font = c.font;
+        ctx.fillStyle = c.ink;
+        ctx.fillText(it.v, cx, y0 + 64);
+        if (it.u) {
+          ctx.font = c.fontXs;
+          ctx.fillStyle = c.muted;
+          ctx.fillText(it.u, cx, y0 + 76);
+        }
+      });
+      ctx.textAlign = "left";
+      return;
+    }
+
+    const cw = 111, ch = (h - 6) / 2;
+    items.forEach((it, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = 6 + col * (cw + 6), y = y0 + row * (ch + 6);
+      ctx.fillStyle = it.active ? c.surf2 : c.surf;
+      rr(ctx, x, y, cw, ch, c.style === "flat-blocks" ? 0 : 2);
+      if (it.active) {
+        ctx.fillStyle = c.acc;
+        ctx.fillRect(x, y, 3, ch);
+      }
+      // Top row: K1 + label + optional mod tag
+      ctx.font = c.fontXs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = it.active ? c.acc : c.muted;
+      ctx.fillText("K" + (i + 1), x + 8, y + 6);
+      ctx.fillStyle = c.muted;
+      ctx.fillText(it.k, x + 23, y + 6);
+      if (it.mod) {
+        ctx.fillStyle = c.mod;
+        ctx.textAlign = "right";
+        ctx.fillText(it.mod, x + cw - 6, y + 6);
+        ctx.textAlign = "left";
+      }
+      // Value + smaller unit
+      ctx.font = c.fontLg;
+      ctx.fillStyle = c.ink;
+      ctx.fillText(it.v, x + 8, y + 17);
+      if (it.u) {
+        const vw = ctx.measureText(it.v).width;
+        ctx.font = c.fontXs;
+        ctx.fillStyle = c.muted;
+        ctx.fillText(it.u, x + 10 + vw, y + 24);
+      }
+      // Clean flat progress bar
+      const bx = x + 8, by = y + ch - 6, bw = cw - 16;
+      ctx.fillStyle = c.hi;
+      ctx.fillRect(bx, by, bw, 3);
+      ctx.fillStyle = it.mod ? c.mod : (it.active ? c.acc : c.ink);
+      ctx.fillRect(bx, by, Math.max(2, Math.round(bw * it.pct)), 3);
+    });
+  }
+
+  function drawHeroBox(ctx, c, x, y, w, h) {
+    ctx.fillStyle = c.surf;
+    rr(ctx, x, y, w, h, c.style === "flat-blocks" ? 0 : 2);
+    if (c.style === "lab-grid") {
+      ctx.fillStyle = c.hi;
+      for (let gx = x + 16; gx < x + w; gx += 20) {
+        for (let gy = y + 14; gy < y + h; gy += 16) {
+          ctx.fillRect(gx, gy, 1, 1);
+        }
+      }
+    }
+  }
+
+  function renderScreen(ctx, style, screenId, t) {
+    const c = style.c;
+    ctx.clearRect(0, 0, 240, 240);
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, 240, 240);
+
+    if (screenId === "home") {
+      drawTopBar(ctx, c, "HOME", ["PLAY", "MIX", "VIS"], 0, "140 BPM");
+      // Patch header cleanly ABOVE scope (no overlap!)
+      ctx.font = c.fontLg;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = c.ink;
+      ctx.fillText("HOOVER DNB", 8, 30);
+      ctx.font = c.fontXs;
+      ctx.fillStyle = c.muted;
+      ctx.textAlign = "right";
+      ctx.fillText("A01 · CS + VA", 232, 35);
+      ctx.textAlign = "left";
+      // Dedicated scope box
+      drawHeroBox(ctx, c, 6, 54, 228, 86);
+      ctx.beginPath();
+      for (let i = 0; i <= 216; i += 2) {
+        const p = (i / 216) * Math.PI * 2 + t * 2.2;
+        const y = 97 - (Math.sin(p) * 20 + Math.sin(p * 3) * 10 + Math.sin(p * 5) * 4);
+        if (i === 0) ctx.moveTo(12 + i, y); else ctx.lineTo(12 + i, y);
+      }
+      ctx.strokeStyle = c.wave;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineTo(228, 134); ctx.lineTo(12, 134); ctx.closePath();
+      ctx.fillStyle = c.waveFill;
+      ctx.fill();
+      drawK4Deck(ctx, c, [
+        { k: "CUTOFF", v: "3.2", u: "kHz", pct: 0.72, active: true, mod: "L1" },
+        { k: "WOBBLE", v: "1/8", u: "SYNC", pct: 0.5, active: false },
+        { k: "GROWL", v: "42", u: "%", pct: 0.42, active: false },
+        { k: "BITE", v: "18", u: "%", pct: 0.18, active: false },
+      ]);
+    } else if (screenId === "fm") {
+      drawTopBar(ctx, c, "EDIT", ["BASS", "A", "B", "SUB", "SMP"], 1, "FM 4-OP");
+      ctx.font = c.fontSm;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = c.muted;
+      ctx.fillText("OSCILLATOR A · ALGO 2 (4→3→2→1)", 8, 30);
+      drawHeroBox(ctx, c, 6, 46, 228, 94);
+      // 4-op FM diagram
+      const ops = [
+        { n: "4", x: 20, y: 80, fb: true },
+        { n: "3", x: 74, y: 80 },
+        { n: "2", x: 128, y: 80 },
+        { n: "1", x: 182, y: 80, car: true },
+      ];
+      // Feedback loop on Op 4
+      ctx.strokeStyle = c.mod;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(26, 62, 24, 18);
+      ctx.font = c.fontXs;
+      ctx.fillStyle = c.mod;
+      ctx.fillText("FB 74%", 18, 52);
+      // Arrows
+      ctx.strokeStyle = c.muted;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(ops[i].x + 36, 94);
+        ctx.lineTo(ops[i + 1].x, 94);
+        ctx.stroke();
+      }
+      ops.forEach((op) => {
+        ctx.fillStyle = op.car ? c.acc : c.surf2;
+        rr(ctx, op.x, op.y, 36, 28, 2);
+        ctx.fillStyle = op.car ? c.accInk : c.ink;
+        ctx.font = c.font;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("OP " + op.n, op.x + 18, op.y + 14);
+      });
+      ctx.textAlign = "left";
+      drawK4Deck(ctx, c, [
+        { k: "ENGINE", v: "FM", u: "4-OP", pct: 0.44, active: true },
+        { k: "INDEX", v: "55", u: "%", pct: 0.55, mod: "ENV" },
+        { k: "RATIO", v: "11.0", u: "×", pct: 0.68 },
+        { k: "FEEDBK", v: "74", u: "%", pct: 0.74 },
+      ]);
+    } else if (screenId === "filter") {
+      drawTopBar(ctx, c, "FILT", ["LP24", "MOD", "ENV"], 0, "DARK EDGE");
+      drawHeroBox(ctx, c, 6, 30, 228, 110);
+      // Filter response curve
+      const cutX = 132 + Math.sin(t * 1.4) * 14;
+      ctx.beginPath();
+      for (let i = 0; i <= 216; i += 2) {
+        const x = 12 + i;
+        const d = x - cutX;
+        let y;
+        if (d < -18) y = 84;
+        else if (d < 8) y = 84 - Math.exp(-Math.pow((d + 2) / 10, 2)) * 34;
+        else y = Math.min(132, 84 + (d - 8) * 1.35);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = c.wave;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineTo(228, 134); ctx.lineTo(12, 134); ctx.closePath();
+      ctx.fillStyle = c.waveFill;
+      ctx.fill();
+      // Cutoff marker
+      ctx.fillStyle = c.acc;
+      ctx.fillRect(Math.round(cutX), 36, 2, 98);
+      ctx.font = c.fontXs;
+      ctx.fillText("LP 24 dB/OCT", 14, 38);
+      drawK4Deck(ctx, c, [
+        { k: "CUTOFF", v: "850", u: "Hz", pct: 0.56, active: true, mod: "L1" },
+        { k: "RESO", v: "48", u: "%", pct: 0.48 },
+        { k: "ENV AMT", v: "+34", u: "%", pct: 0.67 },
+        { k: "DRIVE", v: "22", u: "%", pct: 0.22 },
+      ]);
+    } else if (screenId === "env") {
+      drawTopBar(ctx, c, "ENV", ["AMP", "FILTER", "MOD"], 0, "POLY 4");
+      drawHeroBox(ctx, c, 6, 30, 228, 110);
+      const pts = [[16, 128], [46, 44], [108, 82], [170, 82], [220, 128]];
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.strokeStyle = c.wave;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineTo(16, 128); ctx.closePath();
+      ctx.fillStyle = c.waveFill;
+      ctx.fill();
+      // Nodes
+      pts.forEach(([x, y], i) => {
+        ctx.fillStyle = i === 1 ? c.acc : c.ink;
+        ctx.fillRect(x - 3, y - 3, 6, 6);
+      });
+      // Animated phase dot
+      const ph = (t * 0.45) % 1;
+      const dx = 16 + ph * 204;
+      let dy = 128;
+      if (dx < 46) dy = 128 - ((dx - 16) / 30) * 84;
+      else if (dx < 108) dy = 44 + ((dx - 46) / 62) * 38;
+      else if (dx < 170) dy = 82;
+      else dy = 82 + ((dx - 170) / 50) * 46;
+      ctx.fillStyle = c.acc;
+      ctx.beginPath(); ctx.arc(dx, dy, 4, 0, Math.PI * 2); ctx.fill();
+      drawK4Deck(ctx, c, [
+        { k: "ATTACK", v: "12", u: "ms", pct: 0.14, active: true },
+        { k: "DECAY", v: "180", u: "ms", pct: 0.48 },
+        { k: "SUSTAIN", v: "62", u: "%", pct: 0.62 },
+        { k: "RELEASE", v: "240", u: "ms", pct: 0.54 },
+      ]);
+    } else if (screenId === "lfo") {
+      drawTopBar(ctx, c, "LFO", ["1 WOB", "2 MOT", "3 GLO", "STEP", "MTX"], 0, "SYNC ON");
+      drawHeroBox(ctx, c, 6, 30, 228, 110);
+      // Beat markers
+      ctx.fillStyle = c.hi;
+      for (let i = 1; i < 4; i++) ctx.fillRect(12 + i * 54, 36, 1, 98);
+      // Saw/Wobble shape
+      ctx.beginPath();
+      for (let i = 0; i <= 216; i += 2) {
+        const x = 12 + i;
+        const cyc = ((i / 54) % 1);
+        const y = 122 - Math.pow(Math.sin(cyc * Math.PI), 0.7) * 72;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = c.mod;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Moving phase cursor
+      const px = 12 + ((t * 60) % 216);
+      ctx.fillStyle = c.acc;
+      ctx.fillRect(Math.round(px), 36, 2, 98);
+      ctx.font = c.fontXs;
+      ctx.fillStyle = c.ink;
+      ctx.fillText("TARGET: FILTER CUTOFF", 14, 38);
+      drawK4Deck(ctx, c, [
+        { k: "RATE", v: "1/8", u: "TRIP", pct: 0.52, active: true },
+        { k: "DEPTH", v: "+64", u: "%", pct: 0.64 },
+        { k: "SHAPE", v: "WUB", u: "SIN", pct: 0.35 },
+        { k: "DEST", v: "CUT", u: "FILT", pct: 0.25 },
+      ]);
+    } else if (screenId === "matrix") {
+      // Solves the 12-row scrolling nightmare: 4-slot routing table in 1 glance!
+      drawTopBar(ctx, c, "LFO", ["1", "2", "3", "STEP", "MTX"], 4, "4 SLOTS");
+      const slots = [
+        { s: "LFO 1", d: "F.CUTOFF", a: "+64%", pct: 0.64, active: true },
+        { s: "MOD ENV", d: "FM INDEX", a: "+42%", pct: 0.42 },
+        { s: "VELOCITY", d: "GROWL", a: "+28%", pct: 0.28 },
+        { s: "LFO 2", d: "OSC B PW", a: "-18%", pct: 0.18 },
+      ];
+      slots.forEach((sl, i) => {
+        const y = 32 + i * 28;
+        ctx.fillStyle = sl.active ? c.surf2 : c.surf;
+        rr(ctx, 6, y, 228, 24, c.style === "flat-blocks" ? 0 : 2);
+        if (sl.active) { ctx.fillStyle = c.acc; ctx.fillRect(6, y, 3, 24); }
+        ctx.font = c.fontXs;
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = c.mod;
+        ctx.fillText(sl.s, 14, y + 12);
+        ctx.fillStyle = c.muted;
+        ctx.fillText("→", 66, y + 12);
+        ctx.fillStyle = c.ink;
+        ctx.fillText(sl.d, 80, y + 12);
+        ctx.textAlign = "right";
+        ctx.fillStyle = sl.active ? c.acc : c.ink;
+        ctx.fillText(sl.a, 226, y + 12);
+        ctx.textAlign = "left";
+      });
+      drawK4Deck(ctx, c, [
+        { k: "SLOT 1", v: "+64", u: "%", pct: 0.64, active: true, mod: "L1" },
+        { k: "SLOT 2", v: "+42", u: "%", pct: 0.42, mod: "ME" },
+        { k: "SLOT 3", v: "+28", u: "%", pct: 0.28, mod: "VL" },
+        { k: "SLOT 4", v: "-18", u: "%", pct: 0.18, mod: "L2" },
+      ]);
+    } else if (screenId === "seq") {
+      drawTopBar(ctx, c, "SEQ", ["BASS", "ROLL", "DRUM", "GRV"], 1, "P01 · 16");
+      drawHeroBox(ctx, c, 6, 30, 228, 110);
+      // Mini piano keys left
+      const notes = [0, -1, 0, 2, -1, 0, 5, -1, 0, -1, 3, 2, 0, -1, 7, -1];
+      const playStep = Math.floor(t * 4) % 16;
+      for (let r = 0; r < 8; r++) {
+        ctx.fillStyle = (r % 2 === 0) ? c.surf2 : c.surf;
+        ctx.fillRect(10, 34 + r * 12.5, 220, 11.5);
+      }
+      // Step columns & playhead
+      ctx.fillStyle = c.hi;
+      ctx.fillRect(28 + playStep * 12.5, 34, 11.5, 100);
+      notes.forEach((n, s) => {
+        if (n < 0) return;
+        const x = 28 + s * 12.5;
+        const y = 121 - n * 12.5;
+        ctx.fillStyle = (s === 0 || s === 10) ? c.lock : (s === playStep ? c.acc : c.wave);
+        rr(ctx, x, y, 10.5, 10, 1);
+      });
+      // Pitch labels
+      ctx.font = c.fontXs;
+      ctx.fillStyle = c.muted;
+      ctx.fillText("G2", 12, 42);
+      ctx.fillText("C2", 12, 128);
+      drawK4Deck(ctx, c, [
+        { k: "STEP", v: "01", u: "/16", pct: 0.06, active: true },
+        { k: "NOTE", v: "C2", u: "LOCK", pct: 0.4, mod: "PL" },
+        { k: "LENGTH", v: "1/2", u: "STP", pct: 0.5 },
+        { k: "PROB", v: "100", u: "%", pct: 1.0 },
+      ]);
+    } else if (screenId === "drums") {
+      drawTopBar(ctx, c, "SEQ", ["BASS", "ROLL", "DRUM", "GRV"], 2, "808 KIT");
+      drawHeroBox(ctx, c, 6, 30, 228, 110);
+      const trks = [
+        { n: "BD", pat: [1,0,0,0, 1,0,0,0, 1,0,1,0, 1,0,0,0], active: true },
+        { n: "SD", pat: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0] },
+        { n: "CH", pat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1] },
+        { n: "OH", pat: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0] },
+        { n: "CP", pat: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], mute: true },
+        { n: "RM", pat: [0,0,0,1, 0,0,0,0, 0,1,0,0, 0,0,0,0] },
+      ];
+      const playStep = Math.floor(t * 4) % 16;
+      trks.forEach((tr, r) => {
+        const y = 35 + r * 17;
+        if (tr.active) { ctx.fillStyle = c.surf2; ctx.fillRect(8, y - 1, 224, 15); }
+        ctx.font = c.fontXs;
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = tr.mute ? c.muted : (tr.active ? c.acc : c.ink);
+        ctx.fillText(tr.n, 12, y + 6);
+        tr.pat.forEach((on, s) => {
+          const sx = 34 + s * 12.2;
+          ctx.fillStyle = on ? (s === playStep ? c.acc : (tr.mute ? c.muted : c.ink)) : c.hi;
+          ctx.fillRect(sx, y + 2, 9, 9);
+        });
+      });
+      drawK4Deck(ctx, c, [
+        { k: "LEVEL", v: "92", u: "%", pct: 0.92, active: true },
+        { k: "TUNE", v: "-2", u: "st", pct: 0.44 },
+        { k: "DECAY", v: "64", u: "%", pct: 0.64 },
+        { k: "DRIVE", v: "35", u: "%", pct: 0.35 },
+      ]);
+    } else if (screenId === "eq") {
+      drawTopBar(ctx, c, "FX", ["DIRT", "SPC", "DYN", "EQ", "MST"], 3, "BAND 2");
+      drawHeroBox(ctx, c, 6, 30, 228, 110);
+      // 0 dB centerline
+      ctx.fillStyle = c.hi;
+      ctx.fillRect(12, 85, 216, 1);
+      // 4-band curve
+      ctx.beginPath();
+      for (let i = 0; i <= 216; i += 2) {
+        const x = 12 + i;
+        const b1 = -12 / (1 + Math.exp((i - 40) / 14));
+        const b2 = -28 * Math.exp(-Math.pow((i - 96) / 24, 2));
+        const b3 = 16 * Math.exp(-Math.pow((i - 154) / 28, 2));
+        const y = 85 + b1 + b2 + b3;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = c.wave;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineTo(228, 85); ctx.lineTo(12, 85); ctx.closePath();
+      ctx.fillStyle = c.waveFill;
+      ctx.fill();
+      // Band handles
+      [[34, 77, "1"], [108, 57, "2", true], [166, 101, "3"], [208, 85, "4"]].forEach(([bx, by, n, act]) => {
+        ctx.fillStyle = act ? c.acc : c.ink;
+        ctx.beginPath(); ctx.arc(bx, by, act ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+        if (act) {
+          ctx.font = c.fontXs; ctx.fillStyle = c.accInk; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(n, bx, by); ctx.textAlign = "left";
+        }
+      });
+      drawK4Deck(ctx, c, [
+        { k: "FREQ", v: "240", u: "Hz", pct: 0.38, active: true },
+        { k: "GAIN", v: "+4.5", u: "dB", pct: 0.68 },
+        { k: "Q", v: "1.4", u: "BELL", pct: 0.45 },
+        { k: "SHAPE", v: "PEAK", u: "B2", pct: 0.5 },
+      ]);
+    } else if (screenId === "perform") {
+      drawTopBar(ctx, c, "SEL", ["PERF", "X/Y", "A/B", "LIVE"], 0, "STAGE");
+      // Left: 2x2 Macro meters; Right: live Morph X/Y pad
+      const mx = 166 + Math.cos(t * 1.1) * 20;
+      const my = 80 + Math.sin(t * 0.9) * 18;
+      drawHeroBox(ctx, c, 122, 30, 112, 110);
+      ctx.fillStyle = c.hi;
+      ctx.fillRect(178, 36, 1, 98);
+      ctx.fillRect(128, 85, 100, 1);
+      ctx.font = c.fontXs; ctx.fillStyle = c.muted;
+      ctx.fillText("A", 128, 36); ctx.fillText("B", 222, 36);
+      ctx.fillText("C", 128, 126); ctx.fillText("D", 222, 126);
+      // Morph cursor
+      ctx.fillStyle = c.acc;
+      ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+      // Left FX Pad status block
+      drawHeroBox(ctx, c, 6, 30, 110, 110);
+      ctx.font = c.fontXs; ctx.fillStyle = c.muted;
+      ctx.fillText("FX PADS (HOLD FX)", 12, 36);
+      ["REV", "S8", "S16", "DIVE", "TAPE", "LP", "PUMP", "SAT"].forEach((p, idx) => {
+        const px = 12 + (idx % 2) * 50, py = 52 + Math.floor(idx / 2) * 21;
+        const on = idx === 1 || idx === 6;
+        ctx.fillStyle = on ? c.acc : c.surf2;
+        rr(ctx, px, py, 46, 17, 1);
+        ctx.fillStyle = on ? c.accInk : c.ink;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(p, px + 23, py + 8.5);
+      });
+      ctx.textAlign = "left";
+      drawK4Deck(ctx, c, [
+        { k: "GROWL", v: "68", u: "%", pct: 0.68, active: true },
+        { k: "WOBBLE", v: "1/16", u: "SYNC", pct: 0.72 },
+        { k: "DIRT", v: "44", u: "%", pct: 0.44 },
+        { k: "SPACE", v: "30", u: "%", pct: 0.30 },
+      ]);
+    }
+  }
+
+  // Build DOM
+  const dirRoot = document.getElementById("directions-root");
+  const cmpRoot = document.getElementById("compare-root");
+  const filterBar = document.getElementById("filter-bar");
+  const allCanvases = [];
+
+  // Build 5 style sections (10 screens each = 50 canvases)
+  STYLES.forEach((st) => {
+    const sec = document.createElement("section");
+    sec.className = "dir-section";
+    sec.dataset.style = st.id;
+    sec.innerHTML = `
+      <div class="wrap">
+        <div class="dir-head">
+          <div>
+            <h2>${st.name}</h2>
+            <p><strong>${st.ref}.</strong> ${st.desc}</p>
+          </div>
+          <div class="swatches">
+            <span class="swatch"><i style="background:${st.c.bg}"></i>Ground</span>
+            <span class="swatch"><i style="background:${st.c.surf}"></i>Surface</span>
+            <span class="swatch"><i style="background:${st.c.ink}"></i>Ink</span>
+            <span class="swatch"><i style="background:${st.c.acc}"></i>Accent</span>
+            <span class="swatch"><i style="background:${st.c.mod}"></i>Mod</span>
+          </div>
+        </div>
+        <div class="screen-grid"></div>
+      </div>`;
+    const grid = sec.querySelector(".screen-grid");
+    SCREENS.forEach((sc) => {
+      const card = document.createElement("article");
+      card.className = "mockup";
+      card.innerHTML = `
+        <div class="canvas-frame"><canvas class="fm1" width="240" height="240"></canvas></div>
+        <div class="mockup-meta"><strong>${sc.title}</strong><span>${sc.btn}</span></div>
+        <p class="mockup-desc">${sc.desc}</p>`;
+      const cv = card.querySelector("canvas");
+      allCanvases.push({ ctx: cv.getContext("2d"), style: st, screenId: sc.id });
+      grid.appendChild(card);
+    });
+    dirRoot.appendChild(sec);
+  });
+
+  // Build compare-by-screen panel (5 styles side by side for 1 chosen screen)
+  let activeCompareScreen = SCREENS[0].id;
+  const compareCanvases = [];
+  function buildComparePanel() {
+    cmpRoot.innerHTML = "";
+    compareCanvases.length = 0;
+    const sc = SCREENS.find((s) => s.id === activeCompareScreen);
+    const h = document.createElement("h2");
+    h.style.margin = "0 0 20px";
+    h.textContent = `${sc.title} (${sc.btn}) — All 5 Directions Side-by-Side`;
+    cmpRoot.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "compare-grid" + (zoomLg ? " zoom-lg" : "");
+    STYLES.forEach((st) => {
+      const card = document.createElement("article");
+      card.className = "mockup";
+      card.innerHTML = `
+        <div class="canvas-frame"><canvas class="fm1" width="240" height="240"></canvas></div>
+        <div class="mockup-meta"><strong>${st.name}</strong><span>${sc.btn}</span></div>
+        <p class="mockup-desc">${st.ref}</p>`;
+      const cv = card.querySelector("canvas");
+      compareCanvases.push({ ctx: cv.getContext("2d"), style: st, screenId: sc.id });
+      grid.appendChild(card);
+    });
+    cmpRoot.appendChild(grid);
+  }
+
+  let mode = "style"; // "style" | "screen"
+  let activeStyleFilter = "all";
+  let zoomLg = false;
+  let animOn = true;
+
+  function renderFilterBar() {
+    filterBar.innerHTML = "";
+    const tabs = document.createElement("div");
+    tabs.className = "sub-tabs";
+    if (mode === "style") {
+      const items = [{ id: "all", label: "All 5 styles (50 screens)" }, ...STYLES.map((s) => ({ id: s.id, label: s.name }))];
+      items.forEach((it) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill";
+        b.textContent = it.label;
+        b.setAttribute("aria-pressed", String(activeStyleFilter === it.id));
+        b.addEventListener("click", () => {
+          activeStyleFilter = it.id;
+          document.querySelectorAll(".dir-section").forEach((s) => {
+            s.hidden = activeStyleFilter !== "all" && s.dataset.style !== activeStyleFilter;
+          });
+          renderFilterBar();
+        });
+        tabs.appendChild(b);
+      });
+    } else {
+      SCREENS.forEach((sc) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill";
+        b.textContent = sc.title;
+        b.setAttribute("aria-pressed", String(activeCompareScreen === sc.id));
+        b.addEventListener("click", () => {
+          activeCompareScreen = sc.id;
+          buildComparePanel();
+          drawAll(performance.now() / 1000);
+          renderFilterBar();
+        });
+        tabs.appendChild(b);
+      });
+    }
+    filterBar.appendChild(tabs);
+  }
+
+  document.getElementById("mode-by-style").addEventListener("click", (e) => {
+    mode = "style";
+    e.currentTarget.setAttribute("aria-pressed", "true");
+    document.getElementById("mode-by-screen").setAttribute("aria-pressed", "false");
+    dirRoot.hidden = false;
+    cmpRoot.hidden = true;
+    renderFilterBar();
+  });
+  document.getElementById("mode-by-screen").addEventListener("click", (e) => {
+    mode = "screen";
+    e.currentTarget.setAttribute("aria-pressed", "true");
+    document.getElementById("mode-by-style").setAttribute("aria-pressed", "false");
+    dirRoot.hidden = true;
+    cmpRoot.hidden = false;
+    buildComparePanel();
+    drawAll(performance.now() / 1000);
+    renderFilterBar();
+  });
+  document.getElementById("toggle-zoom").addEventListener("click", (e) => {
+    zoomLg = !zoomLg;
+    e.currentTarget.setAttribute("aria-pressed", String(zoomLg));
+    e.currentTarget.textContent = zoomLg ? "Zoom: 1.4× (336px)" : "Zoom: 1× (240px)";
+    document.querySelectorAll(".screen-grid, .compare-grid").forEach((g) => g.classList.toggle("zoom-lg", zoomLg));
+  });
+  document.getElementById("toggle-anim").addEventListener("click", (e) => {
+    animOn = !animOn;
+    e.currentTarget.setAttribute("aria-pressed", String(animOn));
+    e.currentTarget.textContent = animOn ? "Live motion: On" : "Live motion: Paused";
+  });
+
+  function drawAll(t) {
+    if (mode === "style") {
+      allCanvases.forEach((item) => renderScreen(item.ctx, item.style, item.screenId, t));
+    } else {
+      compareCanvases.forEach((item) => renderScreen(item.ctx, item.style, item.screenId, t));
+    }
+  }
+
+  renderFilterBar();
+  drawAll(0.4);
+
+  let last = 0;
+  function tick(now) {
+    if (animOn && now - last > 66) { // ~15 fps matching realistic SPI1 partial-band refresh
+      last = now;
+      drawAll(now / 1000);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
