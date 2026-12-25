@@ -335,7 +335,7 @@
       ctx.fillRect(x, y, cw, ch);
       if (it.active) {
         ctx.fillStyle = C.acc;
-        ctx.fillRect(x, y, 3, ch);
+        ctx.fillRect(x, y, 2, ch);
       }
       // Left 80% column (~84px): Row 1 = K# + Label, Row 2 = Value + Unit
       ctx.textBaseline = "top";
@@ -345,12 +345,6 @@
       ctx.fillText("K" + (i + 1), x + 7, y + 6);
       ctx.fillStyle = C.muted;
       ctx.fillText(it.k, x + 21, y + 6);
-      if (it.mod) {
-        ctx.fillStyle = C.mod;
-        ctx.textAlign = "right";
-        ctx.fillText(it.mod, x + 82, y + 6);
-        ctx.textAlign = "left";
-      }
       // Value (Row 2)
       ctx.font = C.fontLg;
       ctx.fillStyle = C.ink;
@@ -361,9 +355,8 @@
         ctx.fillStyle = C.muted;
         ctx.fillText(it.u, x + 9 + vw, y + 24);
       }
-      // Right 20% column (~25px): Filled pie-chart sector
-      const pieCol = it.mod ? C.mod : (it.active ? C.acc : C.ink);
-      drawPieSector(ctx, x + cw - 15, y + ch / 2, 11, it.pct, pieCol);
+      // Right 20% column (~25px): Filled pie-chart sector (uniform cobalt blue)
+      drawPieSector(ctx, x + cw - 15, y + ch / 2, 11, it.pct, C.acc);
     });
   }
 
@@ -414,7 +407,11 @@
       ctx.font = C.fontSm;
       ctx.textBaseline = "top";
       ctx.fillStyle = C.muted;
-      ctx.fillText("OSCILLATOR A · ALGO 2 (4→3→2→1)", 8, 29);
+      ctx.fillText("OSC A · ALGO 2", 8, 29);
+      ctx.textAlign = "right";
+      ctx.fillStyle = C.mod;
+      ctx.fillText("MOD: ENV→INDEX", 232, 29);
+      ctx.textAlign = "left";
       ctx.fillStyle = C.surf;
       ctx.fillRect(6, 45, 228, 93);
       const ops = [
@@ -423,11 +420,11 @@
         { n: "2", x: 128, y: 79 },
         { n: "1", x: 182, y: 79, car: true },
       ];
-      ctx.strokeStyle = C.mod;
+      ctx.strokeStyle = C.ink;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(26, 61, 24, 18);
       ctx.font = C.fontXs;
-      ctx.fillStyle = C.mod;
+      ctx.fillStyle = C.ink;
       ctx.fillText("FB 74%", 18, 51);
       ctx.strokeStyle = C.muted;
       for (let i = 0; i < 3; i++) {
@@ -478,6 +475,10 @@
       ctx.font = C.fontXs;
       ctx.fillStyle = C.muted;
       ctx.fillText("LP 24 dB/OCT", 14, 38);
+      ctx.textAlign = "right";
+      ctx.fillStyle = C.mod;
+      ctx.fillText("MOD: L1→CUTOFF", 226, 38);
+      ctx.textAlign = "left";
       drawPieDeck(ctx, [
         { k: "CUTOFF", v: "850", u: "Hz", pct: 0.56, active: true, mod: "L1" },
         { k: "RESO", v: "48", u: "%", pct: 0.48 },
@@ -556,7 +557,7 @@
         const y = 31 + i * 27;
         ctx.fillStyle = sl.active ? C.surf2 : C.surf;
         ctx.fillRect(6, y, 228, 23);
-        if (sl.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 3, 23); }
+        if (sl.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
         ctx.font = C.fontXs;
         ctx.textBaseline = "middle";
         ctx.fillStyle = C.mod;
@@ -719,7 +720,7 @@
         const y = 31 + i * 27;
         ctx.fillStyle = p.active ? C.surf2 : C.surf;
         ctx.fillRect(6, y, 228, 23);
-        if (p.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 3, 23); }
+        if (p.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
         ctx.textBaseline = "middle";
         ctx.font = C.fontXs;
         ctx.fillStyle = p.active ? C.acc : C.muted;
@@ -751,7 +752,7 @@
         const y = 31 + i * 27;
         ctx.fillStyle = r.active ? C.surf2 : C.surf;
         ctx.fillRect(6, y, 228, 23);
-        if (r.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 3, 23); }
+        if (r.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
         ctx.textBaseline = "middle";
         ctx.font = C.font;
         ctx.fillStyle = C.ink;
