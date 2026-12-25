@@ -824,16 +824,7 @@ static const char *view_title(uint32_t vi, char *t, char *sub)   /* (t: 48 bytes
 }
 
 /* ---------------------------------------------------------------- SHIFT mode: three columns
- * the base (knobs alone) at the left, OCT- held in the middle, OCT+ held at the right; the column not played is dimmed.
- * SYSTEM > SHIFT COLOURS: THEME (the theme's colour, a little lighter in the middle, a little towards its second colour
- * at the right) or fluo green / yellow / orange. The name of a setting shows in full only while it turns (at the top,
- * with what it was), the cells keep their initials */
-static const uint16_t C3_RGB[3] = {RGB(96, 255, 64), RGB(255, 224, 48), RGB(255, 144, 48)};
-static uint16_t c3c(uint32_t k)
-{
-    if (set.c3col) return C3_RGB[k];
-    return k == 0u ? K_LIME : k == 1u ? g_mix(K_LIME, K_WHITE, 80) : g_mix(K_LIME, K_CYAN, 80);
-}
+ * Main (knobs alone) at the left, OCT- held in the middle, OCT+ held at the right; inactive columns are muted. */
 static void ds_topbar(const char *grp, const char *const *tabs, int32_t ntabs, int32_t active);
 static void ds_subtitle(const char *title, const char *status, const char *pg_str);
 static void ds_pie_cell(int32_t x, int32_t y, int32_t w, int32_t h, const char *knum, const char *label, const char *val, uint32_t frac, int active);
@@ -1100,7 +1091,7 @@ static void draw_perf(void)
         mx_dot(dx, dy, 4, K_LIME);
     }
     for (k = 0; k < 8u; k++) if (patch[L1_SYNC] && patch[L1_DIV] == (int8_t)PW_DIV[k]) cur = k;
-    if (g_vis(136, 11)) g_text(T_XS, 8, 136, padl ? "OCT+ held: keys are pads" : "OCT+ held: keys are pads", padl ? K_LIME : K_GREY);
+    if (g_vis(136, 11)) g_text(T_XS, 8, 136, padl ? "OCT+ held: keys are pads" : "Hold OCT+: keys are pads", padl ? K_LIME : K_GREY);
     for (k = 0; k < 8u; k++) {
         int32_t x = 6 + (int32_t)k * 29, y = 148;
         int on = k == cur, hot = padl && ((pad_hot >> PK_WHITE[k]) & 1u);
@@ -1625,11 +1616,13 @@ static void ds_subtitle(const char *title, const char *status, const char *pg_st
 {
     int32_t tw, max_x = 233;
     if (!g_vis(25, 18)) return;
-    g_text(T_M, 7, 29, title, K_WHITE);
     if (pg_str && pg_str[0]) {
         g_text_r(T_XS, 233, 30, pg_str, K_LIME);
         max_x = 229 - g_text_w(T_XS, pg_str);
     }
+    g_clip(6, 25, max_x, 43);
+    g_text(T_M, 7, 29, title, K_WHITE);
+    g_clip(0, 0, 240, 240);
     if (status && status[0]) {
         tw = g_text_w(T_M, title);
         if (7 + tw + 10 < max_x) {
@@ -1668,7 +1661,7 @@ static void ds_pie_deck(const view_t *v, uint32_t vi, int32_t y0, int32_t h, uin
         uint32_t idx = start + i;
         int32_t col = (int32_t)(i & 1u), row = (int32_t)(i >> 1);
         int32_t x = 6 + col * (cw + 6), y = y0 + row * (ch + 6);
-        char val[24];
+        char val[32];
         if (idx >= v->n) continue;
         item_text(v->it[idx], val);
         ds_pie_cell(x, y, cw, ch, (show_knum && start == 0u) ? KN[i] : "", item_sname(v->it[idx]), val, item_frac(v->it[idx]), idx == c);
@@ -1877,6 +1870,7 @@ static void draw_visual_scr(void)
     ds_topbar("HOME", T_HOME, 3, 2);
     ds_subtitle(pname, L_STYLE[clampi(patch[P_STYLE], 0, NSTYLE - 1)], "");
     if (g_vis(44, 168)) g_rect(6, 44, 228, 168, K_PANEL);
+    g_clip(6, 44, 234, 212);
     for (r = 66; r > 0; r -= 22)
         for (i = 0; i < 64; i++) { uint32_t a = (uint32_t)i * (0xFFFFFFFFu / 64u); g_pxa(120 + ((r * sin32(a + 0x40000000u)) >> 15), 128 + ((r * sin32(a)) >> 15), K_LINE, 160); }
     for (i = 0; i < VS_N; i += 2) g_line(vs_x[2][i], vs_y[2][i] + 6, vs_x[0][i], vs_y[0][i] + 6, K_LINE);
@@ -1887,6 +1881,7 @@ static void draw_visual_scr(void)
             g_line(vs_x[j][i] + 1, vs_y[j][i] + 6, vs_x[j][i + 1] + 1, vs_y[j][i + 1] + 6, c);
         }
     }
+    g_clip(0, 0, 240, 240);
     if (g_vis(216, 18)) {
         g_rect(6, 216, 228, 18, K_SURF2);
         g_text_c(T_XS, 120, 221, "K1-K4 as on HOME \xB7 HOME: Back", K_GREY);
@@ -1990,7 +1985,7 @@ static void draw_all(void)
             }
         }
     } else if (vpop_ms && !dpop_ms && !pend_on && !C3_ON && !win && g_vis(146, 88)) {
-        char now[24], hdr[40], was[32];
+        char now[32], hdr[40], was[40];
         str_cat(str_cat(hdr, vpop_pre), item_name(vpop_id));
         item_text(vpop_id, now);
         ds_bottom_toast(hdr, K_LIME);
@@ -2059,7 +2054,7 @@ static void draw_all(void)
     if (help_on && g_vis(24, 216)) {
         const char *l[16];
         uint32_t n = help_lines(l), total, vis = 9u, s, i;
-        char hdr[32], pos[16], sel_sec[40], sel_val[24], *p;
+        char hdr[32], pos[16], sel_sec[64], sel_val[32], *p;
         int has_sel = v->n > 0u && cursor[vi] < v->n;
         total = (has_sel ? 3u : 0u) + (n > 1u ? n - 1u : 0u) + 1u;
         s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);

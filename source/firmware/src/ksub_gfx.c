@@ -179,6 +179,8 @@ static void g_dim_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, u
 static void g_fade_x(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int dir)   /* dir=0: solid left->clear right; dir=1: clear left->solid right */
 {
     int32_t y0 = y < g_y0 ? g_y0 : y, y1 = y + h > g_y0 + (int32_t)BAND_H ? g_y0 + (int32_t)BAND_H : y + h, i, j;
+    if (y0 < g_cy0) y0 = g_cy0;
+    if (y1 > g_cy1) y1 = g_cy1;
     if (w <= 0 || y0 >= y1) return;
     for (j = y0; j < y1; j++) {
         uint16_t *p = &g_buf[(uint32_t)(j - g_y0) * 240u];
@@ -199,8 +201,10 @@ static void g_pie(int32_t cx, int32_t cy, int32_t r, uint32_t frac, uint16_t tra
         0, 1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18,
         19, 20, 21, 22, 23, 24, 25, 26, 27, 27, 28, 29, 30, 30, 31, 32, 32
     };
-    int32_t y0 = cy - r - 1, y1 = cy + r + 1, x0 = cx - r - 1, x1 = cx + r + 1, y, x;
-    int32_t r_in2 = (r - 1) * (r - 1), r_out2 = (r + 1) * (r + 1), span = r_out2 - r_in2;
+    int32_t y0, y1, x0, x1, y, x, r_in2, r_out2, span;
+    if (r <= 0) return;
+    y0 = cy - r - 1; y1 = cy + r + 1; x0 = cx - r - 1; x1 = cx + r + 1;
+    r_in2 = (r - 1) * (r - 1); r_out2 = (r + 1) * (r + 1); span = r_out2 - r_in2;
     if (!g_vis(y0, y1 - y0 + 1)) return;
     if (y0 < g_y0) y0 = g_y0;
     if (y1 >= g_y0 + (int32_t)BAND_H) y1 = g_y0 + (int32_t)BAND_H - 1;

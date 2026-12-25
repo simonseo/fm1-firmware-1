@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Captures REAL K-WASUB FM-1 firmware 240x240 PNG screenshots from ksub.wasm
-// for all 23 pages across all 8 original themes (184 PNGs total) into design/screens/matrix/.
+// for all 23 pages across all 6 Studio themes (138 PNGs total) into design/screens/matrix/.
 // Usage: node source/tools/render_theme_matrix.mjs
 import fs from "fs";
 import path from "path";
@@ -240,7 +240,7 @@ for (const pos of THEME_POSITIONS) {
     s.capture(p("system")); total++;
   }
 
-  process.stdout.write(`Theme ${pos}/7 done (${total} PNGs)\n`);
+  process.stdout.write(`Theme ${pos + 1}/6 done (${total} PNGs)\n`);
 }
 
 console.log(`Captured ${total} real firmware PNGs into design/screens/matrix/`);

@@ -1035,7 +1035,7 @@ static uint8_t cmp_on;
 /* ---- the value being turned, big, for a second (before -> after) */
 static uint8_t vpop_id;
 static uint32_t vpop_ms;
-static char vpop_before[24], vpop_pre[12];
+static char vpop_before[32], vpop_pre[12];
 static uint8_t pre_old, pre_idx_new, font_old;           /* (1.1.03's new preset order: a save to convert; the start sound already found by name) */
 static uint32_t splash_until, splash_t0;          /* (splash_t0: when the start screen came: its animation, 1.1.03) */
 static struct { uint8_t b, used, fired; uint32_t at, next; } hb = {0xFF, 0, 0, 0, 0};   /* the button held */
@@ -1950,7 +1950,7 @@ static int32_t item_get(uint32_t id)
     case G_L3_DST: return set.l3[L3_DST];
     case G_L3_SYNC: return set.l3[L3_SYNC];
     case G_OCT: return OCT + 3;
-    case G_THEME: return TH_POS[set.theme % NSTUDIO_THEMES];
+    case G_THEME: return set.theme < NSTUDIO_THEMES ? set.theme : 0;
     case G_PAL: return set.pal;
     case G_FONT: return set.font;
     case G_GRID: return set.grid;
@@ -3259,7 +3259,13 @@ static void on_enc(uint32_t e, int32_t d)
     const view_t *v = view();
     uint32_t vi = vidx();
     if (help_on) {
-        if (e == ENC_SELECT) { help_scroll = (uint8_t)clampi((int32_t)help_scroll + d, 0, 24); g_force = 1; }
+        if (e == ENC_SELECT) {
+            const char *hl[16];
+            uint32_t hn = help_lines(hl), tot = (v->n > 0u && cursor[vi] < v->n ? 3u : 0u) + (hn > 1u ? hn - 1u : 0u) + 1u;
+            int32_t maxs = tot > 9u ? (int32_t)(tot - 9u) : 0;
+            help_scroll = (uint8_t)clampi((int32_t)help_scroll + d, 0, maxs);
+            g_force = 1;
+        }
         return;
     }
     if (sb_hold && sb_view() && e >= ENC_KNOB1 && e <= ENC_KNOB4) { sb_knob(e - ENC_KNOB1, d); g_force = 1; return; }   /* (SEQ BASS: a step held) */
@@ -3980,6 +3986,7 @@ static void app_init(void)
     set.contrast = 2;                           /* no CONTRAST setting any more: always MAX (DEEP BLACK), the one look that shows right on the FM-1 */
     g_con = 2; lcd_contrast(2);
     set.cores = set.cores ? 1u : 0u;
+    if (set.theme >= NSTUDIO_THEMES) { set.theme = 0; set_dirty = 1; set_ms = fm1_ms; }
     theme_set(set.theme, set.pal);
     font_set(set.font, set.zoom);
     set.grid = set.grid ? 1u : 0u;
