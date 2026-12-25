@@ -1,332 +1,594 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>K-WASUB FM-1 · Daylight Studio Pie-Deck Spec (12 × 240×240)</title>
-<link rel="preconnect" href="https://api.fontshare.com">
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>K-WASUB · Daylight Studio + 8 Original Themes Matrix (23 Pages × 9 Themes)</title>
 <style>
   :root {
-    --bg: #111214;
-    --surface: #181a1f;
-    --surface-2: #20232a;
-    --ink: #e8eaed;
-    --muted: #a4acb8;
-    --accent: #1a56db;
-    --accent-ink: #ffffff;
-    --margin: clamp(16px, 2.5vw, 32px);
+    --page-bg: #111214;
+    --page-card: #181a1f;
+    --page-card-alt: #14161a;
+    --page-border: rgba(255,255,255,0.08);
+    --page-ink: #e8eaed;
+    --page-muted: #9aa0a6;
+    --page-accent: #1a56db;
+    --page-accent-soft: #6ea8fe;
+    --tile-size: 200px;
   }
-  *, *::before, *::after { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--page-bg);
+    color: var(--page-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  a { color: inherit; }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  .wrap { max-width: 1480px; margin: 0 auto; padding: 0 var(--margin); }
-
-  .topbar {
-    background: var(--surface);
-    padding: 18px 0;
-    position: sticky;
-    top: 0;
-    z-index: 30;
+  header {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 28px 24px 16px;
+    border-bottom: 1px solid var(--page-border);
   }
-  .topbar-inner {
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--page-accent-soft);
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    color: var(--page-muted);
+    font-size: 14px;
+    line-height: 1.55;
+    max-width: 880px;
+  }
+  .toolbar {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 12px 24px;
     display: flex;
     flex-wrap: wrap;
+    gap: 10px;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    border-bottom: 1px solid var(--page-border);
+    background: rgba(17,18,20,0.95);
   }
-  .brand { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; text-decoration: none; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill {
-    padding: 8px 14px;
-    background: var(--surface-2);
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .pill[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-
-  .hero { padding: 48px 0 36px; }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 36px 56px;
-    align-items: center;
-  }
-  .hero h1 {
-    margin: 0 0 12px;
-    font-size: clamp(2.1rem, 1.4rem + 3vw, 3.6rem);
-    font-weight: 600;
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-  }
-  .hero p { margin: 0 0 24px; font-size: 17px; color: var(--muted); max-width: 54ch; }
-
-  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-  .sw {
+  .controls {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
-    background: var(--surface);
-    padding: 6px 10px;
-    font-size: 13px;
+    align-items: center;
   }
-  .sw i { width: 14px; height: 14px; display: inline-block; }
+  .btn-group {
+    display: inline-flex;
+    background: var(--page-card);
+    border: 1px solid var(--page-border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  button.ctrl, select.ctrl {
+    border: 0;
+    background: transparent;
+    color: var(--page-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  select.ctrl {
+    background: var(--page-card);
+    border: 1px solid var(--page-border);
+    color: var(--page-ink);
+  }
+  button.ctrl:hover { color: var(--page-ink); }
+  button.ctrl.active {
+    background: var(--page-accent);
+    color: #fff;
+  }
+  .stats {
+    font-size: 12px;
+    color: var(--page-muted);
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Interactive Sandbox */
+  .sandbox-wrap {
+    max-width: 1680px;
+    margin: 20px auto 0;
+    padding: 0 24px;
+  }
   .sandbox {
-    background: var(--surface);
-    padding: 24px;
+    background: var(--page-card);
+    border: 1px solid var(--page-border);
+    border-radius: 14px;
+    padding: 18px 22px;
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: auto 1fr;
     gap: 24px;
     align-items: center;
   }
-  .bezel {
-    background: #000;
-    padding: 10px;
-    display: flex;
-    justify-content: center;
+  @media (max-width: 780px) {
+    .sandbox { grid-template-columns: 1fr; justify-items: center; }
   }
-  .sliders { display: grid; gap: 14px; }
-  .sl-row { display: grid; gap: 4px; }
-  .sl-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
-  .sl-row input[type="range"] { width: 100%; accent-color: #1a56db; }
-
-  /* Screen Grid */
-  .section { padding: 36px 0 64px; }
-  .section h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
-  .section-lead { margin: 0 0 28px; color: var(--muted); }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
-    gap: 20px;
-  }
-  .grid.zoom-lg {
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  }
-  .card {
-    background: var(--surface);
+  .sandbox-screen {
     padding: 12px;
+    background: #0b0c0e;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
   }
-  .canvas-frame {
-    background: #000;
-    padding: 6px;
-    display: flex;
-    justify-content: center;
-  }
-  canvas.fm1 {
+  .sandbox-screen canvas {
     width: 240px;
     height: 240px;
-    image-rendering: pixelated;
     display: block;
+    border-radius: 3px;
+    image-rendering: pixelated;
   }
-  .grid.zoom-lg canvas.fm1 { width: 336px; height: 336px; }
-  .card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .card-meta strong { font-size: 15px; font-weight: 600; }
-  .card-meta span { font-size: 13px; color: var(--muted); }
-  .card p { margin: 0; font-size: 14px; color: var(--muted); }
-
-  /* Technical Spec Table */
-  .spec-box {
-    background: var(--surface);
-    padding: 28px;
-    margin-top: 24px;
+  .sandbox-controls h2 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .sandbox-controls p {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--page-muted);
+    line-height: 1.45;
+  }
+  .knob-sliders {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 10px 18px;
   }
-  .spec-box h3 { margin: 0 0 8px; font-size: 16px; color: #5b93ff; }
-  .spec-box p { margin: 0; font-size: 14px; color: var(--muted); }
+  @media (max-width: 560px) {
+    .knob-sliders { grid-template-columns: 1fr; }
+  }
+  .slider-row {
+    background: var(--page-card-alt);
+    border: 1px solid var(--page-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .slider-head span:first-child { color: var(--page-accent-soft); }
+  .slider-row input[type="range"] {
+    width: 100%;
+    accent-color: #1a56db;
+    cursor: pointer;
+  }
 
-  @media (max-width: 960px) {
-    .hero-grid, .sandbox, .spec-box { grid-template-columns: 1fr; }
+  /* Matrix: Rows = Pages, Columns = Themes */
+  .matrix-section {
+    max-width: 100%;
+    padding: 20px 24px 56px;
+  }
+  .matrix-head-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .matrix-head-bar h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .matrix-head-bar span {
+    font-size: 12px;
+    color: var(--page-muted);
+  }
+  .matrix-scroll {
+    overflow: auto;
+    max-height: 82vh;
+    border: 1px solid var(--page-border);
+    border-radius: 12px;
+    background: #0d0e11;
+  }
+  table.matrix {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+  }
+  table.matrix thead th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #16181d;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    border-right: 1px solid var(--page-border);
+    padding: 10px 10px;
+    text-align: left;
+    vertical-align: bottom;
+    min-width: calc(var(--tile-size) + 20px);
+  }
+  table.matrix thead th.corner {
+    position: sticky;
+    left: 0;
+    z-index: 30;
+    min-width: 210px;
+    max-width: 210px;
+    background: #121419;
+    border-right: 1px solid rgba(255,255,255,0.14);
+  }
+  table.matrix thead th.target-col {
+    background: #172136;
+    border-bottom: 2px solid #1a56db;
+  }
+  .th-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--page-ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .th-tag {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.08);
+    color: var(--page-muted);
+  }
+  .target-col .th-tag {
+    background: #1a56db;
+    color: #fff;
+  }
+  .th-swatches {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .th-swatches i {
+    display: block;
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  table.matrix tbody th.row-label {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: #14161b;
+    border-right: 1px solid rgba(255,255,255,0.14);
+    border-bottom: 1px solid var(--page-border);
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+    min-width: 210px;
+    max-width: 210px;
+  }
+  .row-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--page-accent-soft);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 3px;
+  }
+  .row-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--page-ink);
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .row-btn {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.07);
+    color: #c5cbd3;
+    margin-bottom: 6px;
+  }
+  .row-desc {
+    font-size: 11px;
+    color: var(--page-muted);
+    line-height: 1.4;
+  }
+  table.matrix tbody td {
+    padding: 10px;
+    border-right: 1px solid var(--page-border);
+    border-bottom: 1px solid var(--page-border);
+    text-align: center;
+    vertical-align: middle;
+    background: #0d0e11;
+  }
+  table.matrix tbody td.target-col {
+    background: rgba(26, 86, 219, 0.08);
+  }
+  table.matrix tbody td canvas {
+    width: var(--tile-size);
+    height: var(--tile-size);
+    display: block;
+    margin: 0 auto;
+    border-radius: 3px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.45);
+    image-rendering: pixelated;
   }
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="redesign-directions.html">K-WASUB FM-1 · Daylight Studio Pie-Deck Spec</a>
-    <div class="controls">
-      <button class="pill" id="toggle-zoom" aria-pressed="false" type="button">Zoom: 1× (240px)</button>
-      <button class="pill" id="toggle-anim" aria-pressed="true" type="button">Live motion: On</button>
-      <a class="pill" href="redesign-directions.html" style="text-decoration:none">All 5 directions</a>
-      <a class="pill" href="screen-map.html" style="text-decoration:none">Existing screen map</a>
-    </div>
-  </div>
+
+<header>
+  <div class="eyebrow">K-WASUB · M-VAVE FM-1 · 240 × 240 IPS TFT · Full Page × Theme Matrix</div>
+  <h1>Daylight Studio + 8 Original Themes · 23 Pages</h1>
+  <p class="lead">
+    Every page rendered with the locked-in layout spec: <strong>Scoped Top Bar + 2px active-page underline</strong>,
+    <strong>2×2 tactile K1–K4 blocks</strong> (left 80% function + value, right 20% uniform accent pie sector, 2px active left bar),
+    shown across <strong>Daylight Studio</strong> and all <strong>8 original K-WASUB themes</strong> from <code>ksub_gfx.c</code>.
+    <strong>Rows = Pages · Columns = Themes</strong>.
+  </p>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <div class="hero-grid">
-      <div>
-        <h1>Daylight Studio + Pie-Sector Deck.</h1>
-        <p>Scoped top bar with 2px cobalt underline, Daylight Studio warm paper palette, dedicated hero visual zone, and 2×2 tactile encoder tiles split 80% label/value + 20% filled pie-chart sector.</p>
-        <div class="swatches">
-          <span class="sw"><i style="background:#ece9e1"></i>Ground #ECE9E1</span>
-          <span class="sw"><i style="background:#dfdbd0"></i>Surface #DFDBD0</span>
-          <span class="sw"><i style="background:#d2cdc0"></i>Active #D2CDC0</span>
-          <span class="sw"><i style="background:#141414"></i>Ink #141414</span>
-          <span class="sw"><i style="background:#1a56db"></i>Focus #1A56DB</span>
-          <span class="sw"><i style="background:#8b3dff"></i>Mod #8B3DFF</span>
-          <span class="sw"><i style="background:#c26a00"></i>Lock #C26A00</span>
-        </div>
-      </div>
+<div class="toolbar">
+  <div class="controls">
+    <span style="font-size:12px;color:var(--page-muted);font-weight:600;">Tile Size:</span>
+    <div class="btn-group" id="sizeBtns">
+      <button class="ctrl" data-size="160">0.67× (160px)</button>
+      <button class="ctrl active" data-size="200">0.83× (200px)</button>
+      <button class="ctrl" data-size="240">1× Native (240px)</button>
+    </div>
+    <button class="ctrl" id="motionBtn" style="background:var(--page-card);border:1px solid var(--page-border);color:var(--page-ink);">Pause Motion</button>
+    <select class="ctrl" id="sandboxTheme" aria-label="Sandbox theme"></select>
+  </div>
+  <div class="stats" id="matrixStats">23 pages × 9 themes = 207 live 240×240 screens</div>
+</div>
 
-      <div class="sandbox">
-        <div class="bezel">
-          <canvas id="live-canvas" class="fm1" width="240" height="240"></canvas>
+<!-- Interactive K1-K4 Sandbox -->
+<section class="sandbox-wrap">
+  <div class="sandbox">
+    <div class="sandbox-screen">
+      <canvas id="heroCanvas" width="240" height="240"></canvas>
+      <span style="font-size:11px;color:var(--page-muted);">Live 240×240 · Interactive K1–K4 Pie Deck</span>
+    </div>
+    <div class="sandbox-controls">
+      <h2>Interactive 80% / 20% Pie-Sector Deck Sandbox</h2>
+      <p>Drag K1–K4 to test the 2px active left bar, uniform pie-sector fill, and live waveform. Switch the theme dropdown above to preview the sandbox in Daylight Studio or any of the 8 original themes.</p>
+      <div class="knob-sliders">
+        <div class="slider-row">
+          <div class="slider-head"><span>K1 CUTOFF</span><span id="v1">3.2 kHz</span></div>
+          <input id="s1" type="range" min="0" max="100" value="72" />
         </div>
-        <div class="sliders">
-          <div class="sl-row">
-            <div class="sl-head"><span>K1 · Cutoff (Active)</span><span id="val-k1">3.2 kHz</span></div>
-            <input id="sl-k1" type="range" min="0" max="100" value="72">
-          </div>
-          <div class="sl-row">
-            <div class="sl-head"><span>K2 · Wobble Rate</span><span id="val-k2">1/8</span></div>
-            <input id="sl-k2" type="range" min="0" max="100" value="50">
-          </div>
-          <div class="sl-row">
-            <div class="sl-head"><span>K3 · Growl</span><span id="val-k3">68%</span></div>
-            <input id="sl-k3" type="range" min="0" max="100" value="68">
-          </div>
-          <div class="sl-row">
-            <div class="sl-head"><span>K4 · Bite</span><span id="val-k4">24%</span></div>
-            <input id="sl-k4" type="range" min="0" max="100" value="24">
-          </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>K2 WOBBLE</span><span id="v2">1/8</span></div>
+          <input id="s2" type="range" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>K3 GROWL</span><span id="v3">68%</span></div>
+          <input id="s3" type="range" min="0" max="100" value="68" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>K4 BITE</span><span id="v4">24%</span></div>
+          <input id="s4" type="range" min="0" max="100" value="24" />
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section">
-    <h2>All 12 Functional Screens in Daylight Studio + Pie-Sector Layout</h2>
-    <p class="section-lead">Every core screen category — synthesis, modulation, sequencing, EQ, stage performance, presets, and system setup — unified under one visual grammar.</p>
-    <div class="grid" id="grid"></div>
-
-    <div class="spec-box">
-      <div>
-        <h3>80% / 20% Tile Geometry (111 × 41 px)</h3>
-        <p>Left column (x+8..x+84): K-index + label on row 1, 18px tabular value + muted unit on row 2. Right column (x+86..x+108): r=11px filled pie sector starting at 12 o'clock (-90°) sweeping clockwise.</p>
-      </div>
-      <div>
-        <h3>No-FPU C Implementation (AC79)</h3>
-        <p>The r=11px pie sector uses a tiny 23×23 precomputed angle lookup table (529 bytes in flash) — zero floats, zero trig at runtime, renders in microseconds inside the 6×40px DMA bands.</p>
-      </div>
-      <div>
-        <h3>RGB565 Exact Tokens</h3>
-        <p>Ground <code>0xEF5C</code> · Surface <code>0xDEDA</code> · Active <code>0xD678</code> · Track <code>0xC5F6</code> · Ink <code>0x10A2</code> · Muted <code>0x5AAA</code> · Cobalt <code>0x1ABB</code> · Mod <code>0x89FF</code> · Lock <code>0xC340</code>.</p>
-      </div>
-    </div>
-  </section>
-</main>
+<!-- Full Matrix: Rows = Pages, Columns = Themes -->
+<section class="matrix-section">
+  <div class="matrix-head-bar">
+    <h2>Page × Theme Matrix</h2>
+    <span>Scroll horizontally for all 9 themes · Scroll vertically for all 23 pages (only visible screens animate)</span>
+  </div>
+  <div class="matrix-scroll">
+    <table class="matrix" id="matrixTable">
+      <thead id="matrixHead"></thead>
+      <tbody id="matrixBody"></tbody>
+    </table>
+  </div>
+</section>
 
 <script>
 (() => {
-  const C = {
-    bg: "#ece9e1",
-    surf: "#dfdbd0",
-    surf2: "#d2cdc0",
-    track: "#c2bdb0",
-    ink: "#141414",
-    muted: "#585650",
-    acc: "#1a56db",
-    accInk: "#ffffff",
-    mod: "#8b3dff",
-    lock: "#c26a00",
-    warn: "#d9381e",
-    wave: "#141414",
-    waveFill: "rgba(26,86,219,0.13)",
-    font: "600 12px Switzer, -apple-system, sans-serif",
-    fontLg: "600 17px Switzer, -apple-system, sans-serif",
-    fontSm: "500 10px Switzer, -apple-system, sans-serif",
-    fontXs: "600 9px Switzer, -apple-system, sans-serif",
-  };
-
-  const SCREENS = [
-    { id: "home", title: "HOME · PLAY", btn: "HOME ×1", desc: "Patch hero, oscilloscope, and 4 performance controls with pie sectors." },
-    { id: "fm", title: "OSC A · FM 4-OP", btn: "EDIT ×2", desc: "4-operator FM algorithm routing diagram with feedback loop." },
-    { id: "filter", title: "FILTER · LP24", btn: "FILT ×1", desc: "Live filter frequency response with cutoff & resonance peak." },
-    { id: "env", title: "AMP ENVELOPE", btn: "ENV ×1", desc: "ADSR envelope curve with animated phase dot and pie-sector ADSR." },
-    { id: "lfo", title: "LFO 1 · WOBBLE", btn: "LFO ×1", desc: "Tempo-synced wobble wave with phase cursor and destination badge." },
-    { id: "matrix", title: "MOD MATRIX", btn: "LFO ×5", desc: "All 4 routing slots (SRC → DST + AMT) visible in one table." },
-    { id: "seq", title: "SEQ BASS · ROLL", btn: "SEQ ×1", desc: "16-step bass piano roll with pitch lane, p-locks, and playhead." },
-    { id: "drums", title: "DRUMS · 8 TRACKS", btn: "SEQ ×3", desc: "8 drum tracks with active track row, 16-step grid, and K1–K4 pies." },
-    { id: "eq", title: "4-BAND VISUAL EQ", btn: "FX ×4", desc: "4-band parametric EQ curve with active band handle and pie deck." },
-    { id: "perform", title: "PERFORM · X/Y", btn: "SEL ×1", desc: "Stage view: FX pad grid, live 4-corner Morph X/Y pad, 4 Macro pies." },
-    { id: "presets", title: "PRESET BROWSER", btn: "PRE ×1", desc: "Clean scannable preset list with tag pill + K1–K4 quick filter pies." },
-    { id: "system", title: "GLOBAL SETUP", btn: "GLO ×1", desc: "Clean settings list with active row highlight + K1–K4 BPM/Glide pies." },
+  // 9 Themes: Daylight Studio (Target Spec) + all 8 original K-WASUB themes from ksub_gfx.c PALS[]
+  const THEMES = [
+    {
+      id: "daylight",
+      name: "Daylight Studio",
+      tag: "NEW SPEC",
+      target: true,
+      bg: "#ece9e1", surf: "#dfdbd0", surf2: "#d2cdc0", track: "#c2bdb0", border: "#b9b3a4",
+      ink: "#141414", muted: "#585650", acc: "#1a56db", accInk: "#ffffff",
+      wave: "#1a56db", waveFill: "rgba(26,86,219,0.14)",
+      mod: "#8b3dff", lock: "#c26a00", warn: "#d9381e"
+    },
+    {
+      id: "glow",
+      name: "CLASSIC GLOW",
+      tag: "TH 0 · FLUO",
+      bg: "#010603", surf: "#06160c", surf2: "#0a4610", track: "#102c1a", border: "#143e22",
+      ink: "#f0fff4", muted: "#6ea080", acc: "#39ff14", accInk: "#010603",
+      wave: "#39ff14", waveFill: "rgba(57,255,20,0.16)",
+      mod: "#00e6b4", lock: "#ffc83c", warn: "#ff5c38"
+    },
+    {
+      id: "ribbonc",
+      name: "RIBBON CLASSIC",
+      tag: "TH 1 · EMBER",
+      bg: "#1c202e", surf: "#2e3448", surf2: "#68341a", track: "#3a4258", border: "#56627e",
+      ink: "#fafbff", muted: "#a4aec2", acc: "#ff8030", accInk: "#141620",
+      wave: "#ff8030", waveFill: "rgba(255,128,48,0.18)",
+      mod: "#c490ff", lock: "#ffc840", warn: "#ff5544"
+    },
+    {
+      id: "studio",
+      name: "STUDIO",
+      tag: "TH 2 · LIME",
+      bg: "#0a0e10", surf: "#161e21", surf2: "#1e2814", track: "#2c3a3e", border: "#2c3a3e",
+      ink: "#f0f4f4", muted: "#8c9c9e", acc: "#c8f03c", accInk: "#0a0e10",
+      wave: "#c8f03c", waveFill: "rgba(200,240,60,0.16)",
+      mod: "#aa8cfa", lock: "#f08c3c", warn: "#ff5a4a"
+    },
+    {
+      id: "pure",
+      name: "PURE",
+      tag: "TH 3 · SLATE",
+      bg: "#1c1c20", surf: "#2a2a2f", surf2: "#32323a", track: "#3c3c44", border: "#3e3e46",
+      ink: "#eeeef2", muted: "#9696a2", acc: "#ccf03a", accInk: "#141416",
+      wave: "#a084f8", waveFill: "rgba(160,132,248,0.18)",
+      mod: "#a084f8", lock: "#f09646", warn: "#ff5a4a"
+    },
+    {
+      id: "rack",
+      name: "RACK",
+      tag: "TH 4 · RACK",
+      bg: "#080a0c", surf: "#14181b", surf2: "#202a10", track: "#282e32", border: "#282e32",
+      ink: "#fafafa", muted: "#96a0a4", acc: "#d2f546", accInk: "#080a0c",
+      wave: "#5adcd2", waveFill: "rgba(90,220,210,0.16)",
+      mod: "#af91ff", lock: "#f08c3c", warn: "#ff5a4a"
+    },
+    {
+      id: "tech",
+      name: "TECH",
+      tag: "TH 5 · VOLT",
+      bg: "#020506", surf: "#081210", surf2: "#083814", track: "#102622", border: "#16322c",
+      ink: "#f0fffa", muted: "#68968c", acc: "#39ff14", accInk: "#020506",
+      wave: "#39ff14", waveFill: "rgba(57,255,20,0.16)",
+      mod: "#78ffe6", lock: "#ffc83c", warn: "#ff5a4a"
+    },
+    {
+      id: "ribbon",
+      name: "RIBBON",
+      tag: "TH 6 · ICE",
+      bg: "#0e1626", surf: "#1c283c", surf2: "#143c52", track: "#263246", border: "#3e5270",
+      ink: "#f4faff", muted: "#8c9eb6", acc: "#50d2ff", accInk: "#0e1626",
+      wave: "#50d2ff", waveFill: "rgba(80,210,255,0.18)",
+      mod: "#aa82ff", lock: "#ffc83c", warn: "#ff60b4"
+    },
+    {
+      id: "classic",
+      name: "CLASSIC (Flat)",
+      tag: "TH 7 · NEON",
+      bg: "#0b1214", surf: "#111b1e", surf2: "#1e2814", track: "#243438", border: "#28383c",
+      ink: "#ecf2f2", muted: "#829294", acc: "#c8f03c", accInk: "#0b1214",
+      wave: "#c8f03c", waveFill: "rgba(200,240,60,0.16)",
+      mod: "#aa8cfa", lock: "#f08c3c", warn: "#ff5a4a"
+    }
   ];
 
-  function drawTopBar(ctx, pageLabel, tabs, activeIdx, rightInfo) {
+  const FONT = {
+    xs: "700 9px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif",
+    sm: "600 10px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif",
+    md: "700 11px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif",
+    lg: "800 16px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif",
+    xl: "800 22px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif"
+  };
+
+  // All 23 pages (existing 12 + 11 newly added so every requested Atlas page is present)
+  const PAGES = [
+    { id: "home", title: "HOME · PLAY", btn: "HOME ×1", desc: "Patch title, live oscilloscope, and K1–K4 80/20 pie-sector deck." },
+    { id: "visual", title: "VISUAL (Fullscreen Scope)", btn: "HOME ×3", desc: "Fullscreen oscilloscope / spectrum visual with minimal overlay telemetry." },
+    { id: "fm", title: "OSC A · ENGINE", btn: "EDIT ×2", desc: "4-operator FM routing diagram with carrier highlight + K1–K4 pies." },
+    { id: "filter", title: "FILTER · LP24", btn: "SEL ×1", desc: "Live frequency response curve, movable cutoff marker, and K1–K4 pies." },
+    { id: "env", title: "ENVELOPE · AMP", btn: "ENV ×1", desc: "Interactive ADSR contour with phase dots + K1–K4 pies." },
+    { id: "seq", title: "SEQ BASS", btn: "SEQ ×1", desc: "16-step bass lane with playhead, accent bars, and step pies." },
+    { id: "pianoroll", title: "PIANO ROLL", btn: "SEQ ×2", desc: "16-step melodic piano roll grid with octave keys, note blocks & playhead." },
+    { id: "drums", title: "DRUMS · 8 TRACKS", btn: "SEQ ×3", desc: "8 drum tracks with active track highlight, 16-step grid, and K1–K4 pies." },
+    { id: "lfo", title: "LFO 1 · WOBBLE", btn: "LFO ×1", desc: "Synced LFO waveform with live phase dot + K1–K4 pies." },
+    { id: "lfo3", title: "LFO 3 · GLOBAL", btn: "LFO ×3", desc: "Global LFO 3 shape, free/sync rate, destination & depth pie deck." },
+    { id: "matrix", title: "MOD MATRIX", btn: "LFO ×4", desc: "4-slot source→destination modulation routing list + depth pies." },
+    { id: "dynamics", title: "DYNAMICS (Comp + OTT)", btn: "FX ×3", desc: "Compressor gain-reduction meter + 3-band OTT upward/downward bars." },
+    { id: "eq", title: "4-BAND VISUAL EQ", btn: "FX ×4", desc: "4-band parametric EQ curve with active band handle + pie deck." },
+    { id: "master", title: "MASTER (Vol/Glue/Mono)", btn: "FX ×5", desc: "Stereo peak/RMS output meters, glue bus compression & sub mono split." },
+    { id: "fxpads", title: "FX PADS (Live Keys)", btn: "Hold FX", desc: "27-key live performance FX map: white keys wobble, black keys momentary FX." },
+    { id: "perform", title: "PERFORM (Macros + XY)", btn: "SEL ×2", desc: "Live X/Y performance pad with 4 assignable macro pie blocks." },
+    { id: "morphxy", title: "MORPH X/Y (4 Corners)", btn: "SEL ×3", desc: "4-corner patch morph pad (A/B/C/D) with live LFO-modulated cursor & corner shares." },
+    { id: "fxlive", title: "FX LIVE", btn: "SEL ×4", desc: "Temporary live FX deck (Beat Repeat, Tape Stop, Filter Sweep, Stutter)." },
+    { id: "morphab", title: "MORPH A/B", btn: "SEL ×6", desc: "Linear crossfade bar between Patch A & Patch B with top moving params." },
+    { id: "save", title: "SAVE PATCH", btn: "SAVE ×1", desc: "Patch name character editor, destination slot picker, and write confirmation." },
+    { id: "presets", title: "PRESET BROWSER", btn: "SAVE ×2", desc: "Bank A/B preset list with category tags, star badges, and scroll pies." },
+    { id: "system", title: "GLOBAL SETUP", btn: "GLO ×1", desc: "Clean system settings list with active row highlight + K1–K4 pies." },
+    { id: "help", title: "BUILT-IN HELP OVERLAY", btn: "Hold GLO", desc: "Context-sensitive modal shortcut card overlaid on the active page." }
+  ];
+
+  // Shared drawing primitives
+  function drawTopBar(ctx, C, pageLabel, tabs, activeIdx, rightInfo) {
     ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, 240, 24);
-    ctx.fillStyle = C.surf2;
+    ctx.fillRect(0, 0, 240, 23);
+    ctx.fillStyle = C.border;
     ctx.fillRect(0, 23, 240, 1);
 
-    ctx.font = C.fontXs;
+    ctx.font = FONT.xs;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
     ctx.fillStyle = C.acc;
-    ctx.fillText(pageLabel, 8, 11);
+    ctx.fillText(pageLabel, 8, 12);
 
     let tx = 44;
-    tabs.forEach((t, i) => {
-      const w = ctx.measureText(t).width;
+    tabs.forEach((tab, i) => {
+      const w = ctx.measureText(tab).width;
       if (i === activeIdx) {
         ctx.fillStyle = C.ink;
-        ctx.fillText(t, tx, 11);
+        ctx.fillText(tab, tx, 12);
         ctx.fillStyle = C.acc;
         ctx.fillRect(tx, 21, w, 2); // Crisp 2px active-page underline
       } else {
         ctx.fillStyle = C.muted;
-        ctx.fillText(t, tx, 11);
+        ctx.fillText(tab, tx, 12);
       }
       tx += w + 10;
     });
 
-    ctx.textAlign = "right";
-    ctx.fillStyle = C.muted;
-    ctx.fillText(rightInfo, 233, 11);
-    ctx.textAlign = "left";
+    if (rightInfo) {
+      ctx.textAlign = "right";
+      ctx.fillStyle = C.muted;
+      ctx.fillText(rightInfo, 232, 12);
+      ctx.textAlign = "left";
+    }
   }
 
-  function drawPieSector(ctx, cx, cy, r, pct, color) {
-    // Base full circle track
-    ctx.fillStyle = C.track;
+  function drawPieSector(ctx, C, cx, cy, r, pct, fillColor) {
+    const clamped = Math.max(0, Math.min(1, pct));
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = C.track;
     ctx.fill();
-    // Filled pie-chart sector from 12 o'clock clockwise
-    const clamped = Math.max(0, Math.min(1, pct));
+
     if (clamped > 0.005) {
       const start = -Math.PI / 2;
       const end = start + clamped * Math.PI * 2;
-      ctx.fillStyle = color;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, start, end);
       ctx.closePath();
+      ctx.fillStyle = fillColor;
       ctx.fill();
     }
   }
 
-  function drawPieDeck(ctx, items, y0 = 146, h = 88) {
-    // 2x2 tactile blocks: Left 80% = knob function + value, Right 20% = filled pie sector
+  function drawPieDeck(ctx, C, items, y0 = 146, h = 88) {
     const cw = 111, ch = (h - 6) / 2; // 111 x 41 px
     items.forEach((it, i) => {
       const col = i % 2, row = Math.floor(i / 2);
@@ -335,43 +597,42 @@
       ctx.fillRect(x, y, cw, ch);
       if (it.active) {
         ctx.fillStyle = C.acc;
-        ctx.fillRect(x, y, 2, ch);
+        ctx.fillRect(x, y, 2, ch); // 2px active left bar
       }
-      // Left 80% column (~84px): Row 1 = K# + Label, Row 2 = Value + Unit
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
-      ctx.font = C.fontXs;
+      ctx.font = FONT.xs;
       ctx.fillStyle = it.active ? C.acc : C.muted;
       ctx.fillText("K" + (i + 1), x + 7, y + 6);
       ctx.fillStyle = C.muted;
       ctx.fillText(it.k, x + 21, y + 6);
-      // Value (Row 2)
-      ctx.font = C.fontLg;
+
+      ctx.font = FONT.lg;
       ctx.fillStyle = C.ink;
       ctx.fillText(it.v, x + 7, y + 18);
       if (it.u) {
         const vw = ctx.measureText(it.v).width;
-        ctx.font = C.fontXs;
+        ctx.font = FONT.xs;
         ctx.fillStyle = C.muted;
         ctx.fillText(it.u, x + 9 + vw, y + 24);
       }
-      // Right 20% column (~25px): Filled pie-chart sector (uniform cobalt blue)
-      drawPieSector(ctx, x + cw - 15, y + ch / 2, 11, it.pct, C.acc);
+      // Uniform accent pie sector
+      drawPieSector(ctx, C, x + cw - 15, y + ch / 2, 11, it.pct, C.acc);
     });
   }
 
-  function renderScreen(ctx, screenId, t, customK) {
+  function renderScreen(ctx, C, screenId, t, customK) {
     ctx.clearRect(0, 0, 240, 240);
     ctx.fillStyle = C.bg;
     ctx.fillRect(0, 0, 240, 240);
 
     if (screenId === "home") {
-      drawTopBar(ctx, "HOME", ["PLAY", "MIX", "VIS"], 0, "140 BPM");
-      ctx.font = C.fontLg;
+      drawTopBar(ctx, C, "HOME", ["PLAY", "MIX", "VIS"], 0, "140 BPM");
+      ctx.font = FONT.lg;
       ctx.textBaseline = "top";
       ctx.fillStyle = C.ink;
       ctx.fillText("HOOVER DNB", 8, 29);
-      ctx.font = C.fontXs;
+      ctx.font = FONT.xs;
       ctx.fillStyle = C.muted;
       ctx.textAlign = "right";
       ctx.fillText("A01 · CS + VA", 232, 34);
@@ -396,15 +657,57 @@
       ctx.fillStyle = C.waveFill;
       ctx.fill();
 
-      drawPieDeck(ctx, customK || [
-        { k: "CUTOFF", v: "3.2", u: "kHz", pct: 0.72, active: true, mod: "L1" },
+      drawPieDeck(ctx, C, customK || [
+        { k: "CUTOFF", v: "3.2", u: "kHz", pct: 0.72, active: true },
         { k: "WOBBLE", v: "1/8", u: "", pct: 0.50 },
         { k: "GROWL", v: "68", u: "%", pct: 0.68 },
         { k: "BITE", v: "24", u: "%", pct: 0.24 },
       ]);
+    } else if (screenId === "visual") {
+      drawTopBar(ctx, C, "HOME", ["PLAY", "MIX", "VIS"], 2, "SCOPE");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 178);
+      // Grid lines
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      for (let gx = 44; gx < 234; gx += 38) {
+        ctx.beginPath(); ctx.moveTo(gx, 30); ctx.lineTo(gx, 208); ctx.stroke();
+      }
+      for (let gy = 65; gy < 208; gy += 36) {
+        ctx.beginPath(); ctx.moveTo(6, gy); ctx.lineTo(234, gy); ctx.stroke();
+      }
+      // Subtle spectrum bars behind scope
+      for (let b = 0; b < 24; b++) {
+        const bh = Math.max(6, Math.round((Math.sin(b * 0.45 + t * 2.5) * 0.5 + 0.5) * 64 * (1 - b / 32)));
+        ctx.fillStyle = C.track;
+        ctx.fillRect(10 + b * 9.2, 206 - bh, 6, bh);
+      }
+      // Fullscreen crisp waveform
+      ctx.beginPath();
+      for (let i = 0; i <= 220; i += 2) {
+        const p = (i / 220) * Math.PI * 4 + t * 3.0;
+        const env = Math.sin((i / 220) * Math.PI);
+        const y = 118 - (Math.sin(p) * 44 + Math.sin(p * 2.5) * 18) * (0.35 + 0.65 * env);
+        if (i === 0) ctx.moveTo(10 + i, y); else ctx.lineTo(10 + i, y);
+      }
+      ctx.strokeStyle = C.wave;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Compact bottom telemetry bar
+      ctx.fillStyle = C.surf2;
+      ctx.fillRect(6, 214, 228, 20);
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = C.ink;
+      ctx.fillText("HOOVER DNB · C2", 12, 224);
+      ctx.textAlign = "right";
+      ctx.fillStyle = C.acc;
+      ctx.fillText("-4.2 dB · 48 kHz", 228, 224);
+      ctx.textAlign = "left";
     } else if (screenId === "fm") {
-      drawTopBar(ctx, "EDIT", ["BASS", "A", "B", "SUB", "SMP"], 1, "FM 4-OP");
-      ctx.font = C.fontSm;
+      drawTopBar(ctx, C, "EDIT", ["BASS", "A", "B", "SUB", "SMP"], 1, "FM 4-OP");
+      ctx.font = FONT.sm;
       ctx.textBaseline = "top";
       ctx.fillStyle = C.muted;
       ctx.fillText("OSC A · ALGO 2", 8, 29);
@@ -423,7 +726,7 @@
       ctx.strokeStyle = C.ink;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(26, 61, 24, 18);
-      ctx.font = C.fontXs;
+      ctx.font = FONT.xs;
       ctx.fillStyle = C.ink;
       ctx.fillText("FB 74%", 18, 51);
       ctx.strokeStyle = C.muted;
@@ -437,20 +740,20 @@
         ctx.fillStyle = op.car ? C.acc : C.surf2;
         ctx.fillRect(op.x, op.y, 36, 28);
         ctx.fillStyle = op.car ? C.accInk : C.ink;
-        ctx.font = C.font;
+        ctx.font = FONT.md;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("OP " + op.n, op.x + 18, op.y + 14);
       });
       ctx.textAlign = "left";
-      drawPieDeck(ctx, [
+      drawPieDeck(ctx, C, [
         { k: "ENGINE", v: "FM", u: "4-OP", pct: 0.44, active: true },
-        { k: "INDEX", v: "55", u: "%", pct: 0.55, mod: "ME" },
+        { k: "INDEX", v: "55", u: "%", pct: 0.55 },
         { k: "RATIO", v: "11.0", u: "×", pct: 0.68 },
         { k: "FEEDBK", v: "74", u: "%", pct: 0.74 },
       ]);
     } else if (screenId === "filter") {
-      drawTopBar(ctx, "FILT", ["LP24", "MOD", "ENV"], 0, "DARK EDGE");
+      drawTopBar(ctx, C, "FILT", ["LP24", "MOD", "ENV"], 0, "DARK EDGE");
       ctx.fillStyle = C.surf;
       ctx.fillRect(6, 30, 228, 108);
       const cutX = 132 + Math.sin(t * 1.4) * 14;
@@ -472,372 +775,786 @@
       ctx.fill();
       ctx.fillStyle = C.acc;
       ctx.fillRect(Math.round(cutX), 36, 2, 96);
-      ctx.font = C.fontXs;
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
       ctx.fillStyle = C.muted;
       ctx.fillText("LP 24 dB/OCT", 14, 38);
       ctx.textAlign = "right";
       ctx.fillStyle = C.mod;
       ctx.fillText("MOD: L1→CUTOFF", 226, 38);
       ctx.textAlign = "left";
-      drawPieDeck(ctx, [
-        { k: "CUTOFF", v: "850", u: "Hz", pct: 0.56, active: true, mod: "L1" },
+      drawPieDeck(ctx, C, [
+        { k: "CUTOFF", v: "850", u: "Hz", pct: 0.56, active: true },
         { k: "RESO", v: "48", u: "%", pct: 0.48 },
         { k: "ENV AMT", v: "+34", u: "%", pct: 0.67 },
         { k: "DRIVE", v: "22", u: "%", pct: 0.22 },
       ]);
     } else if (screenId === "env") {
-      drawTopBar(ctx, "ENV", ["AMP", "FILTER", "MOD"], 0, "POLY 4");
+      drawTopBar(ctx, C, "ENV", ["AMP", "FILTER", "MOD"], 0, "POLY 4");
       ctx.fillStyle = C.surf;
       ctx.fillRect(6, 30, 228, 108);
       const pts = [[16, 126], [46, 44], [108, 82], [170, 82], [220, 126]];
       ctx.beginPath();
-      pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
       ctx.strokeStyle = C.wave;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
-      ctx.lineTo(16, 126); ctx.closePath();
+      ctx.lineTo(220, 128); ctx.lineTo(16, 128); ctx.closePath();
       ctx.fillStyle = C.waveFill;
       ctx.fill();
-      pts.forEach(([x, y], i) => {
-        ctx.fillStyle = i === 1 ? C.acc : C.ink;
-        ctx.fillRect(x - 3, y - 3, 6, 6);
+      pts.forEach((p) => {
+        ctx.fillStyle = C.acc;
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 3.5, 0, Math.PI * 2);
+        ctx.fill();
       });
-      const ph = (t * 0.45) % 1;
-      const dx = 16 + ph * 204;
-      let dy = 126;
-      if (dx < 46) dy = 126 - ((dx - 16) / 30) * 82;
-      else if (dx < 108) dy = 44 + ((dx - 46) / 62) * 38;
-      else if (dx < 170) dy = 82;
-      else dy = 82 + ((dx - 170) / 50) * 44;
-      ctx.fillStyle = C.acc;
-      ctx.beginPath(); ctx.arc(dx, dy, 4, 0, Math.PI * 2); ctx.fill();
-      drawPieDeck(ctx, [
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("A", 32, 36); ctx.fillText("D", 78, 52); ctx.fillText("S", 136, 70); ctx.fillText("R", 196, 94);
+      drawPieDeck(ctx, C, [
         { k: "ATTACK", v: "12", u: "ms", pct: 0.14, active: true },
-        { k: "DECAY", v: "180", u: "ms", pct: 0.48 },
+        { k: "DECAY", v: "340", u: "ms", pct: 0.46 },
         { k: "SUSTAIN", v: "62", u: "%", pct: 0.62 },
-        { k: "RELEASE", v: "240", u: "ms", pct: 0.54 },
-      ]);
-    } else if (screenId === "lfo") {
-      drawTopBar(ctx, "LFO", ["1 WOB", "2 MOT", "3 GLO", "STEP", "MTX"], 0, "SYNC ON");
-      ctx.fillStyle = C.surf;
-      ctx.fillRect(6, 30, 228, 108);
-      ctx.fillStyle = C.track;
-      for (let i = 1; i < 4; i++) ctx.fillRect(12 + i * 54, 36, 1, 96);
-      ctx.beginPath();
-      for (let i = 0; i <= 216; i += 2) {
-        const x = 12 + i;
-        const cyc = ((i / 54) % 1);
-        const y = 120 - Math.pow(Math.sin(cyc * Math.PI), 0.7) * 70;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = C.mod;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      const px = 12 + ((t * 60) % 216);
-      ctx.fillStyle = C.acc;
-      ctx.fillRect(Math.round(px), 36, 2, 96);
-      ctx.font = C.fontXs;
-      ctx.fillStyle = C.ink;
-      ctx.fillText("TARGET: FILTER CUTOFF", 14, 38);
-      drawPieDeck(ctx, [
-        { k: "RATE", v: "1/8", u: "TRIP", pct: 0.52, active: true },
-        { k: "DEPTH", v: "+64", u: "%", pct: 0.64, mod: "L1" },
-        { k: "SHAPE", v: "WUB", u: "", pct: 0.35 },
-        { k: "DEST", v: "CUT", u: "", pct: 0.25 },
-      ]);
-    } else if (screenId === "matrix") {
-      drawTopBar(ctx, "LFO", ["1", "2", "3", "STEP", "MTX"], 4, "4 SLOTS");
-      const slots = [
-        { s: "LFO 1", d: "F.CUTOFF", a: "+64%", active: true },
-        { s: "MOD ENV", d: "FM INDEX", a: "+42%" },
-        { s: "VELOCITY", d: "GROWL", a: "+28%" },
-        { s: "LFO 2", d: "OSC B PW", a: "-18%" },
-      ];
-      slots.forEach((sl, i) => {
-        const y = 31 + i * 27;
-        ctx.fillStyle = sl.active ? C.surf2 : C.surf;
-        ctx.fillRect(6, y, 228, 23);
-        if (sl.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
-        ctx.font = C.fontXs;
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = C.mod;
-        ctx.fillText(sl.s, 14, y + 11.5);
-        ctx.fillStyle = C.muted;
-        ctx.fillText("→", 66, y + 11.5);
-        ctx.fillStyle = C.ink;
-        ctx.fillText(sl.d, 80, y + 11.5);
-        ctx.textAlign = "right";
-        ctx.fillStyle = sl.active ? C.acc : C.ink;
-        ctx.fillText(sl.a, 226, y + 11.5);
-        ctx.textAlign = "left";
-      });
-      drawPieDeck(ctx, [
-        { k: "SLOT 1", v: "+64", u: "%", pct: 0.64, active: true, mod: "L1" },
-        { k: "SLOT 2", v: "+42", u: "%", pct: 0.42, mod: "ME" },
-        { k: "SLOT 3", v: "+28", u: "%", pct: 0.28, mod: "VL" },
-        { k: "SLOT 4", v: "-18", u: "%", pct: 0.18, mod: "L2" },
+        { k: "RELEASE", v: "480", u: "ms", pct: 0.54 },
       ]);
     } else if (screenId === "seq") {
-      drawTopBar(ctx, "SEQ", ["BASS", "ROLL", "DRUM", "GRV"], 1, "P01 · 16");
+      drawTopBar(ctx, C, "SEQ", ["BASS", "ROLL", "DRUMS"], 0, "140 BPM");
       ctx.fillStyle = C.surf;
       ctx.fillRect(6, 30, 228, 108);
-      const notes = [0, -1, 0, 2, -1, 0, 5, -1, 0, -1, 3, 2, 0, -1, 7, -1];
-      const playStep = Math.floor(t * 4) % 16;
-      for (let r = 0; r < 8; r++) {
-        ctx.fillStyle = (r % 2 === 0) ? C.surf2 : C.surf;
-        ctx.fillRect(10, 34 + r * 12.2, 220, 11.2);
+      const step = Math.floor(t * 4) % 16;
+      const pattern = [1,0,0,1, 0,1,0,0, 1,0,1,0, 0,1,1,0];
+      const accents = [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0];
+      const pitches = [36,0,0,48, 0,43,0,0, 36,0,50,0, 0,46,43,0];
+      for (let s = 0; s < 16; s++) {
+        const x = 10 + s * 13.8;
+        const on = pattern[s];
+        const isPlay = s === step;
+        ctx.fillStyle = isPlay ? C.acc : (on ? C.surf2 : C.track);
+        ctx.fillRect(x, 48, 11, 74);
+        if (on) {
+          const bh = Math.max(12, (pitches[s] - 28) * 2.2);
+          ctx.fillStyle = isPlay ? C.accInk : (accents[s] ? C.lock : C.acc);
+          ctx.fillRect(x + 2, 120 - bh, 7, bh);
+        }
+        if (s % 4 === 0) {
+          ctx.fillStyle = C.muted;
+          ctx.font = FONT.xs;
+          ctx.textBaseline = "top";
+          ctx.fillText(String(s + 1), x + 2, 35);
+        }
       }
-      ctx.fillStyle = C.track;
-      ctx.fillRect(28 + playStep * 12.5, 34, 11.5, 98);
-      notes.forEach((n, s) => {
-        if (n < 0) return;
-        const x = 28 + s * 12.5;
-        const y = 119 - n * 12.2;
-        ctx.fillStyle = (s === 0 || s === 10) ? C.lock : (s === playStep ? C.acc : C.ink);
-        ctx.fillRect(x, y, 10.5, 10);
-      });
-      ctx.font = C.fontXs;
-      ctx.fillStyle = C.muted;
-      ctx.fillText("G2", 12, 41);
-      ctx.fillText("C2", 12, 126);
-      drawPieDeck(ctx, [
+      drawPieDeck(ctx, C, [
         { k: "STEP", v: "01", u: "/16", pct: 0.06, active: true },
-        { k: "NOTE", v: "C2", u: "", pct: 0.40, mod: "PL" },
-        { k: "LENGTH", v: "1/2", u: "", pct: 0.50 },
-        { k: "PROB", v: "100", u: "%", pct: 1.00 },
+        { k: "NOTE", v: "C2", u: "", pct: 0.40 },
+        { k: "GATE", v: "65", u: "%", pct: 0.65 },
+        { k: "SWING", v: "54", u: "%", pct: 0.54 },
+      ]);
+    } else if (screenId === "pianoroll") {
+      drawTopBar(ctx, C, "SEQ", ["BASS", "ROLL", "DRUMS"], 1, "C2–C4");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      const step = Math.floor(t * 4) % 16;
+      const rows = 8; // 8 visible semitone/scale rows
+      const labels = ["C3", "A#2", "G2", "F2", "D#2", "D2", "C2", "G1"];
+      const rowH = 12.5;
+      for (let r = 0; r < rows; r++) {
+        const y = 34 + r * rowH;
+        ctx.fillStyle = r % 2 === 0 ? C.surf : C.bg;
+        ctx.fillRect(30, y, 200, rowH - 1);
+        ctx.fillStyle = C.surf2;
+        ctx.fillRect(8, y, 20, rowH - 1);
+        ctx.font = FONT.xs;
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = C.muted;
+        ctx.fillText(labels[r], 9, y + rowH / 2);
+      }
+      // Beat grid lines
+      for (let s = 0; s < 16; s++) {
+        const x = 30 + s * 12.5;
+        ctx.fillStyle = s % 4 === 0 ? C.border : C.track;
+        ctx.fillRect(x, 34, 1, 100);
+      }
+      // Notes (step, row, len)
+      const notes = [[0,6,2],[3,4,1],[5,2,2],[8,6,2],[10,0,1],[12,3,2],[14,5,2]];
+      notes.forEach(([s, r, len]) => {
+        const x = 31 + s * 12.5;
+        const y = 35 + r * rowH;
+        const isPlay = step >= s && step < s + len;
+        ctx.fillStyle = isPlay ? C.lock : C.acc;
+        ctx.fillRect(x, y, len * 12.5 - 2, rowH - 3);
+      });
+      // Playhead
+      ctx.fillStyle = C.ink;
+      ctx.fillRect(30 + step * 12.5, 32, 2, 104);
+
+      drawPieDeck(ctx, C, [
+        { k: "STEP", v: "09", u: "/16", pct: 0.56, active: true },
+        { k: "PITCH", v: "C2", u: "", pct: 0.36 },
+        { k: "LEN", v: "2", u: "STP", pct: 0.25 },
+        { k: "VEL", v: "110", u: "", pct: 0.86 },
       ]);
     } else if (screenId === "drums") {
-      drawTopBar(ctx, "SEQ", ["BASS", "ROLL", "DRUM", "GRV"], 2, "808 KIT");
+      drawTopBar(ctx, C, "SEQ", ["BASS", "ROLL", "DRUMS"], 2, "KIT 04");
       ctx.fillStyle = C.surf;
       ctx.fillRect(6, 30, 228, 108);
-      const trks = [
+      const tracks = [
         { n: "BD", pat: [1,0,0,0, 1,0,0,0, 1,0,1,0, 1,0,0,0], active: true },
         { n: "SD", pat: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0] },
-        { n: "CH", pat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1] },
-        { n: "OH", pat: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0] },
-        { n: "CP", pat: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], mute: true },
-        { n: "RM", pat: [0,0,0,1, 0,0,0,0, 0,1,0,0, 0,0,0,0] },
+        { n: "CH", pat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1] },
+        { n: "OH", pat: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1] },
+        { n: "CP", pat: [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,0,0], mute: true },
+        { n: "RS", pat: [0,0,0,1, 0,0,0,0, 0,1,0,0, 0,0,0,0] },
       ];
-      const playStep = Math.floor(t * 4) % 16;
-      trks.forEach((tr, r) => {
-        const y = 34 + r * 17;
+      const step = Math.floor(t * 4) % 16;
+      tracks.forEach((tr, r) => {
+        const y = 36 + r * 16.5;
         if (tr.active) { ctx.fillStyle = C.surf2; ctx.fillRect(8, y - 1, 224, 15); }
-        ctx.font = C.fontXs;
+        ctx.font = FONT.xs;
         ctx.textBaseline = "middle";
         ctx.fillStyle = tr.mute ? C.muted : (tr.active ? C.acc : C.ink);
         ctx.fillText(tr.n, 12, y + 6);
-        tr.pat.forEach((on, s) => {
-          const sx = 34 + s * 12.2;
-          ctx.fillStyle = on ? (s === playStep ? C.acc : (tr.mute ? C.muted : C.ink)) : C.track;
-          ctx.fillRect(sx, y + 2, 9, 9);
-        });
+        for (let s = 0; s < 16; s++) {
+          const x = 36 + s * 12;
+          const on = tr.pat[s];
+          ctx.fillStyle = (s === step && on) ? C.lock : (on ? (tr.mute ? C.muted : C.acc) : C.track);
+          ctx.fillRect(x, y + 2, 9, 9);
+        }
       });
-      drawPieDeck(ctx, [
+      drawPieDeck(ctx, C, [
         { k: "LEVEL", v: "92", u: "%", pct: 0.92, active: true },
-        { k: "TUNE", v: "-2", u: "st", pct: 0.44 },
-        { k: "DECAY", v: "64", u: "%", pct: 0.64 },
-        { k: "DRIVE", v: "35", u: "%", pct: 0.35 },
+        { k: "TUNE", v: "-2", u: "st", pct: 0.42 },
+        { k: "DECAY", v: "44", u: "%", pct: 0.44 },
+        { k: "SWING", v: "52", u: "%", pct: 0.52 },
       ]);
-    } else if (screenId === "eq") {
-      drawTopBar(ctx, "FX", ["DIRT", "SPC", "DYN", "EQ", "MST"], 3, "BAND 2");
+    } else if (screenId === "lfo") {
+      drawTopBar(ctx, C, "LFO", ["LFO1", "LFO2", "LFO3", "MTX"], 0, "SYNC");
       ctx.fillStyle = C.surf;
       ctx.fillRect(6, 30, 228, 108);
+      ctx.beginPath();
+      for (let i = 0; i <= 216; i += 2) {
+        const p = (i / 216) * Math.PI * 4 + t * 2.6;
+        const y = 84 - Math.sin(p) * 34;
+        if (i === 0) ctx.moveTo(12 + i, y); else ctx.lineTo(12 + i, y);
+      }
+      ctx.strokeStyle = C.wave;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      const px = 12 + ((t * 60) % 216);
+      const py = 84 - Math.sin(((px - 12) / 216) * Math.PI * 4 + t * 2.6) * 34;
+      ctx.fillStyle = C.acc;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("LFO 1 · WOBBLE → CUTOFF", 14, 38);
+      drawPieDeck(ctx, C, [
+        { k: "RATE", v: "1/8", u: "TRIP", pct: 0.52, active: true },
+        { k: "DEPTH", v: "+64", u: "%", pct: 0.64 },
+        { k: "SHAPE", v: "SINE", u: "", pct: 0.25 },
+        { k: "PHASE", v: "90", u: "°", pct: 0.25 },
+      ]);
+    } else if (screenId === "lfo3") {
+      drawTopBar(ctx, C, "LFO", ["LFO1", "LFO2", "LFO3", "MTX"], 2, "GLOBAL");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      // Triangle / S&H stepped wave for Global LFO 3
+      ctx.beginPath();
+      for (let i = 0; i <= 216; i += 2) {
+        const ph = ((i / 216) * 3 + t * 0.45) % 1;
+        const tri = ph < 0.5 ? (ph * 4 - 1) : (3 - ph * 4);
+        const y = 86 - tri * 30;
+        if (i === 0) ctx.moveTo(12 + i, y); else ctx.lineTo(12 + i, y);
+      }
+      ctx.strokeStyle = C.wave;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("LFO 3 · FREE-RUN GLOBAL", 14, 38);
+      ctx.textAlign = "right";
+      ctx.fillStyle = C.acc;
+      ctx.fillText("→ MORPH X", 226, 38);
+      ctx.textAlign = "left";
+      drawPieDeck(ctx, C, [
+        { k: "RATE", v: "0.42", u: "Hz", pct: 0.24, active: true },
+        { k: "DEPTH", v: "+48", u: "%", pct: 0.48 },
+        { k: "SHAPE", v: "TRI", u: "", pct: 0.50 },
+        { k: "DEST", v: "MRP", u: "X", pct: 0.78 },
+      ]);
+    } else if (screenId === "matrix") {
+      drawTopBar(ctx, C, "LFO", ["LFO1", "LFO2", "LFO3", "MTX"], 3, "4/4 ON");
+      const slots = [
+        { s: "LFO 1", d: "F.CUTOFF", a: "+64%", active: true },
+        { s: "M.ENV", d: "FM INDEX", a: "+42%" },
+        { s: "VELOC", d: "AMP LVL", a: "+28%" },
+        { s: "LFO 2", d: "WT POS", a: "-18%" },
+      ];
+      slots.forEach((sl, idx) => {
+        const y = 30 + idx * 27;
+        ctx.fillStyle = sl.active ? C.surf2 : C.surf;
+        ctx.fillRect(6, y, 228, 23);
+        if (sl.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
+        ctx.font = FONT.xs;
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = C.muted;
+        ctx.fillText(String(idx + 1), 13, y + 12);
+        ctx.fillStyle = C.ink;
+        ctx.font = FONT.sm;
+        ctx.fillText(sl.s + "  →  " + sl.d, 26, y + 12);
+        ctx.textAlign = "right";
+        ctx.fillStyle = sl.active ? C.acc : C.ink;
+        ctx.fillText(sl.a, 226, y + 12);
+        ctx.textAlign = "left";
+      });
+      drawPieDeck(ctx, C, [
+        { k: "SLOT 1", v: "+64", u: "%", pct: 0.64, active: true },
+        { k: "SLOT 2", v: "+42", u: "%", pct: 0.42 },
+        { k: "SLOT 3", v: "+28", u: "%", pct: 0.28 },
+        { k: "SLOT 4", v: "-18", u: "%", pct: 0.18 },
+      ]);
+    } else if (screenId === "dynamics") {
+      drawTopBar(ctx, C, "FX", ["DIRT", "SPC", "DYN", "EQ", "MST"], 2, "COMP+OTT");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      // Left half: Bus Comp Gain Reduction meter
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("COMP GR", 14, 38);
+      const gr = 0.35 + Math.sin(t * 4.2) * 0.18;
       ctx.fillStyle = C.track;
-      ctx.fillRect(12, 84, 216, 1);
+      ctx.fillRect(14, 54, 92, 16);
+      ctx.fillStyle = C.warn;
+      ctx.fillRect(106 - gr * 92, 54, gr * 92, 16);
+      ctx.fillStyle = C.ink;
+      ctx.fillText("-4.8 dB", 14, 76);
+
+      // Right half: 3-Band OTT (LOW / MID / HIGH)
+      ctx.fillStyle = C.muted;
+      ctx.fillText("OTT 3-BAND", 124, 38);
+      const bands = [
+        { l: "L", v: 0.72 + Math.sin(t * 3.1) * 0.1 },
+        { l: "M", v: 0.56 + Math.sin(t * 4.0 + 1) * 0.12 },
+        { l: "H", v: 0.48 + Math.sin(t * 5.2 + 2) * 0.1 }
+      ];
+      bands.forEach((b, i) => {
+        const bx = 128 + i * 32;
+        ctx.fillStyle = C.track;
+        ctx.fillRect(bx, 54, 22, 64);
+        const bh = Math.round(b.v * 64);
+        ctx.fillStyle = C.acc;
+        ctx.fillRect(bx, 118 - bh, 22, bh);
+        ctx.fillStyle = C.muted;
+        ctx.textAlign = "center";
+        ctx.fillText(b.l, bx + 11, 122);
+      });
+      ctx.textAlign = "left";
+
+      drawPieDeck(ctx, C, [
+        { k: "COMP", v: "48", u: "%", pct: 0.48, active: true },
+        { k: "THRESH", v: "-14", u: "dB", pct: 0.62 },
+        { k: "OTT", v: "36", u: "%", pct: 0.36 },
+        { k: "MAKEUP", v: "+3.5", u: "dB", pct: 0.58 },
+      ]);
+    } else if (screenId === "eq") {
+      drawTopBar(ctx, C, "FX", ["DIRT", "SPC", "DYN", "EQ", "MST"], 3, "4-BAND");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(12, 84); ctx.lineTo(228, 84); ctx.stroke();
       ctx.beginPath();
       for (let i = 0; i <= 216; i += 2) {
         const x = 12 + i;
-        const b1 = -12 / (1 + Math.exp((i - 40) / 14));
-        const b2 = -28 * Math.exp(-Math.pow((i - 96) / 24, 2));
-        const b3 = 16 * Math.exp(-Math.pow((i - 154) / 28, 2));
-        const y = 84 + b1 + b2 + b3;
+        const b1 = Math.exp(-Math.pow((i - 36) / 24, 2)) * 18;
+        const b2 = -Math.exp(-Math.pow((i - 96) / 22, 2)) * 22;
+        const b3 = Math.exp(-Math.pow((i - 156) / 26, 2)) * 16;
+        const y = 84 - b1 - b2 - b3;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.strokeStyle = C.wave;
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.lineTo(228, 84); ctx.lineTo(12, 84); ctx.closePath();
-      ctx.fillStyle = C.waveFill;
-      ctx.fill();
-      [[34, 76, "1"], [108, 56, "2", true], [166, 100, "3"], [208, 84, "4"]].forEach(([bx, by, n, act]) => {
-        ctx.fillStyle = act ? C.acc : C.ink;
-        ctx.beginPath(); ctx.arc(bx, by, act ? 6 : 4, 0, Math.PI * 2); ctx.fill();
-        if (act) {
-          ctx.font = C.fontXs; ctx.fillStyle = C.accInk; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(n, bx, by); ctx.textAlign = "left";
-        }
+      [[48, 66], [108, 106, true], [168, 68], [210, 80]].forEach(([x, y, act]) => {
+        ctx.fillStyle = act ? C.acc : C.muted;
+        ctx.beginPath(); ctx.arc(x, y, act ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
       });
-      drawPieDeck(ctx, [
+      drawPieDeck(ctx, C, [
         { k: "FREQ", v: "240", u: "Hz", pct: 0.38, active: true },
-        { k: "GAIN", v: "+4.5", u: "dB", pct: 0.68 },
-        { k: "Q", v: "1.4", u: "", pct: 0.45 },
-        { k: "SHAPE", v: "PEAK", u: "", pct: 0.50 },
+        { k: "GAIN", v: "-4.5", u: "dB", pct: 0.28 },
+        { k: "Q", v: "1.8", u: "", pct: 0.45 },
+        { k: "BAND", v: "02", u: "/04", pct: 0.50 },
       ]);
-    } else if (screenId === "perform") {
-      drawTopBar(ctx, "SEL", ["PERF", "X/Y", "A/B", "LIVE"], 0, "STAGE");
-      const mx = 166 + Math.cos(t * 1.1) * 20;
-      const my = 80 + Math.sin(t * 0.9) * 18;
+    } else if (screenId === "master") {
+      drawTopBar(ctx, C, "FX", ["DIRT", "SPC", "DYN", "EQ", "MST"], 4, "OUT");
       ctx.fillStyle = C.surf;
-      ctx.fillRect(122, 30, 112, 108);
-      ctx.fillStyle = C.track;
-      ctx.fillRect(178, 36, 1, 96);
-      ctx.fillRect(128, 84, 100, 1);
-      ctx.font = C.fontXs; ctx.fillStyle = C.muted;
-      ctx.fillText("A", 128, 36); ctx.fillText("B", 222, 36);
-      ctx.fillText("C", 128, 124); ctx.fillText("D", 222, 124);
+      ctx.fillRect(6, 30, 228, 108);
+      const lLvl = 0.74 + Math.sin(t * 5.2) * 0.12;
+      const rLvl = 0.70 + Math.cos(t * 4.8) * 0.12;
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("STEREO OUTPUT · PEAK -1.4 dB", 14, 38);
+      [["L", lLvl, 58], ["R", rLvl, 80]].forEach(([ch, val, y]) => {
+        ctx.fillStyle = C.ink;
+        ctx.fillText(ch, 14, y + 3);
+        ctx.fillStyle = C.track;
+        ctx.fillRect(28, y, 196, 14);
+        const w = Math.round(val * 196);
+        ctx.fillStyle = val > 0.88 ? C.warn : C.acc;
+        ctx.fillRect(28, y, w, 14);
+      });
+      ctx.fillStyle = C.muted;
+      ctx.fillText("SUB MONO < 120 Hz · LIMITER ON", 14, 108);
       ctx.fillStyle = C.acc;
-      ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
-
+      ctx.fillRect(14, 124, 96, 4);
+      drawPieDeck(ctx, C, [
+        { k: "VOLUME", v: "84", u: "%", pct: 0.84, active: true },
+        { k: "GLUE", v: "40", u: "%", pct: 0.40 },
+        { k: "SUB M", v: "120", u: "Hz", pct: 0.48 },
+        { k: "WIDTH", v: "110", u: "%", pct: 0.65 },
+      ]);
+    } else if (screenId === "fxpads") {
+      drawTopBar(ctx, C, "FX", ["PADS", "LATCH"], 0, "27 KEYS");
       ctx.fillStyle = C.surf;
-      ctx.fillRect(6, 30, 110, 108);
-      ctx.font = C.fontXs; ctx.fillStyle = C.muted;
-      ctx.fillText("FX PADS (HOLD FX)", 12, 36);
-      ["REV", "S8", "S16", "DIVE", "TAPE", "LP", "PUMP", "SAT"].forEach((p, idx) => {
-        const px = 12 + (idx % 2) * 50, py = 51 + Math.floor(idx / 2) * 21;
-        const on = idx === 1 || idx === 6;
+      ctx.fillRect(6, 30, 228, 108);
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("BLACK KEYS · MOMENTARY FX", 12, 36);
+      const bKeys = ["STUT", "TAPE", "CRSH", "REV", "HPF", "LPF", "OCT-", "OCT+"];
+      bKeys.forEach((lbl, i) => {
+        const x = 12 + i * 27;
+        const on = i === 1 || i === 4;
         ctx.fillStyle = on ? C.acc : C.surf2;
-        ctx.fillRect(px, py, 46, 17);
+        ctx.fillRect(x, 50, 24, 34);
         ctx.fillStyle = on ? C.accInk : C.ink;
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(p, px + 23, py + 8.5);
+        ctx.textAlign = "center";
+        ctx.fillText(lbl, x + 12, 63);
       });
       ctx.textAlign = "left";
-      drawPieDeck(ctx, [
+      ctx.fillStyle = C.muted;
+      ctx.fillText("WHITE KEYS · WOBBLE RATE", 12, 92);
+      const wKeys = ["1/1", "1/2", "1/4", "1/8", "1/8T", "1/16", "1/32"];
+      wKeys.forEach((lbl, i) => {
+        const x = 12 + i * 31;
+        const on = i === 3;
+        ctx.fillStyle = on ? C.acc : C.bg;
+        ctx.fillRect(x, 106, 28, 24);
+        ctx.fillStyle = on ? C.accInk : C.ink;
+        ctx.textAlign = "center";
+        ctx.fillText(lbl, x + 14, 114);
+      });
+      ctx.textAlign = "left";
+      drawPieDeck(ctx, C, [
+        { k: "LATCH", v: "OFF", u: "", pct: 0.0, active: true },
+        { k: "WOB DEP", v: "72", u: "%", pct: 0.72 },
+        { k: "STUT", v: "1/16", u: "", pct: 0.60 },
+        { k: "TAPE", v: "320", u: "ms", pct: 0.45 },
+      ]);
+    } else if (screenId === "perform") {
+      drawTopBar(ctx, C, "PERF", ["MACROS", "XY", "FXL", "A/B"], 0, "LIVE");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(120, 34); ctx.lineTo(120, 134);
+      ctx.moveTo(10, 84); ctx.lineTo(230, 84);
+      ctx.stroke();
+      const px = 120 + Math.cos(t * 1.1) * 58;
+      const py = 84 + Math.sin(t * 1.5) * 28;
+      ctx.fillStyle = C.waveFill;
+      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.acc;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("X · GROWL", 14, 38);
+      ctx.textAlign = "right";
+      ctx.fillText("Y · SPACE", 226, 38);
+      ctx.textAlign = "left";
+      drawPieDeck(ctx, C, [
         { k: "GROWL", v: "68", u: "%", pct: 0.68, active: true },
-        { k: "WOBBLE", v: "1/16", u: "", pct: 0.72 },
-        { k: "DIRT", v: "44", u: "%", pct: 0.44 },
-        { k: "SPACE", v: "30", u: "%", pct: 0.30 },
+        { k: "SPACE", v: "32", u: "%", pct: 0.32 },
+        { k: "MOTION", v: "54", u: "%", pct: 0.54 },
+        { k: "BITE", v: "78", u: "%", pct: 0.78 },
+      ]);
+    } else if (screenId === "morphxy") {
+      drawTopBar(ctx, C, "PERF", ["MACROS", "XY", "FXL", "A/B"], 1, "4-CORNER");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(14, 38, 212, 92);
+      ctx.beginPath();
+      ctx.moveTo(120, 38); ctx.lineTo(120, 130);
+      ctx.moveTo(14, 84); ctx.lineTo(226, 84);
+      ctx.stroke();
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.ink;
+      ctx.fillText("A · HOOVER", 18, 42);
+      ctx.textAlign = "right";
+      ctx.fillText("B · REESE", 222, 42);
+      ctx.textAlign = "left";
+      ctx.fillText("C · SUB 808", 18, 118);
+      ctx.textAlign = "right";
+      ctx.fillText("D · ACID", 222, 118);
+      ctx.textAlign = "left";
+
+      const mx = 120 + Math.cos(t * 0.9) * 52;
+      const my = 84 + Math.sin(t * 1.2) * 24;
+      ctx.strokeStyle = C.acc;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(120, 84); ctx.lineTo(mx, my); ctx.stroke();
+      ctx.fillStyle = C.acc;
+      ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill();
+
+      drawPieDeck(ctx, C, [
+        { k: "MORPH X", v: "64", u: "%", pct: 0.64, active: true },
+        { k: "MORPH Y", v: "38", u: "%", pct: 0.38 },
+        { k: "LFO AMT", v: "25", u: "%", pct: 0.25 },
+        { k: "SMOOTH", v: "40", u: "ms", pct: 0.40 },
+      ]);
+    } else if (screenId === "fxlive") {
+      drawTopBar(ctx, C, "PERF", ["MACROS", "XY", "FXL", "A/B"], 2, "TEMP");
+      const fx = [
+        { n: "BEAT REPEAT", v: "1/8", on: true },
+        { n: "TAPE STOP", v: "OFF", on: false },
+        { n: "DJ FILTER", v: "+24%", on: true },
+        { n: "REVERB WASH", v: "42%", on: false },
+      ];
+      fx.forEach((f, idx) => {
+        const y = 30 + idx * 27;
+        ctx.fillStyle = f.on ? C.surf2 : C.surf;
+        ctx.fillRect(6, y, 228, 23);
+        if (f.on) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
+        ctx.font = FONT.sm;
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = C.ink;
+        ctx.fillText(f.n, 14, y + 12);
+        ctx.textAlign = "right";
+        ctx.fillStyle = f.on ? C.acc : C.muted;
+        ctx.fillText(f.v, 226, y + 12);
+        ctx.textAlign = "left";
+      });
+      drawPieDeck(ctx, C, [
+        { k: "REPEAT", v: "1/8", u: "", pct: 0.50, active: true },
+        { k: "TAPE", v: "0", u: "%", pct: 0.0 },
+        { k: "DJ FILT", v: "+24", u: "%", pct: 0.62 },
+        { k: "WASH", v: "42", u: "%", pct: 0.42 },
+      ]);
+    } else if (screenId === "morphab") {
+      drawTopBar(ctx, C, "PERF", ["MACROS", "XY", "FXL", "A/B"], 3, "CROSSFADE");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      const pos = 0.5 + Math.sin(t * 0.9) * 0.32;
+      ctx.font = FONT.md;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.ink;
+      ctx.fillText("A · HOOVER", 14, 38);
+      ctx.textAlign = "right";
+      ctx.fillText("B · REESE", 226, 38);
+      ctx.textAlign = "left";
+      // Crossfade rail
+      ctx.fillStyle = C.track;
+      ctx.fillRect(14, 62, 212, 12);
+      ctx.fillStyle = C.acc;
+      ctx.fillRect(14, 62, Math.round(pos * 212), 12);
+      ctx.fillStyle = C.ink;
+      ctx.fillRect(12 + Math.round(pos * 212), 58, 4, 20);
+      // Top moving parameters
+      ctx.font = FONT.xs;
+      ctx.fillStyle = C.muted;
+      ctx.fillText("MOVING MOST:", 14, 88);
+      ctx.fillStyle = C.ink;
+      ctx.fillText("CUTOFF  850 Hz ↔ 4.2 kHz", 14, 102);
+      ctx.fillText("FM IDX  55% ↔ 18%", 14, 116);
+
+      drawPieDeck(ctx, C, [
+        { k: "MORPH", v: String(Math.round(pos * 100)), u: "%", pct: pos, active: true },
+        { k: "PATCH A", v: "A01", u: "", pct: 0.12 },
+        { k: "PATCH B", v: "B14", u: "", pct: 0.64 },
+        { k: "CURVE", v: "LIN", u: "", pct: 0.50 },
+      ]);
+    } else if (screenId === "save") {
+      drawTopBar(ctx, C, "SAVE", ["WRITE", "BANK A", "BANK B"], 0, "SLOT A01");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(6, 30, 228, 108);
+      ctx.font = FONT.xs;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("PATCH NAME · HOLD SAVE TO WRITE", 14, 40);
+      // Character cells
+      const name = "HOOVER DNB  ";
+      ctx.font = FONT.xl;
+      ctx.fillStyle = C.ink;
+      ctx.fillText("HOOVER DNB", 14, 62);
+      // Active cursor under 'R'
+      ctx.fillStyle = C.acc;
+      ctx.fillRect(88, 88, 14, 3);
+      ctx.font = FONT.xs;
+      ctx.fillStyle = C.muted;
+      ctx.fillText("DEST: BANK A · SLOT 01 · TAG: REESE", 14, 108);
+      ctx.fillStyle = C.acc;
+      ctx.fillText("READY TO OVERWRITE", 14, 122);
+
+      drawPieDeck(ctx, C, [
+        { k: "CURSOR", v: "06", u: "/12", pct: 0.50, active: true },
+        { k: "CHAR", v: "R", u: "", pct: 0.68 },
+        { k: "SLOT", v: "A01", u: "", pct: 0.08 },
+        { k: "STYLE", v: "REES", u: "", pct: 0.35 },
       ]);
     } else if (screenId === "presets") {
-      drawTopBar(ctx, "PRE", ["BANK A", "USER B", "SAVE"], 0, "TAG: DNB");
-      const list = [
+      drawTopBar(ctx, C, "SAVE", ["WRITE", "BANK A", "BANK B"], 1, "97 TOTAL");
+      const rows = [
         { id: "A01", name: "HOOVER DNB", tag: "REESE", active: true, fav: true },
-        { id: "A02", name: "DEEP PRESSURE", tag: "SUB" },
-        { id: "A03", name: "SNARL GROWL", tag: "GROWL" },
-        { id: "A04", name: "NEURO REESE", tag: "REESE" },
+        { id: "A02", name: "NEURO STAB", tag: "FM", fav: true },
+        { id: "A03", name: "SUB PRESSURE", tag: "808" },
+        { id: "A04", name: "ACID WORM", tag: "303" },
       ];
-      list.forEach((p, i) => {
-        const y = 31 + i * 27;
+      rows.forEach((p, idx) => {
+        const y = 30 + idx * 27;
         ctx.fillStyle = p.active ? C.surf2 : C.surf;
         ctx.fillRect(6, y, 228, 23);
         if (p.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
+        ctx.font = FONT.xs;
         ctx.textBaseline = "middle";
-        ctx.font = C.fontXs;
         ctx.fillStyle = p.active ? C.acc : C.muted;
-        ctx.fillText(p.id, 14, y + 11.5);
-        ctx.font = C.font;
+        ctx.fillText(p.id, 13, y + 12);
+        ctx.font = FONT.sm;
         ctx.fillStyle = C.ink;
-        ctx.fillText(p.name, 40, y + 11.5);
+        ctx.fillText(p.name, 40, y + 12);
         ctx.textAlign = "right";
-        ctx.font = C.fontXs;
-        ctx.fillStyle = p.fav ? C.lock : C.muted;
-        ctx.fillText((p.fav ? "★ " : "") + p.tag, 226, y + 11.5);
+        ctx.font = FONT.xs;
+        ctx.fillStyle = C.muted;
+        ctx.fillText((p.fav ? "★ " : "") + p.tag, 226, y + 12);
         ctx.textAlign = "left";
       });
-      drawPieDeck(ctx, [
+      drawPieDeck(ctx, C, [
         { k: "SCROLL", v: "A01", u: "/97", pct: 0.08, active: true },
-        { k: "FAVS", v: "ALL", u: "", pct: 0.0 },
-        { k: "LOAD", v: "TAP", u: "", pct: 1.0 },
-        { k: "TAG", v: "DNB", u: "", pct: 0.35 },
+        { k: "FILTER", v: "ALL", u: "", pct: 0.0 },
+        { k: "BANK", v: "A", u: "USER", pct: 0.50 },
+        { k: "FAV", v: "ON", u: "", pct: 1.0 },
       ]);
     } else if (screenId === "system") {
-      drawTopBar(ctx, "GLO", ["SETUP", "ADV", "MIDI"], 0, "CPU 38%");
+      drawTopBar(ctx, C, "GLO", ["SETUP", "DISP", "MIDI", "CPU"], 0, "v1.2.20b");
       const rows = [
         { k: "TEMPO", v: "140.0 BPM", active: true },
         { k: "VOICE MODE", v: "POLY 4" },
-        { k: "DEEP BASS", v: "DEEP (+4 dB)" },
-        { k: "LANGUAGE", v: "ENGLISH" },
+        { k: "THEME", v: C.name.toUpperCase().slice(0, 12) },
+        { k: "BRIGHTNESS", v: "MAX" },
       ];
-      rows.forEach((r, i) => {
-        const y = 31 + i * 27;
+      rows.forEach((r, idx) => {
+        const y = 30 + idx * 27;
         ctx.fillStyle = r.active ? C.surf2 : C.surf;
         ctx.fillRect(6, y, 228, 23);
         if (r.active) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 23); }
+        ctx.font = FONT.sm;
         ctx.textBaseline = "middle";
-        ctx.font = C.font;
         ctx.fillStyle = C.ink;
-        ctx.fillText(r.k, 14, y + 11.5);
+        ctx.fillText(r.k, 14, y + 12);
         ctx.textAlign = "right";
         ctx.fillStyle = r.active ? C.acc : C.muted;
-        ctx.fillText(r.v, 226, y + 11.5);
+        ctx.fillText(r.v, 226, y + 12);
         ctx.textAlign = "left";
       });
-      drawPieDeck(ctx, [
+      drawPieDeck(ctx, C, [
         { k: "BPM", v: "140", u: "", pct: 0.56, active: true },
-        { k: "VOICE", v: "PLY4", u: "", pct: 0.75 },
         { k: "GLIDE", v: "18", u: "ms", pct: 0.18 },
-        { k: "DEEP", v: "+4", u: "dB", pct: 0.50 },
+        { k: "TUNE", v: "440", u: "Hz", pct: 0.50 },
+        { k: "VOL", v: "84", u: "%", pct: 0.84 },
       ]);
+    } else if (screenId === "help") {
+      // Draw dimmed background screen + crisp modal help card
+      drawTopBar(ctx, C, "HOME", ["PLAY", "MIX", "VIS"], 0, "HELP ?");
+      ctx.fillStyle = C.surf;
+      ctx.fillRect(10, 32, 220, 198);
+      ctx.fillStyle = C.acc;
+      ctx.fillRect(10, 32, 220, 2); // 2px top accent bar
+      ctx.font = FONT.md;
+      ctx.textBaseline = "top";
+      ctx.fillStyle = C.ink;
+      ctx.fillText("QUICK HELP · HOME PLAY", 18, 42);
+      const tips = [
+        ["K1 – K4", "Turn to edit 4 live macros"],
+        ["HOME", "Cycle PLAY → MIX → VISUAL"],
+        ["HOLD HOME", "Jump to EDIT → BASS"],
+        ["HOLD FX", "Open 27-key Live FX Pads"],
+        ["HOLD SEL", "A/B Compare saved patch"],
+        ["HOLD LFO+K", "Quick-assign LFO 2 to knob"],
+        ["OCT- + K10", "Clear current SEQ pattern"],
+      ];
+      tips.forEach(([k, d], i) => {
+        const y = 66 + i * 20;
+        ctx.fillStyle = C.acc;
+        ctx.font = FONT.xs;
+        ctx.fillText(k, 18, y);
+        ctx.fillStyle = C.ink;
+        ctx.font = FONT.xs;
+        ctx.fillText(d, 86, y);
+      });
+      ctx.fillStyle = C.border;
+      ctx.fillRect(18, 206, 204, 1);
+      ctx.fillStyle = C.muted;
+      ctx.textAlign = "center";
+      ctx.fillText("ANY BUTTON: CLOSE · HOLD GLO: HELP", 120, 213);
+      ctx.textAlign = "left";
     }
   }
 
   // Interactive hero sandbox
-  const liveCtx = document.getElementById("live-canvas").getContext("2d");
-  const sl1 = document.getElementById("sl-k1");
-  const sl2 = document.getElementById("sl-k2");
-  const sl3 = document.getElementById("sl-k3");
-  const sl4 = document.getElementById("sl-k4");
-  const DIVS = ["1/1", "1/2", "1/4", "1/8", "1/12", "1/16", "1/24", "1/32"];
-  function getCustomK() {
-    const p1 = +sl1.value / 100, p2 = +sl2.value / 100, p3 = +sl3.value / 100, p4 = +sl4.value / 100;
-    const hz = Math.round(60 * Math.pow(160, p1));
+  const heroCanvas = document.getElementById("heroCanvas");
+  const heroCtx = heroCanvas.getContext("2d");
+  const s1 = document.getElementById("s1"), s2 = document.getElementById("s2"),
+        s3 = document.getElementById("s3"), s4 = document.getElementById("s4");
+  const v1 = document.getElementById("v1"), v2 = document.getElementById("v2"),
+        v3 = document.getElementById("v3"), v4 = document.getElementById("v4");
+  const divs = ["1/1", "1/2", "1/4", "1/8", "1/8T", "1/16", "1/32"];
+  let activeKnob = 0;
+  let sandboxThemeIdx = 0;
+
+  const sandboxSelect = document.getElementById("sandboxTheme");
+  THEMES.forEach((th, i) => {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = "Sandbox: " + th.name;
+    sandboxSelect.appendChild(opt);
+  });
+  sandboxSelect.addEventListener("change", () => {
+    sandboxThemeIdx = Number(sandboxSelect.value);
+    renderHero(performance.now() / 1000);
+  });
+
+  [s1, s2, s3, s4].forEach((el, idx) => {
+    el.addEventListener("input", () => {
+      activeKnob = idx;
+      renderHero(performance.now() / 1000);
+    });
+  });
+
+  function getSandboxItems() {
+    const p1 = s1.value / 100, p2 = s2.value / 100, p3 = s3.value / 100, p4 = s4.value / 100;
+    const hz = Math.round(120 * Math.pow(80, p1));
     const hzStr = hz >= 1000 ? (hz / 1000).toFixed(1) : String(hz);
     const hzUnit = hz >= 1000 ? "kHz" : "Hz";
-    const div = DIVS[Math.min(DIVS.length - 1, Math.floor(p2 * DIVS.length))];
-    document.getElementById("val-k1").textContent = hzStr + " " + hzUnit;
-    document.getElementById("val-k2").textContent = div;
-    document.getElementById("val-k3").textContent = sl3.value + "%";
-    document.getElementById("val-k4").textContent = sl4.value + "%";
+    const divStr = divs[Math.min(divs.length - 1, Math.floor(p2 * divs.length))];
+    v1.textContent = hzStr + " " + hzUnit;
+    v2.textContent = divStr;
+    v3.textContent = s3.value + "%";
+    v4.textContent = s4.value + "%";
     return [
-      { k: "CUTOFF", v: hzStr, u: hzUnit, pct: p1, active: true, mod: "L1" },
-      { k: "WOBBLE", v: div, u: "", pct: p2 },
-      { k: "GROWL", v: sl3.value, u: "%", pct: p3 },
-      { k: "BITE", v: sl4.value, u: "%", pct: p4 },
+      { k: "CUTOFF", v: hzStr, u: hzUnit, pct: p1, active: activeKnob === 0 },
+      { k: "WOBBLE", v: divStr, u: "", pct: p2, active: activeKnob === 1 },
+      { k: "GROWL", v: s3.value, u: "%", pct: p3, active: activeKnob === 2 },
+      { k: "BITE", v: s4.value, u: "%", pct: p4, active: activeKnob === 3 },
     ];
   }
 
-  // Render 12 spec cards
-  const grid = document.getElementById("grid");
-  const cards = [];
-  SCREENS.forEach((sc) => {
-    const el = document.createElement("article");
-    el.className = "card";
-    el.innerHTML = `
-      <div class="canvas-frame"><canvas class="fm1" width="240" height="240"></canvas></div>
-      <div class="card-meta"><strong>${sc.title}</strong><span>${sc.btn}</span></div>
-      <p>${sc.desc}</p>`;
-    const ctx = el.querySelector("canvas").getContext("2d");
-    cards.push({ ctx, id: sc.id });
-    grid.appendChild(el);
-  });
-
-  let animOn = true;
-  document.getElementById("toggle-zoom").addEventListener("click", (e) => {
-    const on = grid.classList.toggle("zoom-lg");
-    e.currentTarget.setAttribute("aria-pressed", String(on));
-    e.currentTarget.textContent = on ? "Zoom: 1.4× (336px)" : "Zoom: 1× (240px)";
-  });
-  document.getElementById("toggle-anim").addEventListener("click", (e) => {
-    animOn = !animOn;
-    e.currentTarget.setAttribute("aria-pressed", String(animOn));
-    e.currentTarget.textContent = animOn ? "Live motion: On" : "Live motion: Paused";
-  });
-
-  function drawAll(t) {
-    renderScreen(liveCtx, "home", t, getCustomK());
-    cards.forEach((c) => renderScreen(c.ctx, c.id, t));
+  function renderHero(t) {
+    renderScreen(heroCtx, THEMES[sandboxThemeIdx], "home", t, getSandboxItems());
   }
-  [sl1, sl2, sl3, sl4].forEach((s) => s.addEventListener("input", () => drawAll(performance.now() / 1000)));
-  drawAll(0.4);
 
-  let last = 0;
+  // Build Matrix Table: Rows = Pages, Columns = Themes
+  const headEl = document.getElementById("matrixHead");
+  const bodyEl = document.getElementById("matrixBody");
+  const headTr = document.createElement("tr");
+  headTr.innerHTML = `<th class="corner"><div class="th-name">Page (23 Rows)</div><div style="font-size:10px;color:var(--page-muted);margin-top:4px;">Columns → 9 Themes</div></th>`;
+  THEMES.forEach((th) => {
+    const thEl = document.createElement("th");
+    if (th.target) thEl.className = "target-col";
+    thEl.innerHTML = `
+      <div class="th-name">${th.name} <span class="th-tag">${th.tag}</span></div>
+      <div class="th-swatches">
+        <i style="background:${th.bg}" title="Ground"></i>
+        <i style="background:${th.surf}" title="Surface"></i>
+        <i style="background:${th.acc}" title="Accent"></i>
+        <i style="background:${th.ink}" title="Ink"></i>
+      </div>
+    `;
+    headTr.appendChild(thEl);
+  });
+  headEl.appendChild(headTr);
+
+  const cells = [];
+  const visibleSet = new Set();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const idx = Number(e.target.dataset.cellIdx);
+      if (e.isIntersecting) visibleSet.add(idx);
+      else visibleSet.delete(idx);
+    }
+  }, { root: document.querySelector(".matrix-scroll"), rootMargin: "120px" });
+
+  PAGES.forEach((page, rIdx) => {
+    const tr = document.createElement("tr");
+    const rowTh = document.createElement("th");
+    rowTh.className = "row-label";
+    rowTh.innerHTML = `
+      <div class="row-num">${String(rIdx + 1).padStart(2, "0")} / ${PAGES.length}</div>
+      <div class="row-title">${page.title}</div>
+      <div class="row-btn">${page.btn}</div>
+      <div class="row-desc">${page.desc}</div>
+    `;
+    tr.appendChild(rowTh);
+
+    THEMES.forEach((th) => {
+      const td = document.createElement("td");
+      if (th.target) td.className = "target-col";
+      const canvas = document.createElement("canvas");
+      canvas.width = 240;
+      canvas.height = 240;
+      const cellIdx = cells.length;
+      canvas.dataset.cellIdx = cellIdx;
+      td.appendChild(canvas);
+      tr.appendChild(td);
+
+      const ctx = canvas.getContext("2d");
+      cells.push({ ctx, theme: th, pageId: page.id });
+      // Initial static paint so scrolling never flashes blank
+      renderScreen(ctx, th, page.id, 0);
+      io.observe(canvas);
+    });
+    bodyEl.appendChild(tr);
+  });
+
+  // Tile size toggle
+  document.querySelectorAll("#sizeBtns button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#sizeBtns button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.documentElement.style.setProperty("--tile-size", btn.dataset.size + "px");
+    });
+  });
+
+  // Motion toggle (~12 fps for visible cells + hero)
+  let playing = true;
+  const motionBtn = document.getElementById("motionBtn");
+  motionBtn.addEventListener("click", () => {
+    playing = !playing;
+    motionBtn.textContent = playing ? "Pause Motion" : "Resume Motion";
+  });
+
+  let lastFrame = 0;
   function tick(now) {
-    if (animOn && now - last > 66) {
-      last = now;
-      drawAll(now / 1000);
+    if (playing && now - lastFrame > 80) {
+      lastFrame = now;
+      const t = now / 1000;
+      renderHero(t);
+      visibleSet.forEach((idx) => {
+        const c = cells[idx];
+        renderScreen(c.ctx, c.theme, c.pageId, t);
+      });
     }
     requestAnimationFrame(tick);
   }
+  renderHero(0);
   requestAnimationFrame(tick);
 })();
 </script>
