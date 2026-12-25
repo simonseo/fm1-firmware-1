@@ -479,16 +479,16 @@ const html = `<!doctype html>
 <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #cbe4f2;
-    --surface: #bcdcee;
-    --ink: #0a0a0a;
-    --muted: #1b3644;
-    --accent: #b0298f;
-    --accent-ink: #ffffff;
-    --field-1: #cbe4f2;  --field-1-ink: #0a0a0a;  --field-1-surf: #b7d7ea;
-    --field-2: #f1e3b5;  --field-2-ink: #0a0a0a;  --field-2-surf: #e5d49c;
-    --field-3: #ffc013;  --field-3-ink: #0a0a0a;  --field-3-surf: #ebb00b;
-    --field-4: #0a0a0a;  --field-4-ink: #f2f2f2;  --field-4-surf: #191b1f;
+    --bg: #111214;
+    --surface: #181a1e;
+    --ink: #e8eaed;
+    --muted: #b4bac4;
+    --accent: #e07b39;
+    --accent-ink: #0f1012;
+    --field-1: #111214;  --field-1-ink: #e8eaed;  --field-1-surf: #191b1f;
+    --field-2: #181a1f;  --field-2-ink: #e8eaed;  --field-2-surf: #21242b;
+    --field-3: #14161a;  --field-3-ink: #e8eaed;  --field-3-surf: #1c1f25;
+    --field-4: #0d0e10;  --field-4-ink: #e8eaed;  --field-4-surf: #17191d;
     --step-small: 0.875rem;
     --step-body: 1.125rem;
     --step-lead: 1.5rem;
@@ -568,7 +568,7 @@ const html = `<!doctype html>
     border-radius: 0;
     transition: transform 180ms var(--ease), background-color 180ms var(--ease);
   }
-  .btn-primary:hover { transform: translateY(-2px); background: #931f77; }
+  .btn-primary:hover { transform: translateY(-2px); background: #ee8c4b; }
   .btn-primary:active { transform: translateY(0); }
 
   /* Chapters: full-bleed flat colour fields */
@@ -747,8 +747,8 @@ const html = `<!doctype html>
     color: var(--field-3-ink);
     transition: transform 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
   }
-  .deck-btn:hover { transform: translateY(-2px); background: #0a0a0a; color: #f2f2f2; }
-  .deck-btn[aria-pressed="true"] { background: #0a0a0a; color: #f2f2f2; }
+  .deck-btn:hover { transform: translateY(-2px); background: #2a2e37; color: #ffffff; }
+  .deck-btn[aria-pressed="true"] { background: #e8eaed; color: #111214; }
   .deck-btn.is-all[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 
   .atlas-group {
@@ -797,7 +797,7 @@ const html = `<!doctype html>
     padding: 16px 20px;
     transition: transform 200ms var(--ease);
   }
-  .agenda-row:nth-child(even) { background: #f3ba18; }
+  .agenda-row:nth-child(even) { background: #21252d; }
   .agenda-row:hover { transform: translateX(4px); }
   .agenda-act {
     font-size: var(--step-body);
@@ -856,7 +856,7 @@ const html = `<!doctype html>
     transition: background-color 180ms var(--ease), transform 180ms var(--ease);
   }
   .audit-btn:hover { transform: translateX(4px); background: #23262c; }
-  .audit-btn[aria-pressed="true"] { background: var(--field-3); color: #0a0a0a; }
+  .audit-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
   .audit-btn strong {
     display: block;
     font-size: var(--step-lead);
@@ -880,7 +880,7 @@ const html = `<!doctype html>
     width: min(100%, 420px);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
-    background: var(--field-1);
+    background: #1f232b;
     display: grid;
     place-items: center;
     padding: 44px;
@@ -1046,8 +1046,8 @@ const html = `<!doctype html>
     margin-bottom: 56px;
   }
   .mark-b {
-    background: #0a0a0a;
-    color: var(--field-2);
+    background: #232730;
+    color: var(--field-2-ink);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -1058,7 +1058,7 @@ const html = `<!doctype html>
     letter-spacing: -0.04em;
   }
   .mark-b:nth-child(1) { height: 100%; }
-  .mark-b:nth-child(2) { height: 68%; background: var(--accent); color: #ffffff; }
+  .mark-b:nth-child(2) { height: 68%; background: var(--accent); color: var(--accent-ink); }
   .mark-b:nth-child(3) { height: 92%; }
   .mark-b:nth-child(4) { height: 76%; }
   .mark-b:nth-child(5) { height: 100%; }
@@ -1385,7 +1385,7 @@ const html = `<!doctype html>
 
   // 3. Interactive Friction Audit disc spotlight
   const audits = ${JSON.stringify(auditCases)};
-  const discColours = ["#cbe4f2", "#ffc013", "#f1e3b5", "#b0298f"];
+  const discColours = ["#1f232b", "#2a241f", "#1d2729", "#28212b"];
   const auditBtns = [...document.querySelectorAll(".audit-btn")];
   const discImg = document.getElementById("disc-img");
   const discCap = document.getElementById("disc-caption");
