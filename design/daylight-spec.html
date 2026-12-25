@@ -331,6 +331,88 @@
     box-shadow: 0 3px 12px rgba(0,0,0,0.45);
     image-rendering: pixelated;
   }
+
+  /* Custom Windows, Shift Mode & Modal Overlays Gallery */
+  .overlays-wrap {
+    max-width: 1680px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+  }
+  .overlays-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .overlays-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .overlays-head span { font-size: 12px; color: var(--page-muted); }
+  .overlay-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(276px, 1fr));
+    gap: 16px;
+  }
+  .ov-card {
+    background: var(--page-card);
+    border: 1px solid var(--page-border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .ov-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-title { font-size: 12px; font-weight: 700; color: var(--page-ink); }
+  .ov-tag {
+    font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 2px 6px; border-radius: 4px; background: rgba(26,86,219,0.22); color: var(--page-accent-soft);
+    white-space: nowrap;
+  }
+  .ov-frame {
+    background: #0b0c0e;
+    padding: 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .ov-frame canvas {
+    width: 240px;
+    height: 240px;
+    display: block;
+    border-radius: 3px;
+    image-rendering: pixelated;
+  }
+  .ov-desc {
+    width: 100%;
+    font-size: 11px;
+    color: var(--page-muted);
+    line-height: 1.4;
+  }
+  .ov-controls {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .ov-btn {
+    background: #232732;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--page-ink);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .ov-btn:hover { background: #2c3140; }
 </style>
 </head>
 <body>
@@ -354,6 +436,8 @@
       <button class="ctrl" data-size="240">1× Native (240px)</button>
     </div>
     <button class="ctrl" id="motionBtn" style="background:var(--page-card);border:1px solid var(--page-border);color:var(--page-ink);">Pause Motion</button>
+    <a href="#overlaysSection" style="font-size:12px;font-weight:600;color:var(--page-accent-soft);text-decoration:none;padding:6px 10px;background:var(--page-card);border:1px solid var(--page-border);border-radius:6px;">Jump to Overlays &amp; Modals ↓</a>
+    <a href="#matrixSection" style="font-size:12px;font-weight:600;color:var(--page-muted);text-decoration:none;padding:6px 10px;background:var(--page-card);border:1px solid var(--page-border);border-radius:6px;">Jump to 23×9 Matrix ↓</a>
   </div>
   <div class="stats" id="matrixStats">23 pages × (1 live Daylight Studio + 8 real firmware themes) = 207 screens</div>
 </div>
@@ -390,8 +474,17 @@
   </div>
 </section>
 
+<!-- Other Fullscreen Windows, Alternate Mode, Modals & Overlays in Daylight Studio -->
+<section class="overlays-wrap" id="overlaysSection">
+  <div class="overlays-head">
+    <h2>Other Fullscreen Windows, Alternate Mode, Modals &amp; Overlays (Daylight Studio)</h2>
+    <span>All remaining non-2×2 firmware screens from <code>ksub_draw.c</code> · Interactive SELECT scroll on Help</span>
+  </div>
+  <div class="overlay-grid" id="overlayGrid"></div>
+</section>
+
 <!-- Full Matrix: Rows = Pages, Columns = Themes -->
-<section class="matrix-section">
+<section class="matrix-section" id="matrixSection">
   <div class="matrix-head-bar">
     <h2>Page × Theme Matrix (23 Rows × 9 Columns)</h2>
     <span>Col 1: Revised Daylight Studio · Cols 2–9: Real <code>ksub.wasm</code> screenshots</span>
@@ -460,22 +553,22 @@
     { id: "help",      title: "BUILT-IN HELP OVERLAY",  btn: "Hold GLO", desc: "Context-specific HOME help modal with all real HOME button & encoder shortcuts." }
   ];
 
-  // Consistent top-right lightning icon + zero-padded battery percentage (number only, e.g. 084)
+  // Consistent top-right lightning icon + zero-padded 2-digit battery (00..99, 100 maps to 99)
   function drawBattery(ctx, pct = 84) {
-    // Crisp vector lightning bolt at x=204..210
+    const val = Math.min(99, Math.max(0, Math.round(pct)));
+    // Crisp vector lightning bolt at x=210..216
     ctx.fillStyle = C.acc;
     ctx.beginPath();
-    ctx.moveTo(208.5, 6);
-    ctx.lineTo(204.5, 12.2);
-    ctx.lineTo(207.4, 12.2);
-    ctx.lineTo(206.0, 17.5);
-    ctx.lineTo(210.5, 10.8);
-    ctx.lineTo(207.6, 10.8);
+    ctx.moveTo(214.5, 6);
+    ctx.lineTo(210.5, 12.2);
+    ctx.lineTo(213.4, 12.2);
+    ctx.lineTo(212.0, 17.5);
+    ctx.lineTo(216.5, 10.8);
+    ctx.lineTo(213.6, 10.8);
     ctx.closePath();
     ctx.fill();
 
-    // Zero-padded 3-digit number only (no %)
-    const str = String(Math.max(0, Math.min(100, pct))).padStart(3, "0");
+    const str = String(val).padStart(2, "0");
     ctx.font = F.xs;
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
@@ -484,7 +577,7 @@
     ctx.textAlign = "left";
   }
 
-  // Spelled-out auto-scrolling Scoped Top Bar with soft left/right edge fades + lightning & zero-padded battery
+  // Spelled-out auto-scrolling Scoped Top Bar with soft left/right edge fades + lightning & 2-digit battery
   function drawTopBar(ctx, groupLabel, tabs, activeIdx) {
     ctx.fillStyle = C.bg;
     ctx.fillRect(0, 0, 240, 23);
@@ -498,7 +591,7 @@
     ctx.fillText(groupLabel, 7, 12);
 
     // Measure fully spelled-out tabs
-    const viewX0 = 42, viewX1 = 199, viewW = viewX1 - viewX0;
+    const viewX0 = 42, viewX1 = 205, viewW = viewX1 - viewX0;
     const gap = 12;
     const widths = tabs.map((t) => ctx.measureText(t).width);
     const xs = [];
@@ -1263,42 +1356,76 @@
       ], 140, 88);
       drawPageDots(ctx, 2, 0, 233);
     } else if (screenId === "help") {
-      // Context-sensitive Help: Top card explains currently highlighted parameter, bottom card lists page shortcuts
-      drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUALIZER"], 0);
-      // Card 1: Currently highlighted option detail
-      ctx.fillStyle = C.surf2; ctx.fillRect(6, 28, 228, 60);
-      ctx.fillStyle = C.acc; ctx.fillRect(6, 28, 2, 60);
-      ctx.font = F.xs; ctx.textBaseline = "top"; ctx.fillStyle = C.acc;
-      ctx.fillText("SELECTED · K1 CUTOFF (3.2 kHz)", 13, 33);
-      ctx.font = F.xxs; ctx.fillStyle = C.ink;
-      ctx.fillText("Low-pass filter cutoff (20 Hz – 18 kHz).", 13, 47);
-      ctx.fillText("Turn K1 or ALGO to sweep brightness.", 13, 59);
-      ctx.fillStyle = C.muted;
-      ctx.fillText("Modulated by: LFO 1 (+0%) · Filter Env (0%)", 13, 73);
-
-      // Card 2: Page controls & shortcuts
-      ctx.fillStyle = C.surf; ctx.fillRect(6, 94, 228, 140);
-      ctx.font = F.xs; ctx.fillStyle = C.ink;
-      ctx.fillText("HOME · PLAY CONTROLS", 13, 100);
-      [
-        ["K1–K4",       "Cutoff · Wobble · Growl · Bite"],
-        ["SELECT",      "Step highlighted parameter"],
-        ["ALGO",        "Kind of sound (Sub, Reese…)"],
-        ["PRESETS",     "Next / previous patch"],
-        ["HOME HELD",   "Jump to Bass summary"],
-        ["FX HELD",     "27-key Live Effects Pads"],
-        ["PLAY HELD",   "Latch notes (Hold mode)"],
-        ["OCT- + OCT+", "All notes off (Panic)"],
-        ["SAVE HELD",   "Undo / Redo history"],
-      ].forEach(([k, d], i) => {
-        const y = 116 + i * 11.5;
-        ctx.fillStyle = C.acc; ctx.font = F.xxs; ctx.fillText(k, 13, y);
-        ctx.fillStyle = C.ink; ctx.font = F.xxs; ctx.fillText(d, 78, y);
-      });
-      ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.font = F.xxs;
-      ctx.fillText("ANY BUTTON: CLOSE · HOLD GLO: HELP", 120, 223);
-      ctx.textAlign = "left";
+      renderHelpScreen(ctx, 0);
     }
+  }
+
+  // Scrollable Help Overlay (16.5px line spacing preserved + 50% richer detail on selected param + SELECT scrollbar)
+  const HELP_LINES = [
+    { kind: "sec", text: "SELECTED · K1 CUTOFF (3.2 kHz)" },
+    { kind: "body", text: "Low-pass filter cutoff (20 Hz – 18 kHz)." },
+    { kind: "body", text: "Controls brightness by rolling off highs" },
+    { kind: "body", text: "above the cutoff frequency (24 dB/oct)." },
+    { kind: "body", text: "Turn K1 or ALGO to sweep in real time." },
+    { kind: "body", text: "Hold LFO + turn K1 to assign wobble." },
+    { kind: "body", text: "Hold ENV + turn K1 to add filter env." },
+    { kind: "meta", text: "Active mod: LFO 1 (+0%) · Filter Env (0%)" },
+    { kind: "sec", text: "HOME · PLAY CONTROLS" },
+    { kind: "kv", k: "K1–K4",       d: "Cutoff · Wobble · Growl · Bite" },
+    { kind: "kv", k: "SELECT",      d: "Step highlighted parameter" },
+    { kind: "kv", k: "ALGO",        d: "Kind of sound (Sub, Reese…)" },
+    { kind: "kv", k: "PRESETS",     d: "Next / previous patch" },
+    { kind: "kv", k: "HOME HELD",   d: "Jump to Bass summary" },
+    { kind: "kv", k: "FX HELD",     d: "27-key Live Effects Pads" },
+    { kind: "kv", k: "PLAY HELD",   d: "Latch notes (Hold mode)" },
+    { kind: "kv", k: "OCT- + OCT+", d: "All notes off (Panic)" },
+    { kind: "kv", k: "SAVE HELD",   d: "Undo / Redo history" },
+  ];
+
+  function renderHelpScreen(ctx, scrollIdx = 0) {
+    ctx.clearRect(0, 0, 240, 240);
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, 240, 240);
+    drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUALIZER"], 0);
+
+    ctx.fillStyle = C.surf; ctx.fillRect(8, 30, 224, 202);
+    ctx.fillStyle = C.acc; ctx.fillRect(8, 30, 224, 2);
+
+    const vis = 10; // 10 lines at 16.5px spacing = 165px (y=40..205)
+    const maxScroll = Math.max(0, HELP_LINES.length - vis);
+    const s = Math.max(0, Math.min(maxScroll, scrollIdx));
+
+    ctx.textBaseline = "top";
+    for (let i = 0; i < vis && s + i < HELP_LINES.length; i++) {
+      const item = HELP_LINES[s + i];
+      const y = 39 + i * 16.5;
+      if (item.kind === "sec") {
+        ctx.fillStyle = C.surf2; ctx.fillRect(10, y - 2, 212, 15);
+        ctx.fillStyle = C.acc; ctx.fillRect(10, y - 2, 2, 15);
+        ctx.font = F.xs; ctx.fillStyle = C.acc;
+        ctx.fillText(item.text, 16, y + 1);
+      } else if (item.kind === "body") {
+        ctx.font = F.xs; ctx.fillStyle = C.ink;
+        ctx.fillText(item.text, 16, y + 1);
+      } else if (item.kind === "meta") {
+        ctx.font = F.xxs; ctx.fillStyle = C.muted;
+        ctx.fillText(item.text, 16, y + 2);
+      } else if (item.kind === "kv") {
+        ctx.font = F.xxs; ctx.fillStyle = C.acc; ctx.fillText(item.k, 16, y + 2);
+        ctx.font = F.xxs; ctx.fillStyle = C.ink; ctx.fillText(item.d, 82, y + 2);
+      }
+    }
+
+    // Crisp right-edge scrollbar track + cobalt thumb
+    const trY = 38, trH = 166;
+    ctx.fillStyle = C.track; ctx.fillRect(225, trY, 3, trH);
+    const thH = Math.max(20, Math.round(trH * (vis / HELP_LINES.length)));
+    const thY = trY + Math.round((trH - thH) * (s / Math.max(1, maxScroll)));
+    ctx.fillStyle = C.acc; ctx.fillRect(225, thY, 3, thH);
+
+    ctx.fillStyle = C.border; ctx.fillRect(14, 210, 212, 1);
+    ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.font = F.xxs;
+    ctx.fillText("SELECT: SCROLL · ANY BUTTON: CLOSE", 120, 217);
+    ctx.textAlign = "left";
   }
 
   // Interactive hero sandbox
@@ -1409,6 +1536,297 @@
       tr.appendChild(td);
     });
     bodyEl.appendChild(tr);
+  });
+
+  // ---------------- OTHER WINDOWS, SHIFT MODE, MODALS & OVERLAYS (DAYLIGHT STUDIO) ----------------
+  const OVERLAY_SPECS = [
+    {
+      id: "help_scroll",
+      title: "Scrollable Help Overlay",
+      tag: "HOLD GLO · INTERACTIVE",
+      desc: "Preserves 16.5px line spacing, adds +50% detail on the currently selected parameter, and scrolls with the SELECT encoder.",
+      interactiveHelp: true,
+      draw(ctx, scrollIdx = 0) { renderHelpScreen(ctx, scrollIdx); }
+    },
+    {
+      id: "macros_ed",
+      title: "MACROS EDITOR (win == 2)",
+      tag: "SEL ×5",
+      desc: "4 macro tabs with 2px cobalt underline + 4 target rows (destination & depth) + K1–K4 macro pie deck.",
+      draw(ctx) {
+        ctx.fillStyle = C.bg; ctx.fillRect(0, 0, 240, 240);
+        drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "LIVE EFFECTS", "MACROS", "MORPH A/B"], 4);
+        // 4 macro underline tabs
+        ctx.fillStyle = C.surf; ctx.fillRect(6, 27, 228, 17);
+        ["M1 GROWL", "M2 BITE", "M3 DIRT", "M4 SPACE"].forEach((m, i) => {
+          const x = 6 + i * 57, on = i === 0;
+          if (on) { ctx.fillStyle = C.surf2; ctx.fillRect(x, 27, 57, 17); ctx.fillStyle = C.acc; ctx.fillRect(x + 6, 42, 45, 2); }
+          ctx.font = F.xxs; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = on ? C.ink : C.muted; ctx.fillText(m, x + 28.5, 35);
+        });
+        ctx.textAlign = "left";
+        // 4 target bindings
+        [
+          ["1", "FILTER CUTOFF", "+48%", true],
+          ["2", "FM INDEX",      "+32%"],
+          ["3", "DRIVE AMOUNT",  "+24%"],
+          ["4", "OFF",           "0%"],
+        ].forEach(([n, dst, amt, act], i) => {
+          const y = 48 + i * 23;
+          ctx.fillStyle = act ? C.surf2 : C.surf; ctx.fillRect(6, y, 228, 20);
+          if (act) { ctx.fillStyle = C.acc; ctx.fillRect(6, y, 2, 20); }
+          ctx.font = F.xs; ctx.textBaseline = "middle";
+          ctx.fillStyle = C.muted; ctx.fillText(n, 13, y + 10);
+          ctx.fillStyle = C.ink; ctx.font = F.sm; ctx.fillText(dst, 26, y + 10);
+          ctx.textAlign = "right"; ctx.fillStyle = act ? C.acc : C.muted; ctx.fillText(amt, 226, y + 10);
+          ctx.textAlign = "left";
+        });
+        drawPieDeck(ctx, [
+          { knum: "K1", k: "GROWL", v: "68", u: "%", pct: 0.68, active: true },
+          { knum: "K2", k: "BITE",  v: "24", u: "%", pct: 0.24 },
+          { knum: "K3", k: "DIRT",  v: "42", u: "%", pct: 0.42 },
+          { knum: "K4", k: "SPACE", v: "30", u: "%", pct: 0.30 },
+        ]);
+      }
+    },
+    {
+      id: "pat_name",
+      title: "PATTERN NAME CARD (win == 9)",
+      tag: "SAVE IN ROLL",
+      desc: "Modal card overlaid on Piano Roll for naming a sequence pattern with active character underline.",
+      draw(ctx) {
+        renderScreen(ctx, "pianoroll", 0);
+        // Subtle light paper scrim
+        ctx.fillStyle = "rgba(236,233,225,0.72)"; ctx.fillRect(0, 24, 240, 216);
+        ctx.fillStyle = C.surf2; ctx.fillRect(16, 62, 208, 116);
+        ctx.fillStyle = C.acc; ctx.fillRect(16, 62, 208, 2);
+        ctx.font = F.xs; ctx.textBaseline = "top"; ctx.fillStyle = C.acc;
+        ctx.fillText("PATTERN P01 · NAME", 26, 72);
+        ctx.font = F.xl; ctx.fillStyle = C.ink;
+        ctx.fillText("DNB ROLL", 26, 94);
+        ctx.fillStyle = C.acc; ctx.fillRect(68, 118, 13, 2);
+        ctx.font = F.xxs; ctx.fillStyle = C.muted;
+        ctx.fillText("K1 PLACE (4/12) · K2 LETTER (R)", 26, 136);
+        ctx.fillText("SAVE: CONFIRM · SEL: CANCEL", 26, 152);
+      }
+    },
+    {
+      id: "c3_shift",
+      title: "3-COLUMN SHIFT MODE (C3_ON)",
+      tag: "ALT MODE · 12 KNOBS",
+      desc: "3 columns (OCT− / MAIN / OCT+) × 4 rows exposing 12 parameters simultaneously in Daylight Studio stone tiles.",
+      draw(ctx) {
+        ctx.fillStyle = C.bg; ctx.fillRect(0, 0, 240, 240);
+        drawTopBar(ctx, "SHIFT", ["BASS", "FILTER", "GROOVE", "SPACE", "MODULATION", "MASTER"], 0);
+        // Column headers
+        [["OCT−", 42, C.muted], ["MAIN", 120, C.acc], ["OCT+", 198, C.muted]].forEach(([lbl, cx, col]) => {
+          ctx.font = F.xxs; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = col;
+          ctx.fillText(lbl, cx, 28);
+        });
+        ctx.textAlign = "left";
+        const grid = [
+          [["A ENG","CS",0.12], ["CUTOFF","3.2k",0.72,true], ["DRIVE","22%",0.22]],
+          [["B ENG","VA",0.35], ["RESO","11%",0.11],         ["CRUSH","0%",0.0]],
+          [["A/B","50%",0.50],  ["WOB","1/8",0.50],          ["DELAY","18%",0.18]],
+          [["SUB","64%",0.64],  ["GROWL","68%",0.68],        ["VERB","26%",0.26]],
+        ];
+        grid.forEach((row, r) => {
+          row.forEach(([k, v, pct, act], col) => {
+            const x = 6 + col * 77, y = 42 + r * 48;
+            ctx.fillStyle = act ? C.surf2 : C.surf; ctx.fillRect(x, y, 73, 44);
+            if (act) { ctx.fillStyle = C.acc; ctx.fillRect(x, y, 2, 44); }
+            ctx.font = F.xxs; ctx.fillStyle = act ? C.acc : C.muted; ctx.fillText(k, x + 5, y + 5);
+            ctx.font = F.md; ctx.fillStyle = C.ink; ctx.fillText(v, x + 5, y + 19);
+            drawPie(ctx, x + 60, y + 25, 8, pct);
+          });
+        });
+      }
+    },
+    {
+      id: "dpop",
+      title: "DESTINATION PICKER (dpop_ms)",
+      tag: "MODAL LIST",
+      desc: "Scrollable 11-row modal when choosing an LFO, Mod Env, Matrix, or Macro destination, with group tags.",
+      draw(ctx) {
+        renderScreen(ctx, "lfo", 0);
+        ctx.fillStyle = "rgba(236,233,225,0.68)"; ctx.fillRect(0, 24, 240, 216);
+        ctx.fillStyle = C.surf; ctx.fillRect(16, 28, 208, 198);
+        ctx.fillStyle = C.acc; ctx.fillRect(16, 28, 208, 2);
+        ctx.font = F.xs; ctx.textBaseline = "top"; ctx.fillStyle = C.acc;
+        ctx.fillText("LFO 1 · DESTINATION", 24, 35);
+        ctx.textAlign = "right"; ctx.fillStyle = C.muted; ctx.fillText("4 / 49", 216, 35); ctx.textAlign = "left";
+        const rows = [
+          ["OFF", ""], ["OSC A PITCH", "OSC A"], ["OSC A INDEX", "OSC A"],
+          ["FILTER CUTOFF", "FILTER", true], ["FILTER RESO", "FILTER"],
+          ["AMP LEVEL", "AMP"], ["SUB LEVEL", "MIX"], ["DRIVE AMOUNT", "SAT"],
+          ["DELAY MIX", "DELAY"], ["REVERB MIX", "REVERB"]
+        ];
+        rows.forEach(([name, grp, act], i) => {
+          const y = 52 + i * 16.5;
+          if (act) {
+            ctx.fillStyle = C.acc; ctx.fillRect(20, y - 1, 200, 15);
+          }
+          ctx.font = F.xs; ctx.fillStyle = act ? C.accInk : C.ink;
+          ctx.fillText(name, 26, y + 2);
+          if (grp) {
+            ctx.textAlign = "right"; ctx.font = F.xxs;
+            ctx.fillStyle = act ? "rgba(255,255,255,0.85)" : C.muted;
+            ctx.fillText(grp, 214, y + 2); ctx.textAlign = "left";
+          }
+        });
+      }
+    },
+    {
+      id: "vpop",
+      title: "VALUE CHANGE POPUP (vpop_ms)",
+      tag: "TRANSIENT",
+      desc: "Appears cleanly below the hero visual when turning a knob: large new value, WAS previous value, and cobalt pie.",
+      draw(ctx) {
+        renderScreen(ctx, "home", 0);
+        ctx.fillStyle = C.surf2; ctx.fillRect(16, 146, 208, 72);
+        ctx.fillStyle = C.acc; ctx.fillRect(16, 146, 2, 72);
+        ctx.font = F.xs; ctx.textBaseline = "top"; ctx.fillStyle = C.acc;
+        ctx.fillText("K1 · FILTER CUTOFF", 26, 154);
+        ctx.font = F.xl; ctx.fillStyle = C.ink;
+        ctx.fillText("3.2 kHz", 26, 170);
+        ctx.font = F.xxs; ctx.fillStyle = C.muted;
+        ctx.fillText("WAS 850 Hz", 26, 198);
+        drawPie(ctx, 196, 182, 18, 0.72);
+      }
+    },
+    {
+      id: "fontpop",
+      title: "FONT PICKER POPUP (G_FONT)",
+      tag: "LIVE PREVIEW",
+      desc: "Renders each available font family in its own typeface when changing the display font in Global Setup.",
+      draw(ctx) {
+        renderScreen(ctx, "system", 0);
+        ctx.fillStyle = "rgba(236,233,225,0.68)"; ctx.fillRect(0, 24, 240, 216);
+        ctx.fillStyle = C.surf; ctx.fillRect(20, 62, 200, 114);
+        ctx.fillStyle = C.acc; ctx.fillRect(20, 62, 200, 2);
+        ctx.font = F.xs; ctx.textBaseline = "top"; ctx.fillStyle = C.muted;
+        ctx.textAlign = "center"; ctx.fillText("DISPLAY FONT", 120, 70);
+        [
+          ["SANS   AA 123", "700 12px -apple-system, sans-serif", true],
+          ["OUTFIT  AA 123", "700 12px 'Avenir Next', sans-serif", false],
+          ["TEKTUR  AA 123", "700 12px 'Menlo', monospace", false],
+        ].forEach(([txt, fnt, act], i) => {
+          const y = 90 + i * 26;
+          if (act) {
+            ctx.fillStyle = C.surf2; ctx.fillRect(28, y - 3, 184, 22);
+            ctx.fillStyle = C.acc; ctx.fillRect(28, y - 3, 2, 22);
+          }
+          ctx.font = fnt; ctx.fillStyle = act ? C.ink : C.muted;
+          ctx.fillText(txt, 120, y + 2);
+        });
+        ctx.textAlign = "left";
+      }
+    },
+    {
+      id: "pend",
+      title: "UNSAVED PATCH PROMPT (pend_on)",
+      tag: "CONFIRMATION",
+      desc: "Amber left accent bar warns before discarding unsaved edits when loading a new preset.",
+      draw(ctx) {
+        renderScreen(ctx, "presets", 0);
+        ctx.fillStyle = "rgba(236,233,225,0.68)"; ctx.fillRect(0, 24, 240, 216);
+        ctx.fillStyle = C.surf2; ctx.fillRect(14, 116, 212, 98);
+        ctx.fillStyle = C.lock; ctx.fillRect(14, 116, 2, 98);
+        ctx.font = F.xs; ctx.textBaseline = "top"; ctx.textAlign = "center";
+        ctx.fillStyle = C.lock; ctx.fillText("SOUND CHANGED · NOT SAVED", 120, 126);
+        ctx.font = F.md; ctx.fillStyle = C.ink; ctx.fillText("LOAD 02 WOBBLE 01", 120, 144);
+        ctx.font = F.xxs; ctx.fillStyle = C.muted; ctx.fillText("DUBSTEP · ANALOG + ANALOG", 120, 162);
+        ctx.fillStyle = C.acc; ctx.font = F.xs; ctx.fillText("SEL = LOAD · OTHER = KEEP", 120, 184);
+        ctx.fillStyle = C.muted; ctx.font = F.xxs; ctx.fillText("PRESETS: ANOTHER ONE", 120, 198);
+        ctx.textAlign = "left";
+      }
+    },
+    {
+      id: "cmp",
+      title: "A/B COMPARE BANNER (cmp_on)",
+      tag: "HOLD SEL",
+      desc: "Top amber compare banner while holding SEL to audition the saved version of the current patch.",
+      draw(ctx) {
+        renderScreen(ctx, "home", 0);
+        ctx.fillStyle = C.lock; ctx.fillRect(0, 0, 240, 23);
+        ctx.font = F.xs; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = C.accInk; ctx.fillText("A/B · SAVED SOUND · RELEASE SEL", 120, 12);
+        ctx.textAlign = "left";
+      }
+    },
+    {
+      id: "hb",
+      title: "BUTTON HOLD PROGRESS (hb)",
+      tag: "HOLD GESTURE",
+      desc: "Smooth cobalt progress bar shown after 180 ms when holding FX, HOME, GLO, or SAVE.",
+      draw(ctx) {
+        renderScreen(ctx, "home", 0);
+        ctx.fillStyle = C.surf2; ctx.fillRect(14, 182, 212, 42);
+        ctx.fillStyle = C.acc; ctx.fillRect(14, 182, 2, 42);
+        ctx.font = F.xs; ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillStyle = C.ink; ctx.fillText("HOLDING FX → EFFECTS PADS", 120, 190);
+        ctx.fillStyle = C.track; ctx.fillRect(26, 208, 188, 7);
+        ctx.fillStyle = C.acc; ctx.fillRect(26, 208, 126, 7);
+        ctx.textAlign = "left";
+      }
+    },
+    {
+      id: "ur",
+      title: "UNDO / REDO OVERLAY (ur_on)",
+      tag: "HOLD SAVE",
+      desc: "History overlay while holding SAVE: press OCT− to undo or OCT+ to redo parameter edits.",
+      draw(ctx) {
+        renderScreen(ctx, "home", 0);
+        ctx.fillStyle = C.surf2; ctx.fillRect(12, 140, 216, 56);
+        ctx.fillStyle = C.acc; ctx.fillRect(12, 140, 2, 56);
+        ctx.font = F.xs; ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillStyle = C.acc; ctx.fillText("SAVE HELD · UNDO / REDO", 120, 147);
+        ctx.textAlign = "left"; ctx.font = F.md; ctx.fillStyle = C.ink;
+        ctx.fillText("OCT−  UNDO 4", 22, 164);
+        ctx.textAlign = "right"; ctx.fillStyle = C.muted;
+        ctx.fillText("REDO 1  OCT+", 218, 164);
+        ctx.textAlign = "center"; ctx.font = F.xxs; ctx.fillStyle = C.muted;
+        ctx.fillText("RELEASE SAVE: DONE", 120, 183);
+        ctx.textAlign = "left";
+      }
+    }
+  ];
+
+  const ovGrid = document.getElementById("overlayGrid");
+  OVERLAY_SPECS.forEach((sp) => {
+    const card = document.createElement("div");
+    card.className = "ov-card";
+    card.innerHTML = `
+      <div class="ov-head">
+        <span class="ov-title">${sp.title}</span>
+        <span class="ov-tag">${sp.tag}</span>
+      </div>
+      <div class="ov-frame"><canvas width="240" height="240"></canvas></div>
+      ${sp.interactiveHelp ? `
+        <div class="ov-controls">
+          <button class="ov-btn h-up">▲ SELECT UP</button>
+          <span style="font-size:11px;color:var(--page-accent-soft);font-variant-numeric:tabular-nums;" class="h-pos">Line 1 / 9</span>
+          <button class="ov-btn h-dn">▼ SELECT DOWN</button>
+        </div>
+      ` : ""}
+      <div class="ov-desc">${sp.desc}</div>
+    `;
+    ovGrid.appendChild(card);
+    const ctx = card.querySelector("canvas").getContext("2d");
+    if (sp.interactiveHelp) {
+      let hScroll = 0;
+      const maxS = HELP_LINES.length - 10;
+      const posEl = card.querySelector(".h-pos");
+      const redraw = () => {
+        posEl.textContent = `Scroll ${hScroll + 1} / ${maxS + 1}`;
+        sp.draw(ctx, hScroll);
+      };
+      card.querySelector(".h-up").addEventListener("click", () => { hScroll = Math.max(0, hScroll - 1); redraw(); });
+      card.querySelector(".h-dn").addEventListener("click", () => { hScroll = Math.min(maxS, hScroll + 1); redraw(); });
+      redraw();
+    } else {
+      sp.draw(ctx);
+    }
   });
 
   document.querySelectorAll("#sizeBtns button").forEach((btn) => {
