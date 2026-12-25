@@ -326,7 +326,8 @@
   table.matrix tbody td.target-col {
     background: rgba(26, 86, 219, 0.08);
   }
-  table.matrix tbody td canvas {
+  table.matrix tbody td canvas,
+  table.matrix tbody td img {
     width: var(--tile-size);
     height: var(--tile-size);
     display: block;
@@ -343,10 +344,9 @@
   <div class="eyebrow">K-WASUB · M-VAVE FM-1 · 240 × 240 IPS TFT · Full Page × Theme Matrix</div>
   <h1>Daylight Studio + 8 Original Themes · 23 Pages</h1>
   <p class="lead">
-    Every page rendered with the locked-in layout spec: <strong>Scoped Top Bar + 2px active-page underline</strong>,
-    <strong>2×2 tactile K1–K4 blocks</strong> (left 80% function + value, right 20% uniform accent pie sector, 2px active left bar),
-    shown across <strong>Daylight Studio</strong> and all <strong>8 original K-WASUB themes</strong> from <code>ksub_gfx.c</code>.
-    <strong>Rows = Pages · Columns = Themes</strong>.
+    Side-by-side comparison of our <strong>Daylight Studio</strong> redesign (Column 1: Scoped Top Bar + 2px underline,
+    2×2 tactile K1–K4 blocks with 80/20 pie sectors, 2px active left bar) against <strong>actual <code>ksub.wasm</code> firmware screenshots</strong>
+    across all <strong>8 original K-WASUB themes</strong> (Columns 2–9). <strong>Rows = 23 Pages · Columns = 9 Themes</strong>.
   </p>
 </header>
 
@@ -359,9 +359,8 @@
       <button class="ctrl" data-size="240">1× Native (240px)</button>
     </div>
     <button class="ctrl" id="motionBtn" style="background:var(--page-card);border:1px solid var(--page-border);color:var(--page-ink);">Pause Motion</button>
-    <select class="ctrl" id="sandboxTheme" aria-label="Sandbox theme"></select>
   </div>
-  <div class="stats" id="matrixStats">23 pages × 9 themes = 207 live 240×240 screens</div>
+  <div class="stats" id="matrixStats">23 pages × (1 live Daylight Studio + 8 real firmware themes) = 207 screens</div>
 </div>
 
 <!-- Interactive K1-K4 Sandbox -->
@@ -426,75 +425,59 @@
     },
     {
       id: "glow",
+      pos: 0,
       name: "CLASSIC GLOW",
-      tag: "TH 0 · FLUO",
-      bg: "#010603", surf: "#06160c", surf2: "#0a4610", track: "#102c1a", border: "#143e22",
-      ink: "#f0fff4", muted: "#6ea080", acc: "#39ff14", accInk: "#010603",
-      wave: "#39ff14", waveFill: "rgba(57,255,20,0.16)",
-      mod: "#00e6b4", lock: "#ffc83c", warn: "#ff5c38"
+      tag: "ORIG · TH 0",
+      bg: "#010603", surf: "#06160c", acc: "#39ff14", ink: "#f0fff4"
     },
     {
       id: "ribbonc",
+      pos: 1,
       name: "RIBBON CLASSIC",
-      tag: "TH 1 · EMBER",
-      bg: "#1c202e", surf: "#2e3448", surf2: "#68341a", track: "#3a4258", border: "#56627e",
-      ink: "#fafbff", muted: "#a4aec2", acc: "#ff8030", accInk: "#141620",
-      wave: "#ff8030", waveFill: "rgba(255,128,48,0.18)",
-      mod: "#c490ff", lock: "#ffc840", warn: "#ff5544"
+      tag: "ORIG · TH 1 (DEF)",
+      bg: "#1c202e", surf: "#2e3448", acc: "#ff8030", ink: "#fafbff"
     },
     {
       id: "studio",
+      pos: 2,
       name: "STUDIO",
-      tag: "TH 2 · LIME",
-      bg: "#0a0e10", surf: "#161e21", surf2: "#1e2814", track: "#2c3a3e", border: "#2c3a3e",
-      ink: "#f0f4f4", muted: "#8c9c9e", acc: "#c8f03c", accInk: "#0a0e10",
-      wave: "#c8f03c", waveFill: "rgba(200,240,60,0.16)",
-      mod: "#aa8cfa", lock: "#f08c3c", warn: "#ff5a4a"
+      tag: "ORIG · TH 2",
+      bg: "#0a0e10", surf: "#161e21", acc: "#c8f03c", ink: "#f0f4f4"
     },
     {
       id: "pure",
+      pos: 3,
       name: "PURE",
-      tag: "TH 3 · SLATE",
-      bg: "#1c1c20", surf: "#2a2a2f", surf2: "#32323a", track: "#3c3c44", border: "#3e3e46",
-      ink: "#eeeef2", muted: "#9696a2", acc: "#ccf03a", accInk: "#141416",
-      wave: "#a084f8", waveFill: "rgba(160,132,248,0.18)",
-      mod: "#a084f8", lock: "#f09646", warn: "#ff5a4a"
+      tag: "ORIG · TH 3",
+      bg: "#1c1c20", surf: "#2a2a2f", acc: "#ccf03a", ink: "#eeeef2"
     },
     {
       id: "rack",
+      pos: 4,
       name: "RACK",
-      tag: "TH 4 · RACK",
-      bg: "#080a0c", surf: "#14181b", surf2: "#202a10", track: "#282e32", border: "#282e32",
-      ink: "#fafafa", muted: "#96a0a4", acc: "#d2f546", accInk: "#080a0c",
-      wave: "#5adcd2", waveFill: "rgba(90,220,210,0.16)",
-      mod: "#af91ff", lock: "#f08c3c", warn: "#ff5a4a"
+      tag: "ORIG · TH 4",
+      bg: "#080a0c", surf: "#14181b", acc: "#d2f546", ink: "#fafafa"
     },
     {
       id: "tech",
+      pos: 5,
       name: "TECH",
-      tag: "TH 5 · VOLT",
-      bg: "#020506", surf: "#081210", surf2: "#083814", track: "#102622", border: "#16322c",
-      ink: "#f0fffa", muted: "#68968c", acc: "#39ff14", accInk: "#020506",
-      wave: "#39ff14", waveFill: "rgba(57,255,20,0.16)",
-      mod: "#78ffe6", lock: "#ffc83c", warn: "#ff5a4a"
+      tag: "ORIG · TH 5",
+      bg: "#020506", surf: "#081210", acc: "#39ff14", ink: "#f0fffa"
     },
     {
       id: "ribbon",
+      pos: 6,
       name: "RIBBON",
-      tag: "TH 6 · ICE",
-      bg: "#0e1626", surf: "#1c283c", surf2: "#143c52", track: "#263246", border: "#3e5270",
-      ink: "#f4faff", muted: "#8c9eb6", acc: "#50d2ff", accInk: "#0e1626",
-      wave: "#50d2ff", waveFill: "rgba(80,210,255,0.18)",
-      mod: "#aa82ff", lock: "#ffc83c", warn: "#ff60b4"
+      tag: "ORIG · TH 6",
+      bg: "#0e1626", surf: "#1c283c", acc: "#50d2ff", ink: "#f4faff"
     },
     {
       id: "classic",
+      pos: 7,
       name: "CLASSIC (Flat)",
-      tag: "TH 7 · NEON",
-      bg: "#0b1214", surf: "#111b1e", surf2: "#1e2814", track: "#243438", border: "#28383c",
-      ink: "#ecf2f2", muted: "#829294", acc: "#c8f03c", accInk: "#0b1214",
-      wave: "#c8f03c", waveFill: "rgba(200,240,60,0.16)",
-      mod: "#aa8cfa", lock: "#f08c3c", warn: "#ff5a4a"
+      tag: "ORIG · TH 7",
+      bg: "#0b1214", surf: "#111b1e", acc: "#c8f03c", ink: "#ecf2f2"
     }
   ];
 
@@ -1418,19 +1401,6 @@
         v3 = document.getElementById("v3"), v4 = document.getElementById("v4");
   const divs = ["1/1", "1/2", "1/4", "1/8", "1/8T", "1/16", "1/32"];
   let activeKnob = 0;
-  let sandboxThemeIdx = 0;
-
-  const sandboxSelect = document.getElementById("sandboxTheme");
-  THEMES.forEach((th, i) => {
-    const opt = document.createElement("option");
-    opt.value = i;
-    opt.textContent = "Sandbox: " + th.name;
-    sandboxSelect.appendChild(opt);
-  });
-  sandboxSelect.addEventListener("change", () => {
-    sandboxThemeIdx = Number(sandboxSelect.value);
-    renderHero(performance.now() / 1000);
-  });
 
   [s1, s2, s3, s4].forEach((el, idx) => {
     el.addEventListener("input", () => {
@@ -1458,14 +1428,14 @@
   }
 
   function renderHero(t) {
-    renderScreen(heroCtx, THEMES[sandboxThemeIdx], "home", t, getSandboxItems());
+    renderScreen(heroCtx, THEMES[0], "home", t, getSandboxItems());
   }
 
   // Build Matrix Table: Rows = Pages, Columns = Themes
   const headEl = document.getElementById("matrixHead");
   const bodyEl = document.getElementById("matrixBody");
   const headTr = document.createElement("tr");
-  headTr.innerHTML = `<th class="corner"><div class="th-name">Page (23 Rows)</div><div style="font-size:10px;color:var(--page-muted);margin-top:4px;">Columns → 9 Themes</div></th>`;
+  headTr.innerHTML = `<th class="corner"><div class="th-name">Page (23 Rows)</div><div style="font-size:10px;color:var(--page-muted);margin-top:4px;">Col 1: Redesign · Cols 2–9: Real Firmware</div></th>`;
   THEMES.forEach((th) => {
     const thEl = document.createElement("th");
     if (th.target) thEl.className = "target-col";
@@ -1506,20 +1476,28 @@
 
     THEMES.forEach((th) => {
       const td = document.createElement("td");
-      if (th.target) td.className = "target-col";
-      const canvas = document.createElement("canvas");
-      canvas.width = 240;
-      canvas.height = 240;
-      const cellIdx = cells.length;
-      canvas.dataset.cellIdx = cellIdx;
-      td.appendChild(canvas);
+      if (th.target) {
+        td.className = "target-col";
+        const canvas = document.createElement("canvas");
+        canvas.width = 240;
+        canvas.height = 240;
+        const cellIdx = cells.length;
+        canvas.dataset.cellIdx = cellIdx;
+        td.appendChild(canvas);
+        const ctx = canvas.getContext("2d");
+        cells.push({ ctx, theme: th, pageId: page.id });
+        renderScreen(ctx, th, page.id, 0);
+        io.observe(canvas);
+      } else {
+        const img = document.createElement("img");
+        img.src = `screens/matrix/th-${th.pos}-${page.id}.png`;
+        img.width = 240;
+        img.height = 240;
+        img.loading = "lazy";
+        img.alt = `${page.title} — ${th.name} (real firmware)`;
+        td.appendChild(img);
+      }
       tr.appendChild(td);
-
-      const ctx = canvas.getContext("2d");
-      cells.push({ ctx, theme: th, pageId: page.id });
-      // Initial static paint so scrolling never flashes blank
-      renderScreen(ctx, th, page.id, 0);
-      io.observe(canvas);
     });
     bodyEl.appendChild(tr);
   });
