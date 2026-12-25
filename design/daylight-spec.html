@@ -460,23 +460,31 @@
     { id: "help",      title: "BUILT-IN HELP OVERLAY",  btn: "Hold GLO", desc: "Context-specific HOME help modal with all real HOME button & encoder shortcuts." }
   ];
 
-  // Consistent top-right battery icon (global telemetry on every screen)
-  function drawBattery(ctx, x = 213, y = 7) {
-    ctx.strokeStyle = C.muted;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(x + 0.5, y + 0.5, 16, 8);
-    ctx.fillStyle = C.muted;
-    ctx.fillRect(x + 17, y + 2.5, 2, 4);
-    // 4 charge bars
+  // Consistent top-right lightning icon + zero-padded battery percentage (number only, e.g. 084)
+  function drawBattery(ctx, pct = 84) {
+    // Crisp vector lightning bolt at x=204..210
+    ctx.fillStyle = C.acc;
+    ctx.beginPath();
+    ctx.moveTo(208.5, 6);
+    ctx.lineTo(204.5, 12.2);
+    ctx.lineTo(207.4, 12.2);
+    ctx.lineTo(206.0, 17.5);
+    ctx.lineTo(210.5, 10.8);
+    ctx.lineTo(207.6, 10.8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Zero-padded 3-digit number only (no %)
+    const str = String(Math.max(0, Math.min(100, pct))).padStart(3, "0");
+    ctx.font = F.xs;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "right";
     ctx.fillStyle = C.ink;
-    ctx.fillRect(x + 2, y + 2, 3, 5);
-    ctx.fillRect(x + 6, y + 2, 3, 5);
-    ctx.fillRect(x + 10, y + 2, 3, 5);
-    ctx.fillStyle = C.track;
-    ctx.fillRect(x + 14, y + 2, 1.5, 5);
+    ctx.fillText(str, 233, 12);
+    ctx.textAlign = "left";
   }
 
-  // Spelled-out auto-scrolling Scoped Top Bar with soft left/right edge fades + consistent battery
+  // Spelled-out auto-scrolling Scoped Top Bar with soft left/right edge fades + lightning & zero-padded battery
   function drawTopBar(ctx, groupLabel, tabs, activeIdx) {
     ctx.fillStyle = C.bg;
     ctx.fillRect(0, 0, 240, 23);
@@ -489,8 +497,8 @@
     ctx.fillStyle = C.acc;
     ctx.fillText(groupLabel, 7, 12);
 
-    // Measure spelled-out tabs
-    const viewX0 = 42, viewX1 = 207, viewW = viewX1 - viewX0;
+    // Measure fully spelled-out tabs
+    const viewX0 = 42, viewX1 = 199, viewW = viewX1 - viewX0;
     const gap = 12;
     const widths = tabs.map((t) => ctx.measureText(t).width);
     const xs = [];
@@ -523,22 +531,22 @@
 
     // Soft edge fades when tabs overflow on left or right
     if (scrollX > 2) {
-      const gL = ctx.createLinearGradient(viewX0, 0, viewX0 + 18, 0);
+      const gL = ctx.createLinearGradient(viewX0, 0, viewX0 + 20, 0);
       gL.addColorStop(0, C.bg);
       gL.addColorStop(1, "rgba(236,233,225,0)");
       ctx.fillStyle = gL;
-      ctx.fillRect(viewX0, 0, 18, 23);
+      ctx.fillRect(viewX0, 0, 20, 23);
     }
     if (totalW - scrollX > viewW + 2) {
-      const gR = ctx.createLinearGradient(viewX1 - 18, 0, viewX1, 0);
+      const gR = ctx.createLinearGradient(viewX1 - 20, 0, viewX1, 0);
       gR.addColorStop(0, "rgba(236,233,225,0)");
       gR.addColorStop(1, C.bg);
       ctx.fillStyle = gR;
-      ctx.fillRect(viewX1 - 18, 0, 18, 23);
+      ctx.fillRect(viewX1 - 20, 0, 20, 23);
     }
     ctx.restore();
 
-    drawBattery(ctx, 214, 7);
+    drawBattery(ctx, 84);
   }
 
   function drawSubtitle(ctx, leftText, rightText, rightColor = C.muted) {
@@ -623,7 +631,7 @@
     ctx.fillRect(0, 0, 240, 240);
 
     if (screenId === "home") {
-      drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUAL"], 0);
+      drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUALIZER"], 0);
       ctx.font = F.lg; ctx.textBaseline = "top"; ctx.fillStyle = C.ink;
       ctx.fillText("HOOVER DNB", 8, 28);
       ctx.font = F.xxs; ctx.fillStyle = C.muted; ctx.textAlign = "right";
@@ -652,7 +660,7 @@
         { knum: "K4", k: "BITE",   v: "24",  u: "%",   pct: 0.24 },
       ]);
     } else if (screenId === "visual") {
-      drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUAL"], 2);
+      drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUALIZER"], 2);
       drawSubtitle(ctx, "HOOVER DNB · JUNGLE", "140 BPM");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 168);
       // Real firmware circular 3-ring radial visualizer in Daylight Studio
@@ -687,7 +695,7 @@
       ctx.fillText("K1–K4 AS ON HOME · HOME: BACK", 120, 225);
       ctx.textAlign = "left";
     } else if (screenId === "fm") {
-      drawTopBar(ctx, "EDIT", ["BASS", "OSC A", "OSC B", "SUB + NOISE", "SAMPLE"], 1);
+      drawTopBar(ctx, "EDIT", ["BASS", "OSCILLATOR A", "OSCILLATOR B", "SUB & NOISE", "SAMPLER"], 1);
       drawSubtitle(ctx, "CS / DUAL · SAW + PULSE", "PG 1/3", C.acc);
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 90);
       ctx.beginPath();
@@ -711,7 +719,7 @@
         { knum: "K4", k: "MOTION", v: "74",   u: "%",    pct: 0.74 },
       ]);
     } else if (screenId === "filter") {
-      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "FX LIVE", "MACROS", "MORPH A/B"], 0);
+      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "LIVE EFFECTS", "MACROS", "MORPH A/B"], 0);
       drawSubtitle(ctx, "DARK EDGE · LOW PASS 24 dB", "PG 1/3", C.acc);
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 90);
       const cutX = 148 + Math.sin(t * 1.4) * 12;
@@ -733,7 +741,7 @@
         { knum: "K4", k: "TYPE",    v: "LP 24",u: "",    pct: 0.25 },
       ]);
     } else if (screenId === "env") {
-      drawTopBar(ctx, "ENV", ["AMP ENVELOPE", "MOD ENVELOPE"], 0);
+      drawTopBar(ctx, "ENV", ["AMPLITUDE ENVELOPE", "MODULATION ENVELOPE"], 0);
       drawSubtitle(ctx, "ADSR CONTROL", "POLY 4");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 94);
       const pts = [[16, 128], [32, 54], [96, 86], [164, 86], [220, 128]];
@@ -752,7 +760,7 @@
         { knum: "K4", k: "RELEASE", v: "12",  u: "ms", pct: 0.12 },
       ]);
     } else if (screenId === "seq") {
-      drawTopBar(ctx, "SEQ", ["SEQ BASS", "PIANO ROLL", "DRUMS", "GROOVE"], 0);
+      drawTopBar(ctx, "SEQ", ["BASS SEQUENCER", "PIANO ROLL", "DRUM SEQUENCER", "GROOVE GENERATOR"], 0);
       drawSubtitle(ctx, "P01 DNB ROLL · 1/16", "PG 1/4", C.acc);
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 90);
       const step = Math.floor(t * 4) % 16;
@@ -781,7 +789,7 @@
         { knum: "K4", k: "NOTE",   v: "C2",  u: "",    pct: 0.36 },
       ]);
     } else if (screenId === "pianoroll") {
-      drawTopBar(ctx, "SEQ", ["SEQ BASS", "PIANO ROLL", "DRUMS", "GROOVE"], 1);
+      drawTopBar(ctx, "SEQ", ["BASS SEQUENCER", "PIANO ROLL", "DRUM SEQUENCER", "GROOVE GENERATOR"], 1);
       drawSubtitle(ctx, "P01 DNB ROLL · 1/16", "KEYS WRITE");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 94);
       const step = Math.floor(t * 4) % 16;
@@ -817,7 +825,7 @@
         { knum: "K4", k: "TYPE",   v: "ACC", u: "",    pct: 0.75 },
       ]);
     } else if (screenId === "drums") {
-      drawTopBar(ctx, "SEQ", ["SEQ BASS", "PIANO ROLL", "DRUMS", "GROOVE"], 2);
+      drawTopBar(ctx, "SEQ", ["BASS SEQUENCER", "PIANO ROLL", "DRUM SEQUENCER", "GROOVE GENERATOR"], 2);
       drawSubtitle(ctx, "DRUMS P1 · 808 KICK", "PG 1/2", C.acc);
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 90);
       // All 8 drum tracks x 16 steps
@@ -852,7 +860,7 @@
         { knum: "K4", k: "TONE",  v: "40",  u: "", pct: 0.31 },
       ]);
     } else if (screenId === "lfo") {
-      drawTopBar(ctx, "LFO", ["LFO 1", "LFO 2", "LFO 3 · GLOBAL", "STEP FX", "MOD MATRIX"], 0);
+      drawTopBar(ctx, "LFO", ["LOW FREQ OSC 1", "LOW FREQ OSC 2", "GLOBAL LFO 3", "STEP EFFECTS", "MODULATION MATRIX"], 0);
       drawSubtitle(ctx, "SINE · CUTOFF 0%", "PG 1/3", C.acc);
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 90);
       ctx.beginPath();
@@ -874,7 +882,7 @@
       ]);
     } else if (screenId === "lfo3") {
       // List-only page (5 params): Option A 2x4 grid fits ALL 5 params on 1 screen!
-      drawTopBar(ctx, "LFO", ["LFO 1", "LFO 2", "LFO 3 · GLOBAL", "STEP FX", "MOD MATRIX"], 2);
+      drawTopBar(ctx, "LFO", ["LOW FREQ OSC 1", "LOW FREQ OSC 2", "GLOBAL LFO 3", "STEP EFFECTS", "MODULATION MATRIX"], 2);
       drawSubtitle(ctx, "LFO 3 · GLOBAL · SINE → CUTOFF", "5 PARAMS");
       drawPieDeck(ctx, [
         { knum: "K1", k: "DIVIS", v: "1/8",  u: "",  pct: 0.50, active: true },
@@ -887,7 +895,7 @@
         null, null, null
       ], 140, 88);
     } else if (screenId === "matrix") {
-      drawTopBar(ctx, "LFO", ["LFO 1", "LFO 2", "LFO 3 · GLOBAL", "STEP FX", "MOD MATRIX"], 4);
+      drawTopBar(ctx, "LFO", ["LOW FREQ OSC 1", "LOW FREQ OSC 2", "GLOBAL LFO 3", "STEP EFFECTS", "MODULATION MATRIX"], 4);
       drawSubtitle(ctx, "ROUTING · 4 SLOTS · SRC → DST", "PG 1/3", C.acc);
       const slots = [
         { s: "LFO 1", d: "CUTOFF",   a: "+64%", active: true },
@@ -916,7 +924,7 @@
         { knum: "K4", k: "AMT 4", v: "0",   u: "%", pct: 0.0 },
       ]);
     } else if (screenId === "dynamics") {
-      drawTopBar(ctx, "FX", ["DIRT", "SPACE", "DYNAMICS", "4-BAND EQ", "MASTER"], 2);
+      drawTopBar(ctx, "FX", ["DISTORTION", "SPACE EFFECTS", "DYNAMICS", "4-BAND EQUALIZER", "MASTER OUTPUT"], 2);
       drawSubtitle(ctx, "COMP + OTT · ON", "PG 1/3", C.acc);
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 90);
       // Real firmware transfer-function knee graph on left
@@ -943,15 +951,19 @@
       ]);
     } else if (screenId === "eq") {
       // Specialized Daylight Studio 4-Band EQ
-      drawTopBar(ctx, "FX", ["DIRT", "SPACE", "DYNAMICS", "4-BAND EQ", "MASTER"], 3);
+      drawTopBar(ctx, "FX", ["DISTORTION", "SPACE EFFECTS", "DYNAMICS", "4-BAND EQUALIZER", "MASTER OUTPUT"], 3);
+      // 4-band selector strip using Daylight Studio's 2px cobalt underline grammar
       const bands = ["1 LSHF", "2 BELL", "3 BELL", "4 HSHF"];
+      ctx.fillStyle = C.surf; ctx.fillRect(6, 27, 228, 17);
       bands.forEach((b, i) => {
-        const x = 6 + i * 57.5, on = i === 0;
-        ctx.fillStyle = on ? C.acc : C.surf;
-        ctx.fillRect(x, 28, 54.5, 16);
+        const x = 6 + i * 57, on = i === 0;
+        if (on) {
+          ctx.fillStyle = C.surf2; ctx.fillRect(x, 27, 57, 17);
+          ctx.fillStyle = C.acc; ctx.fillRect(x + 8, 42, 41, 2);
+        }
         ctx.font = F.xxs; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillStyle = on ? C.accInk : C.muted;
-        ctx.fillText(b, x + 27.2, 36);
+        ctx.fillStyle = on ? C.ink : C.muted;
+        ctx.fillText(b, x + 28.5, 35);
       });
       ctx.textAlign = "left";
       ctx.fillStyle = C.surf; ctx.fillRect(6, 48, 228, 92);
@@ -981,7 +993,7 @@
         { knum: "K4", k: "SHAPE", v: "LSHF", u: "",   pct: 0.25 },
       ]);
     } else if (screenId === "master") {
-      drawTopBar(ctx, "FX", ["DIRT", "SPACE", "DYNAMICS", "4-BAND EQ", "MASTER"], 4);
+      drawTopBar(ctx, "FX", ["DISTORTION", "SPACE EFFECTS", "DYNAMICS", "4-BAND EQUALIZER", "MASTER OUTPUT"], 4);
       drawSubtitle(ctx, "MONO BASS 120 HZ · ALWAYS ON", "LIMITER");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 94);
       const outLvl = 0.72 + Math.sin(t * 4.8) * 0.12;
@@ -1000,7 +1012,7 @@
       ]);
     } else if (screenId === "fxpads") {
       // Specialized Daylight Studio FX PADS
-      drawTopBar(ctx, "FX", ["FX PADS", "LATCH"], 0);
+      drawTopBar(ctx, "FX", ["EFFECTS PADS", "LATCH MODE"], 0);
       drawSubtitle(ctx, "K1 3.2k · K2 11% · K3 LP24 · K4 0%", "Q OFF", C.acc);
       ctx.font = F.xxs; ctx.textBaseline = "top"; ctx.fillStyle = C.muted;
       ctx.fillText("WHITE KEYS · WOBBLE RATE", 8, 44);
@@ -1035,7 +1047,7 @@
       ctx.textAlign = "left";
     } else if (screenId === "perform") {
       // Specialized Daylight Studio PERFORM
-      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "FX LIVE", "MACROS", "MORPH A/B"], 1);
+      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "LIVE EFFECTS", "MACROS", "MORPH A/B"], 1);
       drawSubtitle(ctx, "HOOVER DNB · WOB 1/8", "X 64 · Y 38");
       const macros = [
         { k: "GROWL", v: "68%", pct: 0.68, active: true },
@@ -1079,7 +1091,7 @@
       ctx.font = F.xs; ctx.fillStyle = C.muted; ctx.fillText("K1–K4 MACROS · SELECT X · ALGO Y", 12, 218);
     } else if (screenId === "morphxy") {
       // Specialized Daylight Studio MORPH X/Y with mini cobalt pies on corner cards!
-      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "FX LIVE", "MACROS", "MORPH A/B"], 2);
+      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "LIVE EFFECTS", "MACROS", "MORPH A/B"], 2);
       drawSubtitle(ctx, "4-CORNER BLEND", "X 64 · Y 38");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 134, 140);
       ctx.strokeStyle = C.border; ctx.lineWidth = 1;
@@ -1109,7 +1121,7 @@
       ctx.font = F.xs; ctx.fillStyle = C.acc; ctx.fillText("CORNER A · NOW (OPENED WITH)", 14, 198);
       ctx.font = F.xxs; ctx.fillStyle = C.muted; ctx.fillText("K1 X · K2 Y · K3 CORNER · K4 ITS SOUND", 14, 216);
     } else if (screenId === "fxlive") {
-      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "FX LIVE", "MACROS", "MORPH A/B"], 3);
+      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "LIVE EFFECTS", "MACROS", "MORPH A/B"], 3);
       drawSubtitle(ctx, "PLAYED LIVE · NOT SAVED", "PUMP 1/4 · RES 31%");
       // Bipolar DJ Filter + 3 live FX bars
       [
@@ -1136,7 +1148,7 @@
         { knum: "K4", k: "TAPE",    v: "OFF", u: "", pct: 0.0 },
       ]);
     } else if (screenId === "morphab") {
-      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "FX LIVE", "MACROS", "MORPH A/B"], 5);
+      drawTopBar(ctx, "SEL", ["FILTER", "PERFORM", "MORPH X/Y", "LIVE EFFECTS", "MACROS", "MORPH A/B"], 5);
       const pos = 0.5 + Math.sin(t * 0.9) * 0.32;
       drawSubtitle(ctx, `${Math.round(pos*100)}% · ALL · 2 BARS`, "PLAY: TO B");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 94);
@@ -1162,7 +1174,7 @@
       ]);
     } else if (screenId === "save") {
       // Specialized Daylight Studio SAVE PATCH
-      drawTopBar(ctx, "SAVE", ["SAVE PATCH", "BANK A", "BANK B"], 0);
+      drawTopBar(ctx, "SAVE", ["SAVE PATCH", "PRESET BANK A", "PRESET BANK B"], 0);
       ctx.font = F.lg; ctx.textBaseline = "top"; ctx.fillStyle = C.ink;
       ctx.fillText("HOOVER DNB", 8, 28);
       ctx.fillStyle = C.acc; ctx.fillRect(8, 46, 11, 2);
@@ -1197,13 +1209,13 @@
       blackL.forEach((ch, i) => {
         if (!ch) return;
         const x = 13 + i * 14.25, act = ch === "H";
-        ctx.fillStyle = act ? C.acc : C.ink; ctx.fillRect(x, 176, 11.5, 32);
+        ctx.fillStyle = act ? C.acc : C.muted; ctx.fillRect(x, 176, 11.5, 32);
         ctx.font = F.xxs; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = C.accInk;
         ctx.fillText(ch, x + 5.75, 192);
       });
       ctx.textAlign = "left";
     } else if (screenId === "presets") {
-      drawTopBar(ctx, "SAVE", ["SAVE PATCH", "BANK A", "BANK B"], 1);
+      drawTopBar(ctx, "SAVE", ["SAVE PATCH", "PRESET BANK A", "PRESET BANK B"], 1);
       drawSubtitle(ctx, "FACTORY · 121 · CAT ALL", "HOLD: FAV");
       // Dedicated CAT ALL row + 3 rich 2-line patch rows
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 18);
@@ -1235,7 +1247,7 @@
       ]);
     } else if (screenId === "system") {
       // Option A list-only 2x4 pie grid (8 settings per page!)
-      drawTopBar(ctx, "GLO", ["DEVICE SETUP", "ADVANCED", "MIDI", "CPU"], 0);
+      drawTopBar(ctx, "GLO", ["DEVICE SETUP", "ADVANCED", "MIDI", "SYSTEM CPU"], 0);
       drawSubtitle(ctx, "DEVICE SETUP · v1.2.20b", "PG 1/2", C.acc);
       drawPieDeck(ctx, [
         { knum: "K1", k: "TEMPO", v: "140",  u: "BPM", pct: 0.56, active: true },
@@ -1251,29 +1263,40 @@
       ], 140, 88);
       drawPageDots(ctx, 2, 0, 233);
     } else if (screenId === "help") {
-      drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUAL"], 0);
-      ctx.fillStyle = C.surf; ctx.fillRect(8, 30, 224, 202);
-      ctx.fillStyle = C.acc; ctx.fillRect(8, 30, 224, 2);
-      ctx.font = F.md; ctx.textBaseline = "top"; ctx.fillStyle = C.ink;
-      ctx.fillText("HELP · HOME", 16, 39);
+      // Context-sensitive Help: Top card explains currently highlighted parameter, bottom card lists page shortcuts
+      drawTopBar(ctx, "HOME", ["PLAY", "LIVE MIX", "VISUALIZER"], 0);
+      // Card 1: Currently highlighted option detail
+      ctx.fillStyle = C.surf2; ctx.fillRect(6, 28, 228, 60);
+      ctx.fillStyle = C.acc; ctx.fillRect(6, 28, 2, 60);
+      ctx.font = F.xs; ctx.textBaseline = "top"; ctx.fillStyle = C.acc;
+      ctx.fillText("SELECTED · K1 CUTOFF (3.2 kHz)", 13, 33);
+      ctx.font = F.xxs; ctx.fillStyle = C.ink;
+      ctx.fillText("Low-pass filter cutoff (20 Hz – 18 kHz).", 13, 47);
+      ctx.fillText("Turn K1 or ALGO to sweep brightness.", 13, 59);
+      ctx.fillStyle = C.muted;
+      ctx.fillText("Modulated by: LFO 1 (+0%) · Filter Env (0%)", 13, 73);
+
+      // Card 2: Page controls & shortcuts
+      ctx.fillStyle = C.surf; ctx.fillRect(6, 94, 228, 140);
+      ctx.font = F.xs; ctx.fillStyle = C.ink;
+      ctx.fillText("HOME · PLAY CONTROLS", 13, 100);
       [
-        ["K1–K4",       "Cutoff · Rate/Sync · Macros"],
-        ["SELECT",      "Next view (Live Mix)"],
+        ["K1–K4",       "Cutoff · Wobble · Growl · Bite"],
+        ["SELECT",      "Step highlighted parameter"],
         ["ALGO",        "Kind of sound (Sub, Reese…)"],
-        ["PRESETS",     "Next sound"],
-        ["HOME HELD",   "The Bass view"],
-        ["FX HELD",     "The keys play effects"],
-        ["PLAY HELD",   "Notes stay on (Hold)"],
-        ["OCT- + OCT+", "All notes off"],
-        ["SAVE HELD",   "Undo / Redo"],
+        ["PRESETS",     "Next / previous patch"],
+        ["HOME HELD",   "Jump to Bass summary"],
+        ["FX HELD",     "27-key Live Effects Pads"],
+        ["PLAY HELD",   "Latch notes (Hold mode)"],
+        ["OCT- + OCT+", "All notes off (Panic)"],
+        ["SAVE HELD",   "Undo / Redo history"],
       ].forEach(([k, d], i) => {
-        const y = 60 + i * 16.5;
-        ctx.fillStyle = C.acc; ctx.font = F.xxs; ctx.fillText(k, 16, y);
-        ctx.fillStyle = C.ink; ctx.font = F.xxs; ctx.fillText(d, 86, y);
+        const y = 116 + i * 11.5;
+        ctx.fillStyle = C.acc; ctx.font = F.xxs; ctx.fillText(k, 13, y);
+        ctx.fillStyle = C.ink; ctx.font = F.xxs; ctx.fillText(d, 78, y);
       });
-      ctx.fillStyle = C.border; ctx.fillRect(16, 211, 208, 1);
       ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.font = F.xxs;
-      ctx.fillText("ANY BUTTON: CLOSE · GLO HELD: HELP", 120, 217);
+      ctx.fillText("ANY BUTTON: CLOSE · HOLD GLO: HELP", 120, 223);
       ctx.textAlign = "left";
     }
   }
