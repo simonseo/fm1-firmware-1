@@ -138,7 +138,7 @@ async function makeSim() {
   return { x, step, tap, hold, turn, keyOn, keyOff, capture };
 }
 
-// ---------- 1. Capture complete button navigation map (default theme: RIBBON CLASSIC, CLASSIC mode) ----------
+// ---------- 1. Capture complete button navigation map (default theme: Daylight, CLASSIC mode) ----------
 const navGroups = [];
 
 async function captureNavGroup(group) {
@@ -288,9 +288,9 @@ await captureNavGroup({
   key: "glo",
   button: "GLO",
   role: "System Setup, Advanced, MIDI, and Context Help (3 views + 1 hold)",
-  quirk: "Theme, Palette, Font, UI Mode (CLASSIC/SHIFT), and Brightness are buried at rows 6–11 of an 18-row GLOBAL SETUP list.",
+  quirk: "Theme, Font, UI Mode (CLASSIC/SHIFT), Loupe, and Brightness are rows 6–10 of a 16-row GLOBAL SETUP list.",
   steps: [
-    { id: "nav-glo-1", title: "GLOBAL SETUP", action: "GLO ×1", layout: "LY_SYS (18 rows)", knobs: "K1 BPM · K2 Voice · K3 Glide · K4 Deep Bass", run: async (s) => { s.tap(BTN.GLO); } },
+    { id: "nav-glo-1", title: "GLOBAL SETUP", action: "GLO ×1", layout: "LY_SYS (16 rows)", knobs: "K1 BPM · K2 Voice · K3 Glide · K4 Deep Bass", run: async (s) => { s.tap(BTN.GLO); } },
     { id: "nav-glo-2", title: "ADVANCED", action: "GLO ×2", layout: "LY_SYS (6 rows)", knobs: "CPU Load · Last Stop · Knob Accel · Contrast · New Song", run: async (s) => { s.tap(BTN.GLO); } },
     { id: "nav-glo-3", title: "MIDI & SYNC", action: "GLO ×3", layout: "LY_SYS (9 rows)", knobs: "MIDI Learn · Map · Channel · Clock · Sync Out · Monitor", run: async (s) => { s.tap(BTN.GLO); } },
     { id: "nav-glo-hold", title: "BUILT-IN HELP OVERLAY", action: "Hold GLO 0.6s", layout: "Overlay", knobs: "Contextual help for whichever page is open", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.GLO, 700); } },
@@ -408,7 +408,7 @@ for (const th of THEMES) {
 }
 
 // ---------- 4. SHIFT Mode (3-column workflow) ----------
-// In GLOBAL SETUP (GLO ×1): row 7 = UI MODE (0=CLASSIC, 1=SHIFT, 2=SHIFT COLOURS)
+// In GLOBAL SETUP (GLO ×1): row 7 = UI MODE (0=CLASSIC, 1=SHIFT)
 const shiftCards = [];
 {
   const sim = await makeSim();
@@ -440,10 +440,10 @@ const totalScreens =
 const auditCases = [
   {
     id: "ribbon",
-    label: "Top ribbon vs. physical buttons",
-    summary: "The top bar scrolls linearly across 30+ sub-views, while physical buttons jump into pockets of 1 to 6 views and modal windows break out of the ribbon altogether.",
+    label: "One top bar per button",
+    summary: "The top bar shows only the views of the button you pressed (1 to 6), with their names spelled out. It scrolls sideways when they do not all fit.",
     screen: dataUriById.get("nav-home-1"),
-    caption: "HOME ×1 · RIBBON CLASSIC shows PLAY, MIX, BASS across the top, while the bottom hint bar collides with the 4th row.",
+    caption: "HOME ×1 · The top bar lists Play, Live Mix and Visualizer, the three HOME views.",
   },
   {
     id: "sel",
@@ -973,7 +973,7 @@ const html = `<!doctype html>
     font-size: var(--step-small);
   }
 
-  /* Chapter 5 (work): All 8 Themes + SHIFT Mode on Obsidian */
+  /* Chapter 5 (work): All 6 Themes + SHIFT Mode on Obsidian */
   .theme-list {
     display: grid;
     gap: 16px;
@@ -1132,7 +1132,7 @@ const html = `<!doctype html>
       <a href="#audit">Friction audit</a>
       <a href="#variations">Engines</a>
       <a href="#themes">Themes &amp; Shift</a>
-      <a class="btn-primary" href="#atlas">Explore 77 screens</a>
+      <a class="btn-primary" href="#atlas">Explore ${totalScreens} screens</a>
     </div>
   </div>
 </nav>
@@ -1142,7 +1142,7 @@ const html = `<!doctype html>
     <div class="wrap hero-grid">
       <div>
         <h1 class="hero-title">
-          <span class="line-mask"><span class="line-inner">All 77 FM-1</span></span>
+          <span class="line-mask"><span class="line-inner">All ${totalScreens} FM-1</span></span>
           <span class="line-mask"><span class="line-inner">screens.</span></span>
         </h1>
         <p class="hero-sub">Every page, engine, theme, and Shift view of K-WASUB 1.2.20b, rendered live from WebAssembly.</p>
@@ -1170,7 +1170,7 @@ const html = `<!doctype html>
 
   <section class="chapter ch-sand" id="terms">
     <div class="wrap">
-      <h2 class="sec-head reveal">Ribbon, Classic, and Shift</h2>
+      <h2 class="sec-head reveal">Classic, Shift, and themes</h2>
       <p class="heavy-statement reveal">K-WASUB separates workflow mode (how buttons map to controls) from visual theme (how the panel draws them).</p>
       <div class="term-columns">
         <article class="term-block reveal">
@@ -1182,12 +1182,12 @@ const html = `<!doctype html>
           <p>An alternative three-column grid workflow showing twelve parameters at once across six pages. K1 through K4 edit column one; holding Octave Down shifts to column two; holding Octave Up shifts to column three.</p>
         </article>
         <article class="term-block reveal">
-          <h3>Ribbon and Ribbon Classic</h3>
-          <p>Visual themes that place a horizontal scrolling tab bar along the top edge. Ribbon Classic (the current default) draws flat rows with colour-coded knob bars; Ribbon replaces them with four circular arc knobs.</p>
+          <h3>One layout</h3>
+          <p>Every page has the same frame: a top bar with the view names, a line with the title and status, a picture, and four cards that show what K1 through K4 are set to.</p>
         </article>
         <article class="term-block reveal">
-          <h3>Glow, Studio, Pure, Rack, Tech</h3>
-          <p>The remaining visual themes. They share the same underlying parameters and navigation rules, but swap card borders, gradients, tile geometry, and scope proportions across every screen.</p>
+          <h3>Six colour themes</h3>
+          <p>Daylight (the default), Midnight, Braun Amber, Matcha Paper, Acid Lab and Crimson Tape. They change the colours only; the layout stays the same.</p>
         </article>
       </div>
     </div>
@@ -1196,7 +1196,7 @@ const html = `<!doctype html>
   <section class="chapter ch-yellow" id="atlas">
     <div class="wrap">
       <h2 class="sec-head reveal">Button-to-screen atlas</h2>
-      <p class="sec-lead reveal">Pick any FM-1 button to inspect its exact tap and hold sequence in Ribbon Classic mode.</p>
+      <p class="sec-lead reveal">Pick any FM-1 button to inspect its exact tap and hold sequence in Classic mode.</p>
 
       <div class="deck-bar reveal" role="toolbar" aria-label="Filter by physical FM-1 button">
         <button class="deck-btn is-all" type="button" data-btn="all" aria-pressed="true">All 10 buttons (${navGroups.reduce((a, g) => a + g.cards.length, 0)})</button>

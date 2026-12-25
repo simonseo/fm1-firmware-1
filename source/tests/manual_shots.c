@@ -1,6 +1,6 @@
 /* The manual's screens, from the firmware itself on the computer (1.1.02): each view set directly (page, view,
- * window), no button-by-button route to keep in step with the menus. The working screens in RIBBON CLASSIC (its
- * orange palette), the themes' pictures in their own theme. Writes build/shots/NAME.raw (240 x 240 RGB565);
+ * window), no button-by-button route to keep in step with the menus. The working screens in Daylight, the default
+ * theme, then one screen in each of the six themes. Writes build/shots/NAME.raw (240 x 240 RGB565);
  * tests/manual_shots.py turns them into ../docs/img/NAME.png at 480 x 480.
  *   cc -O1 -DKAWA_WASM -DAPP_VER='"x"' -Ifirmware/src -Ifirmware/gen -Iweb tests/manual_shots.c -o build/host/shots */
 #include "ksub.c"
@@ -16,7 +16,6 @@ static void shot(const char *name)
     if (!f) { perror(p); exit(1); }
     fwrite(fb, 2, 240 * 240, f); fclose(f);
 }
-static void look(uint32_t t, uint32_t pal) { set.theme = (uint8_t)t; set.pal = (uint8_t)pal; theme_set(set.theme, set.pal); font_set(set.font, set.zoom); }
 static void goview(uint32_t vi) { uint32_t pg = 0; while (pg + 1u < NPAGE && PAGE_V0[pg + 1u] <= vi) pg++; page = (uint8_t)pg; vcur[pg] = (uint8_t)(vi - PAGE_V0[pg]); c3_show[pg] = 0; win = 0; }
 static uint32_t vnamed(const char *cat) { for (uint32_t j = 0; j < sizeof VIEWS / sizeof VIEWS[0]; j++) if (str_eq(VIEWS[j].cat, cat)) return j; return 0; }
 static void keys(uint32_t m) { ksub_keys(m); st(20); }
@@ -27,14 +26,13 @@ int main(void)
 {
     int bt[3] = {3, 0, 3};
     ksub_init(); st(900);
-    for (int j = 0; j < 3; j++) { ksub_button(bt[j], 1); st(2); ksub_button(bt[j], 0); st(40); }   /* (the first start's two questions) */
+    for (int j = 0; j < 3; j++) { ksub_button(bt[j], 1); st(2); ksub_button(bt[j], 0); st(40); }   /* (the start picture gone) */
     st(400);                                    /* (their toasts gone) */
 
-    look(6, 0);                                 /* RIBBON CLASSIC, EMBER (orange) */
     goview(0); keys(1u << 12 | 1u << 14); st(60); shot("p-home"); keys(0); st(150);
-    goview(vnamed("OSCILLATOR A")); shot("rbc-osc");
-    goview(vnamed("AMP ENVELOPE")); shot("rbc-env");
-    goview(vnamed("BASS")); shot("rbc-bass");
+    goview(vnamed("OSCILLATOR A")); shot("osc");
+    goview(vnamed("AMP ENVELOPE")); shot("env");
+    goview(vnamed("BASS")); shot("bass");
     goview(V_GROOVE); item_set(G_GR_SCALE, 1); item_set(G_GR_ROOT, 9); item_set(G_GR_STYLE, 2); play(1); st(500); shot("d-groove"); play(0); st(100);
     goview(V_SEQ); item_set(G_SQ_PRESET, 1); play(1); st(500); shot("d-seq"); play(0); st(100);
     goview(V_DRUM); dk_load_preset(dkp("TECHNO")); dk_psel = (uint8_t)dkp("TECHNO"); play(1); st(500); shot("d-drums");
@@ -50,16 +48,11 @@ int main(void)
     save_open(); shot("x-save");
     goview(PAGE_V0[PG_PRE]); shot("x-presets");
 
-    look(5, 0); goview(vnamed("OSCILLATOR A")); st(200); shot("rb-osc");   /* RIBBON */
-    look(0, 0); goview(vnamed("LFO 1 \xB7 WOBBLE")); item_set(G_WOB_RCP, 2); shot("g-lfo"); look(6, 0);
-    goview(0); win = 2; st(10); shot("w-macros"); win = 0; st(30); look(0, 0);        /* CLASSIC GLOW */
-    look(4, 0); goview(PAGE_V0[PG_PRE]); shot("k-presets");                /* TECH */
+    goview(vnamed("LFO 1 \xB7 WOBBLE")); item_set(G_WOB_RCP, 2); shot("g-lfo"); item_set(G_WOB_RCP, 0);
+    goview(0); win = 2; st(10); shot("w-macros"); win = 0; st(30);
     {                                           /* the themes: the same screen (OSC A) in each */
-        static const struct { uint8_t t, p; const char *n; } TH[] = {
-            {7, 0, "t-classic"}, {0, 0, "t-glow-green"}, {0, 11, "t-glow-sky"}, {1, 0, "t-studio"}, {1, 2, "t-synthwave"}, {1, 5, "t-inverted"},
-            {1, 8, "t-fluo"}, {1, 11, "t-sky"}, {1, 12, "t-blaze"}, {1, 19, "t-rad-red"}, {2, 0, "t-pure"}, {2, 1, "t-purered"}, {2, 22, "t-rad-pink"},
-            {3, 0, "t-rack"}, {3, 1, "t-magma"}, {4, 0, "t-tech-volt"}, {4, 1, "t-tech-cyber"}, {5, 1, "t-ribbon-ice"}, {6, 0, "t-ribbon-classic"}};
-        for (uint32_t i = 0; i < sizeof TH / sizeof TH[0]; i++) { look(TH[i].t, TH[i].p); goview(vnamed("OSCILLATOR A")); st(120); shot(TH[i].n); }
+        static const char *const TH[NSTUDIO_THEMES] = {"t-daylight", "t-midnight", "t-braun-amber", "t-matcha-paper", "t-acid-lab", "t-crimson-tape"};
+        for (uint32_t i = 0; i < NSTUDIO_THEMES; i++) { item_set(G_THEME, (int32_t)i); goview(vnamed("OSCILLATOR A")); st(120); shot(TH[i]); }
     }
     puts("shots done");
     return 0;
