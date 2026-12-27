@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* K-WASUB: the sound. Integers only, no 64-bit division (the chip has no FPU).
  *
- *   core 1   the voices: two oscillators (8 engines each), sub, noise, the filter, three envelopes, the
- *            two LFOs and the matrix, at a control rate of KS_CB samples      -> vbus (mono)
+ *   core 1   the voices: two oscillators (9 engines each), sub, noise, the filter, three envelopes, the
+ *            three LFOs and the matrix, at a control rate of KS_CB samples      -> vbus (mono)
  *   core 0   the audio interrupt: drive, crush, chorus, delay, reverb, glue, the limiter -> L R
  *
  * With the second core running (KS_DUAL, fm1_cpu1_start) core 1 renders the next block while core 0 puts the
@@ -2179,7 +2179,7 @@ static volatile uint32_t c1_cut;                /* blocks core 1 could not finis
 static volatile uint32_t ks_load[2];            /* % of a block, per core (the SYSTEM page) */
 
 /* the load governor (as KAWA's, after Felucca's shed_check): two blocks in a row over 70 % and the sound thins
- * out a step: 1 the reverb and the chorus, 2 two voices and 3 saws a SUPER, 3 one voice and 2 saws. Two seconds
+ * out a step: 1 the reverb, the chorus, the phaser, 2 two voices, 3 one voice. Two seconds
  * under 45 %: a step back. The sound thins out instead of crackling, and the watchdog never sees a block that
  * does not end (voices_render stops at its budget) */
 static void governor(uint32_t pct, uint32_t bad)   /* bad: a block late or cut short (1.0.33: a step at once, and 10 s before a step back) */

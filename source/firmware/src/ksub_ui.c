@@ -1,15 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* K-WASUB: the eight pages, the panel, the presets, MIDI, app_main.
+/* K-WASUB: the pages, the panel, the presets, MIDI, app_main.
  *
- *   HOME 01 PLAY     EDIT 02 BASS     ENV 03 ENVELOPE  SEQ 04 FILTER + SEQ BASS
- *   LFO  05 LFO      FX   06 FX       ARP 07 PRESETS + ARP  GLO 08 SYSTEM
- *   the page's button again, or SEL: its next view (OSC A, OSC B, SUB, COMBINE...)
+ *   HOME PLAY, VISUAL    EDIT BASS, OSC A, B, SUB, OSC C    ENV the envelopes    LFO LFO 1-3, STEP FX, MATRIX
+ *   FX   the effects, EQ    SEQ SEQ BASS, PIANO ROLL, DRUMS, GROOVE    SEL FILTER, then its windows (PERFORM, MORPH...)
+ *   ARP  the arpeggiator    SAVE SAVE PATCH, the two sound banks       GLO SYSTEM, ADVANCED, MIDI
+ *   the page's button again: its next view
  *   SELECT: scrolls   ALGORITHM: the tabs   K1..K4: the four rows in view   PRESETS: the next sound, or pattern on SEQ
- *   PLAY: SEQ BASS play / stop   REC: TAP tempo (SEQ view: step record)   OCT- / OCT+: octave (both: all off)
- *   SAVE: save; held: OCT- UNDO, OCT+ REDO (PRESETS: FAVORITE)
- * Held buttons (a loading bar says what comes): a page button 2.4 s: RANDOM on that page; with K1..K4: that page's
- * knobs from anywhere (SHIFT); LFO or ENV held + a knob: assigns LFO 1 / the mod envelope to it (QUICK ASSIGN);
- * SEL held: hear the saved sound (COMPARE); SAVE held on PRESETS: FAVORITE (elsewhere UNDO); PLAY held: HOLD.
+ *   PLAY: the sequencers play / stop   REC: TAP tempo (SEQ view: step record)   OCT- / OCT+: octave (both: all off)
+ * Held buttons (a loading bar says what comes: hold_label; how long: hold_time): HOME: BASS; GLO: HELP; FX: FX PADS;
+ * SEL: hear the saved sound (COMPARE); PLAY: HOLD; REC: PANIC, or AUTOMATION while it plays; OCT- UNDO, OCT+ REDO;
+ * SAVE: write the sound on SAVE PATCH, FAVORITE on a sound bank, elsewhere + OCT- / OCT+ UNDO / REDO; EDIT, SEQ: RANDOM.
+ * A page button held + K1..K4: that page's knobs from anywhere; LFO or ENV held + a knob: that LFO, or the mod
+ * envelope, onto what the knob sets (QUICK ASSIGN).
  * Page buttons, SEL and PLAY act on release. */
 enum { PG_PLAY, PG_BASS, PG_ENV, PG_FILT, PG_LFO, PG_FX, PG_PRE, PG_SYS, NPAGE };
 static const uint8_t PAGE_BTN[NPAGE] = {BTN_HOME, BTN_EDIT, BTN_ENV, BTN_SEQ, BTN_LFO, BTN_FX, BTN_ARP, BTN_GLO};
@@ -165,7 +167,7 @@ static struct {
     uint8_t norm, deep, askv;                   /* AUTO LEVEL on, DEEP BASS (0 off, 1 deep, 2 max); askv: the start question was switched off once (0.10) */
     uint8_t bri;                                /* BRIGHTNESS: 0 ECO, 1 NORMAL, 2 BRIGHT, 3 MAX */
     uint8_t qlfo;                               /* QUICK ASSIGN (LFO held + a knob): 0 LFO 1, 1 LFO 2 */
-    uint8_t eng8;                               /* ENGINES: 0 ESSENTIAL (the first four: ANALOG CS WAVE FM), 1 ALL (eight) */
+    uint8_t eng8;                               /* ENGINES: 0 ESSENTIAL (the first four: ANALOG CS WAVE FM), 1 ALL (nine) */
     uint8_t asave;                              /* AUTOSAVE: the sound being made kept every minute (back at the next start) */
     uint8_t pquant;                             /* FX PADS: the keys wait for the next 0 OFF, 1 BAR, 1/2, 1/4, 1/8, 1/16, 1/24, 1/32, 1/64 */
     uint8_t lang;                               /* (LANGUAGE until 1.2.20b: unused, kept so older saves load) */
@@ -484,8 +486,8 @@ static void mc_defaults(void)
 }
 /* ---- the SEL windows: 1 FX LIVE, 2 MACROS (SEL again: the next, then back to the page) */
 
-/* ---- the EQ (the FX page's EQ view): four bands, one set at a time: SELECT the band, K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE,
- * ALGO the frequency too; on every sound, kept with SEQ BASS */
+/* ---- the EQ (the FX page's EQ view): four bands, one set at a time: SELECT the band, K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE;
+ * on every sound, kept with SEQ BASS */
 static const char *const L_EQT[NEQT] = {"OFF", "LOW CUT", "LOW SHELF", "BELL", "NOTCH", "HIGH SHELF", "HIGH CUT"};
 static const char *const L_EQS[NEQT] = {"OFF", "LCUT", "LSHF", "BELL", "NTCH", "HSHF", "HCUT"};
 static uint8_t eq_cur, eq_dirty = 1;
@@ -924,7 +926,7 @@ static void user_get(uint32_t k, int8_t *p)     /* a user slot, whole: sector 1,
     patch_sanitize(p);
 }
 
-/* the engines a patch plays: "SUPER + ANALOG", "FM x FOLD" (ring), "VOCAL < FM" (B cross-modulates A) */
+/* the engines a patch plays: "CS + ANALOG", "FM x WAVE" (ring), "GROWL < FM" (B cross-modulates A) */
 static char *eng_str(char *p, const int8_t *pp)
 {
     int a = pp[A_LVL] || pp[X_MODE] == 1, b = pp[B_LVL] || pp[X_MODE];
@@ -1075,7 +1077,7 @@ static uint32_t vrow(const view_t *v, uint32_t i)   /* the row knob i is on */
 static uint32_t vknob(const view_t *v, uint32_t i) { uint32_t id = vrow(v, i); return id == I_NONE || row_ask(id) ? I_NONE : id; }   /* ... the setting it turns (none: a row that asks first) */
 /* ---- HELP (1.2.14b): GLO held shows what each button, key and knob does on the page shown; SELECT scrolls, any button closes it */
 static uint8_t help_on, help_scroll;
-static uint32_t help_sel(void)                  /* the setting ALGO / the knobs edit once the HELP is closed (I_NONE: a window, a list of sounds) */
+static uint32_t help_sel(void)                  /* the setting its knob edits once the HELP is closed (I_NONE: a window, a list of sounds) */
 {
     const view_t *v = view();
     if (win) return I_NONE;
