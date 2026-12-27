@@ -2017,7 +2017,7 @@ static void draw_all(void)
     /* ---- TIER 3: SCROLLABLE HELP MODAL SHEET (help_on) ---- */
     if (help_on && g_vis(24, 216)) {
         const char *l[HELP_MAX];
-        uint32_t n = help_lines(l), total, vis = 9u, s, i;
+        uint32_t n = help_lines(l), total, vis = HELP_VIS, s, i;
         char hdr[32], pos[16], sel_sec[64], sel_val[32], *p;
         uint32_t sel = help_sel();
         int has_sel = sel != I_NONE;
@@ -2025,7 +2025,12 @@ static void draw_all(void)
         s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);
         str_cat(str_cat(hdr, "Help \xB7 "), l[0]);
         p = fmt_u(pos, s + 1u, 0); *p++ = '-'; p = fmt_u(p, s + vis < total ? s + vis : total, 0); *p++ = '/'; fmt_u(p, total, 0);
-        ds_modal_sheet(28, 204, hdr, pos, "SELECT: Scroll \xB7 Any button: Close", K_LIME);
+        ds_modal_sheet(28, 204, hdr, pos, 0, K_LIME);
+        if (g_vis(192, 40)) {                   /* (its footer: two lines, one control on each) */
+            g_rect(13, 193, 214, 38, K_PANEL); g_rect(13, 192, 214, 1, K_LINE);
+            g_text_c(T_XS, 120, 199, "SELECT: Scroll", K_GREY);
+            g_text_c(T_XS, 120, 214, "Any button: Close", K_GREY);
+        }
         if (has_sel) {
             item_text(sel, sel_val);
             p = str_cat(sel_sec, "Selected \xB7 "); p = str_cat(p, item_name(sel));
@@ -2048,7 +2053,6 @@ static void draw_all(void)
                 *p++ = 'K'; *p++ = (char)('1' + ((C3_ON ? c3_cur : cursor[vidx()]) & 3u)); *p = 0;
                 p = str_cat(hint, kn);
                 if (row_ask(sel)) str_cat(p, ": turn, stop, then turn again.");
-                else if (dest_of(sel) >= 0 && !(C3_ON && c3_cur >= 4u)) str_cat(str_cat(str_cat(p, ": edit \xB7 LFO/ENV + "), kn), ": mod");
                 else str_cat(p, " changes it.");
                 g_text(g_fit(T_XS, hint, 196), 20, y + 1, hint, K_GREY);
             } else {
@@ -2062,11 +2066,11 @@ static void draw_all(void)
             }
             g_clip(0, 0, 240, 240);
         }
-        if (total > vis && g_vis(58, 148)) {
-            int32_t th = (int32_t)(148u * vis / total), ty;
+        if (total > vis && g_vis(58, 128)) {
+            int32_t th = (int32_t)(128u * vis / total), ty;
             if (th < 20) th = 20;
-            ty = 58 + (int32_t)((148 - th) * (int32_t)s / (int32_t)(total - vis));
-            g_rect(221, 58, 3, 148, K_TRACK);
+            ty = 58 + (int32_t)((128 - th) * (int32_t)s / (int32_t)(total - vis));
+            g_rect(221, 58, 3, 128, K_TRACK);
             g_rect(221, ty, 3, th, K_LIME);
         }
     }

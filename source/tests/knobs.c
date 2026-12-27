@@ -5,7 +5,7 @@
  *   ALGO      the tabs, both ways, the same round as the page's button: no value changes
  *   PRESETS   the next sound, or on SEQ the next pattern: one of the user's is never written over
  *   the rows that erase or record: one long spin never does it (a turn, a stop, a turn again)
- *   the help and hint lines fit the screen in every font
+ *   the help and hint lines fit the screen in every font; the help has one control to a line, K1 to K4 first, in order
  *   settings saved with the LANGUAGE byte (until 1.2.21b) load, each one in its place
  *   the start is HOME, with the reason of an unwanted stop
  *   the favourites and MORPH sounds of an older firmware still point at the same sounds, with factory sounds added
@@ -271,9 +271,27 @@ static void test_held(void)
 
 /* ---- the lines of the help and the hints, in the three fonts, loupe off and on */
 static void fits(const char *s) { CK(g_text_w(g_fit(T_XS, s, 196), s) <= 196, "too wide (font %u, loupe %u): %s", set.font, set.zoom, s); }
+/* one control to a line, K1 to K4 first and in order, each on what its knob is on; OCT- and OCT+ alone may share one */
+static int has(const char *s, const char *w) { for (; *s; s++) { uint32_t i = 0; while (w[i] && s[i] == w[i]) i++; if (!w[i]) return 1; } return 0; }
+static void help_order(uint32_t k, const char **l, uint32_t m)
+{
+    static const char *const W[] = {"K1", "K2", "K3", "K4", "SELECT", "PRESETS", "ALGO"};
+    uint32_t i, j, q = 0, end = 0;
+    for (i = 1; i < m; i++) {
+        uint32_t c = 0;
+        if (l[i][0] == 'K' && l[i][1] >= '1' && l[i][1] <= '4' && l[i][2] == ':') {
+            CK(!end && (uint32_t)(l[i][1] - '1') == q, "help %u: \"%s\" is out of order", k, l[i]); q++;
+            CK(ksub_knob_label(q - 1u)[0], "help %u: \"%s\" is on a knob with nothing", k, l[i]);
+        } else if (l[i][0] != ' ' && !(l[i][0] == 'K' && l[i][3] <= 'Z')) end = 1;
+        for (j = 0; j < sizeof W / sizeof W[0]; j++) c += (uint32_t)has(l[i], W[j]);
+        CK(c <= 1u || has(l[i], "HELD + "), "help %u: two controls on \"%s\"", k, l[i]);
+        CK(!has(l[i], "\xB7"), "help %u: two things on \"%s\"", k, l[i]);
+    }
+    if (k < (uint32_t)NVIEW) for (j = 0; j < 4u; j++) if (vrow(&VIEWS[k], j) != I_NONE) CK(str_eq(l[1u + j] + 4, help_kname(vrow(&VIEWS[k], j))), "help %u: K%u says \"%s\"", k, j + 1u, l[1u + j]);
+}
 static void test_help(void)
 {
-    static const char *const HINT[2] = {"OCT- + K1: turn, stop, then turn again.", "K1: edit \xB7 LFO/ENV + K1: mod"};
+    static const char *const HINT[2] = {"OCT- + K1: turn, stop, then turn again.", "OCT- + K1 changes it."};
     uint32_t f, z, k, c, i, m, f0 = set.font, z0 = set.zoom;
     for (z = 0; z < 2u; z++) for (f = 0; f < 3u; f++) {
         set.font = (uint8_t)f; set.zoom = (uint8_t)z;
@@ -286,9 +304,19 @@ static void test_help(void)
                 m = help_lines(l);
                 CK(m < HELP_MAX, "view %u: too many help lines", k);
                 for (i = 0; i < m; i++) fits(l[i]);
+                if (!z && !f) help_order(k, l, m);
                 if (k < (uint32_t)NVIEW && VIEWS[k].n) fits(help_item_desc(VIEWS[k].it[c]));
             }
         }
+        win = 0; set.ui = 1;                    /* (SHIFT: the 3 columns) */
+        for (k = 0; k < NPAGE; k++) if (COL3[k].title) for (c = 0; c < 12u; c++) {
+            const char *l[HELP_MAX];
+            page = (uint8_t)k; vcur[k] = 0; c3_show[k] = 1; c3_cur = (uint8_t)c;
+            m = help_lines(l);
+            for (i = 0; i < m; i++) fits(l[i]);
+            for (i = 0; i < 4u; i++) CK(str_eq(l[1u + i] + 4, help_kname(COL3[k].id[c >> 2][i])), "SHIFT help, page %u: K%u says \"%s\"", k, i + 1u, l[1u + i]);
+        }
+        set.ui = 0;
         fits(HINT[0]); fits(HINT[1]);
     }
     set.font = (uint8_t)f0; set.zoom = (uint8_t)z0; font_set(f0, z0);

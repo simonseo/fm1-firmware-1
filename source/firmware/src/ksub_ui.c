@@ -2568,7 +2568,7 @@ static void on_enc(uint32_t e, int32_t d)
         if (e == ENC_SELECT) {
             const char *hl[HELP_MAX];
             uint32_t hn = help_lines(hl), tot = (help_sel() != I_NONE ? 3u : 0u) + (hn > 1u ? hn - 1u : 0u) + 1u;
-            int32_t maxs = tot > 9u ? (int32_t)(tot - 9u) : 0;
+            int32_t maxs = tot > HELP_VIS ? (int32_t)(tot - HELP_VIS) : 0;
             help_scroll = (uint8_t)clampi((int32_t)help_scroll + d, 0, maxs);
             g_force = 1;
         }

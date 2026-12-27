@@ -219,323 +219,258 @@ static const char *help_item_desc(uint32_t id)  /* plain-English summary of what
     default: return "Adjusts this parameter.";
     }
 }
-#define HELP_MAX 24u
-static const char *row_sname(const view_t *v, uint32_t id);
-static uint32_t help_lines(const char **l)      /* the lines for where we are; returns how many (the title first) */
+#define HELP_MAX 36u
+#define HELP_VIS 8u                             /* the lines the sheet shows at once */
+static const char *item_name(uint32_t id);
+static int32_t dest_of(uint32_t id);
+static const char *help_kname(uint32_t id)      /* a setting's name, whole: beside another page's or another effect's */
 {
-    uint32_t n = 0, vi = vidx();
+    const char *s;
+    switch (id) {
+    case X_MODE: return "X-MOD TYPE";
+    case FE_A: return "FILTER ATTACK";
+    case FE_D: return "FILTER DECAY";
+    case FE_S: return "FILTER SUSTAIN";
+    case FE_R: return "FILTER RELEASE";
+    case ST_ON: return "STEP FX ON / OFF";
+    case DR_ON: return "DRIVE ON / OFF";
+    case DR_AMT: return "DRIVE AMOUNT";
+    case DR_TYPE: return "DRIVE TYPE";
+    case DR_MIX: return "DRIVE MIX";
+    case CR_ON: return "CRUSH ON / OFF";
+    case CR_BITS: return "CRUSH BITS";
+    case CR_RATE: return "CRUSH RATE";
+    case CR_MIX: return "CRUSH MIX";
+    case RV_ON: return "REVERB ON / OFF";
+    case RV_MIX: return "REVERB MIX";
+    case RV_SIZE: return "REVERB SIZE";
+    case RV_TYPE: return "REVERB TYPE";
+    case RV_DAMP: return "REVERB DAMP";
+    case DL_ON: return "DELAY ON / OFF";
+    case DL_MIX: return "DELAY MIX";
+    case DL_TIME: return "DELAY TIME";
+    case DL_FB: return "DELAY FEEDBACK";
+    case DL_TYPE: return "DELAY TYPE";
+    case DL_TONE: return "DELAY TONE";
+    case CH_ON: return "CHORUS ON / OFF";
+    case PH_ON: return "PHASER ON / OFF";
+    case CP_ON: return "COMPRESSOR ON / OFF";
+    case MS_VOL: return "OUTPUT VOLUME";
+    }
+    s = item_name(id);
+    return s[0] == '0' && s[1] && s[2] == ' ' ? s + 3 : s;   /* (the envelopes' "01 ATTACK") */
+}
+/* the lines for where we are; returns how many (the title first). One control to a line, always in this order: K1 to K4
+ * (the settings they are on now), SELECT, PRESETS, ALGO, the page's button, then what is held, the keys and the notes.
+ * Only OCT- and OCT+ share a line, and only as the two ways of one thing */
+static uint32_t help_lines(const char **l)
+{
+    static char kl[4][40];
+    static const char *const BT[NPAGE] = {"HOME: NEXT TAB", "EDIT: NEXT TAB", "ENV: NEXT TAB", "SEL: NEXT TAB", "LFO: NEXT TAB", "FX: NEXT TAB", "SAVE: NEXT TAB", "GLO: NEXT TAB"};
+    const view_t *v = view();
+    uint32_t n = 0, vi = vidx(), i, sel = help_sel();
+    const char *kn[4] = {0, 0, 0, 0}, *se = 0, *bt = BT[page];
+    uint8_t id[4] = {I_NONE, I_NONE, I_NONE, I_NONE};   /* (a knob on a setting: its name is asked for as its line is written, they share a buffer) */
+    int algo = 1, pre = 1;
 #define HL(x) do { if (n < HELP_MAX) l[n++] = (x); } while (0)
+#define KN(a, b, c, d) do { kn[0] = a; kn[1] = b; kn[2] = c; kn[3] = d; } while (0)
+    /* ---- the title, the knobs, SELECT */
     if (win) {
+        bt = BT[PG_FILT];
         switch (win) {
         case 1u:
-            HL("FX LIVE");
-            HL("K1-K4: THE ROWS IN VIEW");
-            HL("SELECT: SCROLL (2 MORE ROWS)");
-            HL("LIVE ONLY: NOT SAVED WITH PATCH");
-            HL("SEL / ALGO: MACROS");
+            HL("FX LIVE"); se = "SELECT: SCROLL TO MORE ROWS";
+            for (i = 0; i < 4u; i++) if ((win_cur & ~3u) + i < sizeof LV_IT) id[i] = LV_IT[(win_cur & ~3u) + i];
             break;
-        case 2u:
-            HL("MACROS");
-            HL("SELECT: PICK ONE OF THE TARGETS");
-            HL("K1: WHAT IT MOVES \xB7 K2: HOW MUCH");
-            HL("K3: NEXT MACRO \xB7 K4: TURN IT");
-            HL("EACH MACRO DRIVES UP TO 4 TARGETS");
-            HL("M1-M2 SAVE WITH PATCH (HOME K3-K4)");
-            HL("M3-M4 STAY GLOBAL (DIRT, SPACE)");
-            HL("SEL / ALGO: MORPH A/B");
-            break;
-        case 3u:
-            HL("4-BAND EQ");
-            HL("SELECT: PICK BAND 1-4");
-            HL("K1 FREQ \xB7 K2 GAIN \xB7 K3 Q \xB7 K4 SHAPE");
-            HL("LFO/ENV HELD + K1/K2: MODULATE");
-            HL("FX / ALGO: MASTER");
-            break;
-        case 4u:
-            HL("MORPH X/Y");
-            HL("K1: MOVE X \xB7 K2: MOVE Y");
-            HL("K3 / SELECT: CORNER A-D");
-            HL("K4: THAT CORNER'S SOUND");
-            HL("BLENDS 4 SOUNDS IN REAL TIME");
-            HL("LFO HELD + K1/K2: MODULATE X/Y");
-            HL("SEL / ALGO: FX LIVE");
-            break;
-        case 5u:
-            HL("MORPH A/B");
-            HL("K1: MORPH POSITION A TO B");
-            HL("K2: SOUND B \xB7 K3: PARTS \xB7 K4: TIME");
-            HL("PLAY: AUTO-MORPH ON THE BEAT");
-            HL("SEL / ALGO: FILTER");
-            break;
+        case 2u: HL("MACROS"); KN("WHAT THE TARGET MOVES", "HOW MUCH", "NEXT MACRO", "TURN THIS MACRO"); se = "SELECT: PICK A TARGET"; break;
+        case 3u: HL("4-BAND EQ"); KN("FREQUENCY", "GAIN", "Q (WIDTH)", "SHAPE"); se = "SELECT: PICK BAND 1-4"; bt = BT[PG_FX]; break;
+        case 4u: HL("MORPH X/Y"); KN("MOVE X", "MOVE Y", "PICK CORNER A-D", "THAT CORNER'S SOUND"); se = "SELECT: PICK CORNER A-D"; break;
+        case 5u: HL("MORPH A/B"); KN("FROM A TO B", "SOUND B", "PARTS THAT MORPH", "TIME IT TAKES"); break;
         case 6u:
-            HL("FX PADS");
-            HL("WHITE 1-8: WOBBLE SPEED");
-            HL("WHITE 9-16: WOBBLE DEPTH, SHAPE");
-            HL("BLACK 1-4: REV, STUT 1/8, 1/16, DIVE");
-            HL("BLACK 5-11: TAPE, DJ, PUMP, SAT, FRZ");
-            HL("K1 CUT \xB7 K2 RESO \xB7 K3 TYPE \xB7 K4 A/B");
-            HL("SELECT RIGHT: K1 IS QUANTIZE");
-            HL("OCT+: LATCH PADS");
-            HL("FX HELD AGAIN: EXIT FX PADS");
-            return n;
+            HL("FX PADS"); algo = 0; bt = 0;
+            if (win_cur >= 4u) { KN("QUANTIZE THE PADS", 0, 0, 0); se = "SELECT LEFT: BACK TO CUTOFF"; }
+            else { KN("CUTOFF", "RESONANCE", "FILTER TYPE", "MORPH A/B"); se = "SELECT RIGHT: QUANTIZE"; }
+            break;
         case 7u:
             HL("PERFORM");
-            HL("K1-K4: THE 4 MACROS");
-            HL("SELECT ON X, Y: K1 X \xB7 K2 Y");
-            HL("OCT+ HELD: KEYS BECOME FX PADS");
-            HL("SEL / ALGO: MORPH X/Y");
+            if (win_cur >= 4u) { KN("MORPH X", "MORPH Y", 0, 0); se = "SELECT LEFT: THE MACROS"; }
+            else { for (i = 0; i < 4u; i++) id[i] = (uint8_t)(G_MC1 + i); se = "SELECT RIGHT: MORPH X, Y"; }
             break;
-        case 8u:
-            HL("PIANO ROLL");
-            HL("K1 / SELECT: STEP \xB7 K2: NOTE");
-            HL("K3: LENGTH \xB7 K4: TYPE");
-            HL("STOPPED + KEYS: WRITE NOTES IN ORDER");
-            HL("PLAY: START / STOP \xB7 REC: LIVE REC");
-            HL("SAVE: NAME PATTERN \xB7 SEL: SEQ BASS");
-            HL("SEQ / ALGO: DRUMS");
-            break;
-        case 9u:
-            HL("PATTERN NAME");
-            HL("KEYS: LETTERS (BLACK A-K, WHITE L-Z)");
-            HL("K1 / SELECT: CURSOR \xB7 K2: CHAR");
-            HL("SAVE: KEEP NAME \xB7 SEL: CANCEL");
-            return n;
-        case 10u:
-            HL("VISUALIZER");
-            HL("K1-K4: SAME AS HOME (LIVE CONTROLS)");
-            HL("HOME / ALGO: PLAY");
-            break;
-        default:
-            HL("WINDOW");
-            HL("ANY PAGE BUTTON: CLOSE WINDOW");
-            break;
+        case 8u: HL("PIANO ROLL"); KN("STEP", "NOTE", "NOTE LENGTH", "STEP TYPE"); se = "SELECT: STEP"; bt = "SEQ: NEXT TAB"; break;
+        case 9u: HL("PATTERN NAME"); KN("CURSOR", "LETTER", 0, 0); se = "SELECT: CURSOR"; algo = pre = 0; bt = 0; break;
+        case 10u: HL("VISUALIZER"); for (i = 0; i < 4u; i++) id[i] = VIEWS[0].it[i]; bt = BT[PG_PLAY]; break;
+        default: HL("WINDOW"); algo = 0; bt = 0; break;
         }
-        HL(win == 8u ? "PRESETS: NEXT PATTERN" : "PRESETS: NEXT SOUND");
-        HL("OCT- + OCT+: PANIC (ALL NOTES OFF)");
-        HL("SAVE HELD + OCT- / OCT+: UNDO / REDO");
-        return n;
+    } else {
+        static const char *const T[] = {"HOME \xB7 PLAY", "EDIT \xB7 BASS", "EDIT \xB7 OSC A", "EDIT \xB7 OSC B", "EDIT \xB7 SUB + NOISE", "EDIT \xB7 OSC C SAMPLE", "ENV \xB7 AMP", "ENV \xB7 MOD",
+            "SEL \xB7 FILTER", "SEQ BASS", "DRUMS", "GROOVE", "LFO 1 \xB7 WOBBLE", "LFO 2 \xB7 MOTION", "LFO 3 \xB7 GLOBAL", "LFO \xB7 STEP FX", "LFO \xB7 MOD MATRIX", "FX \xB7 DIRT", "FX \xB7 SPACE",
+            "FX \xB7 DYNAMICS", "FX \xB7 EQ", "FX \xB7 MASTER", "PRESET BANK A (FACTORY)", "PRESET BANK B (YOURS)", "SAVE PATCH", "ARPEGGIATOR", "GLO \xB7 GLOBAL SETUP", "GLO \xB7 ADVANCED", "GLO \xB7 MIDI"};
+        typedef char help_titles_fit[sizeof T / sizeof T[0] == sizeof VIEWS / sizeof VIEWS[0] ? 1 : -1];
+        HL(T[vi]);
+        (void)sizeof(help_titles_fit);
+        if (C3_ON) { for (i = 0; i < 4u; i++) id[i] = COL3[page].id[c3_cur >> 2][i]; se = "SELECT: MOVE THE HIGHLIGHT"; }
+        else if (v->lay == LY_PRESET) { KN("SCROLL", "FAVORITES ONLY", "LOAD THE SOUND", "CATEGORY"); se = "SELECT: SCROLL"; }
+        else if (v->lay == LY_SAVE) {
+            pre = 0;
+            if (cursor[vi] >= 4u) { HL("K1 LEFT, TWICE: NEW PRESET"); HL("K1 RIGHT, TWICE: NEW SONG"); se = "SELECT LEFT: BACK TO THE SLOT"; }
+            else { KN("SLOT", "PLACE IN THE NAME", "LETTER", "KIND OF SOUND"); se = "SELECT: DOWN TO NEW"; }
+        } else {
+            for (i = 0; i < 4u; i++) id[i] = (uint8_t)vrow(v, i);
+            if (v->n > 4u) se = "SELECT: SCROLL TO MORE ROWS";
+        }
+        if (vi == V_SEQ || vi == V_DRUM || vi == V_GROOVE) bt = "SEQ: NEXT TAB";
+        if (vi == V_ARP) { algo = 0; bt = 0; }
     }
-    switch (vi) {
+    for (i = 0; i < 4u; i++) if (kn[i] || id[i] != I_NONE) {
+        char *p = kl[i];
+        *p++ = 'K'; *p++ = (char)('1' + i); *p++ = ':'; *p++ = ' ';
+        str_cat(p, kn[i] ? kn[i] : help_kname(id[i]));
+        HL(kl[i]);
+    }
+    /* ---- the other knobs, the page's button */
+    if (se) HL(se);
+    if (pre) {
+        if (win == 8u || (!win && (vi == V_SEQ || vi == V_DRUM))) { HL("PRESETS: YOUR PATTERNS, THEN THE"); HL("  LIBRARY'S (IN AN EMPTY ONE)"); }
+        else HL(!win && vi == V_GROOVE ? "PRESETS: NEXT GROOVE" : "PRESETS: NEXT SOUND");
+    }
+    if (algo) HL("ALGO: TABS, LEFT OR RIGHT");
+    if (bt) HL(bt);
+    if (!win && C3_ON) HL("OCT- / OCT+ HELD: SIDE COLUMNS");
+    if (sel != I_NONE && dest_of(sel) >= 0 && page != PG_LFO && page != PG_ENV) { HL("LFO HELD + THE KNOB: LFO ON IT"); HL("ENV HELD + THE KNOB: MOD ENV ON IT"); }
+    /* ---- what is held, the keys, the notes */
+    if (win) switch (win) {
+    case 1u: HL("LIVE ONLY: NOT SAVED WITH THE SOUND"); break;
+    case 2u: HL("EACH MACRO MOVES UP TO 4 TARGETS"); HL("MACROS 1, 2: SAVED WITH THE SOUND"); HL("MACROS 3, 4: THE SAME FOR ALL"); break;
+    case 3u: HL("LFO HELD + THE KNOB: LFO ON IT"); HL("ENV HELD + THE KNOB: MOD ENV ON IT"); break;
+    case 4u: HL("LFO HELD + THE KNOB: LFO ON X, Y"); HL("BLENDS 4 SOUNDS AS YOU PLAY"); break;
+    case 5u: HL("PLAY: MORPH ACROSS, ON THE BEAT"); break;
+    case 6u:
+        HL("OCT+: LATCH THE PADS");
+        HL("FX HELD: LEAVE THE PADS");
+        HL("WHITE 1-8: WOBBLE SPEED");
+        HL("WHITE 9-12: WOBBLE DEPTH");
+        HL("WHITE 13-16: WOBBLE SHAPE");
+        HL("BLACK 1: REVERSE");
+        HL("BLACK 2: STUTTER 1/8");
+        HL("BLACK 3: STUTTER 1/16");
+        HL("BLACK 4: PITCH DIVE");
+        HL("BLACK 5: TAPE STOP");
+        HL("BLACK 6: DJ FILTER LOW");
+        HL("BLACK 7: DJ FILTER HIGH");
+        HL("BLACK 8: PUMP");
+        HL("BLACK 9: SATURATE");
+        HL("BLACK 10: FREEZE");
+        HL("BLACK 11: BIT CRUSH");
+        break;
+    case 7u: HL("OCT+ HELD: THE KEYS ARE FX PADS"); break;
+    case 8u:
+        HL("PLAY: START, STOP");
+        HL("REC: RECORD");
+        HL("SAVE: NAME THE PATTERN");
+        HL("SEL: BACK TO SEQ BASS");
+        HL("KEYS, STOPPED: WRITE STEP BY STEP");
+        break;
+    case 9u:
+        HL("SAVE: KEEP THE NAME");
+        HL("SEL: CANCEL");
+        HL("BLACK KEYS: A TO K");
+        HL("WHITE KEYS: L TO Z, SPACE");
+        return n;
+    } else switch (vi) {
     case 0u:
-        HL("HOME \xB7 PLAY");
-        HL("K1 CUT \xB7 K2 RATE \xB7 K3-K4 MACROS");
-        HL("SELECT: SUB, DRIVE, DELAY, VOLUME");
-        HL("ONE KIND ONLY: SAVE x2, THEN K4");
-        HL("HOME / ALGO: VISUALIZER");
-        HL("HOME HELD: BASS \xB7 FX HELD: FX PADS");
-        HL("PLAY HELD: HOLD NOTES \xB7 REC: TAP BPM");
+        HL("HOME HELD: THE BASS PAGE");
+        HL("FX HELD: FX PADS");
+        HL("PLAY: START, STOP");
+        HL("PLAY HELD: HOLD THE NOTES");
+        HL("REC: TAP THE TEMPO");
+        HL("PRESETS KEEPS TO BANK A'S CATEGORY");
         break;
     case 1u:
-        HL("EDIT \xB7 BASS");
-        HL("K1 OSC A \xB7 K2 OSC B \xB7 K3 A/B \xB7 K4 X-MOD");
-        HL("MUTATE: NEW SOUND NEARBY (0 = RESET)");
-        HL("LOCK: PROTECT PARTS FROM MUTATE");
         HL("EDIT HELD: RANDOM SOUND");
-        HL("EDIT / ALGO: OSC A, B, SUB, OSC C");
+        HL("MUTATE: A NEW SOUND CLOSE BY");
+        HL("MUTATE LOCK: PARTS TO LEAVE ALONE");
         break;
     case 2u: case 3u:
-        HL(vi == 2u ? "EDIT \xB7 OSC A" : "EDIT \xB7 OSC B");
-        HL("K1 ENGINE \xB7 K2-K4 ENGINE CONTROLS");
-        HL("9 ENGINES: ANALOG, 808, CS, WAVE, FM,");
-        HL("  GROWL, ADDITIVE, PHASE, SYNC");
-        HL("SELECT: FOLD, LEVEL, OCT, SEMI, FINE");
-        HL("LFO/ENV HELD + KNOB: MODULATE IT");
-        HL("EDIT / ALGO: NEXT EDIT VIEW");
+        HL("9 ENGINES: ANALOG, 808, CS, WAVE,");
+        HL("  FM, GROWL, ADDITIVE, PHASE, SYNC");
         break;
     case 4u:
-        HL("EDIT \xB7 SUB + NOISE");
-        HL("K1 SUB LVL \xB7 K2 OCT \xB7 K3 WAVE \xB7 K4 NOISE");
         HL("SUB LOCK: PHASE-LOCK SUB TO OSC A");
-        HL("ROUTE: SUB THROUGH FILTER, OR DIRECT");
-        HL("EDIT / ALGO: NEXT EDIT VIEW");
+        HL("SUB ROUTE: THE FILTER, OR DIRECT");
         break;
-    case 5u:
-        HL("EDIT \xB7 OSC C SAMPLE");
-        HL("K1 SAMPLE \xB7 K2 LVL \xB7 K3 START \xB7 K4 END");
-        HL("RESAMPLE: RECORD 2-4 S OF OUTPUT");
-        HL("SELECT: SPEED, DIR, MODE, TUNE, KEY");
-        HL("EDIT / ALGO: NEXT EDIT VIEW");
-        break;
-    case 6u:
-        HL("ENV \xB7 AMP");
-        HL("K1 ATTACK \xB7 K2 DECAY");
-        HL("K3 SUSTAIN \xB7 K4 RELEASE");
-        HL("ENV HELD + ANY KNOB: MOD ENV ON IT");
-        HL("ENV / ALGO: MOD ENVELOPE");
-        break;
-    case 7u:
-        HL("ENV \xB7 MOD");
-        HL("K1 ATTACK \xB7 K2 DECAY");
-        HL("K3 AMOUNT \xB7 K4 DESTINATION");
-        HL("ENV HELD + ANY KNOB: ROUTE TO IT");
-        HL("ENV / ALGO: AMP ENVELOPE");
-        break;
+    case 5u: HL("BOUNCE: RECORD 2-4 S OF OUTPUT"); break;
+    case 6u: case 7u: HL("ENV HELD + ANY KNOB: MOD ENV ON IT"); break;
     case 8u:
-        HL("SEL \xB7 FILTER");
-        HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 ENV \xB7 K4 TYPE");
-        HL("7 TYPES: LP24, LP12, BP, HP, NOTCH,");
-        HL("  VOWEL, COMB (SELECT FOR ENV ADSR)");
-        HL("SEL HELD: COMPARE WITH SAVED SOUND");
-        HL("SEL / ALGO: PERFORM, MORPH...");
+        HL("SEL HELD: HEAR THE SAVED SOUND");
+        HL("9 TYPES: LP24, LP12, BAND, HIGH,");
+        HL("  NOTCH, VOWEL, COMB, DIODE, BAND 24");
         break;
     case V_SEQ:
-        HL("SEQ BASS");
-        HL("WHITE KEYS: STEPS ON / OFF");
-        HL("HOLD STEP + K1 NOTE, K2 LEN, K3 COND");
-        HL("HOLD STEP + K4 VELOCITY");
-        HL("REC: RECORD \xB7 PLAY: START / STOP");
+        HL("PLAY: START, STOP");
+        HL("REC: RECORD");
+        HL("SEQ HELD: RANDOM PATTERN");
         HL("OCT- / OCT+: PAGE OF 16 STEPS");
-        HL("OCT- HELD + BLACK 10: CLEAR PATTERN");
-        HL("SEQ / ALGO: PIANO ROLL, DRUMS...");
+        HL("WHITE KEYS: STEPS ON, OFF");
+        HL("STEP HELD + K1: NOTE");
+        HL("STEP HELD + K2: NOTE LENGTH");
+        HL("STEP HELD + K3: CONDITION");
+        HL("STEP HELD + K4: VELOCITY");
+        HL("OCT- HELD + BLACK 10: CLEAR IT ALL");
         break;
     case V_DRUM:
-        HL("DRUMS");
-        HL("BLACK 1-8: PICK & PLAY INSTRUMENT");
-        HL("WHITE KEYS: STEPS FOR THAT TRACK");
-        HL("BLACK 9: MUTE \xB7 BLACK 10: CLEAR TRACK");
-        HL("OCT- HELD + BLACK 1-8: MUTE TRACK");
-        HL("OCT- HELD + BLACK 10: CLEAR ALL");
-        HL("HOLD STEP + K1-K4: LOCK SOUND");
-        HL("  SELECT RIGHT: K1 RATCHET, K2 ECHO");
-        HL("REC + PLAY: RECORD LIVE");
-        HL("SEQ / ALGO: GROOVE");
+        HL("PLAY: START, STOP");
+        HL("REC: RECORD LIVE");
+        HL("SEQ HELD: RANDOM PATTERN");
+        HL("OCT- / OCT+: PAGE OF 16 STEPS");
+        HL("BLACK 1-8: PICK THE INSTRUMENT");
+        HL("BLACK 9: MUTE IT");
+        HL("BLACK 10: CLEAR ITS TRACK");
+        HL("WHITE KEYS: ITS STEPS ON, OFF");
+        HL("STEP HELD + K1: LOCK LEVEL");
+        HL("STEP HELD + K2: LOCK TUNE");
+        HL("STEP HELD + K3: LOCK DECAY");
+        HL("STEP HELD + K4: LOCK TONE");
+        HL("STEP HELD + SELECT RIGHT:");
+        HL("  K1: RATCHET");
+        HL("  K2: ECHO");
+        HL("OCT- HELD + BLACK 1-8: MUTE THAT ONE");
+        HL("OCT- HELD + BLACK 10: CLEAR IT ALL");
         break;
     case V_GROOVE:
-        HL("GROOVE");
-        HL("K1 STYLE \xB7 K2 DENSITY");
-        HL("K3 VARIATION \xB7 K4 FILL");
-        HL("ROW 1 PRESET: SETS BEAT, BASS, SOUND");
-        HL("SCALE & ROOT: KEEPS KEYS IN TUNE");
-        HL("PLAY: HEAR IT \xB7 EDIT IN SEQ / DRUMS");
-        HL("LAST ROW: CLEAR PATTERN");
+        HL("PLAY: HEAR IT");
+        HL("SEQ HELD: RANDOM PATTERN");
+        HL("GROOVE PRESET: BEAT, BASS + SOUND");
+        HL("SCALE: KEEPS THE KEYS IN TUNE");
         break;
     case 12u: case 13u:
-        HL(vi == 12u ? "LFO 1 \xB7 WOBBLE" : "LFO 2 \xB7 MOTION");
-        HL("K1 RATE \xB7 K2 DEPTH \xB7 K3 SHAPE \xB7 K4 DEST");
-        HL("LFO HELD + KNOB: LFO 2 ON IT");
-        HL("  + OCT-: LFO 1 \xB7 + OCT+: LFO 3");
-        if (vi == 12u) {
-            HL("LFO HELD + WHITE 1-8: WOBBLE TAP");
-            HL("RECIPE ROW: INSTANT WOBBLE PRESET");
-        }
-        HL("LFO / ALGO: NEXT LFO VIEW");
+        HL(set.qlfo ? "LFO HELD + ANY KNOB: LFO 2 ON IT" : "LFO HELD + ANY KNOB: LFO 1 ON IT");
+        HL(set.qlfo ? "  WITH OCT- TOO: LFO 1" : "  WITH OCT- TOO: LFO 2");
+        HL("  WITH OCT+ TOO: LFO 3");
+        HL("LFO HELD + WHITE 1-8: WOBBLE TAP");
+        if (vi == 12u) HL("WOBBLE RECIPE: A READY-MADE WOBBLE");
         break;
     case 14u:
-        HL("LFO 3 \xB7 GLOBAL");
-        HL("K1 RATE \xB7 K2 DEPTH \xB7 K3 SHAPE \xB7 K4 DEST");
-        HL("STAYS ACTIVE ACROSS PATCH CHANGES");
-        HL("LFO HELD + OCT+ + KNOB: ROUTE LFO 3");
-        HL("LFO / ALGO: STEP FX, MOD MATRIX");
+        HL("LFO, OCT+ HELD + ANY KNOB: LFO 3");
+        HL("IT STAYS ON WHEN THE SOUND CHANGES");
         break;
-    case 15u:
-        HL("LFO \xB7 STEP FX");
-        HL("K1 PATTERN \xB7 K2 RATE \xB7 K3 GATE \xB7 K4 DEP");
-        HL("SELECT: ON/OFF, DESTINATION, SMOOTH");
-        HL("RHYTHMIC STEPPED MODULATION");
-        HL("LFO / ALGO: MOD MATRIX");
-        break;
-    case 16u:
-        HL("LFO \xB7 MOD MATRIX");
-        HL("K1-K4: AMOUNTS FOR SLOTS 1-4");
-        HL("SELECT: PICK SLOT SOURCE OR DEST");
-        HL("K1-K4: CHANGE THE ONES IN VIEW");
-        HL("LFO / ALGO: BACK TO LFO 1");
-        break;
-    case 17u:
-        HL("FX \xB7 DIRT");
-        HL("K1 ON \xB7 K2 DRIVE \xB7 K3 TYPE \xB7 K4 MIX");
-        HL("SELECT: BITCRUSH (ON, BITS, RATE, MIX)");
-        HL("FX HELD: FX PADS \xB7 FX: SPACE");
-        break;
-    case 18u:
-        HL("FX \xB7 SPACE");
-        HL("K1 REV ON \xB7 K2 REV MIX");
-        HL("K3 DLY ON \xB7 K4 DLY MIX");
-        HL("SELECT: REVERB, DELAY, CHORUS, PHASER");
-        HL("FX HELD: FX PADS \xB7 FX: DYNAMICS");
-        break;
-    case 19u:
-        HL("FX \xB7 DYNAMICS");
-        HL("K1 ON \xB7 K2 COMP \xB7 K3 OTT \xB7 K4 PUMP");
-        HL("SELECT: ATTACK, RELEASE, OTT BANDS");
-        HL("FX HELD: FX PADS \xB7 FX: 4-BAND EQ");
-        break;
-    case 21u:
-        HL("FX \xB7 MASTER");
-        HL("K1 OUTPUT \xB7 K2 GLUE");
-        HL("K3 SUB BOOST \xB7 K4 MONO BASS");
-        HL("MONO BASS: MONO BELOW 120 HZ");
-        HL("FX HELD: FX PADS \xB7 FX: DIRT");
-        break;
-    case 22u: case 23u:
-        HL(vi == 22u ? "PATCH BANK A (FACTORY)" : "PATCH BANK B (USER)");
-        HL("SELECT / K1: SCROLL \xB7 K3: LOAD");
-        HL("K2: FAVORITES \xB7 K4: CATEGORY FILTER");
-        HL("SAVE HELD: TOGGLE FAVORITE");
-        HL("SAVE: NEXT BANK / SAVE PATCH");
-        break;
+    case 17u: case 18u: case 19u: HL("FX HELD: FX PADS"); break;
+    case 21u: HL("FX HELD: FX PADS"); HL("MONO BASS: MONO BELOW 120 HZ"); break;
+    case 22u: case 23u: HL("SAVE HELD: FAVORITE ON, OFF"); break;
     case 24u:
-        HL("SAVE PATCH");
-        HL("K1 SLOT \xB7 K2 PLACE \xB7 K3 LETTER");
-        HL("K4: STYLE, THE KIND OF SOUND");
-        HL("KEYS: TYPE NAME (BLACK A-K, WHITE L-Z)");
-        HL("SAVE HELD: WRITE TO SLOT");
-        HL("SEL: LOAD SLOT \xB7 SELECT TO NEW: K1");
+        HL("SAVE HELD: WRITE TO THE SLOT");
+        HL("SEL: LOAD THE SLOT");
+        HL("BLACK KEYS: A TO K");
+        HL("WHITE KEYS: L TO Z, SPACE");
         break;
-    case V_ARP:
-        HL("ARPEGGIATOR");
-        HL("K1 ON/OFF \xB7 K2 MODE \xB7 K3 RATE \xB7 K4 OCT");
-        HL("SELECT: GATE LENGTH");
-        HL("PLAY HELD: LATCH HELD NOTES");
-        break;
-    case 26u:
-        HL("GLO \xB7 GLOBAL SETUP");
-        HL("K1 BPM \xB7 K2 VOICE \xB7 K3 GLIDE \xB7 K4 DEEP");
-        HL("SELECT: THEME (6), FONT (3), UI MODE,");
-        HL("  LOUPE, BRIGHTNESS, AUTOSAVE");
-        HL("GLO / ALGO: ADVANCED, MIDI");
-        break;
-    case 27u:
-        HL("GLO \xB7 ADVANCED");
-        HL("CPU LOAD \xB7 LAST STOP \xB7 KNOB ACCEL");
-        HL("CONTRAST \xB7 NEW SONG");
-        HL("LAST STOP SHOWS WHY IT RESTARTED");
-        HL("GLO / ALGO: MIDI");
-        break;
-    default:
-        HL("GLO \xB7 MIDI");
-        HL("K1 MIDI LEARN \xB7 K2 MAP \xB7 K3 CH \xB7 K4 CLK");
-        HL("MIDI LEARN: TURN KNOB, SEND ANY CC");
-        HL("CC 1 WHEEL \xB7 74 CUT \xB7 71 RES \xB7 123 OFF");
-        HL("GLO / ALGO: GLOBAL SETUP");
-        break;
+    case V_ARP: HL("PLAY HELD: HOLD THE NOTES"); break;
+    case 27u: HL("LAST STOP: WHY IT RESTARTED"); break;
+    case 28u: HL("MIDI LEARN: TURN A KNOB, SEND A CC"); HL("CC 1 WHEEL, 74 CUTOFF, 71 RESONANCE"); break;
+    default: break;
     }
-    if (!C3_ON && view()->n > 4u) {
-        if (cursor[vi] >= 4u) {                 /* past the first page: what the knobs turn there, not what the lines above say of the first */
-            static char kl[2][48];
-            uint32_t i, j, m = 1;
-            for (i = 1; i < n; i++) if (!(l[i][0] == 'K' && l[i][1] >= '1' && l[i][1] <= '4')) l[m++] = l[i];
-            for (i = m; i > 1u; i--) l[i + 1u] = l[i - 1u];
-            n = m + 2u;
-            for (i = 0; i < 2u; i++) {
-                char *p = kl[i];
-                for (j = 0; j < 2u; j++) {
-                    uint32_t q = i * 2u + j, id = vrow(view(), q);
-                    if (j) p = str_cat(p, " \xB7 ");
-                    *p++ = 'K'; *p++ = (char)('1' + q); *p++ = ' ';
-                    p = str_cat(p, id == I_NONE ? "-" : row_sname(view(), id));
-                }
-                l[1u + i] = kl[i];
-            }
-        }
-        HL("SELECT: SCROLL \xB7 K1-K4 FOLLOW");
-    }
-    if (vi == V_SEQ || vi == V_DRUM) { HL("PRESETS: YOUR PATTERNS, THEN THE"); HL("  LIBRARY'S (IN AN EMPTY ONE)"); }
-    else if (vi == V_GROOVE) HL("PRESETS: NEXT GROOVE");
-    else if (view()->lay != LY_SAVE) HL("PRESETS: NEXT SOUND");
     HL("OCT- + OCT+: PANIC (ALL NOTES OFF)");
-    if (vi == V_SEQ || vi == V_DRUM) HL("SAVE HELD + OCT- / OCT+: UNDO / REDO");   /* (OCT held alone: the pages, the mutes) */
+    if (win || vi == V_SEQ || vi == V_DRUM) HL("SAVE HELD + OCT- / OCT+: UNDO / REDO");   /* (OCT held alone: the pages, the mutes) */
     else HL("OCT- / OCT+ HELD: UNDO / REDO");
+#undef KN
 #undef HL
     return n;
 }
