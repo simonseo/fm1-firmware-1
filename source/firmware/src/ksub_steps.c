@@ -14,8 +14,8 @@ static uint32_t dk_now_step(void)
     return (fr >= 0x800000u ? s + 1u : s) % len;
 }
 /* ---- PARAMETER LOCKS: the list (pl); a step held on DRUMS, the LOCK rows of SEQ BASS, or REC while it plays */
-static const char *const PLD_NAME[NPKD] = {"LEVEL", "TUNE", "DECAY", "TONE", "RATCHET", "ECHO"};
-static const char *const PLB_NAME[NPKB] = {"CUTOFF", "RESO", "FILT ENV", "DRIVE", "WOB RATE", "A SHAPE", "SMP START"};
+static const char *const PLD_NAME[NPKD] = {"Level", "Tune", "Decay", "Tone", "Ratchet", "Echo"};
+static const char *const PLB_NAME[NPKB] = {"Cutoff", "Reso", "Filt Env", "Drive", "Wob Rate", "A Shape", "Smp Start"};
 static uint8_t sq_lkp;                          /* SEQ BASS: the LOCK row's setting */
 static uint8_t dk_hold, dk_hold_used, dk_hold_was;   /* DRUMS: the step held (+1; 0 none), a lock set while held, it was on */
 static int32_t pl_find(uint32_t pat, uint32_t step, uint32_t tp)
@@ -28,7 +28,7 @@ static int pl_set(uint32_t pat, uint32_t step, uint32_t tp, int32_t v)
 {
     int32_t i = pl_find(pat, step, tp);
     if (i < 0) {
-        if (pl.n >= PL_MAX) { toast("LOCKS FULL (512)"); return 0; }
+        if (pl.n >= PL_MAX) { toast("Locks full (512)"); return 0; }
         i = pl.n;
         pl.l[i].pat = (uint8_t)pat; pl.l[i].step = (uint8_t)step; pl.l[i].tp = (uint8_t)tp; pl.l[i].v = (int8_t)v;
         pl.n++;                                 /* (after the entry: the sound reads up to n) */
@@ -66,7 +66,7 @@ static void aut_restore(void)                   /* STOP: every automated setting
 }
 static void lk_toast(uint32_t step, const char *what, const char *val)
 {
-    char t[56], *p = str_cat(t, "STEP ");
+    char t[56], *p = str_cat(t, "Step ");
     p = fmt_u(p, step + 1u, 0); p = str_cat(p, " \xB7 "); p = str_cat(p, what); p = str_cat(p, " "); str_cat(p, val);
     toast(t);
 }
@@ -80,7 +80,7 @@ static int32_t dk_lock_get(uint32_t s, uint32_t w)   /* DRUMS: what the track ch
 }
 static void dk_lock_text(uint32_t w, int32_t v, char *b)
 {
-    if (w == PK_RAT) { char *p = fmt_u(b, (uint32_t)v, 0); str_cat(p, v > 1 ? " HITS" : " HIT"); }
+    if (w == PK_RAT) { char *p = fmt_u(b, (uint32_t)v, 0); str_cat(p, v > 1 ? " hits" : " hit"); }
     else if (w == PK_TUNE) fmt_s(b, v);
     else fmt_u(b, (uint32_t)v, 0);
 }
@@ -122,7 +122,7 @@ static void dk_key(uint32_t k)
             dk.mute ^= (uint8_t)(1u << i);
             if (hb.b == BTN_OCT_DOWN) hb.used = 1;   /* (no page, no UNDO when OCT- is let go) */
             dk_touch();
-            str_cat(str_cat(tt, dk_tname(i)), dk.mute >> i & 1u ? " MUTED" : " ON");
+            str_cat(str_cat(tt, dk_tname(i)), dk.mute >> i & 1u ? " muted" : " on");
             toast(tt);
             return;
         }
@@ -131,7 +131,7 @@ static void dk_key(uint32_t k)
             if (hb.b == BTN_OCT_DOWN) hb.used = 1;
             for (s = 0; s < DK_MAX; s++) { q->on[s] = 0; q->acc[s] = 0; for (tt = 0; tt < NDK; tt++) q->pc[tt][s] = 0; }
             pl_drop(dk.cur % DK_NPAT, -1, -1, -1);
-            dk_psel = 0; dk_edited(); dk_touch(); toast("PATTERN CLEARED");
+            dk_psel = 0; dk_edited(); dk_touch(); toast("Pattern cleared");
             return;
         }
         if (i < NDK) {
@@ -139,19 +139,19 @@ static void dk_key(uint32_t k)
             ev_push(EV_DRUM, i, 110);
             if (sq_rec && sq_play) { s = dk_now_step(); q->on[s] |= (uint8_t)(1u << i); dk_edited(); dk_touch(); }
             else toast(dk_tname(i));
-        } else if (i == 8u) { dk.mute ^= (uint8_t)(1u << t); dk_touch(); toast(dk.mute >> t & 1u ? "TRACK MUTED" : "TRACK ON"); }
-        else if (i == 9u && dk_hold) { pl_drop(dk.cur % DK_NPAT, dk_hold - 1, (int32_t)t, -1); dk_hold_used = 1; toast("STEP LOCKS CLEARED"); }
+        } else if (i == 8u) { dk.mute ^= (uint8_t)(1u << t); dk_touch(); toast(dk.mute >> t & 1u ? "Track muted" : "Track on"); }
+        else if (i == 9u && dk_hold) { pl_drop(dk.cur % DK_NPAT, dk_hold - 1, (int32_t)t, -1); dk_hold_used = 1; toast("Step locks cleared"); }
         else if (i == 9u) {
             for (s = 0; s < DK_MAX; s++) { q->on[s] &= (uint8_t)~(1u << t); q->acc[s] &= (uint8_t)~(1u << t); q->pc[t][s] = 0; }
             pl_drop(dk.cur % DK_NPAT, -1, (int32_t)t, -1);
-            dk_edited(); dk_touch(); toast("TRACK CLEARED");
+            dk_edited(); dk_touch(); toast("Track cleared");
         }
         return;
     }
     for (i = 0; i < 16u && PK_WHITE[i] != k; i++) {}
     if (i >= 16u) return;
     s = dk_cur / 16u * 16u + i;
-    if (s >= len) { toast("PAST THE PATTERN'S END"); return; }
+    if (s >= len) { toast("Past the pattern's end"); return; }
     dk_cur = (uint8_t)s;                        /* (held: K1-K4 lock it, SELECT the two others; let go untouched: an on step goes off) */
     dk_hold = (uint8_t)(s + 1u); dk_hold_used = 0; dk_lpg = 0; dk_hold_was = (uint8_t)(q->on[s] >> t & 1u);
     if (!dk_hold_was) {
@@ -199,12 +199,12 @@ static void pat_clear(uint32_t what)            /* (1.2.13b) 1 the bass pattern 
         pl_drop(dk.cur % DK_NPAT, -1, -1, -1);
         dk_psel = 0; dk_edited(); dk_touch();
     }
-    toast(what == 3u ? "BASS + DRUMS CLEARED" : "PATTERN CLEARED");
+    toast(what == 3u ? "Bass + drums cleared" : "Pattern cleared");
     g_force = 1;
 }
 static void clr_step(void)                      /* the CLEAR row: the first turn asks, the second (within 3 s) does it */
 {
-    if (!clr_arm || fm1_ms - clr_ms > 3000u) { clr_arm = 1; clr_ms = fm1_ms; g_force = 1; toast(vidx() == V_DRUM ? "CLEAR THE DRUMS? TURN AGAIN" : vidx() == V_SEQ ? "CLEAR THE BASS? TURN AGAIN" : "CLEAR BASS + DRUMS? TURN AGAIN"); return; }
+    if (!clr_arm || fm1_ms - clr_ms > 3000u) { clr_arm = 1; clr_ms = fm1_ms; g_force = 1; toast(vidx() == V_DRUM ? "Clear the drums? Turn again" : vidx() == V_SEQ ? "Clear the bass? Turn again" : "Clear bass + drums? Turn again"); return; }
     clr_arm = 0;
     pat_clear(vidx() == V_DRUM ? 2u : vidx() == V_SEQ ? 1u : 3u);
 }
@@ -222,7 +222,7 @@ static void sb_key(uint32_t k, int down)
     s = sq_cur_step / 16u * 16u + i;
     f = sq_fp(kk, s);
     if (down) {
-        if (s >= sq_len()) { toast("PAST THE PATTERN'S END"); return; }
+        if (s >= sq_len()) { toast("Past the pattern's end"); return; }
         sq_cur_step = (uint8_t)s; sb_hold = (uint8_t)(s + 1u); sb_used = 0; sb_was = (uint8_t)(*f & SF_ON);
         if (!sb_was) { *f |= SF_ON; sq_edited(); sqx_touch(); }
         if (!sq_play) sb_prev_set(24u + *sq_np(kk, s));
@@ -244,7 +244,7 @@ static void sb_knob(uint32_t w, int32_t d)     /* (a step held: its note, length
         int32_t v = *f >> 3 ? *f >> 3 : *f & SF_ACC ? 31 : 22;
         v = clampi(v + d, 1, 31);
         *f = (uint8_t)((*f & 7u) | (uint32_t)v << 3);
-        str_cat(fmt_u(str_cat(t, "VELOCITY "), (uint32_t)v * 100u / 31u, 0), "%");
+        str_cat(fmt_u(str_cat(t, "Velocity "), (uint32_t)v * 100u / 31u, 0), "%");
         toast(t); sq_edited(); sqx_touch();
     }
 }

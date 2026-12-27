@@ -5,7 +5,7 @@ enum { VZ_NONE, VZ_SCOPE, VZ_OSCA, VZ_OSCB, VZ_SUB, VZ_MIX, VZ_ENV0, VZ_ENV1, VZ
        VZ_SEQ, VZ_SMP, VZ_DRIVE, VZ_CRUSH, VZ_CHORUS, VZ_DELAY, VZ_REVERB, VZ_MASTER, VZ_COMP, VZ_PHASER, VZ_OTT, VZ_CPU, VZ_DRUM, VZ_ARP };
 static const uint8_t VZ_OF[] = {VZ_SCOPE, VZ_MIX, VZ_OSCA, VZ_OSCB, VZ_SUB, VZ_SMP, VZ_ENV0, VZ_ENV2, VZ_FILT, VZ_SEQ, VZ_DRUM, VZ_DRUM, VZ_LFO1, VZ_LFO2, VZ_NONE, VZ_STEP, VZ_NONE, VZ_DRIVE, VZ_DELAY, VZ_COMP, VZ_NONE, VZ_MASTER, VZ_NONE, VZ_NONE, VZ_NONE, VZ_ARP, VZ_NONE, VZ_CPU, VZ_NONE};
 typedef char vz_fits[sizeof VZ_OF == sizeof VIEWS / sizeof VIEWS[0] ? 1 : -1];
-static const char *const PAGE_SHORT[NPAGE] = {"PLAY", "BASS", "ENV", "SEQ", "LFO", "FX", "PRE", "SYS"};
+static const char *const PAGE_SHORT[NPAGE] = {"Play", "Bass", "ENV", "SEQ", "LFO", "FX", "Pre", "Sys"};
 static int16_t live[224];
 
 /* ---------------------------------------------------------------- small pieces */
@@ -346,7 +346,7 @@ static void vis_fm4(const int8_t *o, uint32_t al, int32_t x, int32_t y, int32_t 
         if (!to[j]) g_rect(bx[j] + bw, byy[j] + bh / 2, x + w - 2 - bx[j] - bw, 1, K_WAVE);   /* heard: out */
     }
     if (o[4]) { uint16_t cf = g_mix(K_LINE, K_MOD, 100 + o[4]); g_rect(bx[4] + 2, byy[4] - 2, bw - 4, 1, cf); g_rect(bx[4] + 2, byy[4] - 2, 1, 2, cf); g_rect(bx[4] + bw - 3, byy[4] - 2, 1, 2, cf); }
-    str_cat(str_cat(t, "ALGO "), L_ALG[al]);
+    str_cat(str_cat(t, "Algo "), L_ALG[al]);
     g_text(T_XS, x + 4, y + 3, t, K_GREY);
 }
 static void vis_fm(const int8_t *o, uint32_t k, int32_t x, int32_t y, int32_t w, int32_t h)   /* FM: the two operators */
@@ -358,22 +358,22 @@ static void vis_fm(const int8_t *o, uint32_t k, int32_t x, int32_t y, int32_t w,
     if (al) { vis_fm4(o, al, x, y, w, h); return; }
     if (bh < 12) bh = 12;
     g_box(mx, by, bw, bh, K_PANEL, K_CYAN);     /* the modulator, its ratio */
-    str_cat(str_cat(t, "MOD x"), L_RATIO[(o[3] * 258) >> 11 & 15]);
+    str_cat(str_cat(t, "Mod x"), L_RATIO[(o[3] * 258) >> 11 & 15]);
     g_text_c(T_XS, mx + bw / 2, by + bh / 2 - 4, t, K_CYAN);
     g_box(cx, by, bw, bh, K_PANEL, K_WAVE);     /* the carrier */
-    g_text_c(T_XS, cx + bw / 2, by + bh / 2 - 4, "CARRIER", K_WAVE);
+    g_text_c(T_XS, cx + bw / 2, by + bh / 2 - 4, "Carrier", K_WAVE);
     for (i = 0; i < th; i++) g_rect(mx + bw, by + bh / 2 - th / 2 + i, cx - mx - bw - 4, 1, g_mix(K_LINE, K_CYAN, 120 + o[2]));   /* the index */
     g_rect(cx - 6, by + bh / 2 - 3, 2, 7, K_CYAN); g_rect(cx - 4, by + bh / 2 - 2, 2, 5, K_CYAN); g_rect(cx - 2, by + bh / 2 - 1, 2, 3, K_CYAN);
-    str_cat(fmt_u(str_cat(t, "INDEX "), (uint32_t)o[2] * 100u / 127u, 0), "%");
+    str_cat(fmt_u(str_cat(t, "Index "), (uint32_t)o[2] * 100u / 127u, 0), "%");
     if (h > 46) g_text_c(T_XS, (mx + bw + cx) / 2, by + bh / 2 + 5, t, K_GREY);
     if (fbk && by - 6 > y) {                    /* the feedback: out of the modulator, back into it */
         uint16_t c = g_mix(K_LINE, K_MOD, 100 + fbk);
         g_rect(mx + bw / 2, by - 6, bw / 2 + 6, 1, c); g_rect(mx + bw + 6, by - 6, 1, bh / 2 + 6, c);
         g_rect(mx + bw / 2, by - 6, 1, 6, c);
-        if (h > 46) g_text(T_XS, mx, y + 3, "FEEDBACK", K_MOD);
+        if (h > 46) g_text(T_XS, mx, y + 3, "Feedback", K_MOD);
     }
     g_rect(cx + bw, by + bh / 2, x + w - 4 - cx - bw, 1, K_WAVE);   /* out */
-    if (patch[X_MODE] == 2 && !k) g_text_r(T_XS, x + w - 4, y + 3, "+ B X-MOD", K_ORANGE);
+    if (patch[X_MODE] == 2 && !k) g_text_r(T_XS, x + w - 4, y + 3, "+ B X-Mod", K_ORANGE);
 }
 static void vis_growl(const int8_t *o, uint32_t al, int32_t x, int32_t y, int32_t w, int32_t h)   /* GROWL: the three formants of the vowel now */
 {
@@ -399,7 +399,7 @@ static void vis_growl(const int8_t *o, uint32_t al, int32_t x, int32_t y, int32_
     }
     for (j = 0; j < 3; j++) g_rect(xc[j], y + 12, 1, 3, K_CYAN);
     { char *p = t; *p++ = "UOAEI"[vi + (fr > 16384)]; *p = 0; g_text_r(T_M, x + w - 6, y + 3, t, K_WAVE); }
-    str_cat(str_cat(t, "TYPE "), L_GRT[al]);
+    str_cat(str_cat(t, "Type "), L_GRT[al]);
     g_text(T_XS, x + 4, y + 3, t, K_GREY);
 }
 static void vis_add(const int8_t *o, uint32_t reg, int32_t x, int32_t y, int32_t w, int32_t h)   /* ADDITIVE: the 16 partials as drawbars */
@@ -414,7 +414,7 @@ static void vis_add(const int8_t *o, uint32_t reg, int32_t x, int32_t y, int32_t
         g_rect(bx, y + h - 4 - H, bw - 1, H, g_mix(K_BG, K_LINE, 60));
         if (bh) g_rect(bx, y + h - 4 - bh, bw - 1, bh, c);
     }
-    str_cat(str_cat(t, "REGISTER "), L_ADR[reg]);
+    str_cat(str_cat(t, "Register "), L_ADR[reg]);
     g_text(T_XS, x + 4, y + 3, t, K_GREY);
 }
 static void vis_kick(const int8_t *o, int32_t x, int32_t y, int32_t w, int32_t h)   /* 808: the pitch falling from PUNCH to the note over DROP */
@@ -430,9 +430,9 @@ static void vis_kick(const int8_t *o, int32_t x, int32_t y, int32_t w, int32_t h
         e -= (uint32_t)(((uint64_t)e * (uint32_t)(400 * 32768 / (w - 8))) / (uint32_t)(tau * 32768 + 1)) ;
     }
     if (h < 40) return;
-    p = str_cat(t, "+"); p = fmt_u(p, (uint32_t)o[2] * 48u / 127u, 0); p = str_cat(p, " ST \xB7 "); p = fmt_u(p, (uint32_t)tau, 0); str_cat(p, " ms");
+    p = str_cat(t, "+"); p = fmt_u(p, (uint32_t)o[2] * 48u / 127u, 0); p = str_cat(p, " st \xB7 "); p = fmt_u(p, (uint32_t)tau, 0); str_cat(p, " ms");
     g_text(T_XS, x + 4, y + 3, t, K_GREY);
-    if (o[4]) { str_cat(fmt_u(str_cat(t, "DRIVE "), (uint32_t)o[4] * 100u / 127u, 0), "%"); g_text_r(T_XS, x + w - 4, y + 3, t, K_LIME); }
+    if (o[4]) { str_cat(fmt_u(str_cat(t, "Drive "), (uint32_t)o[4] * 100u / 127u, 0), "%"); g_text_r(T_XS, x + w - 4, y + 3, t, K_LIME); }
 }
 static void vis_cs(const int8_t *o, const int16_t *wv, int32_t x, int32_t y, int32_t w, int32_t h)   /* CS: the two channels' wave, their gap, the motion */
 {
@@ -441,14 +441,14 @@ static void vis_cs(const int8_t *o, const int16_t *wv, int32_t x, int32_t y, int
     draw_poly(x + 3, y + 2, w - 6, h - 4, wv, 112, K_WAVE);
     if (h < 40) return;
     p = str_cat(t, "I + II  ");
-    p = fmt_u(p, c / 10u, 0); *p++ = '.'; p = fmt_u(p, c % 10u, 0); str_cat(p, " CT");
+    p = fmt_u(p, c / 10u, 0); *p++ = '.'; p = fmt_u(p, c % 10u, 0); str_cat(p, " ct");
     g_text(T_XS, x + 4, y + 3, t, K_GREY);
-    str_cat(fmt_u(str_cat(t, "MOTION "), (uint32_t)o[4] * 100u / 127u, 0), "%");
+    str_cat(fmt_u(str_cat(t, "Motion "), (uint32_t)o[4] * 100u / 127u, 0), "%");
     g_text_r(T_XS, x + w - 4, y + 3, t, o[4] > 64 ? K_LIME : K_GREY);
 }
 static void vis_analog(const int8_t *o, const int16_t *wv, int32_t x, int32_t y, int32_t w, int32_t h)   /* ANALOG: the wave, its place on the scale */
 {
-    static const char *const W[4] = {"SIN", "TRI", "SAW", "SQR"};
+    static const char *const W[4] = {"Sin", "Tri", "Saw", "Sqr"};
     int32_t sh = h >= 44 ? 12 : 0, i, mk = x + 8 + o[2] * (w - 16) / 127;
     draw_poly(x + 3, y + 2, w - 6, h - 4 - sh, wv, 112, K_WAVE);
     if (!sh) return;
@@ -465,8 +465,8 @@ static void vis_smp(int32_t x, int32_t y, int32_t w, int32_t h)   /* OSC C: the 
     const ks_smp_t *sm;
     int32_t W = w - 8, cy = y + h / 2, H = h / 2 - 3, i;
     uint32_t at, lp;
-    if (!patch[SM_SEL]) { g_text_c(T_XS, x + w / 2, cy - 4, "OFF \xB7 TURN SAMPLE", K_GREY); return; }
-    if (patch[SM_SEL] == SM_RS && !rs_desc.len) { g_text_c(T_XS, x + w / 2, cy - 4, rs_want ? "RECORDING THE OUTPUT..." : "EMPTY \xB7 RESAMPLE: TURN +", rs_want ? K_LIME : K_GREY); return; }
+    if (!patch[SM_SEL]) { g_text_c(T_XS, x + w / 2, cy - 4, "Off \xB7 turn Sample", K_GREY); return; }
+    if (patch[SM_SEL] == SM_RS && !rs_desc.len) { g_text_c(T_XS, x + w / 2, cy - 4, rs_want ? "Recording the output..." : "Empty \xB7 Resample: turn +", rs_want ? K_LIME : K_GREY); return; }
     sm = sm_desc(patch[SM_SEL]);
     lp = patch[SM_MODE] == 1 ? (sm->loop < sm->len ? sm->loop : 0u) : patch[SM_MODE] == 2 ? sm->len : sm->loop;
     {
@@ -582,7 +582,7 @@ static void vis_fx(uint32_t kind, int32_t x, int32_t y, int32_t w, int32_t h)
             g_px(gx + px, gy + gw - o2 * gw / 32768, K_WAVE);
             g_px(gx + px, gy + gw - o2 * gw / 32768 + 1, g_mix(K_BG, K_WAVE, 120));
         }
-        g_text(T_XS, gx + gw + 8, y + 4, "GAIN TAKEN", K_GREY);
+        g_text(T_XS, gx + gw + 8, y + 4, "Gain taken", K_GREY);
         g_bar(gx + gw + 8, y + 15, W - gw - 10, 5, (uint32_t)(gr >> 6) > 256u ? 256u : (uint32_t)(gr >> 6), K_ORANGE);
         if (patch[CP_PUMP] && h > 32) {         /* one turn of the PUMP */
             int32_t pw = W - gw - 10, px0 = gx + gw + 8, ppy = 0;
@@ -592,7 +592,7 @@ static void vis_fx(uint32_t kind, int32_t x, int32_t y, int32_t w, int32_t h)
                 if (px) g_line(px0 + px - 1, ppy, px0 + px, yy, K_CYAN);
                 ppy = yy;
             }
-            g_text(T_XS, px0, y + 24, "PUMP", K_CYAN);
+            g_text(T_XS, px0, y + 24, "Pump", K_CYAN);
         }
         break;
     }
@@ -610,7 +610,7 @@ static void vis_fx(uint32_t kind, int32_t x, int32_t y, int32_t w, int32_t h)
         break;
     }
     case VZ_OTT: {                              /* MULTIBAND: each band's gain now, up (lime) or down (orange) from x1 */
-        static const char *const BN[3] = {"LOW", "MID", "HIGH"};
+        static const char *const BN[3] = {"Low", "Mid", "High"};
         int32_t k, bw = (W - 16) / 3;
         for (k = 0; k < 3; k++) {
             int32_t bx = x0 + 4 + k * (bw + 4), g = patch[OT_AMT] ? ott_show[k] : 4096, mid = cy, hh = (g - 4096) * H2 / 8192;
@@ -622,9 +622,9 @@ static void vis_fx(uint32_t kind, int32_t x, int32_t y, int32_t w, int32_t h)
     }
     case VZ_MASTER: {                           /* the output's peak and what the glue takes */
         int32_t pk = clampi(meter_pk, 0, 32767), gr = 32767 - clampi(meter_gr, 0, 32767), bw = W - 30;
-        g_text(T_XS, x0, y + 6, "OUT", K_GREY);
+        g_text(T_XS, x0, y + 6, "Out", K_GREY);
         g_bar(x0 + 28, y + 7, bw, 6, (uint32_t)(pk >> 7), pk > 30000 ? K_ORANGE : K_WAVE);
-        g_text(T_XS, x0, y + h - 14, "GLUE", K_GREY);
+        g_text(T_XS, x0, y + h - 14, "Glue", K_GREY);
         g_bar(x0 + 28, y + h - 13, bw, 6, (uint32_t)(gr >> 6), K_CYAN);
         break;
     }
@@ -632,12 +632,12 @@ static void vis_fx(uint32_t kind, int32_t x, int32_t y, int32_t w, int32_t h)
         char t[24], *q;
         uint32_t i, n = ar_n < 16u ? ar_n : 16u, oct = perf.ar_oct % 4u + 1u;
         int32_t ty = y + (h - T_XS->h) / 2, tx;
-        q = str_cat(t, "OCT x"); q = fmt_u(q, oct, 0); *q = 0;
+        q = str_cat(t, "Oct x"); q = fmt_u(q, oct, 0); *q = 0;
         g_text(T_XS, x0, ty, t, perf.ar_on ? K_WAVE : K_GREY);
         tx = x0 + g_text_w(T_XS, t) + 10;
         for (i = 0; i < oct; i++) g_rect(tx + (int32_t)i * 6, ty + T_XS->h - 3 - (int32_t)i * 3, 4, 3 + (int32_t)i * 3, perf.ar_on ? K_WAVE : K_GREY);
         tx += 30;
-        if (!n) g_text(T_XS, tx, ty, perf.ar_on ? "HOLD KEYS" : "ARP OFF", K_GREY);
+        if (!n) g_text(T_XS, tx, ty, perf.ar_on ? "Hold keys" : "Arp off", K_GREY);
         for (i = 0; i < n; i++) {               /* the notes held, in the order played */
             uint32_t nt = ar_held[i];
             q = str_cat(t, NOTE_N[nt % 12u]); q = fmt_u(q, nt / 12u ? nt / 12u - 1u : 0u, 0); *q = 0;
@@ -697,16 +697,16 @@ static const char *view_title(uint32_t vi, char *t, char *sub)   /* (t: 48 bytes
         fmt_u(p, (uint32_t)set.idx + 1u, 2);
         return pname;
     case LY_PRESET:
-        p = str_cat(sub, vi == PAGE_V0[PG_PRE] ? "FACTORY \xB7 " : "USER \xB7 ");
+        p = str_cat(sub, vi == PAGE_V0[PG_PRE] ? "Factory \xB7 " : "User \xB7 ");
         p = fmt_u(p, vi == PAGE_V0[PG_PRE] ? NFACTORY : NUSER, 0);
-        p = str_cat(p, " \xB7 CAT ");
+        p = str_cat(p, " \xB7 Cat ");
         str_cat(p, L_TAG[pre_tag]);
-        return "SELECT PATCH";
-    case LY_SAVE: str_cat(sub, "HOLD SAVE: WRITE \xB7 SEL: LOAD THIS SLOT"); return pname;
+        return "Select Patch";
+    case LY_SAVE: str_cat(sub, "Hold SAVE: Write \xB7 SEL: Load this slot"); return pname;
     case LY_SYS:
-        if (vi == PAGE_V0[PG_SYS] + 1u) { str_cat(sub, rst_info[0] ? rst_info : "CPU \xB7 LAST STOP \xB7 KNOBS \xB7 NEW SONG"); return "ADVANCED"; }   /* (1.2.3b: a crash's details, kept) */
-        if (vi != PAGE_V0[PG_SYS]) { str_cat(sub, "LEARN \xB7 CHANNEL \xB7 CLOCK \xB7 START / STOP \xB7 PROGRAM"); return "MIDI"; }
-        str_cat(sub, APP_VER " \xB7 STUDIO"); return "DEVICE SETUP";
+        if (vi == PAGE_V0[PG_SYS] + 1u) { str_cat(sub, rst_info[0] ? rst_info : "CPU \xB7 Last Stop \xB7 Knobs \xB7 New Song"); return "Advanced"; }   /* (1.2.3b: a crash's details, kept) */
+        if (vi != PAGE_V0[PG_SYS]) { str_cat(sub, "Learn \xB7 Channel \xB7 Clock \xB7 Start / Stop \xB7 Program"); return "MIDI"; }
+        str_cat(sub, APP_VER " \xB7 Studio"); return "Device Setup";
     case LY_LFO: {
         uint32_t k = vi - PAGE_V0[PG_LFO];
         const int8_t *q = patch + k * LFO_2;
@@ -720,75 +720,75 @@ static const char *view_title(uint32_t vi, char *t, char *sub)   /* (t: 48 bytes
         return t;
     }
     case LY_STEP:
-        p = str_cat(t, "STEP ");
+        p = str_cat(t, "Step ");
         str_cat(p, L_SPAT[patch[ST_PAT] & 15]);
         p = str_cat(sub, L_SRATE[clampi(patch[ST_RATE], 0, 5)]);
-        p = str_cat(p, " \xB7 GATE ");
+        p = str_cat(p, " \xB7 Gate ");
         item_text(ST_GATE, p); p += str_len(p);
         p = str_cat(p, " \xB7 ");
-        str_cat(p, patch[ST_ON] ? dst_name((uint32_t)patch[ST_DST]) : "OFF");
+        str_cat(p, patch[ST_ON] ? dst_name((uint32_t)patch[ST_DST]) : "Off");
         return t;
     default: break;
     }
     if (vi == V_SEQ) {                          /* the pattern; playing or not, REC, its rate */
-        p = str_cat(sub, sq_play ? "PLAYING" : "PLAY = START");
+        p = str_cat(sub, sq_play ? "Playing" : "PLAY = Start");
         if (sq_rec) p = str_cat(p, " \xB7 REC");
         p = str_cat(p, " \xB7 ");
         p = str_cat(p, L_SRATE[sq_pat()->rate % 6u]);
-        str_cat(p, sq_play ? (sq_rec ? " \xB7 KEYS RECORD" : dk.mode & 8u ? " \xB7 KEYS TRANSPOSE" : " \xB7 KEYS PLAY") : sq_rec ? " \xB7 KEYS WRITE" : " \xB7 REC = WRITE");   /* (1.1.02: as SEQUENCE says; it said TRANSPOSE always) */
+        str_cat(p, sq_play ? (sq_rec ? " \xB7 Keys record" : dk.mode & 8u ? " \xB7 Keys transpose" : " \xB7 Keys play") : sq_rec ? " \xB7 Keys write" : " \xB7 REC = write");   /* (1.1.02: as SEQUENCE says; it said TRANSPOSE always) */
         item_text(G_SQ_PAT, t);
         return t;
     }
     if (vi == V_DRUM) {                         /* the pattern, the kit, the instrument, the page; what the keys do */
-        p = str_cat(t, "DRUMS P");
+        p = str_cat(t, "Drums P");
         p = fmt_u(p, dk.cur + 1u, 0);
         if (dk_psel) { p = str_cat(p, " "); str_cat(p, DKP[(dk_psel - 1u) % NDKP].name); }   /* (1.1.02: the preset loaded; it read 1/3 of it, from when each had three lengths) */
         p = str_cat(str_cat(sub, dk_kname(dk.kit)), " \xB7 ");
         p = str_cat(p, dk_tname(dk_trk));
-        if (dk_len() > 16u) { p = str_cat(p, " \xB7 PAGE "); p = fmt_u(p, dk_cur / 16u + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, (dk_len() + 15u) / 16u, 0); }
-        if (sq_rec) str_cat(p, sq_play ? " \xB7 REC LIVE" : " \xB7 REC");
-        else if (sq_play) str_cat(p, " \xB7 PLAYING");
+        if (dk_len() > 16u) { p = str_cat(p, " \xB7 Page "); p = fmt_u(p, dk_cur / 16u + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, (dk_len() + 15u) / 16u, 0); }
+        if (sq_rec) str_cat(p, sq_play ? " \xB7 REC live" : " \xB7 REC");
+        else if (sq_play) str_cat(p, " \xB7 Playing");
         return t;
     }
     if (vi == V_ARP) {
         p = str_cat(sub, L_SRATE[perf.ar_rate % 6u]);
         p = str_cat(p, " \xB7 ");
         p = fmt_u(p, perf.ar_oct + 1u, 0);
-        str_cat(p, perf.ar_oct ? " OCTAVES \xB7 PLAY HELD = HOLD" : " OCTAVE \xB7 PLAY HELD = HOLD");
-        p = str_cat(t, "ARP ");
-        str_cat(p, perf.ar_on ? L_ARMODE[perf.ar_mode % 5u] : "OFF");
+        str_cat(p, perf.ar_oct ? " octaves \xB7 PLAY held = Hold" : " octave \xB7 PLAY held = Hold");
+        p = str_cat(t, "Arp ");
+        str_cat(p, perf.ar_on ? L_ARMODE[perf.ar_mode % 5u] : "Off");
         return t;
     }
     if (page == PG_BASS && vi - PAGE_V0[PG_BASS] - 1u < 2u) { uint32_t e = (uint32_t)patch[vi == PAGE_V0[PG_BASS] + 1u ? A_ENG : B_ENG] % NENG; str_cat(sub, ENG_SUB[e]); return ENG_TITLE[e]; }
     if (page == PG_BASS && vi == V_SMP) {       /* OSC C: the sample, how it plays */
-        if (!patch[SM_SEL]) { str_cat(sub, "18 SOUNDS \xB7 9 TEXTURES \xB7 RESAMPLE"); return "NO SAMPLE"; }
-        if (patch[SM_SEL] == SM_RS && !rs_desc.len) { str_cat(sub, "THE OUTPUT, 2 .. 4 s, INTO OSC C"); return "RESAMPLE"; }
+        if (!patch[SM_SEL]) { str_cat(sub, "18 sounds \xB7 9 textures \xB7 Resample"); return "No Sample"; }
+        if (patch[SM_SEL] == SM_RS && !rs_desc.len) { str_cat(sub, "The output, 2 .. 4 s, into Osc C"); return "Resample"; }
         {
             const ks_smp_t *sm = sm_desc(patch[SM_SEL]);
             int keys = patch[SM_KEY] == 1 || (patch[SM_KEY] == 0 && sm->keys);
             int loops = patch[SM_MODE] == 1 || (patch[SM_MODE] == 0 && sm->loop < sm->len);
-            p = str_cat(sub, sm->keys ? "SOUND" : "TEXTURE");
-            p = str_cat(p, loops ? " \xB7 LOOP" : " \xB7 ONCE");
-            if (patch[SM_DIR]) p = str_cat(p, patch[SM_DIR] == 1 ? " \xB7 REVERSE" : " \xB7 PING-PONG");
-            if (patch[SM_SPEED]) p = str_cat(p, patch[SM_SPEED] > 0 ? " \xB7 SLOW" : " \xB7 FAST");
-            str_cat(p, keys ? " \xB7 FROM THE KEYS" : " \xB7 FIXED PITCH");
+            p = str_cat(sub, sm->keys ? "Sound" : "Texture");
+            p = str_cat(p, loops ? " \xB7 Loop" : " \xB7 Once");
+            if (patch[SM_DIR]) p = str_cat(p, patch[SM_DIR] == 1 ? " \xB7 Reverse" : " \xB7 Ping-Pong");
+            if (patch[SM_SPEED]) p = str_cat(p, patch[SM_SPEED] > 0 ? " \xB7 Slow" : " \xB7 Fast");
+            str_cat(p, keys ? " \xB7 From the keys" : " \xB7 Fixed pitch");
             return sm->name;
         }
     }
-    if (page == PG_BASS && vi == PAGE_V0[PG_BASS] + 3u) { str_cat(sub, patch[S_LOCK] ? "LOW END \xB7 LOCKED ON OSC A" : "LOW END CHARACTER"); return "SUB / NOISE"; }
-    if (page == PG_BASS) { str_cat(sub, "TWO ENGINES, ONE BASS"); return patch[X_MODE] == 0 ? "A + B" : patch[X_MODE] == 1 ? "A x B  RING" : "B > A  X-MOD"; }
+    if (page == PG_BASS && vi == PAGE_V0[PG_BASS] + 3u) { str_cat(sub, patch[S_LOCK] ? "Low end \xB7 locked on Osc A" : "Low end character"); return "Sub / Noise"; }
+    if (page == PG_BASS) { str_cat(sub, "Two engines, one bass"); return patch[X_MODE] == 0 ? "A + B" : patch[X_MODE] == 1 ? "A x B  Ring" : "B > A  X-Mod"; }
     if (page == PG_ENV) {
         if (vi == PAGE_V0[PG_ENV] + 1u) str_cat(sub, dst_name((uint32_t)patch[ME_DST]));
-        return vi == PAGE_V0[PG_ENV] ? "ADSR CONTROL" : "PITCH / MOD";   /* (1.2.0b: the filter's envelope is on SEL's FILTER) */
+        return vi == PAGE_V0[PG_ENV] ? "ADSR Control" : "Pitch / Mod";   /* (1.2.0b: the filter's envelope is on SEL's FILTER) */
     }
     if (vi == V_GROOVE) {                       /* GROOVE: the style, the scale, what PLAY does */
         static const char *const NN[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-        p = str_cat(sub, DKP[(gr[0] - 1u) % NDKP].name);
+        p = str_title(sub, DKP[(gr[0] - 1u) % NDKP].name);
         p = str_cat(p, " \xB7 ");
-        if (set.scale) { p = str_cat(p, NN[set.root % 12u]); p = str_cat(p, set.scale == 2u ? " MAJOR" : set.scale == 5u ? " PENTA" : set.scale == 7u ? " BLUES" : " MINOR"); }
-        else p = str_cat(p, "ALL NOTES");
-        str_cat(p, sq_play ? " \xB7 PLAYING" : " \xB7 PLAY = START");
-        return "GROOVE";
+        if (set.scale) { p = str_cat(p, NN[set.root % 12u]); p = str_cat(p, set.scale == 2u ? " Major" : set.scale == 5u ? " Penta" : set.scale == 7u ? " Blues" : " Minor"); }
+        else p = str_cat(p, "All Notes");
+        str_cat(p, sq_play ? " \xB7 Playing" : " \xB7 PLAY = Start");
+        return "Groove";
     }
     if (page == PG_FILT) { str_cat(sub, FT_SUB[patch[F_TYPE]]); return FT_TITLE[patch[F_TYPE]]; }
     if (page == PG_LFO && vi == PAGE_V0[PG_LFO] + 2u) {   /* LFO 3: its shape, where it goes, how much */
@@ -797,18 +797,18 @@ static const char *view_title(uint32_t vi, char *t, char *sub)   /* (t: 48 bytes
         lk_text(L1_DEP, set.l3[L3_DEP], q);
         return "LFO 3";
     }
-    if (page == PG_LFO) { str_cat(sub, "4 SLOTS \xB7 SOURCE > DEST"); return "ROUTING"; }
+    if (page == PG_LFO) { str_cat(sub, "4 slots \xB7 Source > Dest"); return "Routing"; }
     {
         uint32_t f = vi - PAGE_V0[PG_FX];
         p = sub;
         if (f >= NFXV) f = 0;
-        if (f == 0u) { p = str_cat(p, "SAT "); p = str_cat(p, L_DRT[patch[DR_TYPE] & 3]); p = str_cat(p, " + CRUSH"); }   /* (1.2.0b: DIRT, SPACE, DYNAMICS, EQ, MASTER) */
-        if (f == 1u) { p = str_cat(p, "VERB + DELAY "); p = str_cat(p, L_DIV[patch[DL_TIME] & 15]); }
-        if (f == 2u) { p = str_cat(p, "COMP + OTT"); if (patch[CP_PUMP]) { p = str_cat(p, " \xB7 PUMP "); p = str_cat(p, L_PRATE[patch[CP_PRATE] & 3]); } }
-        if (f == 4u) { p = str_cat(p, "MONO BASS "); p = str_cat(p, L_MONO[(uint32_t)patch[MB_MONO] % 7u]); }
+        if (f == 0u) { p = str_cat(p, "Sat "); p = str_cat(p, L_DRT[patch[DR_TYPE] & 3]); p = str_cat(p, " + Crush"); }   /* (1.2.0b: DIRT, SPACE, DYNAMICS, EQ, MASTER) */
+        if (f == 1u) { p = str_cat(p, "Verb + Delay "); p = str_cat(p, L_DIV[patch[DL_TIME] & 15]); }
+        if (f == 2u) { p = str_cat(p, "Comp + OTT"); if (patch[CP_PUMP]) { p = str_cat(p, " \xB7 Pump "); p = str_cat(p, L_PRATE[patch[CP_PRATE] & 3]); } }
+        if (f == 4u) { p = str_cat(p, "Mono Bass "); p = str_cat(p, L_MONO[(uint32_t)patch[MB_MONO] % 7u]); }
         if (p != sub) p = str_cat(p, " \xB7 ");
-        str_cat(p, f == 0u ? (patch[DR_ON] || patch[CR_ON] ? "ON" : "OFF") : f == 1u ? (patch[RV_ON] || patch[DL_ON] || patch[CH_ON] || patch[PH_ON] ? "ON" : "OFF")
-                 : f == 2u ? (patch[CP_ON] || patch[OT_AMT] ? "ON" : "OFF") : f == 3u ? "EQ" : "ALWAYS ON");
+        str_cat(p, f == 0u ? (patch[DR_ON] || patch[CR_ON] ? "On" : "Off") : f == 1u ? (patch[RV_ON] || patch[DL_ON] || patch[CH_ON] || patch[PH_ON] ? "On" : "Off")
+                 : f == 2u ? (patch[CP_ON] || patch[OT_AMT] ? "On" : "Off") : f == 3u ? "EQ" : "Always on");
         return FX_TITLE[f];
     }
 }
@@ -935,17 +935,17 @@ static void draw_mxy(void)
 }
 static const char *mx_label(uint32_t id, char *t)   /* a setting with its section: DELAY TIME, AMP ATTACK */
 {
-    const char *g = id >= DR_ON && id <= DR_MIX ? "SAT" : id >= CR_ON && id <= CR_MIX ? "CRUSH" : id >= CH_ON && id <= CH_MIX ? "CHORUS" :
-                    (id >= DL_ON && id <= DL_MIX) || id == DL_TYPE ? "DELAY" : (id >= RV_ON && id <= RV_MIX) || id == RV_TYPE ? "VERB" :
-                    id >= CP_ON && id <= CP_PRATE ? "COMP" : id >= PH_ON && id <= PH_MIX ? "PHASER" : id >= ST_ON && id <= ST_SMO ? "STEP" :
-                    id >= L1_SHP && id < L2_SHP ? "LFO1" : id >= L2_SHP && id < M1_SRC ? "LFO2" : id >= F_TYPE && id <= F_VEL ? "FILT" :
-                    id >= AE_A && id <= AE_R ? "AMP" : id >= FE_A && id <= FE_R ? "F.ENV" : id >= ME_A && id <= ME_DST ? "M.ENV" :
-                    (id >= SM_SEL && id <= SM_SPEED) || (id >= SM_START && id <= SM_DIR) ? "SMP" : 0;
+    const char *g = id >= DR_ON && id <= DR_MIX ? "Sat" : id >= CR_ON && id <= CR_MIX ? "Crush" : id >= CH_ON && id <= CH_MIX ? "Chorus" :
+                    (id >= DL_ON && id <= DL_MIX) || id == DL_TYPE ? "Delay" : (id >= RV_ON && id <= RV_MIX) || id == RV_TYPE ? "Verb" :
+                    id >= CP_ON && id <= CP_PRATE ? "Comp" : id >= PH_ON && id <= PH_MIX ? "Phaser" : id >= ST_ON && id <= ST_SMO ? "Step" :
+                    id >= L1_SHP && id < L2_SHP ? "LFO1" : id >= L2_SHP && id < M1_SRC ? "LFO2" : id >= F_TYPE && id <= F_VEL ? "Filt" :
+                    id >= AE_A && id <= AE_R ? "Amp" : id >= FE_A && id <= FE_R ? "F.Env" : id >= ME_A && id <= ME_DST ? "M.Env" :
+                    (id >= SM_SEL && id <= SM_SPEED) || (id >= SM_START && id <= SM_DIR) ? "Smp" : 0;
     const char *n = item_name(id);
     char *p = t;
     if (n[0] >= '0' && n[0] <= '9' && n[2] == ' ') n += 3;   /* (01 ATTACK) */
     if (g) { p = str_cat(p, g); *p++ = ' '; }
-    str_cat(p, n[0] == 'E' && n[1] == 'F' ? "ON" : n);
+    str_cat(p, n[0] == 'E' && n[1] == 'F' ? "On" : n);
     return t;
 }
 /* MORPH A/B: Daylight Studio — flat stone cards, cobalt-to-violet morph bar */
@@ -961,7 +961,7 @@ static void draw_mab(void)
     if (g_vis(44, 42)) {
         const char *nb = mx_name(perf.ab_pre);
         g_rect(6, 44, 228, 42, K_PANEL);
-        g_text(T_XS, 12, 48, "A \xB7 NOW", K_LIME);
+        g_text(T_XS, 12, 48, "A \xB7 Now", K_LIME);
         g_text_r(T_XS, 228, 48, "B \xB7 K2", K_MOD);
         g_text(g_fit(T_S, mx_now_nm, 102), 12, 58, mx_now_nm, K_WHITE);
         g_text_r(g_fit(T_S, nb, 102), 228, 58, nb, K_WHITE);
@@ -1226,7 +1226,7 @@ static void draw_roll(void)
     }
     {                                           /* the four knobs, flat Daylight Studio cells */
         static const uint8_t RK[4] = {G_SQ_STEP, G_SQ_NOTE, G_SQ_GATE, G_SQ_TYPE};
-        static const char *const KL[4] = {"K1 STEP", "K2 NOTE", "K3 LEN", "K4 TYPE"};
+        static const char *const KL[4] = {"K1 Step", "K2 Note", "K3 Length", "K4 Type"};
         for (i = 0; i < 4u; i++) {
             int32_t x = 6 + (int32_t)i * 58, y = 194;
             int act = i == 1u && cur_on;
@@ -1410,11 +1410,11 @@ static void draw_eq(void)
 static void draw_ask(void)
 {
     static const char *const TX[2][4] = {
-        {"CLASSIC", "PAGES OF LISTS, LIKE A SYNTH", "SELECT: SCROLL  ALGO: TABS", "K1-K4: THE 4 ROWS MARKED"},
-        {"SHIFT", "12 SETTINGS A PAGE, 3 COLUMNS", "KNOBS: LEFT  HOLD OCT-: MIDDLE", "HOLD OCT+: RIGHT  TAP: OCTAVE"}};
+        {"Classic", "Pages of lists, like a synth", "SELECT: Scroll  ALGO: Tabs", "K1-K4: The 4 rows marked"},
+        {"Shift", "12 settings a page, 3 columns", "Knobs: Left  Hold OCT-: Middle", "Hold OCT+: Right  Tap: Octave"}};
     uint32_t k;
-    if (rst_bad) { char t[40]; str_cat(str_cat(t, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 22, t, K_ORANGE); }
-    else g_text_c(T_XS, 120, 22, "HOW DO YOU WANT TO PLAY?", K_GREY);
+    if (rst_bad) { char t[40]; str_cat(str_cat(t, "Last stop: "), rst_why); g_text_c(T_XS, 120, 22, t, K_ORANGE); }
+    else g_text_c(T_XS, 120, 22, "How do you want to play?", K_GREY);
     for (k = 0; k < 2u; k++) {
         int32_t y = 36 + (int32_t)k * 84;
         int on = k == ask_sel;
@@ -1426,8 +1426,8 @@ static void draw_ask(void)
         g_text(T_XS, 16, y + 44, TX[k][2], K_GREY);
         g_text(T_XS, 16, y + 58, TX[k][3], K_GREY);
     }
-    g_text_c(T_XS, 120, 210, "OCT- / OCT+ CHOOSE  \xB7  SEL: OK", K_WHITE);
-    g_text_c(T_XS, 120, 225, "LATER: SYSTEM > UI MODE", K_GREY);
+    g_text_c(T_XS, 120, 210, "OCT- / OCT+: Choose  \xB7  SEL: OK", K_WHITE);
+    g_text_c(T_XS, 120, 225, "Later: GLO > UI Mode", K_GREY);
 }
 
 
@@ -1723,7 +1723,7 @@ static void ds_presets_view(uint32_t bank)
             const char *nm;
             k = lst[top + i];
             if (!g_vis(y, 23)) continue;
-            nm = bank ? (up_valid(k) ? ustore[k].name : "- EMPTY -") : FACTORY[k].name;
+            nm = bank ? (up_valid(k) ? ustore[k].name : "- Empty -") : FACTORY[k].name;
             g_rect(6, y, 228, 23, k == c ? K_SURF2 : K_PANEL);
             if (k == c) g_rect(6, y, 2, 23, K_LIME);
             q = fmt_u(idb, k + 1u, 2);
@@ -1964,7 +1964,7 @@ static void draw_all(void)
     /* ---- TIER 3: FONT PICKER (G_FONT) & TIER 2: VALUE CHANGE TOAST (vpop_ms) ---- */
     if (vpop_ms && vpop_id == G_FONT) {
         if (!dpop_ms && !pend_on && !win && g_vis(24, 216)) {
-            static const char *const FN[NFONT] = {"Sans   Aa 123", "OUTFIT  AA 123", "TEKTUR  AA 123"};
+            static const char *const FN[NFONT] = {"Sans   Aa 123", "Outfit  Aa 123", "Tektur  Aa 123"};
             int32_t cur = (int32_t)(set.font % NFONT), i;
             char pos[8];
             pos[0] = (char)('1' + cur); pos[1] = '/'; pos[2] = '3'; pos[3] = 0;
@@ -2030,8 +2030,6 @@ static void draw_all(void)
         char hdr[32], pos[16], sel_sec[96], sel_val[40], *p;
         uint32_t sel = help_sel();
         uint32_t ns;                            /* (the SELECTED block's rows, its title too; 0: nothing selected) */
-        const ks_font_t *own = T_XS;
-        T_XS = &F_XS;                           /* (in SANS whatever the FONT: OUTFIT and TEKTUR have capitals only, hard to read in sentences) */
         ns = sel != I_NONE ? 1u + help_sel_rows(sel, 0, 0) : 0u;
         total = help_total(n);
         s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);
@@ -2077,7 +2075,6 @@ static void draw_all(void)
             g_rect(221, 58, 3, 128, K_TRACK);
             g_rect(221, ty, 3, th, K_LIME);
         }
-        T_XS = own;
     }
 
     /* ---- TRANSIENT TOAST ---- */
@@ -2105,17 +2102,17 @@ static void draw_ota_pic(void)                  /* (1.0.1: text and a bar only, 
     g_rect(0, g_y0, 240, (int32_t)BAND_H, 0x0000u);
     if (g_vis(70, 40)) {
         g_text_c(T_L, 120, 72, "K-WASUB", RGB(255, 255, 255));
-        g_text_c(T_XS, 120, 100, "UPDATE \xB7 DO NOT UNPLUG", RGB(150, 150, 150));
+        g_text_c(T_XS, 120, 100, "Update \xB7 Do not unplug", RGB(150, 150, 150));
     }
     if (g_vis(120, 50)) {
         if (ota_step_g < 9u) {
-            static const char *const OL[6] = {"", "READING THE PACKAGE", "CHECKING IT", "STAGING THE LOADER", "CONFIRMING", "RESTARTING"};
+            static const char *const OL[6] = {"", "Reading the package", "Checking it", "Staging the loader", "Confirming", "Restarting"};
             int32_t w = 192 * (int32_t)ota_step_g / 5;
             g_text_c(T_XS, 120, 126, OL[ota_step_g < 6u ? ota_step_g : 0], RGB(200, 200, 200));
             g_rect(20, 142, 200, 14, RGB(40, 40, 40));
             if (w > 0) g_rect(24, 145, w, 8, RGB(255, 255, 255));
         } else
-            g_text_c(T_S, 120, 136, ota_code_g == 1 ? "DRY RUN OK" : "FAILED", RGB(255, 255, 255));
+            g_text_c(T_S, 120, 136, ota_code_g == 1 ? "Dry run OK" : "Failed", RGB(255, 255, 255));
     }
 }
 static void ota_push(void (*draw)(void))    /* like g_frame_send, but no polling and no diff-skip: a few redraws only, glitch-free */

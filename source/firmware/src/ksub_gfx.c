@@ -96,7 +96,7 @@ static void theme_set(uint32_t t)
 #define K_DARK kc_dark
 
 /* the fonts: three families (1.2.0b: SANS DejaVu Sans Bold, OUTFIT, TEKTUR; the six others went, 60 KB of flash for the
- * code), five sizes; OUTFIT and TEKTUR in the three small sizes, the big titles in SANS */
+ * code), five sizes; OUTFIT and TEKTUR in the three small sizes, the big titles and values in SANS */
 #define NFONT 3u
 static const ks_font_t *const FAMS[NFONT][5] = {{&F_XS, &F_S, &F_M, &F_B, &F_L}, {&F_OXS, &F_OS, &F_OM, &F_B, &F_L},
                                            {&F_TXS, &F_TS, &F_TM, &F_B, &F_L}};
@@ -322,6 +322,16 @@ static void g_text_r(const ks_font_t *f, int32_t xr, int32_t y, const char *s, u
 static void g_text_c(const ks_font_t *f, int32_t xc, int32_t y, const char *s, uint16_t c) { g_text(f, xc - g_text_w(f, s) / 2, y, s, c); }
 
 static char *str_cat(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
+static char *str_title(char *p, const char *s)  /* a beat's name as a style: UK Garage, DnB, Four Floor */
+{
+    const char *w = s;
+    for (; *s; s++) {
+        if (s > w && s[-1] == ' ') w = s;
+        *p++ = s == w || *s == ' ' || (w[0] == 'U' && w[1] == 'K') || (w[0] == 'D' && w[1] == 'N' && s == w + 2) ? *s : (char)(*s + 32);
+    }
+    *p = 0;
+    return p;
+}
 static int32_t g_text_w(const ks_font_t *f, const char *s);
 static const ks_font_t *g_fit(const ks_font_t *f, const char *t, int32_t w)   /* f, or the next size down that fits w */
 {

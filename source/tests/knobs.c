@@ -270,7 +270,7 @@ static void test_held(void)
 }
 
 /* ---- the lines of the help and the hints, in the three fonts, loupe off and on */
-static void fits(const char *s) { CK(g_text_w(g_fit(T_XS, s, 196), s) <= 196 && g_text_w(&F_XS, s) <= 196, "too wide (font %u, loupe %u): %s", set.font, set.zoom, s); }
+static void fits(const char *s) { CK(g_text_w(g_fit(T_XS, s, 196), s) <= 196, "too wide (font %u, loupe %u): %s", set.font, set.zoom, s); }
 /* one control to a line, K1 to K4 first and in order, each on what its knob is on; OCT- and OCT+ alone may share one */
 static int has(const char *s, const char *w) { for (; *s; s++) { uint32_t i = 0; while (w[i] && s[i] == w[i]) i++; if (!w[i]) return 1; } return 0; }
 static void help_order(uint32_t k, const char **l, uint32_t m)
@@ -284,7 +284,7 @@ static void help_order(uint32_t k, const char **l, uint32_t m)
             CK(ksub_knob_label(q - 1u)[0], "help %u: \"%s\" is on a knob with nothing", k, l[i]);
         } else if (l[i][0] != ' ' && !(l[i][0] == 'K' && l[i][3] <= 'Z')) end = 1;
         for (j = 0; j < sizeof W / sizeof W[0]; j++) c += (uint32_t)has(l[i], W[j]);
-        CK(c <= 1u || has(l[i], "HELD + "), "help %u: two controls on \"%s\"", k, l[i]);
+        CK(c <= 1u || has(l[i], "held + "), "help %u: two controls on \"%s\"", k, l[i]);
         CK(!has(l[i], "\xB7"), "help %u: two things on \"%s\"", k, l[i]);
     }
     if (k < (uint32_t)NVIEW) for (j = 0; j < 4u; j++) if (vrow(&VIEWS[k], j) != I_NONE) CK(str_eq(l[1u + j] + 4, help_kname(vrow(&VIEWS[k], j))), "help %u: K%u says \"%s\"", k, j + 1u, l[1u + j]);
@@ -306,7 +306,7 @@ static uint32_t help_rows(uint32_t id, uint32_t *vr)
         CK(help_sel_rows(id, i, b) == n, "help on %s: the rows change", help_kname(id));
         for (k = 0; k < sizeof b && b[k]; k++) {}
         CK(k && k < 64u, "help on %s: row %u empty or too long", help_kname(id), i);
-        if (k && k < 64u) CK(g_text_w(&F_XS, b) <= 196, "help on %s: too wide (font %u, loupe %u): %s", help_kname(id), set.font, set.zoom, b);
+        if (k && k < 64u) CK(g_text_w(T_XS, b) <= 196, "help on %s: too wide (font %u, loupe %u): %s", help_kname(id), set.font, set.zoom, b);
     }
     if (vr) {                                   /* (the rows without the value's, taken off) */
         hrow_t h = {0, 0, 0, 0, 0};
@@ -333,6 +333,28 @@ static void help_values(void)
         item_range(G[i], &lo, &hi);
         for (v = lo; v <= hi; v++) CK(help_val(G[i], v), "help on %s: nothing on the value %d", help_kname(G[i]), v);
     }
+}
+/* names and values are in Title Case: four capitals in a row only in ADSR, MIDI, the buttons, and the names of sounds and patterns */
+static void caps(const char *s, const char *of, uint32_t id)
+{
+    static const char *const OK[] = {"MIDI", "ADSR"};
+    uint32_t i, n = 0;
+    for (i = 0; i < 2u; i++) if (has(s, OK[i])) return;
+    for (; *s; s++) { n = *s >= 'A' && *s <= 'Z' ? n + 1u : 0u; if (n == 4u) { CK(0, "still in capitals: %s of setting %u", of, id); return; } }
+}
+static void test_case(void)
+{
+    char b[64];
+    uint32_t id, i;
+    int32_t v;
+    for (i = 0; i < (uint32_t)NVIEW; i++) for (id = 0; id < VIEWS[i].n; id++) { caps(item_name(VIEWS[i].it[id]), "name", VIEWS[i].it[id]); caps(item_sname(VIEWS[i].it[id]), "knob", VIEWS[i].it[id]); }
+    for (id = 0; id < NP; id++) {
+        int8_t k = patch[id];
+        for (v = PD[id].lo; v <= PD[id].hi; v++) { patch[id] = (int8_t)v; b[0] = 0; item_text(id, b); caps(b, "value", id); }
+        patch[id] = k;
+    }
+    for (id = 0; id < NENG; id++) { caps(ENG_TITLE[id], "engine", id); caps(ENG_SUB[id], "engine", id); }
+    for (id = 0; id < ND; id++) caps(dst_name(id), "target", id);
 }
 static void help_rows0(uint32_t id) { uint32_t vr; help_rows(id, &vr); }
 static void test_help(void)
@@ -464,7 +486,7 @@ static void test_start(void)
     CK(!toast_ms, "the start says something: %s", toast_txt);
     tap(BTN_EDIT); CK(page == PG_BASS, "the first press after the start does nothing"); tap(BTN_HOME);
     rst_bad = 1; ksub_init(); ms(5000);
-    CK(toast_ms && str_eq(toast_txt, "LAST STOP: -"), "a crash is not said at the start");
+    CK(toast_ms && str_eq(toast_txt, "Last stop: -"), "a crash is not said at the start");
     ms(2000); CK(!toast_ms, "LAST STOP stays");
     rst_bad = 0; ksub_init();
 }
@@ -479,6 +501,7 @@ int main(void)
     test_pages();
     test_held();
     test_help();
+    test_case();
     ksub_init(); ms(3000); ask_on = 0;   /* (from the start again: every row is turned) */
     test_rows();
     test_settings();

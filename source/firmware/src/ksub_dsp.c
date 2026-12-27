@@ -160,7 +160,7 @@ static volatile int32_t meter_pk, meter_gr;     /* the output's peak and the glu
 #define RS_RATE 11025u
 #define RS_MAX (4u * RS_RATE)
 static uint8_t rs_buf[RS_MAX] POOL;
-static ks_smp_t rs_desc = {"RESAMPLE", 0u, 0u, 0u, 5523423u, 0};   /* (len 0: nothing yet; k: 11025 Hz, played as it was at C3) */
+static ks_smp_t rs_desc = {"Resample", 0u, 0u, 0u, 5523423u, 0};   /* (len 0: nothing yet; k: 11025 Hz, played as it was at C3) */
 #define SM_RS 16                                /* SAMPLE's value for the RAM one (RESAMPLE); the samples added in 0.9.55 come after it */
 static const ks_smp_t *sm_desc(int32_t sel) { return sel == SM_RS ? &rs_desc : &KS_SMP[(uint32_t)(sel < SM_RS ? sel - 1 : sel - 2) % KS_NSMP]; }
 static volatile uint32_t rs_want, rs_pos;       /* recording: how many samples, how many so far (0: not recording) */

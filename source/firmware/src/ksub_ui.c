@@ -96,10 +96,10 @@ static const uint8_t PAGE_V0[NPAGE + 1] = {0, 1, 6, 8, 12, 17, 22, 26, 29};   /*
 #define V_MATRIX 16u
 #define V_GROOVE 11u
 #define V_ARP 25u
-static const char *const FX_TITLE[NFXV] = {"DIRT", "SPACE", "DYNAMICS", "EQ", "MASTER"};
-static const char *const FT_TITLE[NFT] = {"DARK EDGE", "SOFT EDGE", "BAND RAZOR", "THIN AIR", "HOLLOW", "TALK BOX", "METAL COMB", "ACID DIODE", "TIGHT BAND"};
-static const char *const FT_SUB[NFT] = {"LOW PASS \xB7 24 dB", "LOW PASS \xB7 12 dB", "BAND PASS \xB7 12 dB", "HIGH PASS \xB7 24 dB",
-                                        "NOTCH \xB7 12 dB", "FORMANT \xB7 A E I O U", "COMB \xB7 TUNED BY CUTOFF", "LOW PASS \xB7 18 dB", "BAND PASS \xB7 24 dB"};
+static const char *const FX_TITLE[NFXV] = {"Dirt", "Space", "Dynamics", "EQ", "Master"};
+static const char *const FT_TITLE[NFT] = {"Dark Edge", "Soft Edge", "Band Razor", "Thin Air", "Hollow", "Talk Box", "Metal Comb", "Acid Diode", "Tight Band"};
+static const char *const FT_SUB[NFT] = {"Low Pass \xB7 24 dB", "Low Pass \xB7 12 dB", "Band Pass \xB7 12 dB", "High Pass \xB7 24 dB",
+                                        "Notch \xB7 12 dB", "Formant \xB7 A E I O U", "Comb \xB7 tuned by cutoff", "Low Pass \xB7 18 dB", "Band Pass \xB7 24 dB"};
 
 /* ---- state */
 static char pname[14];
@@ -134,9 +134,9 @@ static uint32_t dual_ms;
 /* ---- SEQ BASS, ARP: kept apart from the patches (a line goes on when the sound changes) */
 static uint8_t sq_cur_step, perf_dirty;
 static uint32_t perf_ms;
-static const char *const L_SQTYPE[5] = {"REST", "NOTE", "ACCENT", "SLIDE", "ACC+SLIDE"};
+static const char *const L_SQTYPE[5] = {"Rest", "Note", "Accent", "Slide", "Acc+Slide"};
 static const uint8_t SQ_FL[5] = {0, SF_ON, SF_ON | SF_ACC, SF_ON | SF_SLIDE, SF_ON | SF_ACC | SF_SLIDE};
-static const char *const L_ARMODE[5] = {"UP", "DOWN", "UP-DOWN", "RANDOM", "ORDER"};
+static const char *const L_ARMODE[5] = {"Up", "Down", "Up-Down", "Random", "Order"};
 static const char *const NOTE_N[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 #include "ksub_patlib.c"
 static uint8_t perf_sum(void)                   /* (up to the macros: they check themselves, mc_magic) */
@@ -150,7 +150,7 @@ static uint8_t perf_sum(void)                   /* (up to the macros: they check
  * saturation, X-MOD, noise), SPACE (reverb, delay, chorus: turned on at their mix 0 when the knob first moves) */
 static const uint8_t MC_D[16] = {D_CUT, D_RES, D_AP1, D_BP1, D_WOB, D_L1RATE, 0, 0, D_DRV, D_DRAMT, D_XMOD, D_NOISE, D_RVMIX, D_DLMIX, D_CHMIX, 0};
 static const int8_t MC_A[16] = {30, 25, 40, 40, 48, 16, 0, 0, 60, 50, 30, 12, 55, 40, 45, 0};
-static const char *const MC_NM[4] = {"GROWL", "WOBBLE", "DIRT", "SPACE"};
+static const char *const MC_NM[4] = {"Growl", "Wobble", "Dirt", "Space"};
 static void perf_touch(void);
 static uint8_t umc_sum(void) { const uint8_t *b = (const uint8_t *)umc.m; uint32_t i, x = 0x55; for (i = 0; i < sizeof umc.m; i++) x = (x * 5u + b[i]) & 0xFFu; return (uint8_t)x; }
 /* (1.2.14b) MACROS 1 and 2 belong to the sound: a user slot keeps its own; a factory sound gets two that suit it */
@@ -158,7 +158,7 @@ static void mc_set(uint32_t k, const uint8_t *d, const int8_t *a) { memcpy(perf.
 static const uint8_t MCS_D[7][4] = {{D_CUT, D_RES, D_AP1, D_BP1}, {D_WOB, D_L1RATE, 0, 0}, {D_DRV, D_DRAMT, D_XMOD, D_NOISE}, {D_RVMIX, D_DLMIX, D_CHMIX, 0}, {D_CUT, D_RES, D_FENV, 0},
                                      {D_FENV, D_XMOD, D_AP2, 0}, {D_L2DEP, D_CHMIX, 0, 0}};
 static const int8_t MCS_A[7][4] = {{30, 25, 40, 40}, {48, 16, 0, 0}, {60, 50, 30, 12}, {55, 40, 45, 0}, {40, 20, 30, 0}, {40, 35, 35, 0}, {45, 45, 0, 0}};
-static const char *const MCS_N[7] = {"GROWL", "WOBBLE", "DIRT", "SPACE", "TONE", "BITE", "MOTION"};   /* (1.2.16b: BITE, MOTION: not DIRT and SPACE twice, those are M3 and M4) */
+static const char *const MCS_N[7] = {"Growl", "Wobble", "Dirt", "Space", "Tone", "Bite", "Motion"};   /* (1.2.16b: BITE, MOTION: not DIRT and SPACE twice, those are M3 and M4) */
 static void mc_for(const int8_t *p)             /* a factory sound's two: GROWL or TONE, then WOBBLE, BITE or MOTION */
 {
     int syn = p[P_STYLE] == ST_SYNTH, wob = (p[L1_DEP] >= 16 || p[L1_DEP] <= -16) && p[L1_DST];
@@ -193,8 +193,8 @@ static void mc_defaults(void)
 
 /* ---- the EQ (the FX page's EQ view): four bands, one set at a time: SELECT the band, K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE;
  * on every sound, kept with SEQ BASS */
-static const char *const L_EQT[NEQT] = {"OFF", "LOW CUT", "LOW SHELF", "BELL", "NOTCH", "HIGH SHELF", "HIGH CUT"};
-static const char *const L_EQS[NEQT] = {"OFF", "LCUT", "LSHF", "BELL", "NTCH", "HSHF", "HCUT"};
+static const char *const L_EQT[NEQT] = {"Off", "Low Cut", "Low Shelf", "Bell", "Notch", "High Shelf", "High Cut"};
+static const char *const L_EQS[NEQT] = {"Off", "LCut", "LShf", "Bell", "Ntch", "HShf", "HCut"};
 static uint8_t eq_cur, eq_dirty = 1;
 static int16_t eq_curve[112];                   /* the response, dB x 16, 20 Hz .. 18 kHz (the EQ window) */
 static void eq_defaults(void)
@@ -329,14 +329,14 @@ static void rst_read(void)
     str_cat(rst_why, "-");
 #else
     uint8_t r = fm1_boot.p3_rst;
-    const char *t = r & 4u ? "WATCHDOG (TOO BUSY)" : r & 2u ? "LOW VOLTAGE (POWER)" : r & 0x20u ? "1.2 V LOW (POWER)" : r & 0x10u ? "LONG PRESS" : 0;
+    const char *t = r & 4u ? "Watchdog (too busy)" : r & 2u ? "Low voltage (power)" : r & 0x20u ? "1.2 V low (power)" : r & 0x10u ? "Long press" : 0;
     if (set.cr[15] && set.cr[14] == 0xFFu) memset(set.cr, 0, sizeof set.cr);   /* (1.2.8b: a "crash" kept with no report of its own was not one: gone) */
     if (fm1_crash_mark[0] == 0xC4A54ED0u && !(fm1_crash.magic == FM1_CRASH_MAGIC && fm1_crash.pc == fm1_crash_mark[1])) fm1_crash_mark[0] = 0;   /* (1.2.8b: the mark alone, without the
                                                  * crash's own report that the fault handler writes first, is what the RAM held at power-on on some FM-1s: no crash) */
     if (fm1_crash_mark[0] == 0xC4A54ED0u) {     /* a crash: its details kept in the settings (1.2.3b), the count of them too */
         int ok = 1;
         uint32_t pc = fm1_crash_mark[1], ret = ok ? fm1_crash.rets : 0u, br = ok ? fm1_crash.etm[0] : 0u, up = ok ? fm1_crash.uptime_ms / 10u : 0u, i;
-        t = "CRASH"; fm1_crash_mark[0] = 0;
+        t = "Crash"; fm1_crash_mark[0] = 0;
         for (i = 0; i < 4u; i++) { set.cr[i] = (uint8_t)(pc >> (8u * i)); set.cr[4u + i] = (uint8_t)(ret >> (8u * i)); set.cr[8u + i] = (uint8_t)(br >> (8u * i)); }
         if (up > 65535u) up = 65535u;
         set.cr[12] = (uint8_t)up; set.cr[13] = (uint8_t)(up >> 8);
@@ -345,7 +345,7 @@ static void rst_read(void)
         set_dirty = 1; set_ms = fm1_ms;
     }
     rst_bad = t && !(r & 0x10u);
-    str_cat(rst_why, t ? t : r & 1u ? "POWER OFF" : "RESTART");
+    str_cat(rst_why, t ? t : r & 1u ? "Power off" : "Restart");
     if (t && t[0] == 'C') { rst_why[5] = ' '; hex8(rst_why + 6, cr_u32(set.cr)); }   /* CRASH: the address, to look up in the map */
 #endif
     cr_text();
@@ -381,16 +381,16 @@ static uint32_t dk_len(void) { uint32_t l = dk_pp()->len; return l >= 1u && l <=
 static uint32_t sq_len(void) { uint32_t l = sq_pat()->len; return l >= 1u && l <= SQ_MAX ? l : 16u; }
 static const char *dk_tname(uint32_t t)
 {
-    static const char *const N[NDK] = {"KICK", "SNARE", "CLAP", "CLOSED HAT", "OPEN HAT", "TOM", "PERC", "CYMBAL"};
-    static const char *const PERC[DK_NKIT] = {"COWBELL", "RIMSHOT", "CHORD", "CONGA"};
+    static const char *const N[NDK] = {"Kick", "Snare", "Clap", "Closed Hat", "Open Hat", "Tom", "Perc", "Cymbal"};
+    static const char *const PERC[DK_NKIT] = {"Cowbell", "Rimshot", "Chord", "Conga"};
     return t % NDK == DK_PERC ? PERC[dk.kit % DK_NKIT] : N[t % NDK];
 }
 static const char *dk_kname(uint32_t k)
 {
-    static const char *const K[DK_NKIT] = {"808", "909", "DUB TECHNO", "ACOUSTIC"};
+    static const char *const K[DK_NKIT] = {"808", "909", "Dub Techno", "Acoustic"};
     return K[k % DK_NKIT];
 }
-static const char *const SC_NAME[NSC] = {"ALWAYS", "1/2", "2/2", "1/4", "2/4", "3/4", "4/4", "START", "NOT START", "IF BEFORE", "IF AFTER"};
+static const char *const SC_NAME[NSC] = {"Always", "1/2", "2/2", "1/4", "2/4", "3/4", "4/4", "Start", "Not Start", "If Before", "If After"};
 #include "ksub_seq.c"
 static uint8_t up_sum(const upatch_t *u)
 {
@@ -415,7 +415,7 @@ static char *eng_str(char *p, const int8_t *pp)
     if (a) p = str_cat(p, L_ENG[(uint32_t)pp[A_ENG] % NENG]);
     if (a && b) p = str_cat(p, pp[X_MODE] == 1 ? " x " : pp[X_MODE] == 2 ? " < " : " + ");
     if (b) p = str_cat(p, L_ENG[(uint32_t)pp[B_ENG] % NENG]);
-    if (!a && !b) p = str_cat(p, "SUB");
+    if (!a && !b) p = str_cat(p, "Sub");
     return p;
 }
 static uint8_t dpop_id;                         /* the destination list on screen (for this parameter) */
@@ -457,7 +457,7 @@ static void undo_mark(uint32_t id)              /* a parameter is about to chang
 static void undo(void)
 {
     char t[16], *p;
-    if (!undo_n) { toast("NOTHING TO UNDO"); return; }
+    if (!undo_n) { toast("Nothing to undo"); return; }
     if (redo_n == NUNDO) {                      /* (full: the oldest goes) */
         uint32_t k;
         for (k = 1; k < NUNDO; k++) { memcpy(redo_p[k - 1u], redo_p[k], NP_MAX); memcpy(redo_nm[k - 1u], redo_nm[k], 14); }
@@ -472,15 +472,15 @@ static void undo(void)
     memcpy(pname, undo_nm[undo_w], 14);
     undo_id = 0xFFFFu;
     prev_dirty = 1;
-    p = str_cat(t, "UNDO \xB7 ");
+    p = str_cat(t, "Undo \xB7 ");
     p = fmt_u(p, undo_n, 0);
-    str_cat(p, " LEFT");
+    str_cat(p, " left");
     toast(t);
 }
 static void redo(void)
 {
     char t[16], *p;
-    if (!redo_n) { toast("NOTHING TO REDO"); return; }
+    if (!redo_n) { toast("Nothing to redo"); return; }
     undo_keep();
     redo_n--;
     memcpy(patch, redo_p[redo_n], NP_MAX);
@@ -488,9 +488,9 @@ static void redo(void)
     undo_id = 0xFFFFu;
     prev_dirty = 1;
     pdirty = 1;
-    p = str_cat(t, "REDO \xB7 ");
+    p = str_cat(t, "Redo \xB7 ");
     p = fmt_u(p, redo_n, 0);
-    str_cat(p, " LEFT");
+    str_cat(p, " left");
     toast(t);
 }
 
@@ -516,24 +516,24 @@ static struct { uint8_t b, used, fired; uint32_t at, next; } hb = {0xFF, 0, 0, 0
  * only, OCT is the octave. ini: the cell's initials (0: the engine's) */
 typedef struct { const char *title, *head[3]; uint8_t id[3][4]; const char *ini[3][4]; } col3_t;
 static const col3_t COL3[NPAGE] = {
-    [PG_PLAY] = {"PLAY \xB7 LIVE", {"LIVE", "MIX", "TONE"},
+    [PG_PLAY] = {"Play \xB7 Live", {"Live", "Mix", "Tone"},
                  {{F_CUT, I_L1RATE, L1_DEP, F_RES}, {S_LVL, DR_AMT, DL_MIX, MS_VOL}, {A_P1, B_P1, X_AMT, F_ENV}},
-                 {{"CUT", "RT", "DP", "RES"}, {"SUB", "SAT", "DLY", "VOL"}, {"A1", "B1", "XM", "ENV"}}},
-    [PG_BASS] = {"EDIT \xB7 OSCILLATORS", {"MIX", "OSC A", "OSC B"},
+                 {{"Cutoff", "Rate", "Depth", "Reso"}, {"Sub", "Sat", "Delay", "Vol"}, {"A1", "B1", "XMix", "Env"}}},
+    [PG_BASS] = {"Edit \xB7 Oscillators", {"Mix", "Osc A", "Osc B"},
                  {{A_LVL, B_LVL, I_ABMIX, X_AMT}, {A_ENG, A_P1, A_P2, A_P3}, {B_ENG, B_P1, B_P2, B_P3}},
-                 {{"A", "B", "A/B", "XM"}, {"ENG", 0, 0, 0}, {"ENG", 0, 0, 0}}},   /* (the engine on top, K1) */
-    [PG_ENV] = {"ENVELOPES", {"AMP", "FILTER", "MOD"},
+                 {{"A", "B", "A/B", "XMix"}, {"Engine", 0, 0, 0}, {"Engine", 0, 0, 0}}},   /* (the engine on top, K1) */
+    [PG_ENV] = {"Envelopes", {"Amp", "Filter", "Mod"},
                 {{AE_A, AE_D, AE_S, AE_R}, {FE_A, FE_D, FE_S, FE_R}, {ME_A, ME_D, ME_AMT, ME_DST}},
-                {{"A", "D", "S", "R"}, {"A", "D", "S", "R"}, {"A", "D", "AMT", "DST"}}},
-    [PG_FILT] = {"FILTER", {"FILTER", "KEYS", "SUB"},
+                {{"A", "D", "S", "R"}, {"A", "D", "S", "R"}, {"A", "D", "Amt", "Dest"}}},
+    [PG_FILT] = {"Filter", {"Filter", "Keys", "Sub"},
                  {{F_CUT, F_RES, F_DRV, F_ENV}, {F_TYPE, F_KEY, F_VEL, S_ROUTE}, {S_WAVE, S_OCT, S_LOCK, N_LVL}},
-                 {{"CUT", "RES", "DRV", "ENV"}, {"TYP", "KEY", "VEL", "RTE"}, {"WAV", "OCT", "LCK", "NOI"}}},
-    [PG_LFO] = {"LFO \xB7 LIVE", {"WOBBLE", "LFO 1", "LFO 2"},
+                 {{"Cutoff", "Reso", "Drive", "Env"}, {"Type", "Key", "Vel", "Route"}, {"Wave", "Oct", "Lock", "Noise"}}},
+    [PG_LFO] = {"LFO \xB7 Live", {"Wobble", "LFO 1", "LFO 2"},
                 {{I_L1RATE, L1_DEP, L1_DST, G_GRID}, {L1_SHP, L1_PH, L1_SMO, L1_TRIG}, {L2_SHP, I_L2RATE, L2_DEP, L2_DST}},
-                {{"RT", "DP", "DST", "GRD"}, {"SHP", "PH", "SMO", "TRG"}, {"SHP", "RT", "DP", "DST"}}},
-    [PG_FX] = {"FX RACK", {"DRIVE", "DYNAMICS", "SPACE"},   /* (what changes a bass most on the knobs alone) */
+                {{"Rate", "Depth", "Dest", "Grid"}, {"Shape", "Phase", "Smooth", "Retrig"}, {"Shape", "Rate", "Depth", "Dest"}}},
+    [PG_FX] = {"FX Rack", {"Drive", "Dynamics", "Space"},   /* (what changes a bass most on the knobs alone) */
                {{DR_AMT, OT_AMT, DR_MIX, DR_TYPE}, {CP_AMT, CP_PUMP, MB_MONO, MS_VOL}, {DL_MIX, DL_TIME, DL_FB, RV_MIX}},
-               {{"SAT", "OTT", "MIX", "TYP"}, {"CMP", "PMP", "MNO", "VOL"}, {"DLY", "DT", "FB", "REV"}}},
+               {{"Sat", "OTT", "Mix", "Type"}, {"Comp", "Pump", "Mono", "Vol"}, {"Delay", "Time", "Fdbk", "Reverb"}}},
 };
 static uint8_t c3_show[NPAGE] = {1, 1, 1, 1, 1, 1, 0, 0}, c3_cur;
 static int filt_zone(void);
@@ -585,7 +585,7 @@ static const char *mc_name(uint32_t k)
 
 /* TAGS (the PRESETS views, K4): what a sound is, read from its settings: SUB REESE GROWL WOBBLE PLUCK 808 DRONE */
 enum { TG_SUB, TG_REESE, TG_GROWL, TG_WOBBLE, TG_PLUCK, TG_808, TG_DRONE, TG_SYNTH, NTAG };   /* (SYNTH: 1.2.1b, the style SYNTH) */
-static const char *const L_TAG[NTAG + 1] = {"ALL", "SUB", "REESE", "GROWL", "WOBBLE", "PLUCK", "808", "DRONE", "SYNTH"};
+static const char *const L_TAG[NTAG + 1] = {"All", "Sub", "Reese", "Growl", "Wobble", "Pluck", "808", "Drone", "Synth"};
 static uint8_t pre_tag, tag_c[NFACTORY + NUSER], tag_ok;
 static uint32_t tag_of(const int8_t *p)
 {
@@ -693,7 +693,7 @@ static void load_preset(uint32_t bank, uint32_t k)
 {
     int8_t p[NP_MAX];
     uint32_t i;
-    if (bank && !up_valid(k)) { toast("EMPTY SLOT"); return; }
+    if (bank && !up_valid(k)) { toast("Empty slot"); return; }
     undo_push();                                /* (a load can be undone too) */
     undo_id = 0xFFFFu;
     if (bank) {
@@ -732,12 +732,12 @@ static void save_user(uint32_t k)
     uext.sum = ux_sum();
     mc_to_slot(k);                              /* (1.2.14b: and its MACROS 1 and 2) */
     tag_ok = 0;
-    if (store_save() || perf_save()) { toast("SAVE FAILED"); return; }
+    if (store_save() || perf_save()) { toast("Save failed"); return; }
     pdirty = 0;
     set.bank = 1;
     set.idx = (uint8_t)k;
     set_dirty = 1;
-    toast("SAVED");
+    toast("Saved");
 }
 
 /* ---- MORPH (SEL windows 3 and 4): X/Y between four sounds at the corners, A/B between two. The main loop writes
@@ -753,8 +753,8 @@ static char mx_now_nm[14];
 static uint8_t mx_x, mx_y = 127, ab_amt, mx_corner, mx_skip[(NP + 7u) / 8u], mx_last[3], mx_ex, mx_ey = 127, mx_ea;
 static uint8_t ab_from, ab_to;
 static uint32_t ab_t0, ab_dur;
-static const char *const L_PARTS[6] = {"ALL", "OSC", "FILTER", "ENV", "MOD", "FX"};
-static const char *const L_ABT[7] = {"OFF", "1 BEAT", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS"};
+static const char *const L_PARTS[6] = {"All", "Osc", "Filter", "Env", "Mod", "FX"};
+static const char *const L_ABT[7] = {"Off", "1 Beat", "1 Bar", "2 Bars", "4 Bars", "8 Bars", "16 Bars"};
 static const uint8_t ABT_BEATS[7] = {0, 1, 4, 8, 16, 32, 64};
 static void mx_defaults(void)
 {
@@ -781,7 +781,7 @@ static uint32_t mx_code_step(uint32_t c, int32_t d)
 }
 static const char *mx_name(uint32_t c)
 {
-    static const char *const VN[MX_VAR] = {"", "NOW \xB7 CUT 1/4", "NOW \xB7 WOB 1/8", "NOW \xB7 WOB 1/16"};
+    static const char *const VN[MX_VAR] = {"", "Now \xB7 CUT 1/4", "Now \xB7 WOB 1/8", "Now \xB7 WOB 1/16"};
     if (!c || !mx_code_ok(c)) return mx_now_nm;
     if (c < MX_VAR) return VN[c];
     if (c < MX_VAR + NFACTORY) return FACTORY[c - MX_VAR].name;
@@ -877,7 +877,7 @@ static void mx_blend(int8_t (*s)[NP_MAX], const int32_t *w, uint32_t n, uint32_t
 static void ab_go(void)                         /* PLAY in A/B: across, on the tempo */
 {
     uint32_t b = ABT_BEATS[perf.ab_time % 7u];
-    if (!b) { toast("K4: SET A TIME"); return; }
+    if (!b) { toast("K4: Set a time"); return; }
     mx_open();
     undo_mark(0xFFF1u);
     ab_from = ab_amt;
@@ -954,10 +954,10 @@ static void mx_knob(uint32_t k, int32_t d)      /* K1..K4 in a MORPH window */
  * 1 bar, 1/2, then 4 8 16 24 32 48 a bar; its depth OFF LOW MID FULL; its shape SINE TRI SQR S&H. BLACK keys: effects
  * for as long as the key is down: reverse, two stutters, pitch dive, tape stop, DJ filter low / high, pump, saturation, phaser, crush. */
 enum { PB_REV, PB_ST2, PB_ST3, PB_DIVE, PB_TAPE, PB_DJLP, PB_DJHP, PB_PUMP, PB_SAT, PB_FRZ, PB_CRUSH, NPB };   /* (1.0.48: FREEZE where PHASER was) */
-static const char *const PB_NAME[NPB] = {"REVERSE", "STUTTER 1/8", "STUTTER 1/16", "PITCH DIVE", "TAPE STOP", "DJ FILTER LOW",
-                                         "DJ FILTER HIGH", "PUMP", "SATURATE", "FREEZE", "BIT CRUSH"};
-static const char *const PB_SHORT[NPB] = {"REVERSE", "ST 1/8", "ST 1/16", "DIVE", "TAPE", "DJ LOW", "DJ HIGH", "PUMP", "SAT", "FREEZE", "CRUSH"};
-static const char *const PW_NAME[16] = {"1 BAR", "1/2", "4", "8", "16", "24", "32", "48", "OFF", "LOW", "MID", "FULL", "SINE", "TRI", "SQR", "S&H"};
+static const char *const PB_NAME[NPB] = {"Reverse", "Stutter 1/8", "Stutter 1/16", "Pitch Dive", "Tape Stop", "DJ Filter Low",
+                                         "DJ Filter High", "Pump", "Saturate", "Freeze", "Bit Crush"};
+static const char *const PB_SHORT[NPB] = {"Reverse", "St 1/8", "St 1/16", "Dive", "Tape", "DJ Low", "DJ High", "Pump", "Sat", "Freeze", "Crush"};
+static const char *const PW_NAME[16] = {"1 Bar", "1/2", "4", "8", "16", "24", "32", "48", "Off", "Low", "Mid", "Full", "Sine", "Tri", "Sqr", "S&H"};
 static const uint8_t PW_DIV[8] = {2, 3, 6, 9, 11, 12, 13, 14};      /* DIV: 1 bar, 1/2, 1/4, 1/8, 1/16, 1/16T, 1/32, 1/32T */
 static const uint8_t PW_DEP[4] = {0, 16, 40, 63}, PW_SHP[4] = {0, 1, 4, 5};
 static const uint8_t PK_WHITE[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
@@ -993,7 +993,7 @@ static void pad_key(uint32_t k, int down)
     if (down) pad_hot |= 1u << k; else pad_hot &= ~(1u << k);
     for (i = 0; i < NPB; i++)
         if (PK_BLACK[i] == k) {
-            if (down && i == PB_FRZ && !patch[DL_ON]) toast("FREEZE: TURN THE DELAY ON");
+            if (down && i == PB_FRZ && !patch[DL_ON]) toast("Freeze: turn the delay on");
             if (pad_latch) { if (!down) return; pad_mask ^= (uint16_t)(1u << i); }   /* (LATCH: a press toggles it) */
             else if (down) pad_mask |= (uint16_t)(1u << i); else pad_mask &= (uint16_t)~(1u << i);
             pad_apply();
@@ -1010,7 +1010,7 @@ static void pad_key(uint32_t k, int down)
         }
 }
 /* FX PADS QUANTIZE (SELECT right in the pads, then K1): a key waits for the next division of the beat (the LFOs' clock, ks_beats) */
-static const char *const L_PQ[9] = {"OFF", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/24", "1/32", "1/64"};
+static const char *const L_PQ[9] = {"Off", "1 Bar", "1/2", "1/4", "1/8", "1/16", "1/24", "1/32", "1/64"};
 static const uint32_t PQ_DIV[9] = {0, 4u << 24, 2u << 24, 1u << 24, 1u << 23, 1u << 22, (1u << 24) / 6u, 1u << 21, 1u << 20};
 #define NPQ 8u
 static struct { uint8_t k, down; uint32_t at, wait; } pq[NPQ];   /* the keys waiting: their beat when pressed, how long to wait */
@@ -1036,8 +1036,8 @@ static void wob_tap(uint32_t i)
     uint32_t q = PQ_DIV[set.pquant % 9u];
     char t[32], *p;
     wtap.on = 1; wtap.div = WT_DIV[i & 7u]; wtap.at = ks_beats; wtap.wait = q ? q - ks_beats % q : 0u;
-    p = str_cat(str_cat(t, "WOB "), L_DIV[wtap.div]);
-    if (q) str_cat(str_cat(p, " \xB7 NEXT "), L_PQ[set.pquant % 9u]);
+    p = str_cat(str_cat(t, "Wob "), L_DIV[wtap.div]);
+    if (q) str_cat(str_cat(p, " \xB7 next "), L_PQ[set.pquant % 9u]);
     toast(t);
 }
 static void pad_quant_tick(void)
@@ -1263,9 +1263,9 @@ static uint32_t sq_paste_ms;
 static void sq_paste(void)
 {
     uint32_t src = sq_clip % SQ_NPAT, dst = perf.cur % SQ_NPAT, i, n0, full = 0;
-    if (sq_clip >= SQ_NPAT) { toast("COPY A PATTERN FIRST"); return; }
-    if (src == dst) { toast("SAME PATTERN"); return; }
-    if (!sq_paste_arm || fm1_ms - sq_paste_ms > 3000u) { sq_paste_arm = 1; sq_paste_ms = fm1_ms; g_force = 1; toast("PASTE? TURN LEFT AGAIN"); return; }
+    if (sq_clip >= SQ_NPAT) { toast("Copy a pattern first"); return; }
+    if (src == dst) { toast("Same pattern"); return; }
+    if (!sq_paste_arm || fm1_ms - sq_paste_ms > 3000u) { sq_paste_arm = 1; sq_paste_ms = fm1_ms; g_force = 1; toast("Paste? Turn left again"); return; }
     sq_paste_arm = 0;
     sq_backup(0);                               /* (PRESET back to MY PATTERN puts it back) */
     for (i = 0; i < SQ_MAX; i++) { *sq_np(dst, i) = *sq_np(src, i); *sq_fp(dst, i) = *sq_fp(src, i); *sq_cp(dst, i) = *sq_cp(src, i); *sq_pp(dst, i) = *sq_pp(src, i); }
@@ -1285,7 +1285,7 @@ static void sq_paste(void)
     sq_psel = 0;
     if (sq_cur_step >= sq_len()) sq_cur_step = 0;
     sq_mark_k(dst); perf_touch();
-    { char t[24], *b = str_cat(t, "P"); b = fmt_u(b, src + 1u, 2); b = str_cat(b, full ? " PASTED, LOCKS FULL" : " PASTED IN P"); if (!full) fmt_u(b, dst + 1u, 2); toast(t); }
+    { char t[24], *b = str_cat(t, "P"); b = fmt_u(b, src + 1u, 2); b = str_cat(b, full ? " pasted, locks full" : " pasted in P"); if (!full) fmt_u(b, dst + 1u, 2); toast(t); }
     g_force = 1;
 }
 static void notes_all_off(void);
@@ -1301,7 +1301,7 @@ static void item_set(uint32_t id, int32_t v)
         switch (id) {
         case G_GR_STYLE: case G_GR_DENS: case G_GR_FILL: gr[id - G_GR_STYLE] = (uint8_t)v; gr_drums(); break;
         case G_GR_VAR: gr[2] = (uint8_t)v; gr_drums(); gr_bass(); break;   /* (VARIATION: the drums and the bass both) */
-        case G_GR_SCALE: set.scale = (uint8_t)v; set_dirty = 1; set_ms = fm1_ms; gr_quantize(); toast(v ? "KEYS LOCKED TO THE SCALE" : "KEYS FREE"); break;
+        case G_GR_SCALE: set.scale = (uint8_t)v; set_dirty = 1; set_ms = fm1_ms; gr_quantize(); toast(v ? "Keys locked to the scale" : "Keys free"); break;
         case G_GR_ROOT: { int32_t dlt = v - (int32_t)set.root; uint32_t k = perf.cur % SQ_NPAT, i;   /* (the line moves with its root) */
             set.root = (uint8_t)v; set_dirty = 1; set_ms = fm1_ms;
             for (i = 0; i < SQ_MAX; i++) *sq_np(k, i) = (uint8_t)clampi((int32_t)*sq_np(k, i) + dlt, 0, 48);
@@ -1318,7 +1318,7 @@ static void item_set(uint32_t id, int32_t v)
         patch[id] = (int8_t)v;
         if (mu_amt) { uint32_t i; for (i = 0; i < NMU; i++) if (MU[i].id == id) mu_base[i] = mu_tgt[i] = (int8_t)v; }   /* (1.2.1b: turned by hand under MUTATE: kept, MUTATE leaves it) */
         if (aut_saved[id >> 3] >> (id & 7u) & 1u) aut_base[id] = (int8_t)v;   /* (an automated setting turned by hand: its own value now) */
-        if (PD[id].fmt == FM_DEST && (v == D_DRAMT || v == D_DRMIX) && !patch[DR_ON]) { patch[DR_ON] = 1; toast("SATURATION ON"); }
+        if (PD[id].fmt == FM_DEST && (v == D_DRAMT || v == D_DRMIX) && !patch[DR_ON]) { patch[DR_ON] = 1; toast("Saturation on"); }
         if (id < N_LVL || id == S_LVL || id == S_WAVE || id == S_OCT) prev_dirty = 1;
         return;
     }
@@ -1369,7 +1369,7 @@ static void item_set(uint32_t id, int32_t v)
         return;
     }
     if (id == G_SQ_COPY) {
-        if (v > 0) { char t[20], *b; sq_clip = (uint8_t)(perf.cur % SQ_NPAT); sq_paste_arm = 0; b = str_cat(t, "P"); b = fmt_u(b, sq_clip + 1u, 2); str_cat(b, " COPIED"); toast(t); }
+        if (v > 0) { char t[20], *b; sq_clip = (uint8_t)(perf.cur % SQ_NPAT); sq_paste_arm = 0; b = str_cat(t, "P"); b = fmt_u(b, sq_clip + 1u, 2); str_cat(b, " copied"); toast(t); }
         else if (v < 0) sq_paste();
         g_force = 1;
         return;
@@ -1493,13 +1493,13 @@ static void item_set(uint32_t id, int32_t v)
     case G_MU_LOCK: mu_lock = (uint8_t)v; if (mu_amt) { uint32_t i; for (i = 0; i < NMU; i++) if (MU[i].grp & mu_lock) mu_tgt[i] = mu_base[i]; mu_apply(); } return;
     case G_WOB_RCP: wob_rcp = (uint8_t)v; wob_recipe(v); g_force = 1; return;
     case G_RS_GO:                               /* RESAMPLE: the output for 2 .. 4 s into OSC C */
-        if (v && !rs_want) { rs_desc.len = 0; rs_desc.name = "RESAMPLE"; rs_pos = 0; rs_n = 0; rs_acc = 0; rs_rec_on = 1; rs_want = (2u + rs_secs) * RS_RATE; toast("RECORDING THE OUTPUT"); }
+        if (v && !rs_want) { rs_desc.len = 0; rs_desc.name = "Resample"; rs_pos = 0; rs_n = 0; rs_acc = 0; rs_rec_on = 1; rs_want = (2u + rs_secs) * RS_RATE; toast("Recording the output"); }
         else if (!v && rs_want) { rs_desc.len = rs_pos; rs_want = 0; }
         return;
     case G_DEEP: set.deep = (uint8_t)v; ks_deep = (uint8_t)v; break;
     case G_CON: set.contrast = (uint8_t)v; lcd_contrast(v); theme_set(set.theme); g_force = 1; break;
-    case G_MLEARN: ml_state = (uint8_t)v; toast(v ? "LEARN: TURN A KNOB" : "LEARN OFF"); return;
-    case G_MMAP: if (!v) { memset(perf.cc_num, 0xFF, sizeof perf.cc_num); perf_touch(); toast("CC MAP CLEARED"); } return;
+    case G_MLEARN: ml_state = (uint8_t)v; toast(v ? "Learn: turn a knob" : "Learn off"); return;
+    case G_MMAP: if (!v) { memset(perf.cc_num, 0xFF, sizeof perf.cc_num); perf_touch(); toast("CC map cleared"); } return;
     case G_MSTART: set.mstart = (uint8_t)v; break;
     case G_MPROG: set.mprog = (uint8_t)v; break;
     case G_MCLK: set.mclk = (uint8_t)v; break;
@@ -1532,113 +1532,113 @@ static const char *item_name(uint32_t id)
     if (id == I_L1RATE || id == I_L2RATE) return PD[rate_id(id)].name;
     if (item_patch(id)) return PD[id].name;
     switch (id) {
-    case G_MIDICH: return "MIDI CHANNEL";
-    case G_BPM: return "TEMPO";
-    case G_CLOCK: return "CLOCK";
-    case G_SYNC: return "SYNC OUT";
-    case G_L3_RATE: return set.l3[L3_SYNC] ? "DIVISION" : "RATE";   /* (the view says LFO 3) */
-    case G_L3_DEP: return "DEPTH";
-    case G_L3_SHP: return "SHAPE";
-    case G_L3_DST: return "DEST";
-    case G_L3_SYNC: return "SYNC";
-    case G_OCT: return "KEYS OCTAVE";
-    case G_CPU: return "CPU LOAD";
-    case G_THEME: return "THEME";
-    case G_FONT: return "FONT";
-    case G_GRID: return "LFO GRID";
-    case G_CLICK: return "METRONOME";
-    case G_ACCEL: return "KNOB ACCEL";
-    case G_GR_PRE: return "GROOVE PRESET";
-    case G_UI: return "UI MODE";
-    case G_ASK: return "ASK AT START";
-    case G_ZOOM: return "LOUPE";
-    case G_CON: return "CONTRAST";
-    case G_NORM: return "AUTO LEVEL";
-    case G_BRI: return "BRIGHTNESS";
-    case G_QLFO: return "LFO HELD = LFO";
-    case G_ASAVE: return "AUTOSAVE";
-    case G_RS_GO: return "BOUNCE TO OSC C";
-    case G_MUTATE: return "MUTATE";
-    case G_MU_LOCK: return "MUTATE LOCK";
-    case G_WOB_RCP: return "WOBBLE RECIPE";
-    case G_RS_LEN: return "REC LENGTH";
-    case G_DEEP: return "DEEP BASS";
-    case G_RST: return "LAST STOP";
-    case G_MLEARN: return "MIDI LEARN";
-    case G_MMAP: return "CC MAP";
-    case G_MSTART: return "START / STOP";
-    case G_MPROG: return "PROGRAM CHANGE";
-    case G_MCLK: return "MIDI OUT";
-    case I_ABMIX: return "A / B MIX";
-    case G_MIDIMON: return "MIDI IN";
-    case G_CLEAR: return "CLEAR PATTERN";
-    case G_SQ_STEP: return "STEP";
-    case G_SQ_NOTE: return "NOTE";
-    case G_SQ_TYPE: return "STEP TYPE";
-    case G_SQ_PROB: return "PROBABILITY";
-    case G_SQ_COND: return "TRIG CONDITION";
-    case G_SQ_LKP: return "P-LOCK";
-    case G_SQ_LKV: return "LOCK VALUE";
-    case G_SQ_PAT: return "PATTERN";
-    case G_SQ_COPY: return "COPY / PASTE";
-    case G_SQ_CHAIN: return "CHAIN";
-    case G_SQ_CHPOS: return "CHAIN PLACE";
-    case G_SQ_CHPAT: return "CHAIN PATTERN";
-    case G_SQ_LEN: return "PATTERN LENGTH";
-    case G_SQ_GATE: return "NOTE LENGTH";
-    case G_SQ_PRESET: return "PRESET";
-    case G_DK_LVL: return "LEVEL";
-    case G_DK_TUNE: return "TUNE";
-    case G_DK_DEC: return "DECAY";
-    case G_DK_TONE: return "TONE";
-    case G_DK_TRK: return "INSTRUMENT";
-    case G_DK_STEP: return "STEP";
-    case G_DK_HIT: return "HIT";
-    case G_DK_PROB: return "PROBABILITY";
-    case G_DK_COND: return "TRIG CONDITION";
-    case G_DK_PAT: return "PATTERN";
-    case G_DK_PRE: return "PRESET";
-    case G_DK_LEN: return "PATTERN LENGTH";
-    case G_DK_KIT: return "KIT";
-    case G_DK_VOL: return "DRUM VOLUME";
-    case G_DK_MODE: return "PLAYS";
-    case G_SQ_ON: return "SEQUENCE";
-    case G_NEWSONG: return "NEW SONG";
-    case G_DK_SWING: return "SWING";
-    case G_DK_KSAT: return "KICK DRIVE";
-    case G_DK_SNAP: return "SNARE SNAPPY";
-    case G_DK_ECHO: return "DUB ECHO";
-    case G_SQ_RATE: return "RATE";
-    case G_SQ_SWING: return "SWING";
-    case G_GR_STYLE: return "DRUM STYLE";
-    case G_GR_DENS: return "DRUM DENSITY";
-    case G_GR_VAR: return "VARIATION";
-    case G_GR_FILL: return "FILL";
-    case G_GR_SCALE: return "SCALE";
-    case G_GR_ROOT: return "ROOT";
-    case G_GR_BDENS: return "BASS DENSITY";
-    case G_GR_BOCT: return "BASS OCTAVES";
-    case G_GR_BSLIDE: return "BASS SLIDES";
-    case G_GR_KICK: return "BASS + KICK";
-    case G_GR_LEN: return "LENGTH (BOTH)";
-    case G_AR_ON: return "ARP";
-    case G_AR_MODE: return "MODE";
-    case G_AR_RATE: return "RATE";
-    case G_AR_OCT: return "OCTAVES";
-    case G_AR_GATE: return "GATE";
-    case G_LV_FLT: return "DJ FILTER";
-    case G_LV_PUMP: return "PUMP";
-    case G_LV_STUT: return "STUTTER";
-    case G_LV_TAPE: return "TAPE STOP";
-    case G_LV_PRATE: return "PUMP RATE";
-    case G_LV_FRES: return "FILTER RESO";
-    case G_MC1: case G_MC2: case G_MC3: case G_MC4: { const char *n = mc_name(id - G_MC1); static const char *const MN[4] = {"MACRO 1", "MACRO 2", "MACRO 3", "MACRO 4"}; return n[0] == 'M' && n[2] == 0 ? MN[id - G_MC1] : n; }   /* (1.2.14b: its name: GROWL, SPACE...) */
-    case G_MC_DST: return "TARGET";
-    case G_MC_AMT: return "AMOUNT";
-    case G_EQ_F: return "FREQUENCY";
-    case G_EQ_G: return "GAIN";
-    case G_EQ_T: return "SHAPE";
-    case G_EQ_Q: return "WIDTH (Q)";
+    case G_MIDICH: return "MIDI Channel";
+    case G_BPM: return "Tempo";
+    case G_CLOCK: return "Clock";
+    case G_SYNC: return "Sync Out";
+    case G_L3_RATE: return set.l3[L3_SYNC] ? "Division" : "Rate";   /* (the view says LFO 3) */
+    case G_L3_DEP: return "Depth";
+    case G_L3_SHP: return "Shape";
+    case G_L3_DST: return "Dest";
+    case G_L3_SYNC: return "Sync";
+    case G_OCT: return "Keys Octave";
+    case G_CPU: return "CPU Load";
+    case G_THEME: return "Theme";
+    case G_FONT: return "Font";
+    case G_GRID: return "LFO Grid";
+    case G_CLICK: return "Metronome";
+    case G_ACCEL: return "Knob Accel";
+    case G_GR_PRE: return "Groove Preset";
+    case G_UI: return "UI Mode";
+    case G_ASK: return "Ask at Start";
+    case G_ZOOM: return "Loupe";
+    case G_CON: return "Contrast";
+    case G_NORM: return "Auto Level";
+    case G_BRI: return "Brightness";
+    case G_QLFO: return "LFO Held = LFO";
+    case G_ASAVE: return "Autosave";
+    case G_RS_GO: return "Bounce to Osc C";
+    case G_MUTATE: return "Mutate";
+    case G_MU_LOCK: return "Mutate Lock";
+    case G_WOB_RCP: return "Wobble Recipe";
+    case G_RS_LEN: return "Rec Length";
+    case G_DEEP: return "Deep Bass";
+    case G_RST: return "Last Stop";
+    case G_MLEARN: return "MIDI Learn";
+    case G_MMAP: return "CC Map";
+    case G_MSTART: return "Start / Stop";
+    case G_MPROG: return "Program Change";
+    case G_MCLK: return "MIDI Out";
+    case I_ABMIX: return "A / B Mix";
+    case G_MIDIMON: return "MIDI In";
+    case G_CLEAR: return "Clear Pattern";
+    case G_SQ_STEP: return "Step";
+    case G_SQ_NOTE: return "Note";
+    case G_SQ_TYPE: return "Step Type";
+    case G_SQ_PROB: return "Probability";
+    case G_SQ_COND: return "Trig Condition";
+    case G_SQ_LKP: return "P-Lock";
+    case G_SQ_LKV: return "Lock Value";
+    case G_SQ_PAT: return "Pattern";
+    case G_SQ_COPY: return "Copy / Paste";
+    case G_SQ_CHAIN: return "Chain";
+    case G_SQ_CHPOS: return "Chain Place";
+    case G_SQ_CHPAT: return "Chain Pattern";
+    case G_SQ_LEN: return "Pattern Length";
+    case G_SQ_GATE: return "Note Length";
+    case G_SQ_PRESET: return "Preset";
+    case G_DK_LVL: return "Level";
+    case G_DK_TUNE: return "Tune";
+    case G_DK_DEC: return "Decay";
+    case G_DK_TONE: return "Tone";
+    case G_DK_TRK: return "Instrument";
+    case G_DK_STEP: return "Step";
+    case G_DK_HIT: return "Hit";
+    case G_DK_PROB: return "Probability";
+    case G_DK_COND: return "Trig Condition";
+    case G_DK_PAT: return "Pattern";
+    case G_DK_PRE: return "Preset";
+    case G_DK_LEN: return "Pattern Length";
+    case G_DK_KIT: return "Kit";
+    case G_DK_VOL: return "Drum Volume";
+    case G_DK_MODE: return "Plays";
+    case G_SQ_ON: return "Sequence";
+    case G_NEWSONG: return "New Song";
+    case G_DK_SWING: return "Swing";
+    case G_DK_KSAT: return "Kick Drive";
+    case G_DK_SNAP: return "Snare Snappy";
+    case G_DK_ECHO: return "Dub Echo";
+    case G_SQ_RATE: return "Rate";
+    case G_SQ_SWING: return "Swing";
+    case G_GR_STYLE: return "Drum Style";
+    case G_GR_DENS: return "Drum Density";
+    case G_GR_VAR: return "Variation";
+    case G_GR_FILL: return "Fill";
+    case G_GR_SCALE: return "Scale";
+    case G_GR_ROOT: return "Root";
+    case G_GR_BDENS: return "Bass Density";
+    case G_GR_BOCT: return "Bass Octaves";
+    case G_GR_BSLIDE: return "Bass Slides";
+    case G_GR_KICK: return "Bass + Kick";
+    case G_GR_LEN: return "Length (both)";
+    case G_AR_ON: return "Arp";
+    case G_AR_MODE: return "Mode";
+    case G_AR_RATE: return "Rate";
+    case G_AR_OCT: return "Octaves";
+    case G_AR_GATE: return "Gate";
+    case G_LV_FLT: return "DJ Filter";
+    case G_LV_PUMP: return "Pump";
+    case G_LV_STUT: return "Stutter";
+    case G_LV_TAPE: return "Tape Stop";
+    case G_LV_PRATE: return "Pump Rate";
+    case G_LV_FRES: return "Filter Reso";
+    case G_MC1: case G_MC2: case G_MC3: case G_MC4: { const char *n = mc_name(id - G_MC1); static const char *const MN[4] = {"Macro 1", "Macro 2", "Macro 3", "Macro 4"}; return n[0] == 'M' && n[2] == 0 ? MN[id - G_MC1] : n; }   /* (1.2.14b: its name: GROWL, SPACE...) */
+    case G_MC_DST: return "Target";
+    case G_MC_AMT: return "Amount";
+    case G_EQ_F: return "Frequency";
+    case G_EQ_G: return "Gain";
+    case G_EQ_T: return "Shape";
+    case G_EQ_Q: return "Width (Q)";
     default: return "";
     }
 }
@@ -1648,33 +1648,33 @@ static const char *item_sname(uint32_t id)
     int k = osc_pk(id, &e);
     if (k) return k == 4 ? ENG_P4[e % NENG] : ENG_P[e % NENG][k - 1];   /* (P4: its own table; 1.0.34, ENG_P[e][3] ran past the last engine) */
     switch (id) {                               /* (1.2.14b: short names for the small cells) */
-    case G_CLEAR: return "CLEAR";
-    case G_SQ_CHAIN: return "CHAIN";
-    case G_SQ_CHPOS: return "CH.POS";
-    case G_SQ_CHPAT: return "CH.PAT";
-    case G_SQ_LKP: return "P-LOCK";
-    case G_SQ_LKV: return "LOCK V.";
-    case G_MU_LOCK: return "M.LOCK";
-    case G_WOB_RCP: return "RECIPE";
-    case G_CLICK: return "CLICK";
-    case G_GR_KICK: return "KICK";
+    case G_CLEAR: return "Clear";
+    case G_SQ_CHAIN: return "Chain";
+    case G_SQ_CHPOS: return "Ch.Pos";
+    case G_SQ_CHPAT: return "Ch.Pat";
+    case G_SQ_LKP: return "P-Lock";
+    case G_SQ_LKV: return "Lock V.";
+    case G_MU_LOCK: return "M.Lock";
+    case G_WOB_RCP: return "Recipe";
+    case G_CLICK: return "Click";
+    case G_GR_KICK: return "Kick";
     default: break;
     }
-    if (id == I_L1RATE || id == I_L2RATE) return "RATE";
+    if (id == I_L1RATE || id == I_L2RATE) return "Rate";
     if (item_patch(id)) return PD[id].sname;
-    if (id >= G_GR_STYLE && id <= G_GR_LEN) { static const char *const GS[11] = {"STYLE", "DENS", "VAR", "FILL", "SCALE", "ROOT", "B.DENS", "OCT", "SLIDE", "KICK", "STEPS"}; return GS[id - G_GR_STYLE]; }
-    if (id == G_MUTATE) return "MUTATE";
-    if (id == G_MU_LOCK) return "LOCK";
-    if (id == G_WOB_RCP) return "RECIPE";
-    return id == G_MIDICH ? "MIDI" : id == G_BPM ? "BPM" : id == G_CLOCK ? "CLOCK" : id == G_OCT ? "OCT" : id == G_THEME ? "THEME" : id == G_FONT ? "FONT" : id == G_GRID ? "GRID" : id == G_CLICK ? "CLICK" : id == G_ACCEL ? "ACCEL" : id == G_GR_PRE ? "PRESET" : id == G_UI ? "UI" : id == G_ASK ? "ASK" : id == G_ZOOM ? "LOUPE" : id == G_CON ? "CONTRAST" : id == G_NORM ? "LEVEL" : id == G_BRI ? "BRIGHT" : id == G_QLFO ? "QLFO" : id == G_ASAVE ? "AUTOSAVE" : id == G_RS_GO ? "BOUNCE" : id == G_RS_LEN ? "LENGTH" : id == G_DEEP ? "DEEP" : id == G_MLEARN ? "LEARN" : id == G_MMAP ? "CC MAP" : id == I_ABMIX ? "A/B" : id == G_SQ_TYPE ? "TYPE" : id == G_SQ_PROB ? "PROB" : id == G_SQ_COND ? "COND" : id == G_SQ_PAT ? "PAT" : id == G_SQ_LEN || id == G_DK_LEN ? "STEPS" : id == G_SQ_GATE ? "NOTE LEN" : id == G_DK_LVL ? "LVL" : id == G_DK_DEC ? "DEC" : id == G_DK_TRK ? "INSTR" : id == G_DK_PROB ? "PROB" : id == G_DK_COND ? "COND" : id == G_DK_PAT ? "PAT" : id == G_DK_VOL ? "VOL" : id == G_AR_OCT ? "OCT" : item_name(id);
+    if (id >= G_GR_STYLE && id <= G_GR_LEN) { static const char *const GS[11] = {"Style", "Dens", "Var", "Fill", "Scale", "Root", "B.Dens", "Oct", "Slide", "Kick", "Steps"}; return GS[id - G_GR_STYLE]; }
+    if (id == G_MUTATE) return "Mutate";
+    if (id == G_MU_LOCK) return "Lock";
+    if (id == G_WOB_RCP) return "Recipe";
+    return id == G_MIDICH ? "MIDI" : id == G_BPM ? "BPM" : id == G_CLOCK ? "Clock" : id == G_OCT ? "Oct" : id == G_THEME ? "Theme" : id == G_FONT ? "Font" : id == G_GRID ? "Grid" : id == G_CLICK ? "Click" : id == G_ACCEL ? "Accel" : id == G_GR_PRE ? "Preset" : id == G_UI ? "UI" : id == G_ASK ? "Ask" : id == G_ZOOM ? "Loupe" : id == G_CON ? "Contrast" : id == G_NORM ? "Level" : id == G_BRI ? "Bright" : id == G_QLFO ? "LFO Held" : id == G_ASAVE ? "Autosave" : id == G_RS_GO ? "Bounce" : id == G_RS_LEN ? "Length" : id == G_DEEP ? "Deep" : id == G_MLEARN ? "Learn" : id == G_MMAP ? "CC Map" : id == I_ABMIX ? "A/B" : id == G_SQ_TYPE ? "Type" : id == G_SQ_PROB ? "Prob" : id == G_SQ_COND ? "Cond" : id == G_SQ_PAT ? "Pat" : id == G_SQ_LEN || id == G_DK_LEN ? "Steps" : id == G_SQ_GATE ? "Note Len" : id == G_DK_LVL ? "Lvl" : id == G_DK_DEC ? "Dec" : id == G_DK_TRK ? "Instr" : id == G_DK_PROB ? "Prob" : id == G_DK_COND ? "Cond" : id == G_DK_PAT ? "Pat" : id == G_DK_VOL ? "Vol" : id == G_AR_OCT ? "Oct" : item_name(id);
 }
 static const char *row_sname(const view_t *v, uint32_t id)   /* ... in a cell: HOME's rows come from four pages, so each says whose it is */
 {
     if (v->lay == LY_PLAY) switch (id) {
-    case S_LVL: return "SUB";
-    case DR_AMT: return "DRIVE";
-    case DL_MIX: return "DELAY";
-    case MS_VOL: return "VOLUME";
+    case S_LVL: return "Sub";
+    case DR_AMT: return "Drive";
+    case DL_MIX: return "Delay";
+    case MS_VOL: return "Volume";
     }
     return item_sname(id);
 }
@@ -1739,17 +1739,17 @@ static void item_text(uint32_t id, char *b)
     if (k) {
         int32_t q = v * 258;
         if (e == E_ANALOG && k == 1) {
-            static const char *const W[4] = {"SINE", "TRI", "SAW", "SQUARE"};
+            static const char *const W[4] = {"Sine", "Tri", "Saw", "Square"};
             if ((v * 3) % 127 != 0) *b++ = '~';
             str_cat(b, W[(v * 3 + 63) / 127]);
-        } else if (e == E_KICK && k == 1) { b = str_cat(b, "+"); b = fmt_u(b, (uint32_t)v * 48u / 127u, 0); str_cat(b, " ST"); }   /* 808: PUNCH, DROP */
+        } else if (e == E_KICK && k == 1) { b = str_cat(b, "+"); b = fmt_u(b, (uint32_t)v * 48u / 127u, 0); str_cat(b, " st"); }   /* 808: PUNCH, DROP */
         else if (e == E_KICK && k == 2) { b = fmt_u(b, 5u + (uint32_t)(((uint64_t)q * q * 295u) >> 30), 0); str_cat(b, " ms"); }
         else if (e == E_CS && k == 1) {          /* CS WAVE: SAW, BOTH, PULSE (~ in between) */
-            static const char *const W[3] = {"SAW", "BOTH", "PULSE"};
+            static const char *const W[3] = {"Saw", "Both", "Pulse"};
             str_cat(b, W[(v * 2 + 63) / 127]);
         } else if (e == E_CS && k == 2) {          /* CS DETUNE: the two channels apart, cents */
             uint32_t c = (uint32_t)(((uint64_t)q * q * 350u) >> 30);   /* (tenths: 0 .. 350) */
-            b = fmt_u(b, c / 10u, 0); *b++ = '.'; b = fmt_u(b, c % 10u, 0); str_cat(b, " CT");
+            b = fmt_u(b, c / 10u, 0); *b++ = '.'; b = fmt_u(b, c % 10u, 0); str_cat(b, " ct");
         }
         else if (e == E_WAVE && k == 2) str_cat(b, L_WT[q >> 12]);
         else if (e == E_FM && k == 2) {          /* FM RATIO: operator 2's, then 3's and 4's when the ALGO uses them */
@@ -1769,10 +1769,10 @@ static void item_text(uint32_t id, char *b)
             if (fr > 28672) b[-1] = "UOAEI"[vi + 1];
             else if (fr > 4096) { *b++ = '>'; *b++ = "UOAEI"[vi + 1]; }
             *b = 0;
-        } else if (e == E_ADD && k == 2) { b = fmt_u(b, 1u + (((uint32_t)q * 7u) >> 15), 0); str_cat(b, " HARM"); }
+        } else if (e == E_ADD && k == 2) { b = fmt_u(b, 1u + (((uint32_t)q * 7u) >> 15), 0); str_cat(b, " Harm"); }
         else if (e == E_ADD && k == 3) {
-            if (!v) str_cat(b, "ALL");
-            else { b = str_cat(b, v < 64 ? "ODD " : "EVEN "); b = fmt_u(b, (uint32_t)(v < 64 ? v : v - 63) * 100u / 64u, 0); str_cat(b, "%"); }
+            if (!v) str_cat(b, "All");
+            else { b = str_cat(b, v < 64 ? "Odd " : "Even "); b = fmt_u(b, (uint32_t)(v < 64 ? v : v - 63) * 100u / 64u, 0); str_cat(b, "%"); }
         }
         else if (e == E_PHASE && k == 2) str_cat(b, L_PDT[(q * 6) >> 15]);
         else if (e == E_SYNC && k == 1) { uint32_t r = 10u + (uint32_t)v * 70u / 127u; b = str_cat(b, "x"); b = fmt_u(b, r / 10u, 0); *b++ = '.'; fmt_u(b, r % 10u, 0); }
@@ -1781,10 +1781,10 @@ static void item_text(uint32_t id, char *b)
     }
     if (!item_patch(rid)) {
         switch (id) {
-        case G_MIDICH: if (v) fmt_u(b, (uint32_t)v, 2); else str_cat(b, "OMNI"); break;
+        case G_MIDICH: if (v) fmt_u(b, (uint32_t)v, 2); else str_cat(b, "Omni"); break;
         case G_BPM: b = fmt_u(b, (uint32_t)v / 10u, 0); *b++ = '.'; b = fmt_u(b, (uint32_t)v % 10u, 0); str_cat(b, " BPM"); break;
-        case G_CLOCK: str_cat(b, v ? "MIDI" : "INTERNAL"); break;
-        case G_SYNC: str_cat(b, v ? "PO / VOLCA (LEFT)" : "OFF"); break;
+        case G_CLOCK: str_cat(b, v ? "MIDI" : "Internal"); break;
+        case G_SYNC: str_cat(b, v ? "PO / Volca (left)" : "Off"); break;
         case G_L3_RATE: lk_text(set.l3[L3_SYNC] ? L1_DIV : L1_RATE, v, b); break;   /* (shown as LFO 1's are) */
         case G_L3_DEP: lk_text(L1_DEP, v, b); break;
         case G_L3_SHP: lk_text(L1_SHP, v, b); break;
@@ -1792,41 +1792,41 @@ static void item_text(uint32_t id, char *b)
         case G_L3_SYNC: lk_text(L1_SYNC, v, b); break;
         case G_OCT: fmt_s(b, v - 3); break;
         case G_THEME: { static const char *const TN[NSTUDIO_THEMES] = {"Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"}; str_cat(b, TN[(uint32_t)v % NSTUDIO_THEMES]); break; }
-        case G_GRID: str_cat(b, v ? "STRAIGHT" : "ALL (T, D)"); break;
-        case G_CLICK: str_cat(b, v == 2 ? "WHILE PLAYING" : v ? "WHILE RECORDING" : "OFF"); break;   /* (1.2.11b: the id was PRESETS ALL / FAVORITES, kept on K2 in the lists) */
-        case G_ACCEL: str_cat(b, v == 3 ? "ULTRA" : v == 2 ? "FAST" : v ? "ON" : "OFF"); break;
-        case G_GR_PRE: str_cat(b, v ? GRP[(uint32_t)(v - 1) % NGRP].name : "- (TURN)"); break;
-        case G_UI: str_cat(b, v ? "SHIFT (3 COLUMNS)" : "CLASSIC"); break;
-        case G_ASK: str_cat(b, v ? "YES" : "NO"); break;
-        case G_ZOOM: str_cat(b, v ? "ON (BIG TYPE)" : "OFF"); break;
+        case G_GRID: str_cat(b, v ? "Straight" : "All (T, D)"); break;
+        case G_CLICK: str_cat(b, v == 2 ? "While Playing" : v ? "While Recording" : "Off"); break;   /* (1.2.11b: the id was PRESETS ALL / FAVORITES, kept on K2 in the lists) */
+        case G_ACCEL: str_cat(b, v == 3 ? "Ultra" : v == 2 ? "Fast" : v ? "On" : "Off"); break;
+        case G_GR_PRE: str_cat(b, v ? GRP[(uint32_t)(v - 1) % NGRP].name : "- (turn)"); break;
+        case G_UI: str_cat(b, v ? "Shift (3 columns)" : "Classic"); break;
+        case G_ASK: str_cat(b, v ? "Yes" : "No"); break;
+        case G_ZOOM: str_cat(b, v ? "On (big type)" : "Off"); break;
         case G_RS_GO: {
             char *q;
-            if (rs_want) { q = str_cat(b, "REC "); q = fmt_u(q, rs_pos * 10u / RS_RATE / 10u, 0); *q++ = '.'; q = fmt_u(q, rs_pos * 10u / RS_RATE % 10u, 0); str_cat(q, " s"); }
-            else if (rs_desc.len) { q = str_cat(b, "DONE "); q = fmt_u(q, rs_desc.len / RS_RATE, 0); str_cat(q, " s \xB7 TURN x2"); }
-            else str_cat(b, "TURN x2");
+            if (rs_want) { q = str_cat(b, "Rec "); q = fmt_u(q, rs_pos * 10u / RS_RATE / 10u, 0); *q++ = '.'; q = fmt_u(q, rs_pos * 10u / RS_RATE % 10u, 0); str_cat(q, " s"); }
+            else if (rs_desc.len) { q = str_cat(b, "Done "); q = fmt_u(q, rs_desc.len / RS_RATE, 0); str_cat(q, " s \xB7 Turn x2"); }
+            else str_cat(b, "Turn x2");
             break;
         }
         case G_RS_LEN: { char *q = fmt_u(b, 2u + (uint32_t)v, 0); str_cat(q, " s"); break; }
-        case G_MUTATE: if (!v) str_cat(b, "OFF"); else { char *q = fmt_u(b, (uint32_t)v * 100u / 127u, 0); str_cat(q, " %"); } break;
-        case G_MU_LOCK: { static const char *const L[4] = {"NONE", "ENGINES", "FILTER", "BOTH"}; str_cat(b, L[v & 3]); break; }
-        case G_WOB_RCP: { static const char *const L[5] = {"-", "YOY", "WUB", "NEURO", "TALK"}; str_cat(b, L[(uint32_t)v % 5u]); break; }
+        case G_MUTATE: if (!v) str_cat(b, "Off"); else { char *q = fmt_u(b, (uint32_t)v * 100u / 127u, 0); str_cat(q, " %"); } break;
+        case G_MU_LOCK: { static const char *const L[4] = {"None", "Engines", "Filter", "Both"}; str_cat(b, L[v & 3]); break; }
+        case G_WOB_RCP: { static const char *const L[5] = {"-", "Yoy", "Wub", "Neuro", "Talk"}; str_cat(b, L[(uint32_t)v % 5u]); break; }
         case G_QLFO: str_cat(b, v ? "LFO 2" : "LFO 1"); break;
-        case G_ASAVE: str_cat(b, v ? "EVERY MINUTE" : "OFF"); break;
-        case G_BRI: str_cat(b, v == 3 ? "MAX" : v == 2 ? "BRIGHT" : v == 1 ? "NORMAL" : "ECO"); break;
-        case G_NORM: str_cat(b, v ? "ON (EVEN LEVEL)" : "OFF"); break;
-        case G_DEEP: str_cat(b, v == 4 ? "DEEP + HARMONICS" : v == 3 ? "SUB HARMONICS" : v == 2 ? "MAX (+7 dB UNDER 90 Hz)" : v ? "DEEP (+4 dB)" : "OFF"); break;
-        case G_CON: str_cat(b, v == 2 ? "MAX (DEEP BLACK)" : v ? "HIGH" : "NORMAL"); break;
-        case G_RST: if (set.cr[15] && !rst_bad) { char *q = str_cat(b, "CRASH "); hex8(q, cr_u32(set.cr)); } else str_cat(b, rst_why); break;   /* (1.2.3b: the last crash, kept) */
-        case G_MLEARN: str_cat(b, ml_state == 1u ? "TURN A KNOB" : ml_state == 2u ? "SEND A CC" : "OFF"); break;
-        case G_MMAP: if (v) { b = fmt_u(b, (uint32_t)v, 0); str_cat(b, v > 1 ? " CCS \xB7 LEFT: CLEAR" : " CC \xB7 LEFT: CLEAR"); } else str_cat(b, "EMPTY"); break;
-        case G_MSTART: str_cat(b, v ? "PLAYS THE SEQ" : "IGNORED"); break;
-        case G_MPROG: str_cat(b, v ? "LOADS A PRESET" : "IGNORED"); break;
-        case G_MCLK: { static const char *const L[4] = {"OFF", "CLOCK", "KEYS", "KEYS + CLOCK"}; str_cat(b, L[v & 3]); break; }   /* (1.2.4b: the keys too; CLOCK: the internal tempo) */
+        case G_ASAVE: str_cat(b, v ? "Every Minute" : "Off"); break;
+        case G_BRI: str_cat(b, v == 3 ? "Max" : v == 2 ? "Bright" : v == 1 ? "Normal" : "Eco"); break;
+        case G_NORM: str_cat(b, v ? "On (even level)" : "Off"); break;
+        case G_DEEP: str_cat(b, v == 4 ? "Deep + Harmonics" : v == 3 ? "Sub Harmonics" : v == 2 ? "Max (+7 dB under 90 Hz)" : v ? "Deep (+4 dB)" : "Off"); break;
+        case G_CON: str_cat(b, v == 2 ? "Max (deep black)" : v ? "High" : "Normal"); break;
+        case G_RST: if (set.cr[15] && !rst_bad) { char *q = str_cat(b, "Crash "); hex8(q, cr_u32(set.cr)); } else str_cat(b, rst_why); break;   /* (1.2.3b: the last crash, kept) */
+        case G_MLEARN: str_cat(b, ml_state == 1u ? "Turn a knob" : ml_state == 2u ? "Send a CC" : "Off"); break;
+        case G_MMAP: if (v) { b = fmt_u(b, (uint32_t)v, 0); str_cat(b, v > 1 ? " CCs \xB7 Left: clear" : " CC \xB7 Left: clear"); } else str_cat(b, "Empty"); break;
+        case G_MSTART: str_cat(b, v ? "Plays the Seq" : "Ignored"); break;
+        case G_MPROG: str_cat(b, v ? "Loads a Preset" : "Ignored"); break;
+        case G_MCLK: { static const char *const L[4] = {"Off", "Clock", "Keys", "Keys + Clock"}; str_cat(b, L[v & 3]); break; }   /* (1.2.4b: the keys too; CLOCK: the internal tempo) */
         case I_ABMIX:
             if (v == 64) { str_cat(b, "A = B"); break; }
             b = str_cat(b, "A "); b = fmt_u(b, (uint32_t)(v <= 64 ? 100 : (127 - v) * 100 / 63), 0);
             b = str_cat(b, "% B "); b = fmt_u(b, (uint32_t)(v >= 64 ? 100 : v * 100 / 64), 0); str_cat(b, "%"); break;
-        case G_FONT: { static const char *const FN[NFONT] = {"SANS", "OUTFIT", "TEKTUR"}; str_cat(b, FN[(uint32_t)v % NFONT]); break; }
+        case G_FONT: { static const char *const FN[NFONT] = {"Sans", "Outfit", "Tektur"}; str_cat(b, FN[(uint32_t)v % NFONT]); break; }
         case G_CPU:                             /* each core's share of a block, and the governor's step */
             b = str_cat(b, "C0 "); b = fmt_u(b, ks_load[0], 0); b = str_cat(b, "%");
             if (dual_on) { b = str_cat(b, " C1 "); b = fmt_u(b, ks_load[1], 0); b = str_cat(b, "%"); }
@@ -1834,29 +1834,29 @@ static void item_text(uint32_t id, char *b)
             break;
         case G_MIDIMON: {                       /* the last channel message in (status, data 1, data 2, in hex), then the last system one (FA start, FB continue, FC stop...): what a sequencer sends when it stops */
             static const char HX[] = "0123456789ABCDEF";
-            if (!mm_n && !mm_rn) { str_cat(b, "NONE YET"); break; }
+            if (!mm_n && !mm_rn) { str_cat(b, "None yet"); break; }
             if (mm_n) { *b++ = HX[mm_st >> 4]; *b++ = HX[mm_st & 15u]; *b++ = ' '; *b++ = HX[mm_d1 >> 4]; *b++ = HX[mm_d1 & 15u]; *b++ = ' '; *b++ = HX[mm_d2 >> 4]; *b++ = HX[mm_d2 & 15u]; }
             if (mm_rn) { if (mm_n) { *b++ = ' '; *b++ = '\xB7'; *b++ = ' '; } *b++ = HX[mm_rt >> 4]; *b++ = HX[mm_rt & 15u]; }
             *b = 0;
             break;
         }
-        case G_CLEAR: str_cat(b, clr_arm && fm1_ms - clr_ms <= 3000u ? "AGAIN!" : "TURN x2"); break;
+        case G_CLEAR: str_cat(b, clr_arm && fm1_ms - clr_ms <= 3000u ? "Again!" : "Turn x2"); break;
         case G_SQ_STEP: b = fmt_u(b, (uint32_t)v + 1u, 2); b = str_cat(b, "/"); fmt_u(b, sq_pat()->len, 2); break;
         case G_SQ_NOTE:
-            if (!(*sq_fp(perf.cur, sq_cur_step) & SF_ON)) { str_cat(b, "REST"); break; }
+            if (!(*sq_fp(perf.cur, sq_cur_step) & SF_ON)) { str_cat(b, "Rest"); break; }
             b = str_cat(b, NOTE_N[v % 12]); fmt_u(b, 1u + (uint32_t)v / 12u, 0); break;
         case G_SQ_TYPE: str_cat(b, L_SQTYPE[v % 5]); break;
         case G_SQ_PROB: b = fmt_u(b, (uint32_t)v, 0); str_cat(b, "%"); break;
         case G_SQ_COND: case G_DK_COND: str_cat(b, SC_NAME[(uint32_t)v % NSC]); break;
         case G_SQ_LKP: str_cat(b, PLB_NAME[(uint32_t)v % NPKB]); break;
-        case G_SQ_LKV: if (v < PD[PB_ID[sq_lkp % NPKB]].lo) str_cat(b, "OFF"); else lk_text(PB_ID[sq_lkp % NPKB], v, b); break;
+        case G_SQ_LKV: if (v < PD[PB_ID[sq_lkp % NPKB]].lo) str_cat(b, "Off"); else lk_text(PB_ID[sq_lkp % NPKB], v, b); break;
         case G_SQ_GATE: {
-            static const char *const GN[16] = {"1/2 STEP", "1/8 STEP", "1/4 STEP", "3/4 STEP", "1 STEP", "2 STEPS", "3 STEPS", "4 STEPS",
-                                               "6 STEPS", "8 STEPS", "12 STEPS", "16 STEPS", "24 STEPS", "32 STEPS", "64 STEPS", "HOLD (TIE)"};
+            static const char *const GN[16] = {"1/2 Step", "1/8 Step", "1/4 Step", "3/4 Step", "1 Step", "2 Steps", "3 Steps", "4 Steps",
+                                               "6 Steps", "8 Steps", "12 Steps", "16 Steps", "24 Steps", "32 Steps", "64 Steps", "Hold (tie)"};
             str_cat(b, GN[(uint32_t)v & 15u]); break;
         }
         case G_SQ_PRESET: case G_DK_PRE:
-            if (!v) { str_cat(b, "MY PATTERN"); break; }
+            if (!v) { str_cat(b, "My Pattern"); break; }
             b = str_cat(b, id == G_SQ_PRESET ? SQP[(uint32_t)(v - 1) % NSQP].name : DKP[(uint32_t)(v - 1) % NDKP].name);
             b = str_cat(b, " \xB7 ");
             fmt_u(b, pre_size(id == G_SQ_PRESET ? sq_len() : dk_len()), 0);
@@ -1865,56 +1865,56 @@ static void item_text(uint32_t id, char *b)
         case G_DK_TUNE: if (v) fmt_s(b, v); else str_cat(b, "0"); break;
         case G_DK_TRK: str_cat(b, dk_tname((uint32_t)v)); break;
         case G_DK_STEP: b = fmt_u(b, (uint32_t)v + 1u, 2); b = str_cat(b, "/"); fmt_u(b, dk_len(), 2); break;
-        case G_DK_HIT: str_cat(b, v == 2 ? "ACCENT" : v ? "ON" : "OFF"); break;
+        case G_DK_HIT: str_cat(b, v == 2 ? "Accent" : v ? "On" : "Off"); break;
         case G_DK_PROB: b = fmt_u(b, DK_PROB[15 - (v & 15)], 0); str_cat(b, "%"); break;
         case G_DK_PAT: b = str_cat(b, "P"); fmt_u(b, (uint32_t)v + 1u, 0); break;
-        case G_DK_LEN: b = fmt_u(b, (uint32_t)v, 0); str_cat(b, " STEPS"); break;
+        case G_DK_LEN: b = fmt_u(b, (uint32_t)v, 0); str_cat(b, " Steps"); break;
         case G_DK_KIT: str_cat(b, dk_kname((uint32_t)v)); break;
-        case G_DK_KSAT: case G_DK_SNAP: if (v) fmt_u(b, (uint32_t)v, 0); else str_cat(b, "OFF"); break;
-        case G_DK_ECHO: str_cat(b, v ? "ON" : "OFF"); break;
-        case G_SQ_ON: str_cat(b, v == 2 ? "ON \xB7 KEYS TRANSPOSE" : v ? "ON \xB7 KEYS PLAY" : "OFF (BASS LIVE)"); break;
-        case G_NEWSONG: str_cat(b, new_arm == 2u ? "TURN AGAIN: ERASES ALL" : "TURN x2"); break;
-        case G_DK_MODE: str_cat(b, v == 2 ? "BASS ONLY" : v ? "DRUMS ONLY" : "BASS + DRUMS"); break;
-        case G_DK_SWING: if (v) { b = fmt_u(b, 50u + (uint32_t)v / 2u, 0); str_cat(b, "%"); } else str_cat(b, "OFF"); break;
+        case G_DK_KSAT: case G_DK_SNAP: if (v) fmt_u(b, (uint32_t)v, 0); else str_cat(b, "Off"); break;
+        case G_DK_ECHO: str_cat(b, v ? "On" : "Off"); break;
+        case G_SQ_ON: str_cat(b, v == 2 ? "On \xB7 keys transpose" : v ? "On \xB7 keys play" : "Off (bass live)"); break;
+        case G_NEWSONG: str_cat(b, new_arm == 2u ? "Turn again: erases all" : "Turn x2"); break;
+        case G_DK_MODE: str_cat(b, v == 2 ? "Bass Only" : v ? "Drums Only" : "Bass + Drums"); break;
+        case G_DK_SWING: if (v) { b = fmt_u(b, 50u + (uint32_t)v / 2u, 0); str_cat(b, "%"); } else str_cat(b, "Off"); break;
         case G_SQ_PAT: { const char *nm = sq_name((uint32_t)v); b = str_cat(b, "P"); b = fmt_u(b, (uint32_t)v + 1u, 2); if (nm[0]) { b = str_cat(b, " "); str_cat(b, nm); } break; }
-        case G_SQ_LEN: b = fmt_u(b, (uint32_t)v, 0); str_cat(b, " STEPS"); break;
+        case G_SQ_LEN: b = fmt_u(b, (uint32_t)v, 0); str_cat(b, " Steps"); break;
         case G_SQ_COPY:
-            if (sq_paste_arm && fm1_ms - sq_paste_ms <= 3000u) { str_cat(b, "LEFT AGAIN: PASTE"); break; }
-            if (sq_clip < SQ_NPAT) { b = str_cat(b, "P"); b = fmt_u(b, sq_clip + 1u, 2); str_cat(b, " \xB7 LEFT: PASTE"); }   /* (right: COPY) */
-            else str_cat(b, "RIGHT: COPY");
+            if (sq_paste_arm && fm1_ms - sq_paste_ms <= 3000u) { str_cat(b, "Left again: paste"); break; }
+            if (sq_clip < SQ_NPAT) { b = str_cat(b, "P"); b = fmt_u(b, sq_clip + 1u, 2); str_cat(b, " \xB7 Left: paste"); }   /* (right: COPY) */
+            else str_cat(b, "Right: copy");
             break;
         case G_SQ_CHAIN: {                      /* OFF, or the CHAIN: 1 2 2 3 ... */
             uint32_t i;
-            if (!v) { str_cat(b, sqy.chain[0] < SQ_NPAT ? "OFF (KEPT)" : "OFF"); break; }
-            b = str_cat(b, "ON");
+            if (!v) { str_cat(b, sqy.chain[0] < SQ_NPAT ? "Off (kept)" : "Off"); break; }
+            b = str_cat(b, "On");
             for (i = 0; i < SQ_NCH && sqy.chain[i] < SQ_NPAT && i < 8u; i++) { b = str_cat(b, i ? " " : " "); b = fmt_u(b, sqy.chain[i] + 1u, 0); }
             if (i == 8u && sqy.chain[8] < SQ_NPAT) str_cat(b, "..");
             break;
         }
-        case G_SQ_CHPOS: b = fmt_u(b, (uint32_t)v + 1u, 0); str_cat(b, sq_chain_on() && sq_play && sq_chi == (uint8_t)v ? " / 16 \xB7 PLAYING" : " / 16"); break;
-        case G_SQ_CHPAT: if (v < 0) str_cat(b, "END"); else { b = str_cat(b, "P"); fmt_u(b, (uint32_t)v + 1u, 2); } break;
+        case G_SQ_CHPOS: b = fmt_u(b, (uint32_t)v + 1u, 0); str_cat(b, sq_chain_on() && sq_play && sq_chi == (uint8_t)v ? " / 16 \xB7 playing" : " / 16"); break;
+        case G_SQ_CHPAT: if (v < 0) str_cat(b, "End"); else { b = str_cat(b, "P"); fmt_u(b, (uint32_t)v + 1u, 2); } break;
         case G_SQ_RATE: case G_AR_RATE: str_cat(b, L_SRATE[v % 6]); break;
-        case G_SQ_SWING: if (v) { b = fmt_u(b, 50u + (uint32_t)v / 2u, 0); str_cat(b, "%"); } else str_cat(b, "OFF"); break;
-        case G_GR_STYLE: str_cat(b, DKP[(uint32_t)(v - 1) % NDKP].name); break;
-        case G_GR_FILL: { static const char *const FL[4] = {"OFF", "LIGHT", "MEDIUM", "BIG"}; str_cat(b, FL[v & 3]); break; }
-        case G_GR_SCALE: { static const char *const SC[8] = {"OFF (ALL NOTES)", "MINOR", "MAJOR", "DORIAN", "PHRYGIAN", "MIN PENTA", "HARM MINOR", "BLUES"}; str_cat(b, SC[v & 7]); break; }
+        case G_SQ_SWING: if (v) { b = fmt_u(b, 50u + (uint32_t)v / 2u, 0); str_cat(b, "%"); } else str_cat(b, "Off"); break;
+        case G_GR_STYLE: str_title(b, DKP[(uint32_t)(v - 1) % NDKP].name); break;
+        case G_GR_FILL: { static const char *const FL[4] = {"Off", "Light", "Medium", "Big"}; str_cat(b, FL[v & 3]); break; }
+        case G_GR_SCALE: { static const char *const SC[8] = {"Off (all notes)", "Minor", "Major", "Dorian", "Phrygian", "Min Penta", "Harm Minor", "Blues"}; str_cat(b, SC[v & 7]); break; }
         case G_GR_ROOT: { static const char *const NN[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}; str_cat(b, NN[(uint32_t)v % 12u]); break; }
-        case G_GR_KICK: { static const char *const KK[3] = {"FREE", "ON THE KICKS", "BETWEEN KICKS"}; str_cat(b, KK[(uint32_t)v % 3u]); break; }
-        case G_GR_LEN: str_cat(fmt_u(b, 16u << v, 0), " STEPS"); break;
+        case G_GR_KICK: { static const char *const KK[3] = {"Free", "On the Kicks", "Between Kicks"}; str_cat(b, KK[(uint32_t)v % 3u]); break; }
+        case G_GR_LEN: str_cat(fmt_u(b, 16u << v, 0), " Steps"); break;
         case G_GR_DENS: case G_GR_VAR: case G_GR_BDENS: case G_GR_BOCT: case G_GR_BSLIDE: fmt_u(b, (uint32_t)v, 0); break;
-        case G_AR_ON: str_cat(b, v ? "ON" : "OFF"); break;
+        case G_AR_ON: str_cat(b, v ? "On" : "Off"); break;
         case G_AR_MODE: str_cat(b, L_ARMODE[v % 5]); break;
         case G_AR_OCT: fmt_u(b, (uint32_t)v + 1u, 0); break;
         case G_AR_GATE: b = fmt_u(b, (uint32_t)v * 10u, 0); str_cat(b, "%"); break;
         case G_LV_FLT:
-            if (!v) { str_cat(b, "OFF"); break; }
-            b = str_cat(b, v < 0 ? "LOW PASS " : "HIGH PASS ");
+            if (!v) { str_cat(b, "Off"); break; }
+            b = str_cat(b, v < 0 ? "Low Pass " : "High Pass ");
             b = fmt_u(b, (uint32_t)(v < 0 ? -v : v) * 100u / 64u, 0); str_cat(b, "%"); break;
-        case G_LV_STUT: { static const char *const ST[6] = {"OFF", "1/4", "1/8", "1/16", "1/32", "1/64"}; str_cat(b, ST[v % 6]); break; }
-        case G_LV_TAPE: if (!v) str_cat(b, "OFF"); else if (v >= 127) str_cat(b, "STOP"); else { b = str_cat(b, "SLOW "); b = fmt_u(b, (uint32_t)v * 100u / 127u, 0); str_cat(b, "%"); } break;
-        case G_LV_PRATE: { static const char *const PR[4] = {"1/4", "1/8", "1/2", "1 BAR"}; str_cat(b, PR[v & 3]); break; }
+        case G_LV_STUT: { static const char *const ST[6] = {"Off", "1/4", "1/8", "1/16", "1/32", "1/64"}; str_cat(b, ST[v % 6]); break; }
+        case G_LV_TAPE: if (!v) str_cat(b, "Off"); else if (v >= 127) str_cat(b, "Stop"); else { b = str_cat(b, "Slow "); b = fmt_u(b, (uint32_t)v * 100u / 127u, 0); str_cat(b, "%"); } break;
+        case G_LV_PRATE: { static const char *const PR[4] = {"1/4", "1/8", "1/2", "1 Bar"}; str_cat(b, PR[v & 3]); break; }
         case G_LV_PUMP: case G_LV_FRES: case G_MC1: case G_MC2: case G_MC3: case G_MC4:
-            if (id == G_LV_PUMP && !v) { str_cat(b, "OFF"); break; }
+            if (id == G_LV_PUMP && !v) { str_cat(b, "Off"); break; }
             b = fmt_u(b, (uint32_t)v * 100u / 127u, 0); str_cat(b, "%"); break;
         case G_MC_DST: str_cat(b, v ? dst_name((uint32_t)v) : "-"); break;
         case G_MC_AMT: b = v ? fmt_s(b, v * 100 / 64) : fmt_u(b, 0, 0); str_cat(b, "%"); break;
@@ -1927,7 +1927,7 @@ static void item_text(uint32_t id, char *b)
     }
     if (rid == SM_SPEED) {                      /* (turned left past 100 %: faster, up to 400 %) */
         b = fmt_u(b, (v >= 0 ? 256u - (uint32_t)v * 230u / 127u : 256u + (uint32_t)(-v) * 12u) * 100u / 256u, 0);
-        str_cat(b, v > 0 ? "% (SLOWER)" : v < 0 ? "% (FASTER)" : "%");
+        str_cat(b, v > 0 ? "% (slower)" : v < 0 ? "% (faster)" : "%");
         return;
     }
     if (rid == SM_START || rid == SM_END) {     /* (where it starts, where it ends, in % of the sample) */
@@ -1945,7 +1945,7 @@ static void item_text(uint32_t id, char *b)
     case FM_CENT: b = v ? fmt_s(b, v) : fmt_u(b, 0, 0); str_cat(b, " ct"); break;
     case FM_TIME: {
         uint32_t t = rid == V_GLIDE ? KS_GLIDE_MS10[v] : KS_ENV_MS10[v];
-        if (rid == V_GLIDE && !v) { str_cat(b, "OFF"); break; }
+        if (rid == V_GLIDE && !v) { str_cat(b, "Off"); break; }
         if (t < 100u) { b = fmt_u(b, t / 10u, 0); *b++ = '.'; b = fmt_u(b, t % 10u, 0); str_cat(b, " ms"); }
         else if (t < 10000u) { b = fmt_u(b, t / 10u, 0); str_cat(b, " ms"); }
         else { b = fmt_u(b, t / 10000u, 0); *b++ = '.'; b = fmt_u(b, t / 1000u % 10u, 0); str_cat(b, " s"); }
@@ -1964,7 +1964,7 @@ static void item_text(uint32_t id, char *b)
     }
     case FM_VOL: {
         int32_t db;
-        if (!v) { str_cat(b, "-INF"); break; }
+        if (!v) { str_cat(b, "-Inf"); break; }
         db = (int32_t)(ilog2q8((uint32_t)(v * v)) - ilog2q8(10000u)) * 771 / 65536;   /* 10 log10(v^2/100^2) */
         b = db ? fmt_s(b, db) : fmt_u(b, 0, 0);
         str_cat(b, " dB");
@@ -2074,7 +2074,7 @@ static void panic_all(void)                     /* PANIC (REC held, OCT- + OCT+,
     pad_release_all();
     lfx_flt = 0; lfx_pump = 0; lfx_stut = 0; lfx_tape = 0; lfx_rev = 0; lfx_dive = 0;
     fx_flush = 2;
-    toast("ALL NOTES OFF");
+    toast("All notes off");
 }
 static void key_down(uint32_t n, uint32_t vel)
 {
@@ -2141,7 +2141,7 @@ static void edit_item(uint32_t id, int32_t d)
     uint32_t k;
     if (id == I_NONE || id == G_CPU || id == G_MIDIMON || id == G_RST) return;
     if (id == G_CLEAR && ml_state == 1u) return;   /* (a button that erases: never learnt) */
-    if (ml_state == 1u && id != G_MLEARN && id != G_MMAP) { ml_id = (uint8_t)id; ml_state = 2; toast("LEARN: SEND A CC"); }
+    if (ml_state == 1u && id != G_MLEARN && id != G_MMAP) { ml_id = (uint8_t)id; ml_state = 2; toast("Learn: send a CC"); }
     if (id == G_SQ_NOTE && set.scale && d) {   /* (a scale: the note goes from one of its notes to the next) */
         int32_t n = v, st = d > 0 ? 1 : -1, c = d > 0 ? d : -d;
         while (c--) { do n += st; while (n > 0 && n < 48 && !in_scale(24 + n)); }
@@ -2167,7 +2167,7 @@ static void edit_item(uint32_t id, int32_t d)
         uint32_t f;
         patch[k] = 1;
         for (f = 0; f < NFXV && FX_ON[f] != k; f++) {}
-        str_cat(str_cat(t, k == PH_ON ? "PHASER" : k == CH_ON ? "CHORUS" : k == CP_ON ? "COMPRESSOR" : f < NFXV ? FX_TITLE[f] : "STEP FX"), " ON");
+        str_cat(str_cat(t, k == PH_ON ? "Phaser" : k == CH_ON ? "Chorus" : k == CP_ON ? "Compressor" : f < NFXV ? FX_TITLE[f] : "Step FX"), " on");
         toast(t);
     }
     if ((item_patch(id) && PD[id].fmt == FM_DEST) || id == G_L3_DST) { item_set(id, dst_step(v, d)); dpop_id = (uint8_t)id; dpop_ms = fm1_ms | 1u; return; }
@@ -2225,7 +2225,7 @@ static void edit_item(uint32_t id, int32_t d)
 }
 static void ask_load(uint32_t bank, uint32_t k)   /* load at once (SAVE held: UNDO brings the sound back) */
 {
-    if (bank && !up_valid(k)) { toast("EMPTY SLOT"); return; }
+    if (bank && !up_valid(k)) { toast("Empty slot"); return; }
     pre_cur[bank] = (uint8_t)k;
     load_preset(bank, k);
     toast(pname);
@@ -2235,13 +2235,13 @@ static void preset_step(int32_t d)              /* bank A then the user's saved 
     uint32_t n = NFACTORY + NUSER, at = pend_on ? (pend_bank ? NFACTORY + pend_k : pend_k) : (set.bank ? NFACTORY + set.idx : set.idx);
     uint32_t st = d < 0 ? n - 1u : 1u, cnt = (uint32_t)(d < 0 ? -d : d);
     int fo = set.browse && fav_any();          /* (FAVORITES: only those; a TAG: only those) */
-    if (pre_tag && !pre_count(0) && !pre_count(1)) { toast("NO SOUND WITH THAT TAG"); return; }
+    if (pre_tag && !pre_count(0) && !pre_count(1)) { toast("No sound with that tag"); return; }
     while (cnt--) {
         uint32_t tries = n, bk, k;              /* (one round at most: FAVORITES and a TAG may leave none; 1.0.35, it looped for ever) */
         for (;;) {
             at = (at + st) % n; bk = at >= NFACTORY; k = bk ? at - NFACTORY : at;
             if ((!bk || up_valid(k)) && (!fo || fav_is(bk, k)) && pre_match(bk, k)) break;
-            if (!--tries) { toast("NO SOUND: FAVORITES + TAG"); return; }
+            if (!--tries) { toast("No sound: favorites + tag"); return; }
         }
     }
     if (pad_ov) pad_release_all();             /* (a pad's saturation or crush: put back before the sound goes, not onto the next) */
@@ -2280,7 +2280,7 @@ static void pat_step(int dr, int32_t d)
     } else {
         if (room != cur) item_set(pat, (int32_t)room);
         item_set(pre, (int32_t)(at - np + 1u));
-        str_cat(str_cat(t, "LIBRARY \xB7 "), dr ? DKP[at - np].name : SQP[at - np].name); toast(t);
+        str_cat(str_cat(t, "Library \xB7 "), dr ? DKP[at - np].name : SQP[at - np].name); toast(t);
     }
     g_force = 1;
 }
@@ -2298,7 +2298,7 @@ static void groove_step(int32_t d)              /* PRESETS on GROOVE: its preset
     int32_t n = (int32_t)NGRP, v = grp_cur ? ((grp_cur - 1 + d) % n + n) % n + 1 : d > 0 ? 1 : n;
     if (!grp_cur || mark != groove_mark()) {
         uint32_t b = pat_room(0, perf.cur % SQ_NPAT), k = pat_room(1, dk.cur % DK_NPAT);
-        if (b == SQ_NPAT || k == DK_NPAT) { toast(b == SQ_NPAT ? "NO EMPTY BASS PATTERN" : "NO EMPTY DRUM PATTERN"); return; }
+        if (b == SQ_NPAT || k == DK_NPAT) { toast(b == SQ_NPAT ? "No empty bass pattern" : "No empty drum pattern"); return; }
         item_set(G_SQ_PAT, (int32_t)b); item_set(G_DK_PAT, (int32_t)k);
     }
     item_set(G_GR_PRE, v);
@@ -2322,7 +2322,7 @@ static void init_sound(void)                    /* the INIT factory sound, an em
     uint32_t k, i;
     char nm[14];
     for (k = 0; k < NFACTORY; k++) { int8_t pp[NP_MAX]; preset_factory(k, pp, nm); if (nm[0] == 'I' && nm[1] == 'N' && nm[2] == 'I' && nm[3] == 'T' && !nm[4]) break; }
-    if (k >= NFACTORY) { toast("NO INIT SOUND"); return; }
+    if (k >= NFACTORY) { toast("No INIT sound"); return; }
     load_preset(0, k);
     for (i = 0; i < 13u; i++) pname[i] = ' ';
     pname[13] = 0;
@@ -2343,19 +2343,19 @@ static void song_new(void)                      /* NEW SONG: the INIT sound, the
     perf.cur = 0; sq_cur_step = 0; sq_psel = dk_psel = 0; sq_bk.ok = dk_bk.ok = 0;
     dk_cur = dk_trk = 0;
     sqx_mark(); sqy_mark(); dk_touch(); pl_mark(); perf_touch();
-    toast("NEW SONG");
+    toast("New Song");
     g_force = 1;
 }
 static void new_step(uint32_t which)            /* 1 NEW PRESET, 2 NEW SONG: the first turn asks, the second (within 3 s) does it */
 {
     if (new_arm != which || fm1_ms - new_ms > 3000u) {
         new_arm = (uint8_t)which; new_ms = fm1_ms; g_force = 1;
-        if (which == 2u) toast("NEW SONG? TURN AGAIN TO ERASE ALL");
+        if (which == 2u) toast("New song? Turn again to erase all");
         return;
     }
     new_arm = 0;
     if (which == 2u) song_new();
-    else { init_sound(); toast("NEW PRESET: TYPE A NAME"); }
+    else { init_sound(); toast("New preset: type a name"); }
     g_force = 1;
 }
 static void name_trim(void) { int32_t i; for (i = 12; i >= 0 && pname[i] == ' '; i--) pname[i] = 0; }
@@ -2430,15 +2430,15 @@ static void on_button(uint32_t b)
     if (pend_on) {                              /* the question: SEL loads, any other button keeps the sound */
         pend_on = 0;
         if (b == BTN_SEL) { load_preset(pend_bank, pend_k); toast(pname); }
-        else toast("KEPT");
+        else toast("Kept");
         return;
     }
     if (b == BTN_SEL && save_view()) {          /* SAVE: SEL loads the slot chosen (K1), and stays on SAVE with it (1.0.56) */
         char t[24];
-        if (!up_valid(save_slot)) { toast("EMPTY SLOT"); return; }
+        if (!up_valid(save_slot)) { toast("Empty slot"); return; }
         load_preset(1, save_slot);
         pre_cur[1] = save_slot;
-        str_cat(str_cat(t, "LOAD "), pname);
+        str_cat(str_cat(t, "Load "), pname);
         save_open();
         toast(t);
         g_force = 1;
@@ -2482,14 +2482,14 @@ static void on_button(uint32_t b)
     case BTN_PLAY:                              /* SEQ BASS: play / stop (held: HOLD, ui_input); in MORPH A/B: across */
         if (win == 5u) { ab_go(); break; }
         seq_play(!sq_play);
-        toast(sq_play ? "SEQ STOP" : "SEQ PLAY");
+        toast(sq_play ? "SEQ stopped" : "SEQ playing");
         break;
     case BTN_REC: {                             /* SEQ view: step record; elsewhere TAP: the tempo from the last taps */
         if (vidx() == V_SEQ || vidx() == V_DRUM) {   /* REC: stopped, the keys write steps; playing, they record live */
             sq_rec ^= 1u;
             rec_hold.on = 0;
-            toast(!sq_rec ? "REC OFF" : vidx() == V_DRUM ? (sq_play ? "REC LIVE: BLACK KEYS" : "REC: PLAY, THEN BLACK KEYS")
-                                                         : (sq_play ? "REC LIVE: PLAY THE KEYS" : "REC: KEYS WRITE STEPS"));
+            toast(!sq_rec ? "REC off" : vidx() == V_DRUM ? (sq_play ? "REC live: black keys" : "REC: PLAY, then black keys")
+                                                         : (sq_play ? "REC live: play the keys" : "REC: Keys write steps"));
             break;
         }
         uint32_t now = fm1_ms, d = now - tap_ms[0];
@@ -2500,7 +2500,7 @@ static void on_button(uint32_t b)
         tap_ms[1] = tap_ms[0];
         tap_ms[0] = now;
         ev_push(EV_SYNC, 0, 0);
-        toast("TAP");
+        toast("Tap");
         break;
     }
     case BTN_OCT_DOWN:
@@ -2512,8 +2512,8 @@ static void on_button(uint32_t b)
             pg = b == BTN_OCT_UP ? (pg + 1u) % np : (pg + np - 1u) % np;
             sq_cur_step = (uint8_t)(pg * 16u + sq_cur_step % 16u);
             if (sq_cur_step >= len) sq_cur_step = (uint8_t)(len - 1u);
-            p = fmt_u(str_cat(t, "PAGE "), pg + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, np, 0);
-            if (b == BTN_OCT_DOWN) str_cat(p, " \xB7 HOLD + BLACK 10: CLEAR");   /* (1.2.12b: the way to clear the pattern, said where it is done) */
+            p = fmt_u(str_cat(t, "Page "), pg + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, np, 0);
+            if (b == BTN_OCT_DOWN) str_cat(p, " \xB7 Hold + black 10: clear");   /* (1.2.12b: the way to clear the pattern, said where it is done) */
             toast(t); g_force = 1;
             break;
         }
@@ -2523,19 +2523,19 @@ static void on_button(uint32_t b)
             pg = b == BTN_OCT_UP ? (pg + 1u) % np : (pg + np - 1u) % np;
             dk_cur = (uint8_t)(pg * 16u + dk_cur % 16u);
             if (dk_cur >= len) dk_cur = (uint8_t)(len - 1u);
-            p = fmt_u(str_cat(t, "PAGE "), pg + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, np, 0);
-            if (b == BTN_OCT_DOWN) str_cat(p, " \xB7 HOLD + BLACK 10: CLEAR");   /* (1.2.12b: the way to clear the pattern, said where it is done) */
+            p = fmt_u(str_cat(t, "Page "), pg + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, np, 0);
+            if (b == BTN_OCT_DOWN) str_cat(p, " \xB7 Hold + black 10: clear");   /* (1.2.12b: the way to clear the pattern, said where it is done) */
             toast(t);
             break;
         }
         if (b == BTN_OCT_UP && win == 6u) {          /* (1.2.15b) FX PADS: OCT+ the LATCH (off: every pad let go) */
             pad_latch = (uint8_t)!pad_latch;
             if (!pad_latch) { pad_mask = 0; pad_apply(); }
-            toast(pad_latch ? "PADS LATCH ON: A PRESS TOGGLES" : "PADS LATCH OFF"); g_force = 1; break;
+            toast(pad_latch ? "Pads latch on: a press toggles" : "Pads latch off"); g_force = 1; break;
         }
         item_set(G_OCT, OCT + 3 + (b == BTN_OCT_UP ? 1 : -1));
         {
-            char t[12], *p = str_cat(t, "OCTAVE ");
+            char t[12], *p = str_cat(t, "Octave ");
             if (OCT) fmt_s(p, OCT); else str_cat(p, "0");
             toast(t);
         }
@@ -2590,7 +2590,7 @@ static void on_enc(uint32_t e, int32_t d)
     if (dk_view()) {                            /* DRUMS: a step held, its locks (K1-K4 LEVEL TUNE DECAY TONE, SELECT right: K1 RATCHET, K2 ECHO); REC playing: K1-K4 locked on the step now */
         if (dk_hold && e == ENC_SELECT) {       /* (the step stays: it was not a tap) */
             dk_lpg = (uint8_t)(d > 0); dk_hold_used = 1; g_force = 1;
-            toast(dk_lpg ? "K1 RATCHET \xB7 K2 ECHO" : "K1-K4: LEVEL TUNE DECAY TONE");
+            toast(dk_lpg ? "K1 Ratchet \xB7 K2 Echo" : "K1-K4: Level Tune Decay Tone");
             return;
         }
         if (dk_hold) { uint32_t w = e - ENC_KNOB1 + (dk_lpg ? 4u : 0u); if (w < NPKD) dk_lock_at(dk_hold - 1u, w, d); return; }
@@ -2686,13 +2686,13 @@ static void on_enc(uint32_t e, int32_t d)
             while (c--) { int32_t q = at; do q += st; while (q >= 0 && q < (int32_t)n && !pre_match(bank, (uint32_t)q)); if (q < 0 || q >= (int32_t)n) break; at = q; }
             pre_cur[bank] = (uint8_t)at;
         }
-        else if (e == ENC_KNOB2) { set.browse = (uint8_t)(d > 0); set_dirty = 1; set_ms = fm1_ms; toast(set.browse ? "BROWSE: FAVORITES" : "BROWSE: ALL"); }
+        else if (e == ENC_KNOB2) { set.browse = (uint8_t)(d > 0); set_dirty = 1; set_ms = fm1_ms; toast(set.browse ? "Browse: favorites" : "Browse: all"); }
         else if (e == ENC_KNOB4) {              /* TAG: ALL SUB REESE GROWL WOBBLE PLUCK 808 DRONE */
             char t[24], *q;
             uint32_t k;
             pre_tag = (uint8_t)clampi(pre_tag + d, 0, NTAG);
             if (!pre_match(bank, pre_cur[bank])) for (k = 0; k < n; k++) if (pre_match(bank, k)) { pre_cur[bank] = (uint8_t)k; break; }
-            q = str_cat(str_cat(t, "CAT "), L_TAG[pre_tag]); q = str_cat(q, " \xB7 "); fmt_u(q, pre_count(bank), 0);
+            q = str_cat(str_cat(t, "Cat "), L_TAG[pre_tag]); q = str_cat(q, " \xB7 "); fmt_u(q, pre_count(bank), 0);
             toast(t);
         }
         else ask_load(bank, pre_cur[bank]);
@@ -2730,7 +2730,7 @@ static void on_enc(uint32_t e, int32_t d)
             clr_ms = new_ms = sq_paste_ms = fm1_ms;
             if (!g) return;
             clr_arm = sq_paste_arm = g == 1u; new_arm = g == 1u ? 2u : 0u;   /* (each has its own question: asked now, or answered) */
-            if (id == G_RS_GO && g == 2u) { toast("RECORD OVER OSC C? TURN AGAIN"); return; }
+            if (id == G_RS_GO && g == 2u) { toast("Record over Osc C? Turn again"); return; }
             if (id == G_RS_GO) d = 1;
         }
         edit_item(id, d);
@@ -2744,7 +2744,7 @@ static void hold_toggle(void)
     uint32_t i;
     hold ^= 1u;
     if (!hold) for (i = 0; i < 128u; i++) if (latched[i]) { latched[i] = 0; ev_push(EV_OFF, i, 0); }
-    toast(hold ? "HOLD ON" : "HOLD OFF");
+    toast(hold ? "Hold on" : "Hold off");
 }
 static uint32_t hold_time(uint32_t b)           /* how long until the held action (0: none, only combos) */
 {
@@ -2767,20 +2767,20 @@ static const char *hold_label(uint32_t b)
     static char t[32];
     int pg = page_of_btn(b);
     if (b == BTN_SAVE && PRE_BROWSING) { uint32_t bk = vcur[PG_PRE] ? 1u : 0u;
-        return fav_is(bk, pre_cur[bk]) ? "REMOVE FROM FAVORITES" : "ADD TO FAVORITES"; }
-    if (b == BTN_SAVE) return save_view() ? "WRITE THE SOUND" : "UNDO / REDO";
-    if (b == BTN_SEL) return "COMPARE: THE SAVED SOUND";
-    if (b == BTN_FX) return win == 6u ? "BACK" : "FX PADS: THE KEYS PLAY EFFECTS";
-    if (b == BTN_HOME) return "BASS: THE TWO ENGINES";
-    if (b == BTN_REC && sq_play) return "AUTOMATION: TURN A KNOB \xB7 NONE: ERASE";
-    if (b == BTN_REC) return "PANIC: ALL NOTES OFF";
-    if (b == BTN_GLO) return help_on ? "CLOSE THE HELP" : "HELP: WHAT DOES WHAT HERE";   /* (1.2.14b; CLASSIC / SHIFT: GLO > UI MODE) */
-    if (b == BTN_OCT_DOWN) return "UNDO  (OR TURN A KNOB: SHIFT)";
-    if (b == BTN_OCT_UP) return "REDO  (OR TURN A KNOB: SHIFT)";
-    if (b == BTN_PLAY) return hold ? "HOLD OFF" : "HOLD: THE KEYS STAY ON";
-    if (b == BTN_LFO) return set.qlfo ? "KNOB: LFO 2 \xB7 OCT-: 1 \xB7 OCT+: 3" : "KNOB: LFO 1 \xB7 OCT-: 2 \xB7 OCT+: 3";
-    if (b == BTN_ENV) return "TURN A KNOB: MOD ENV ON IT";
-    str_cat(str_cat(t, "RANDOM "), PAGE_SHORT[pg >= 0 ? pg : 0]);
+        return fav_is(bk, pre_cur[bk]) ? "Remove from favorites" : "Add to favorites"; }
+    if (b == BTN_SAVE) return save_view() ? "Write the sound" : "Undo / Redo";
+    if (b == BTN_SEL) return "Compare: the saved sound";
+    if (b == BTN_FX) return win == 6u ? "Back" : "FX pads: the keys play effects";
+    if (b == BTN_HOME) return "Bass: the two engines";
+    if (b == BTN_REC && sq_play) return "Automation: turn a knob \xB7 None: erase";
+    if (b == BTN_REC) return "Panic: all notes off";
+    if (b == BTN_GLO) return help_on ? "Close the help" : "Help: what does what here";   /* (1.2.14b; CLASSIC / SHIFT: GLO > UI MODE) */
+    if (b == BTN_OCT_DOWN) return "Undo  (or turn a knob: Shift)";
+    if (b == BTN_OCT_UP) return "Redo  (or turn a knob: Shift)";
+    if (b == BTN_PLAY) return hold ? "Hold off" : "Hold: the keys stay on";
+    if (b == BTN_LFO) return set.qlfo ? "Knob: LFO 2 \xB7 OCT-: 1 \xB7 OCT+: 3" : "Knob: LFO 1 \xB7 OCT-: 2 \xB7 OCT+: 3";
+    if (b == BTN_ENV) return "Turn a knob: Mod Env on it";
+    str_cat(str_cat(t, "Random: "), PAGE_SHORT[pg >= 0 ? pg : 0]);
     return t;
 }
 
@@ -2799,7 +2799,7 @@ static void aut_turn(uint32_t e, int32_t d)     /* REC held, a knob: record what
     if (win) id = I_NONE;
     else if (C3_ON) id = COL3[page].id[c3_col()][e - ENC_KNOB1];
     r = id == I_NONE ? I_NONE : rate_like(id);
-    if (r == I_NONE || !item_patch(r)) { toast("AUTOMATION: A SOUND SETTING ONLY"); return; }
+    if (r == I_NONE || !item_patch(r)) { toast("Automation: a sound setting only"); return; }
     item_range(r, &lo, &hi);
     i = pl_find(k, s, r);
     val = clampi((i >= 0 ? pl.l[i].v : patch[r]) + d * (hi - lo > 64 ? 2 : 1), lo, hi);
@@ -2808,7 +2808,7 @@ static void aut_turn(uint32_t e, int32_t d)     /* REC held, a knob: record what
     patch[r] = (int8_t)val;                     /* (heard at once) */
     prev_dirty = 1;
     lk_text(r, val, b);
-    str_cat(str_cat(nm, "AUTO "), item_name(r));
+    str_cat(str_cat(nm, "Auto "), item_name(r));
     lk_toast(s, nm, b);
 }
 static void aut_play(void)                      /* the main loop: a new SEQ BASS step, its automation into the sound; REC held alone erases */
@@ -2822,7 +2822,7 @@ static void aut_play(void)                      /* the main loop: a new SEQ BASS
         pl_drop(PL_AUTO | k, (int32_t)st, -1, -1);
         if (dk_view()) pl_drop(dk.cur % DK_NPAT, (int32_t)(dk_show == 0xFF ? 0u : dk_show), (int32_t)(dk_trk % NDK), -1);
         aut_erased += before - pl.n;
-        toast("ERASING AUTOMATION...");
+        toast("Erasing automation...");
         return;
     }
     n = pl.n <= PL_MAX ? pl.n : 0u;
@@ -2846,7 +2846,7 @@ static void qa_dst(uint32_t src, int32_t dst, int32_t d)
     uint32_t l2 = qa_lfo2(), o = src == BTN_LFO && l2 ? (uint32_t)LFO_2 : 0u;
     uint32_t pd = src == BTN_LFO ? L1_DST + o : ME_DST, pa = src == BTN_LFO ? L1_DEP + o : ME_AMT;
     char t[32], *p;
-    if (dst < 0) { toast("NOT A DESTINATION"); return; }
+    if (dst < 0) { toast("Not a destination"); return; }
     if (src == BTN_LFO && qa_lfo3()) {         /* LFO 3: kept in the settings */
         if (set.l3[L3_DST] != dst) { set.l3[L3_DST] = (int8_t)dst; set.l3[L3_DEP] = 0; }
         set.l3[L3_DEP] = (int8_t)clampi(set.l3[L3_DEP] + d * 2, -64, 63);
@@ -2860,7 +2860,7 @@ static void qa_dst(uint32_t src, int32_t dst, int32_t d)
     undo_mark(pa);
     patch[pa] = (int8_t)clampi(patch[pa] + d * 2, -64, 63);
     if ((dst == D_DRAMT || dst == D_DRMIX) && !patch[DR_ON]) patch[DR_ON] = 1;
-    p = str_cat(t, src == BTN_LFO ? (l2 ? "LFO2 > " : "LFO1 > ") : "ENV > ");
+    p = str_cat(t, src == BTN_LFO ? (l2 ? "LFO2 > " : "LFO1 > ") : "Env > ");
     p = str_cat(p, dst_name((uint32_t)dst));
     *p++ = ' ';
     item_text(pa, p);
@@ -2889,14 +2889,14 @@ static void randomize(uint32_t pg)
     }
     pdirty = 1;
     prev_dirty = 1;
-    toast("RANDOM \xB7 SAVE HELD = UNDO");
+    toast("Random \xB7 SAVE held = Undo");
 }
 static void compare(int on)
 {
     if (on) {
         int8_t p[NP_MAX];
         char nm[14];
-        if (!pdirty) { toast("UNCHANGED"); return; }
+        if (!pdirty) { toast("Unchanged"); return; }
         memcpy(cmp_buf, patch, NP_MAX);
         if (set.bank) user_get(set.idx, p);
         else preset_factory(set.idx, p, nm);
@@ -2911,18 +2911,18 @@ static void compare(int on)
 static void favorite(void)                       /* the preset under the PRESETS cursor */
 {
     uint32_t bk = vcur[PG_PRE] ? 1u : 0u, k = pre_cur[bk], i = fav_i(bk, k);
-    if (i >= 160u || (bk && !up_valid(k))) { toast("EMPTY SLOT"); return; }
+    if (i >= 160u || (bk && !up_valid(k))) { toast("Empty slot"); return; }
     *fav_b(i) ^= (uint8_t)(1u << (i & 7u));
     set_dirty = 1;
     set_ms = fm1_ms;
-    toast(fav_is(bk, k) ? "* FAVORITE" : "NOT A FAVORITE");
+    toast(fav_is(bk, k) ? "* Favorite" : "Not a favorite");
 }
 
 static void ask_done(uint32_t sel)
 {
     ask_on = 0;
     if (set.ui != sel || first_run || set.askv < 2u) { set.ui = (uint8_t)sel; if (set.askv < 10u) set.askv = 10; set_dirty = 1; set_ms = fm1_ms; first_run = 0; }
-    toast(sel ? "SHIFT MODE" : "CLASSIC MODE");
+    toast(sel ? "Shift mode" : "Classic mode");
     g_force = 1;
 }
 /* DIM: 2 minutes untouched, the screen goes to its lowest brightness; the next touch wakes it (a button or a knob only
@@ -2961,7 +2961,7 @@ static void ui_input(void)
             continue;
         }
         if (hb.b == BTN_LFO && b == BTN_OCT_DOWN) {   /* LFO held, then OCT-: the knobs put the other LFO on (no octave) */
-            toast(qa_lfo2() ? "LFO 2 ON THE KNOBS" : "LFO 1 ON THE KNOBS");
+            toast(qa_lfo2() ? "LFO 2 on the knobs" : "LFO 1 on the knobs");
             continue;
         }
         if (b <= BTN_OCT_UP && (fm1_in.buttons & 3u) == 3u) {   /* OCT- + OCT+: PANIC, in CLASSIC too (1.0.36) */
@@ -2993,15 +2993,15 @@ static void ui_input(void)
             else { randomize((uint32_t)page_of_btn(hb.b)); hb.next = 0; }
             hb.fired = 1;
         }
-        if (hb.b == BTN_REC && held && sq_play && !hb.used && !aut_erasing && fm1_ms - hb.at >= 800u) { aut_erasing = 1; aut_erased = 0; aut_last = 0xFF; toast("ERASING AUTOMATION..."); }   /* (REC held alone: erase as it passes) */
+        if (hb.b == BTN_REC && held && sq_play && !hb.used && !aut_erasing && fm1_ms - hb.at >= 800u) { aut_erasing = 1; aut_erased = 0; aut_last = 0xFF; toast("Erasing automation..."); }   /* (REC held alone: erase as it passes) */
         if ((rel >> hb.b) & 1u || !held) {
             uint32_t bb = hb.b;
             hb.b = 0xFF;
             if (aut_erasing) {                  /* (let go: how much went) */
                 char t[32], *p;
                 aut_erasing = 0; hb.used = 1;
-                if (aut_erased) { p = str_cat(t, "AUTOMATION ERASED \xB7 "); fmt_u(p, aut_erased, 0); toast(t); }
-                else toast("NO AUTOMATION THERE");
+                if (aut_erased) { p = str_cat(t, "Automation erased \xB7 "); fmt_u(p, aut_erased, 0); toast(t); }
+                else toast("No automation there");
             }
             if (bb == BTN_SAVE) ur_on = 0;
             if (cmp_on) compare(0);
@@ -3026,7 +3026,7 @@ static void ui_input(void)
             if (win) { qa_dst(hb.b == BTN_ENV ? BTN_ENV : BTN_LFO, win_dest(b), d); continue; }   /* (the EQ, FX PADS, MORPH: their knobs too) */
             if (C3_ON) id = COL3[page].id[0][b - ENC_KNOB1];
             if (id != I_NONE) quick_assign(hb.b == BTN_ENV ? BTN_ENV : BTN_LFO, rate_like(id), d);
-            else toast("NOT A DESTINATION");
+            else toast("Not a destination");
             continue;
         }
         if (hb.b != 0xFF && page_of_btn(hb.b) >= 0 && b >= ENC_KNOB1 && b <= ENC_KNOB4) {   /* SHIFT: that page's knobs */
@@ -3192,7 +3192,7 @@ static void autosave_tick(void)                 /* AUTOSAVE: once a minute, when
     memcpy(work.name, pname, sizeof work.name);
     memcpy(work.p, patch, NP_MAX);
     work.sum = wk_sum();
-    if (perf_save()) toast("AUTOSAVE FAILED");
+    if (perf_save()) toast("Autosave failed");
     else perf_dirty = 0;
 }
 static void store_fixup(void)                   /* the store as read (or restored from a backup): the old layouts brought up, the broken parts reset */
@@ -3401,13 +3401,13 @@ static void app_init(void)
             set_dirty = 1;
             set_ms = fm1_ms;
             dual_why = DW_SAFE;
-            toast("ONE CORE (SAFE)");
+            toast("One core (safe)");
         } else {
             dual_mark[0] = DUAL_MAGIC;
             dual_mark[1] = ~DUAL_MAGIC;
             dual_ms = fm1_ms;
             dual_on = fm1_cpu1_start(core1_main) == 0;
-            if (!dual_on) { dual_mark[0] = dual_mark[1] = 0; dual_why = DW_SILENT; toast("CORE 1 SILENT: ONE CORE"); }
+            if (!dual_on) { dual_mark[0] = dual_mark[1] = 0; dual_why = DW_SILENT; toast("Core 1 silent: one core"); }
         }
     }
     if (!set.cores) dual_mark[0] = dual_mark[1] = 0;
@@ -3415,7 +3415,7 @@ static void app_init(void)
     booted = 1;
     if (rst_bad) {                              /* straight to HOME; a stop that was not asked for: why, for 6 s (SYSTEM keeps it) */
         char b[40];
-        str_cat(str_cat(b, "LAST STOP: "), rst_why);
+        str_cat(str_cat(b, "Last stop: "), rst_why);
         toast(b);
         toast_ms += 4600u;
     }
@@ -3443,7 +3443,7 @@ static void app_step(void)
         undo_mark(0xFFF3u);
         patch[SM_SEL] = SM_RS;
         if (!patch[SM_LVL]) patch[SM_LVL] = 90;
-        toast("RESAMPLED \xB7 OSC C PLAYS IT");
+        toast("Resampled \xB7 Osc C plays it");
     }
     {                                           /* the EQ view of the FX page is the EQ window; FX PADS let go of its keys on leaving */
         uint32_t on = page == PG_FX && vidx() == V_EQ && (!win || win == 3u) && !ask_on;
@@ -3452,7 +3452,7 @@ static void app_step(void)
         if (win != 6u && !(win == 7u && (fm1_in.buttons >> BTN_OCT_UP & 1u)) && (pad_mask || pad_ov || pad_hot)) pad_release_all();
     }
     if (toast_ms && (int32_t)(fm1_ms - toast_ms) > 1400) toast_ms = 0;
-    if (pend_on && fm1_ms - pend_ms > 6000u) { pend_on = 0; toast("KEPT"); }
+    if (pend_on && fm1_ms - pend_ms > 6000u) { pend_on = 0; toast("Kept"); }
     if (dpop_ms && (int32_t)(fm1_ms - dpop_ms) > 1500) dpop_ms = 0;
     if (vpop_ms && (int32_t)(fm1_ms - vpop_ms) > 1000) vpop_ms = 0;   /* (toast_ms can be 1 ms ahead: | 1) */
     if (prev_dirty && fm1_ms - prev_ms > 60u) { prev_dirty = 0; prev_ms = fm1_ms; preview_make(); }
@@ -3470,7 +3470,7 @@ static void app_step(void)
     }
     aut_play();
     if (dk_hold && !dk_view()) dk_hold = 0;   /* (playing, REC goes on in every view: the knobs record locks) */
-    if (perf_dirty && !sq_play && !ks_sounding && fm1_ms - perf_ms > 2000u) { perf_dirty = 0; if (perf_save()) toast("SEQ NOT SAVED"); }
+    if (perf_dirty && !sq_play && !ks_sounding && fm1_ms - perf_ms > 2000u) { perf_dirty = 0; if (perf_save()) toast("SEQ not saved"); }
     if (set_dirty && !ks_sounding && fm1_ms - set_ms > 2000u) {   /* (erasing stalls the sound: only when silent) */
         set_dirty = 0;
         settings_write();
@@ -3483,7 +3483,7 @@ static void app_step(void)
     if (c1_failed) {                            /* core 1 stalled (no sound, frozen LFOs): one core, kept */
         c1_failed = 0;                          /* (this session only: the next start tries two cores again) */
         dual_mark[0] = dual_mark[1] = 0;
-        toast("CORE 1 TOO SLOW: 1 CORE");
+        toast("Core 1 too slow: 1 core");
     }
     if (dual_on && dual_mark[0] && fm1_ms - dual_ms > 10000u) dual_mark[0] = dual_mark[1] = 0;   /* 10 s on two cores: it holds */
 #endif
@@ -3507,14 +3507,14 @@ WASM_EXPORT("ksub_knob_label") const char *ksub_knob_label(uint32_t i)
 {
     const view_t *v = view();
     if (i >= 4u) return "";
-    if (v->lay == LY_PRESET && !win) return i == 0u ? "SCROLL" : i == 1u ? "FAVS" : i == 2u ? "LOAD" : "CAT";
-    if (v->lay == LY_SAVE && !win) return cursor[vidx()] >= 4u ? (i ? "" : "NEW") : i == 0u ? "SLOT" : i == 1u ? "POSITION" : i == 2u ? "LETTER" : "STYLE";
-    if (win == 3u) { static const char *const KE[4] = {"FREQ", "GAIN", "Q", "SHAPE"}; return KE[i]; }
-    if (win == 6u) { static const char *const KP[4] = {"CUTOFF", "RESO", "TYPE", "A/B"}; return win_cur >= 4u ? (i ? "" : "QUANTIZE") : KP[i]; }
+    if (v->lay == LY_PRESET && !win) return i == 0u ? "Scroll" : i == 1u ? "Favs" : i == 2u ? "Load" : "Cat";
+    if (v->lay == LY_SAVE && !win) return cursor[vidx()] >= 4u ? (i ? "" : "New") : i == 0u ? "Slot" : i == 1u ? "Position" : i == 2u ? "Letter" : "Style";
+    if (win == 3u) { static const char *const KE[4] = {"Freq", "Gain", "Q", "Shape"}; return KE[i]; }
+    if (win == 6u) { static const char *const KP[4] = {"Cutoff", "Reso", "Type", "A/B"}; return win_cur >= 4u ? (i ? "" : "Quantize") : KP[i]; }
     if (win == 7u) return win_cur >= 4u ? (i == 0u ? "X" : i == 1u ? "Y" : "") : mc_name(i);
-    if (win == 2u) { static const char *const KM[4] = {"TARGET", "AMOUNT", "MACRO", "TURN"}; return KM[i]; }
-    if (win == 4u) { static const char *const KX[4] = {"X", "Y", "CORNER", "SOUND"}; return KX[i]; }
-    if (win == 5u) { static const char *const KA[4] = {"MORPH", "B", "PARTS", "TIME"}; return KA[i]; }
+    if (win == 2u) { static const char *const KM[4] = {"Target", "Amount", "Macro", "Turn"}; return KM[i]; }
+    if (win == 4u) { static const char *const KX[4] = {"X", "Y", "Corner", "Sound"}; return KX[i]; }
+    if (win == 5u) { static const char *const KA[4] = {"Morph", "B", "Parts", "Time"}; return KA[i]; }
     if (win == 10u) return item_sname(VIEWS[0].it[i]);
     if (win == 1u) return (win_cur & ~3u) + i < sizeof LV_IT ? item_sname(LV_IT[(win_cur & ~3u) + i]) : "";
     if (win) return item_sname(G_MC1 + i);

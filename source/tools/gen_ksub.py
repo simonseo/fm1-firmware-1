@@ -148,10 +148,10 @@ def gen_tables():
 
 
 # ---------------------------------------------------------------- fonts
-FONTS = [("F", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", [("XS", 8, 126), ("S", 9, 126), ("M", 11, 126), ("B", 16, 126), ("L", 21, 95)]),
-         # five more (0.9.34, SIL OFL), the small sizes only, capitals only (the big titles stay DejaVu Sans Bold)
-         ("O", str(ROOT / "assets/fonts/Outfit-Bold.ttf"), [("XS", 9, 95), ("S", 10, 95), ("M", 12, 95)]),
-         ("T", str(ROOT / "assets/fonts/Tektur-Medium.ttf"), [("XS", 9, 95), ("S", 10, 95), ("M", 12, 95)]),
+FONTS = [("F", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", [("XS", 8, 126), ("S", 9, 126), ("M", 11, 126), ("B", 16, 126), ("L", 21, 126)]),   # (OUTFIT, TEKTUR: auto-hinted, FT_LOAD_FORCE_AUTOHINT; a Pillow that does not hint them draws them blurred)
+         # five more (0.9.34, SIL OFL), the small sizes only (the big titles stay DejaVu Sans Bold)
+         ("O", str(ROOT / "assets/fonts/Outfit-Bold.ttf"), [("XS", 9, 126), ("S", 10, 126), ("M", 12, 126)]),
+         ("T", str(ROOT / "assets/fonts/Tektur-Medium.ttf"), [("XS", 9, 126), ("S", 10, 126), ("M", 12, 126)]),
          # LOUPE (SYSTEM): the rows' and values' sizes, as big as the rows and boxes take (PIXEL has none: 8 or 16)
          ("FZ", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", [("S", 11, 126), ("M", 13, 126)]),]
 

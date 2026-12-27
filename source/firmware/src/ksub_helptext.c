@@ -5,7 +5,7 @@
 static const char *const HO_T[NENG][4][5] = {             /* an oscillator's P1..P4 by engine: what it is, then 0, low, middle, high */
     [E_ANALOG] = {
         [0] = {"The shape of the wave, which sets how bright it is.", "pure and round.", "soft, a little brighter than a sine.", "bright and buzzy.", "full and hollow."},
-        [1] = {"How narrow the square wave is. Heard when WAVE is near SQUARE.", "even and full.", "slightly thinner.", "thin and nasal.", "a very thin buzz."},
+        [1] = {"How narrow the square wave is. Heard when Wave is near Square.", "even and full.", "slightly thinner.", "thin and nasal.", "a very thin buzz."},
         [2] = {"Overdrives this oscillator on its own.", "clean.", "warmer.", "thick.", "heavily overdriven."},
         [3] = {"Folds the wave back on itself, which adds bright, metallic tones.", "not folded.", "a little brighter.", "bright and metallic.", "extreme and glassy."},
     },
@@ -82,7 +82,7 @@ static const char *const HO_FM4[8] = {
     "4 shakes 3, 3 and 2 both shake 1.",
     "two pairs side by side. Good for electric pianos.",
     "4 shakes the other three, which you hear together. Wide and bright.",
-    "none shakes another: like an organ. INDEX sets how loud 2, 3 and 4 are."};
+    "none shakes another: like an organ. Index sets how loud 2, 3 and 4 are."};
 static const char *const HO_GROWL4[8] = {
     "the plain talking bass.",
     "hollow and open.",
@@ -120,7 +120,7 @@ static const char *help_osc_val(uint32_t e, uint32_t k, int32_t v)   /* what P1.
 static const char *const HV_A_ENG[11] = {
     "the classic synth waves: sine, triangle, saw and square. Simple and warm.",
     "two layers slightly out of tune, after the Yamaha CS-80. Wide and rich.",
-    "a row of 8 waves you move through with POSITION. Good for sounds that change shape.",
+    "a row of 8 waves you move through with Position. Good for sounds that change shape.",
     "waves that shake each other, as in a Yamaha DX7. Bells, electric pianos, metallic basses.",
     "a sine wave squeezed out of shape, as in a Casio CZ. Thin and glassy.",
     "an old engine, no longer used.",
@@ -143,12 +143,12 @@ static const char *const HV_S_ROUTE[2] = {
     "the sub skips the filter, so the low end stays steady when the filter moves."};
 static const char *const HV_S_LOCK[2] = {
     "the sub runs on its own. Some notes may sound weaker than others.",
-    "the sub follows Osc A exactly. It needs Osc A's SEMI at 0."};
+    "the sub follows Osc A exactly. It needs Osc A's Semi at 0."};
 static const char *const HV_X_MODE[4] = {
     "both are simply heard together.",
     "the two are multiplied. Clangy, like a bell or a robot voice.",
-    "Osc B shakes Osc A very fast. Rough and metallic. X-MOD sets how much.",
-    "Osc A makes Osc B start again each time round. Sharp and tearing. X-MOD raises Osc B."};
+    "Osc B shakes Osc A very fast. Rough and metallic. X-Mod sets how much.",
+    "Osc A makes Osc B start again each time round. Sharp and tearing. X-Mod raises Osc B."};
 static const char *const HV_F_TYPE[9] = {
     "takes away treble, steeply. The classic synth sound, warm and round.",
     "takes away treble, gently. Brighter and more open than LP 24.",
@@ -158,7 +158,7 @@ static const char *const HV_F_TYPE[9] = {
     "shapes the sound like a mouth. The cutoff goes from A to E, I, O, U.",
     "adds a short echo that rings like a pipe or a string.",
     "takes away treble with a squelch, like a TB-303 acid bass.",
-    "keeps a narrow slice of the middle. Thinner than BAND."};
+    "keeps a narrow slice of the middle. Thinner than Band."};
 static const char *const HV_L1_SHP[9] = {
     "a smooth, even rise and fall.",
     "a straight rise and fall. A little firmer than a sine.",
@@ -219,36 +219,36 @@ static const char *const HV_M1_SRC[12] = {
     "this slot does nothing. Turn right to pick something.",
     "a wave that goes up and down over and over. Set its speed on the LFO page, LFO 1.",
     "a second wave that goes up and down over and over. Set its speed on the LFO page, LFO 2.",
-    "rises and falls once per note. It is the filter's own: set it with ATTACK to RELEASE on the SEL page.",
+    "rises and falls once per note. It is the filter's own: set it with Attack to Release on the SEL page.",
     "rises and falls once per note. Set it on the ENV page, second tab.",
-    "how hard a note is played. The FM-1's own keys always send the same (100 of 127). It changes with a MIDI keyboard, or in SEQ BASS: hold a step's key and turn K4.",
+    "how hard a note is played. The FM-1's own keys always send the same (100 of 127). It changes with a MIDI keyboard, or in the Bass Sequencer: hold a step's key and turn K4.",
     "a wheel you push with your thumb, left of the keys on most MIDI keyboards. The FM-1 has none: connect a keyboard to its MIDI jack, or through a computer by USB. Until you push one, nothing moves.",
     "pressing harder on a key you already hold (aftertouch). The FM-1's keys cannot feel it. It needs a MIDI keyboard that sends it.",
     "how high the key is. Middle C changes nothing, higher keys push up, lower keys push down.",
     "a new random amount for every note, so no two sound the same.",
-    "the 16-step rhythm on the LFO page, STEP FX tab.",
+    "the 16-step rhythm on the LFO page, Step Effects tab.",
     "a wave shared by all your sounds: it stays when you change sound. Set it on the LFO page, LFO 3."};
 static const char *const HV_DR_ON[2] = {
     "the sound passes clean.",
-    "the sound goes through it. AMOUNT sets how much."};
+    "the sound goes through it. Amount sets how much."};
 static const char *const HV_CR_ON[2] = {
     "the sound passes clean.",
-    "the sound goes through it. BITS and RATE set how rough."};
+    "the sound goes through it. Bits and Rate set how rough."};
 static const char *const HV_RV_ON[2] = {
     "the sound is dry, with no space around it.",
-    "you hear the space. MIX sets how much."};
+    "you hear the space. Mix sets how much."};
 static const char *const HV_DL_ON[2] = {
     "no echoes.",
-    "each note is repeated. MIX sets how loud."};
+    "each note is repeated. Mix sets how loud."};
 static const char *const HV_CH_ON[2] = {
     "the sound is left as it is.",
-    "the sound is widened. MIX sets how much."};
+    "the sound is widened. Mix sets how much."};
 static const char *const HV_PH_ON[2] = {
     "the sound is left as it is.",
-    "the swoosh is running. MIX sets how much."};
+    "the swoosh is running. Mix sets how much."};
 static const char *const HV_CP_ON[2] = {
     "the sound keeps its natural ups and downs.",
-    "loud parts are held down. AMOUNT sets how much."};
+    "loud parts are held down. Amount sets how much."};
 static const char *const HV_DR_TYPE[4] = {
     "rounds the peaks. Warm and gentle.",
     "warm, a little lopsided, like an old tube amp.",
@@ -294,7 +294,7 @@ static const char *const HV_SM_SEL[29] = {
     "rain falling.",
     "wind blowing.",
     "random computer bleeps.",
-    "what you recorded with BOUNCE.",
+    "what you recorded with Bounce.",
     "a guitar pick on a string. Adds a sharp start.",
     "a wooden bar hit with a mallet, like a marimba.",
     "the puff of air at the start of a flute note.",
@@ -328,7 +328,7 @@ static const char *const HV_V_MODE[3] = {
     "one note at a time. If you overlap two keys, the second flows on from the first.",
     "up to 4 notes at once, for chords."};
 static const char *const HV_G_MU_LOCK[4] = {
-    "MUTATE may change anything.",
+    "Mutate may change anything.",
     "keeps the oscillators, changes the filter and movement.",
     "keeps the filter, changes the oscillators and movement.",
     "keeps the oscillators and the filter. Only the movement and dirt change."};
@@ -517,7 +517,7 @@ static const char *const HV_G_ACCEL[4] = {
     "keep turning and it speeds up even more."};
 static const char *const HV_G_ASK[2] = {
     "it starts with the layout you used last.",
-    "it asks: CLASSIC or SHIFT."};
+    "it asks: Classic or Shift."};
 static const char *const HV_G_CON[3] = {
     "softer blacks.",
     "deeper blacks.",
@@ -527,7 +527,7 @@ static const char *const HV_G_MLEARN[3] = {
     "now turn the knob here that you want to control.",
     "now move the knob on the other device."};
 static const char *const HV_G_CLOCK[2] = {
-    "the FM-1 uses its own TEMPO.",
+    "the FM-1 uses its own Tempo.",
     "it follows the tempo of a computer or other gear."};
 static const char *const HV_G_MSTART[2] = {
     "nothing happens here.",
@@ -786,9 +786,9 @@ static const char *help_val(uint32_t id, int32_t v)
     case G_AR_GATE: return v < 4 ? "short and choppy." : v < 8 ? "separate notes." : v < 10 ? "nearly touching." : "each runs into the next.";
     case G_DK_KSAT: return !v ? "a clean kick." : v < 3 ? "a bit more punch." : v < 6 ? "hard and loud." : "fully distorted.";
     case G_DK_SNAP: return !v ? "the kit's own snare." : v < 3 ? "a little more rattle." : v < 6 ? "a crisp, noisy snare." : "mostly noise, long.";
-    case G_SQ_PRESET: return !v ? "your own bassline. Turning back here brings it back." : "from the library. Turn back to MY PATTERN to undo it.";
+    case G_SQ_PRESET: return !v ? "your own bassline. Turning back here brings it back." : "from the library. Turn back to My Pattern to undo it.";
     case G_MIDICH: return !v ? "listens to all channels. The easy choice." : "listens to this channel only.";
-    case G_MMAP: return v ? "these stay until you clear them." : "none yet. Use MIDI LEARN to add one.";
+    case G_MMAP: return v ? "these stay until you clear them." : "none yet. Use MIDI Learn to add one.";
     case G_SQ_LEN: case G_DK_LEN: return v == 16 ? "one bar, when a step is 1/16." : v == 32 ? "two bars, when a step is 1/16." : v == 64 ? "four bars, when a step is 1/16." : v % 4 ? "an odd length: it drifts against the beat." : "a part of a bar, so it shifts against the beat.";
     }
     for (i = 0; i < sizeof HB / sizeof HB[0]; i++) if (HB[i].id == id) return HB[i].t[!v ? 0 : v < 43 ? 1 : v < 85 ? 2 : 3];
@@ -843,7 +843,7 @@ static const char *help_item_desc(uint32_t id)
     case X_MODE:
         return "How Osc A and Osc B are put together.";
     case X_AMT:
-        return "How strongly Osc B acts on Osc A, or how high it is pushed. X-MOD TYPE decides which.";
+        return "How strongly Osc B acts on Osc A, or how high it is pushed. X-Mod Type decides which.";
     case X_DRIFT:
         return "Lets the tuning wander a little, like an old analog synth.";
     case F_TYPE:
@@ -853,15 +853,15 @@ static const char *help_item_desc(uint32_t id)
     case F_DRV:
         return "Pushes the sound harder into the filter, for warmth, then dirt.";
     case F_ENV:
-        return "How far the filter opens and closes by itself on each note. ATTACK to RELEASE below set the timing.";
+        return "How far the filter opens and closes by itself on each note. Attack to Release below set the timing.";
     case F_KEY:
         return "Opens the filter more for high keys, so they do not sound duller than low ones.";
     case F_VEL:
-        return "Lets the force of a note open the filter. The FM-1's own keys always play at the same force: use a MIDI keyboard, or in SEQ BASS hold a step's key and turn K4.";
+        return "Lets the force of a note open the filter. The FM-1's own keys always play at the same force: use a MIDI keyboard, or in the Bass Sequencer hold a step's key and turn K4.";
     case AE_A:
         return "How long a note takes to reach full volume.";
     case AE_D:
-        return "After the start, how long the volume takes to drop to SUSTAIN.";
+        return "After the start, how long the volume takes to drop to Sustain.";
     case AE_S:
         return "How loud the note stays while you hold the key.";
     case AE_R:
@@ -869,7 +869,7 @@ static const char *help_item_desc(uint32_t id)
     case FE_A:
         return "How long the filter takes to open on each note.";
     case FE_D:
-        return "How long the filter then takes to close to SUSTAIN.";
+        return "How long the filter then takes to close to Sustain.";
     case FE_S:
         return "How open the filter stays while you hold the key.";
     case FE_R:
@@ -915,7 +915,7 @@ static const char *help_item_desc(uint32_t id)
     case ST_SMO:
         return "Slides from one step to the next instead of jumping.";
     case M1_SRC: case M2_SRC: case M3_SRC: case M4_SRC:
-        return "What does the moving in this slot. DEST is what gets moved.";
+        return "What does the moving in this slot. Dest is what gets moved.";
     case M1_DST: case M2_DST: case M3_DST: case M4_DST:
         return "The setting this slot moves.";
     case M1_AMT: case M2_AMT: case M3_AMT: case M4_AMT:
@@ -977,7 +977,7 @@ static const char *help_item_desc(uint32_t id)
     case PH_FB:
         return "How sharp the swoosh is.";
     case CP_ON:
-        return "Compressor: evens out loud and quiet parts. PUMP works only when it is on.";
+        return "Compressor: evens out loud and quiet parts. Pump works only when it is on.";
     case CP_AMT:
         return "How strongly loud parts are held down.";
     case CP_ATK:
@@ -1023,7 +1023,7 @@ static const char *help_item_desc(uint32_t id)
     case G_RS_GO:
         return "Records what you hear into Osc C, so you can play it from the keys. It is lost when you switch off.";
     case G_RS_LEN:
-        return "How long BOUNCE records.";
+        return "How long Bounce records.";
     case V_MODE:
         return "How many notes sound at once.";
     case V_GLIDE:
@@ -1031,11 +1031,11 @@ static const char *help_item_desc(uint32_t id)
     case V_BEND:
         return "How far a pitch wheel bends the note. The FM-1 has no wheel: this is for a MIDI keyboard.";
     case V_VEL:
-        return "How much softer a gentle note is. The FM-1's own keys always play at the same force: this is for a MIDI keyboard, or for steps in SEQ BASS (hold a step's key and turn K4).";
+        return "How much softer a gentle note is. The FM-1's own keys always play at the same force: this is for a MIDI keyboard, or for steps in the Bass Sequencer (hold a step's key and turn K4).";
     case G_MC1: case G_MC2:
-        return "One knob that turns several settings together. This macro is saved with the sound. Change what it moves in SEL, MACROS.";
+        return "One knob that turns several settings together. This macro is saved with the sound. Change what it moves in SEL, Macros.";
     case G_MC3: case G_MC4:
-        return "One knob that turns several settings together. This macro is the same for every sound. Change what it moves in SEL, MACROS.";
+        return "One knob that turns several settings together. This macro is the same for every sound. Change what it moves in SEL, Macros.";
     case G_MC_DST:
         return "One of the settings this macro turns.";
     case G_MC_AMT:
@@ -1043,7 +1043,7 @@ static const char *help_item_desc(uint32_t id)
     case G_MUTATE:
         return "Turns your sound into a random one close to it.";
     case G_MU_LOCK:
-        return "The part of the sound MUTATE must not touch.";
+        return "The part of the sound Mutate must not touch.";
     case G_SQ_PRESET:
         return "Ready-made basslines. Choosing one writes over this pattern.";
     case G_SQ_LEN:
@@ -1071,15 +1071,15 @@ static const char *help_item_desc(uint32_t id)
     case G_SQ_ON:
         return "What the bassline does, and what the keys do meanwhile.";
     case G_SQ_COPY:
-        return "Copies this whole pattern. Then go to another PATTERN and paste it.";
+        return "Copies this whole pattern. Then go to another Pattern and paste it.";
     case G_SQ_LKP:
-        return "Gives one step its own value for a setting. First pick the setting here, then set LOCK VALUE.";
+        return "Gives one step its own value for a setting. First pick the setting here, then set Lock Value.";
     case G_SQ_LKV:
-        return "The value this step uses for the P-LOCK setting. Other steps are not changed.";
+        return "The value this step uses for the P-Lock setting. Other steps are not changed.";
     case G_SQ_CHAIN:
         return "Plays several patterns one after the other, to make a song.";
     case G_SQ_CHPOS:
-        return "The place in the chain you are filling in. CHAIN PATTERN sets what plays there.";
+        return "The place in the chain you are filling in. Chain Pattern sets what plays there.";
     case G_SQ_CHPAT:
         return "The pattern that plays at this place in the chain.";
     case G_DK_LVL:
@@ -1113,7 +1113,7 @@ static const char *help_item_desc(uint32_t id)
     case G_DK_SNAP:
         return "The rattle of the snare drum.";
     case G_DK_ECHO:
-        return "The echo that belongs to the DUB TECHNO kit.";
+        return "The echo that belongs to the Dub Techno kit.";
     case G_DK_MODE:
         return "What you hear when you press PLAY.";
     case G_GR_PRE:
@@ -1153,7 +1153,7 @@ static const char *help_item_desc(uint32_t id)
     case G_BPM:
         return "The speed of the song, in beats per minute. Everything in time follows it.";
     case G_DEEP:
-        return "Makes the low end of every bass bigger. Sounds of the SYNTH kind are left alone.";
+        return "Makes the low end of every bass bigger. Sounds of the Synth kind are left alone.";
     case G_GRID:
         return "Which speeds you can pick for an LFO.";
     case G_THEME:
@@ -1195,7 +1195,7 @@ static const char *help_item_desc(uint32_t id)
     case G_CLOCK:
         return "Who sets the tempo.";
     case G_MSTART:
-        return "What happens when other gear sends START or STOP over MIDI.";
+        return "What happens when other gear sends Start or Stop over MIDI.";
     case G_MPROG:
         return "What happens when other gear asks for another sound over MIDI.";
     case G_MCLK:
@@ -1213,9 +1213,9 @@ static const char *help_item_desc(uint32_t id)
     case G_LV_TAPE:
         return "Slows the sound down like a tape machine being stopped.";
     case G_LV_PRATE:
-        return "How often PUMP ducks the sound.";
+        return "How often Pump ducks the sound.";
     case G_LV_FRES:
-        return "Makes the DJ FILTER ring at its edge.";
+        return "Makes the DJ Filter ring at its edge.";
     case G_EQ_T:
         return "What this EQ band does to the sound.";
     }

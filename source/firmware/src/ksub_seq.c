@@ -31,7 +31,7 @@ static void sq_name_keep(void)
     for (i = 0; i < 10u; i++) sqy.name[k][i] = sq_nbuf[i];
     sqy_mark(); perf_touch();
     win = 8; g_force = 1;
-    toast("NAME SAVED");
+    toast("Name saved");
 }
 
 static struct { uint8_t note[SQ_MAX], fl[SQ_MAX], cond[SQ_MAX], prob[SQ_MAX], len, rate, swing, k, ok; } sq_bk;
