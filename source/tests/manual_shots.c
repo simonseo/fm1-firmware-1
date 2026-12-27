@@ -16,7 +16,7 @@ static void shot(const char *name)
     if (!f) { perror(p); exit(1); }
     fwrite(fb, 2, 240 * 240, f); fclose(f);
 }
-static void goview(uint32_t vi) { uint32_t pg = 0; while (pg + 1u < NPAGE && PAGE_V0[pg + 1u] <= vi) pg++; page = (uint8_t)pg; vcur[pg] = (uint8_t)(vi - PAGE_V0[pg]); c3_show[pg] = 0; win = 0; }
+static void goview(uint32_t vi) { uint32_t pg = 0; while (pg + 1u < NPAGE && PAGE_V0[pg + 1u] <= vi) pg++; page = (uint8_t)pg; vcur[pg] = (uint8_t)(vi - PAGE_V0[pg]); win = 0; }
 static uint32_t vnamed(const char *cat) { for (uint32_t j = 0; j < sizeof VIEWS / sizeof VIEWS[0]; j++) if (str_eq(VIEWS[j].cat, cat)) return j; return 0; }
 static void keys(uint32_t m) { ksub_keys(m); st(20); }
 static void play(int on) { if (on != (int)sq_play) { seq_play(on); st(10); } }
@@ -38,7 +38,7 @@ int main(void)
     goview(V_SMP); item_set(SM_SEL, 7); patch[SM_START] = 40; patch[SM_END] = 90; keys(1u << 12); st(200); shot("v-sample-cut"); keys(0); patch[SM_SEL] = 0; st(100);
     goview(0); win = 4; mx_open(); st(10); ksub_turn(2, 40); ksub_turn(3, -30); st(40); shot("w-morph-xy"); win = 0; st(30);
     goview(0); win = 6; st(10); keys(1u << 2 | 1u << 12); st(60); shot("w-pads"); keys(0); win = 0; st(60);
-    set.ui = 1; goview(vnamed("OSCILLATOR A")); c3_show[PG_BASS] = 1; shot("s-osc"); set.ui = 0; c3_show[PG_BASS] = 0;
+    set.ui = 1; goview(vnamed("OSCILLATOR A")); shot("s-osc"); set.ui = 0;
     goview(PAGE_V0[PG_FILT]); shot("x-sel-filter");
     goview(V_SEQ); win = 8; shot("x-piano-roll"); win = 0;
     goview(V_ARP); item_set(G_AR_ON, 1); item_set(G_AR_OCT, 1); keys(1u << 5 | 1u << 9 | 1u << 12); st(60); shot("x-arp"); keys(0); item_set(G_AR_ON, 0); st(60);

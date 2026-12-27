@@ -417,11 +417,11 @@ const shiftCards = [];
   sim.step(1400);
   const shiftPages = [
     ["HOME (PLAY · LIVE)", BTN.HOME, "Col 1: LIVE · OCT−: MIX · OCT+: TONE"],
-    ["EDIT (OSCILLATORS)", BTN.EDIT, "Col 1: MIX · OCT−: OSC A · OCT+: OSC B"],
-    ["ENV (ENVELOPES)", BTN.ENV, "Col 1: AMP · OCT−: FILTER · OCT+: MOD"],
-    ["SEL (FILTER)", BTN.SEL, "Col 1: FILTER · OCT−: KEYS · OCT+: SUB"],
-    ["LFO (LIVE)", BTN.LFO, "Col 1: WOBBLE · OCT−: LFO 1 · OCT+: LFO 2"],
     ["FX (FX RACK)", BTN.FX, "Col 1: DRIVE · OCT−: DYNAMICS · OCT+: SPACE"],
+    ["SEL (FILTER)", BTN.SEL, "Col 1: FILTER · OCT−: KEYS · OCT+: SUB"],
+    ["ENV (ENVELOPES)", BTN.ENV, "Col 1: AMP · OCT−: FILTER · OCT+: MOD"],
+    ["LFO (LIVE)", BTN.LFO, "Col 1: WOBBLE · OCT−: LFO 1 · OCT+: LFO 2"],
+    ["EDIT (OSCILLATORS)", BTN.EDIT, "Col 1: MIX · OCT−: OSC A · OCT+: OSC B"],
   ];
   for (let i = 0; i < shiftPages.length; i++) {
     const [title, btn, cols] = shiftPages[i];

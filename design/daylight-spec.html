@@ -2004,7 +2004,7 @@
       desc: "3 columns (Main / OCT- / OCT+) × 4 rows matching COL3[PG_PLAY] in Daylight Studio stone pie tiles.",
       draw(ctx) {
         ctx.fillStyle = C.bg; ctx.fillRect(0, 0, 240, 240);
-        drawTopBar(ctx, "SHIFT", ["Play", "Edit", "Env", "Filter", "LFO", "FX"], 0);
+        drawTopBar(ctx, "SHIFT", ["Play", "FX", "Filter", "Env", "LFO", "Edit"], 0);
         [["Main", 42, C.acc], ["OCT-", 120, C.muted], ["OCT+", 198, C.muted]].forEach(([lbl, cx, col]) => {
           ctx.font = F.xxs; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = col;
           ctx.fillText(lbl, cx, 28);

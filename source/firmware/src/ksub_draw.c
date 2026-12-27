@@ -822,11 +822,12 @@ static void ds_modal_sheet(int32_t y, int32_t h, const char *title, const char *
 
 static void draw_c3(void)
 {
-    static const char *const T_C3[] = {"Play", "Edit", "Env", "Filter", "LFO", "FX"};
+    static const char *const T_C3[] = {"Play", "FX", "Filter", "Env", "LFO", "Edit"};   /* (C3_TAB's order) */
     const col3_t *c = &COL3[page];
     uint32_t act = c3_col(), k;
-    int32_t tab_i = page < 6u ? (int32_t)page : 0;
+    int32_t tab_i = 5;
     char t[24], b[24];
+    while (tab_i && C3_TAB[tab_i] != page) tab_i--;
     ds_topbar("SHIFT", T_C3, 6, tab_i);
     if (g_vis(25, 16)) {
         static const char *const CH[3] = {"Main", "OCT-", "OCT+"};

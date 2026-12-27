@@ -25,7 +25,7 @@ static void go(uint32_t vi)                     /* a view, by its number */
 {
     uint32_t pg = 0;
     while (pg + 1u < NPAGE && PAGE_V0[pg + 1u] <= vi) pg++;
-    page = (uint8_t)pg; vcur[pg] = (uint8_t)(vi - PAGE_V0[pg]); c3_show[pg] = 0; win = 0;
+    page = (uint8_t)pg; vcur[pg] = (uint8_t)(vi - PAGE_V0[pg]); win = 0;
 }
 static int where(void) { return win == 3u ? page * 100 + 50 : win ? 1000 + win : page * 100 + vcur[page] * 2 + (C3_ON ? 1 : 0); }
 static void to_win(uint32_t w) { int i; for (i = 0; i < 9 && win != w; i++) turn(ENC_ALGORITHM, 1); CK(win == w, "ALGO does not reach window %u", w); }
@@ -90,22 +90,25 @@ static void test_rows(void)
     printf("rows      %u\n", n);
 }
 
-/* ---- the tabs: the page's button and ALGO go the same round; SELECT and PRESETS stay in the view */
+/* ---- the tabs: the page's button and ALGO go the same round; SELECT and PRESETS stay in the view. In SHIFT the six
+ * 3-column pages are one round of ALGO's, each page's button opens its own and stays there; the others are as in CLASSIC */
 static void test_tabs(void)
 {
-    static const struct { uint32_t b; const char *n; int tabs[2]; } P[] = {   /* CLASSIC, SHIFT */
-        {BTN_EDIT, "EDIT", {5, 6}}, {BTN_ENV, "ENV", {2, 3}}, {BTN_LFO, "LFO", {5, 6}}, {BTN_FX, "FX", {5, 6}},
-        {BTN_GLO, "GLO", {3, 3}}, {BTN_SEQ, "SEQ", {4, 4}}, {BTN_SEL, "SEL", {6, 7}}, {BTN_HOME, "HOME", {2, 3}}};
+    static const struct { uint32_t b; const char *n; int tabs; } P[] = {
+        {BTN_EDIT, "EDIT", 5}, {BTN_ENV, "ENV", 2}, {BTN_LFO, "LFO", 5}, {BTN_FX, "FX", 5},
+        {BTN_GLO, "GLO", 3}, {BTN_SEQ, "SEQ", 4}, {BTN_SAVE, "SAVE", 3}, {BTN_SEL, "SEL", 6}, {BTN_HOME, "HOME", 2}};
+    static const struct { uint32_t b, pg; } S[6] = {{BTN_HOME, PG_PLAY}, {BTN_FX, PG_FX}, {BTN_SEL, PG_FILT}, {BTN_ENV, PG_ENV}, {BTN_LFO, PG_LFO}, {BTN_EDIT, PG_BASS}};
     int ui, i, k;
-    for (ui = 0; ui < 2; ui++) for (i = 0; i < 8; i++) {
-        int n = P[i].tabs[ui], a[8];
+    for (ui = 0; ui < 2; ui++) for (i = 0; i < 9; i++) {
+        int n = P[i].tabs, a[8];
+        if (ui && P[i].b != BTN_GLO && P[i].b != BTN_SEQ && P[i].b != BTN_SAVE) continue;
         set.ui = (uint8_t)ui;
         tap(BTN_EDIT); tap(BTN_HOME);
         if (P[i].b == BTN_HOME) { tap(BTN_EDIT); tap(BTN_HOME); } else tap(P[i].b);
         for (k = 0; k < n; k++) { a[k] = where(); if (k + 1 < n) tap(P[i].b); }
         tap(P[i].b);
         CK(where() == a[0], "%s ui %d: the button does not come round", P[i].n, ui);
-        for (k = 1; k <= n; k++) { uint32_t h = vals(); turn(ENC_ALGORITHM, 1); CK(where() == a[k % n] && vals() == h, "%s ui %d: ALGO right, step %d: at %d", P[i].n, ui, k, where()); }
+        for (k = 1; k <= n; k++) { uint32_t h = vals(); turn(ENC_ALGORITHM, 1); CK(where() == a[k % n] && (P[i].b == BTN_SAVE || vals() == h), "%s ui %d: ALGO right, step %d: at %d", P[i].n, ui, k, where()); }   /* (SAVE: the name loses its last spaces) */
         for (k = n - 1; k >= 0; k--) { turn(ENC_ALGORITHM, -1); CK(where() == a[k], "%s ui %d: ALGO left, step %d: at %d", P[i].n, ui, k, where()); }
         for (k = 0; k < n; k++) {
             uint32_t h = vals();
@@ -113,6 +116,7 @@ static void test_tabs(void)
             CK(win == 8u || vals() == h, "%s ui %d tab %d: SELECT changed a value", P[i].n, ui, k);   /* (PIANO ROLL: it moves the step) */
             CK(where() == a[k], "%s ui %d tab %d: SELECT left the view", P[i].n, ui, k);
             name_note(); h = vals();
+            if (save_view()) { turn(ENC_ALGORITHM, 1); continue; }   /* (a name being typed) */
             turn(ENC_PRESETS, 1);
             CK(where() == a[k], "%s ui %d tab %d: PRESETS left the view", P[i].n, ui, k);
             if (P[i].b == BTN_SEQ) CK(vals() != h && (vidx() == V_GROOVE || name_same()), "SEQ tab %d: PRESETS is not on the patterns", k);
@@ -120,7 +124,23 @@ static void test_tabs(void)
             turn(ENC_ALGORITHM, 1);
         }
     }
-    set.ui = 0;
+#define ON3(k) (C3_ON && !win && page == S[k].pg)
+    tap(BTN_GLO);
+    for (i = 0; i < 6; i++) {
+        uint32_t h = vals();
+        tap(S[i].b); CK(ON3(i), "SHIFT: button %d opens %d", i, where());
+        tap(S[i].b); CK(ON3(i), "SHIFT: button %d again goes to %d", i, where());
+        for (k = 1; k <= 6; k++) { turn(ENC_ALGORITHM, 1); CK(ON3((i + k) % 6), "SHIFT: ALGO right from %d, step %d: at %d", i, k, where()); }
+        for (k = 5; k >= 0; k--) { turn(ENC_ALGORITHM, -1); CK(ON3((i + k) % 6), "SHIFT: ALGO left from %d, step %d: at %d", i, k, where()); }
+        turn(ENC_SELECT, 3); turn(ENC_SELECT, -3); CK(ON3(i) && vals() == h, "SHIFT: SELECT on %d", i);
+        name_note(); turn(ENC_PRESETS, 1); CK(ON3(i) && !name_same(), "SHIFT: PRESETS on %d", i);
+        win_go(6); ms(40); tap(S[i].b); CK(ON3(i), "SHIFT: button %d from the FX pads: at %d", i, where());
+        tap(BTN_SEQ); CK(!C3_ON && vidx() == V_SEQ && !win, "SHIFT: SEQ from %d: at %d", i, where());
+        tap(BTN_ARP); CK(!C3_ON && vidx() == V_ARP, "SHIFT: ARP: at %d", where());
+        tap(S[i].b); CK(ON3(i), "SHIFT: button %d from the ARP: at %d", i, where());
+    }
+#undef ON3
+    set.ui = 0; tap(BTN_GLO); tap(BTN_HOME);
 }
 
 /* ---- PRESETS on SEQ */
@@ -385,7 +405,7 @@ static void test_help(void)
         win = 0; set.ui = 1;                    /* (SHIFT: the 3 columns) */
         for (k = 0; k < NPAGE; k++) if (COL3[k].title) for (c = 0; c < 12u; c++) {
             const char *l[HELP_MAX];
-            page = (uint8_t)k; vcur[k] = 0; c3_show[k] = 1; c3_cur = (uint8_t)c;
+            page = (uint8_t)k; vcur[k] = 0; c3_cur = (uint8_t)c;
             m = help_lines(l);
             for (i = 0; i < m; i++) fits(l[i]);
             help_rows0(help_sel());

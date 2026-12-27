@@ -535,13 +535,14 @@ static const col3_t COL3[NPAGE] = {
                {{DR_AMT, OT_AMT, DR_MIX, DR_TYPE}, {CP_AMT, CP_PUMP, MB_MONO, MS_VOL}, {DL_MIX, DL_TIME, DL_FB, RV_MIX}},
                {{"Sat", "OTT", "Mix", "Type"}, {"Comp", "Pump", "Mono", "Vol"}, {"Delay", "Time", "Fdbk", "Reverb"}}},
 };
-static uint8_t c3_show[NPAGE] = {1, 1, 1, 1, 1, 1, 0, 0}, c3_cur;
+static const uint8_t C3_TAB[6] = {PG_PLAY, PG_FX, PG_FILT, PG_ENV, PG_LFO, PG_BASS};   /* SHIFT's tabs, in the order of its top bar: ALGO goes along it */
+static uint8_t c3_cur;
 static int filt_zone(void);
 #define FILT_N 1u                               /* (1.2.0b) the PG_FILT page: the filter's view(s), SEL's, then SEQ's */
 #define SEQ_N ((uint32_t)(PAGE_V0[PG_FILT + 1] - PAGE_V0[PG_FILT]) - FILT_N)
 static uint8_t ask_on, ask_sel;                 /* the start's question: CLASSIC or SHIFT */
 static uint32_t ask_ms;
-#define C3_ON (set.ui && COL3[page].title && c3_show[page])
+#define C3_ON (set.ui && COL3[page].title && !(page == PG_FILT && vcur[PG_FILT] >= FILT_N))   /* (SHIFT: always the 3 columns on these pages; SEQ, SAVE, ARP and GLO are as in CLASSIC) */
 static uint32_t c3_col(void) { return hb.b == BTN_OCT_DOWN ? 1u : hb.b == BTN_OCT_UP ? 2u : 0u; }
 static uint32_t hold_time(uint32_t b);
 #define PRE_BROWSING (page == PG_PRE && vcur[PG_PRE] < 2u)   /* (SAVE held there: a favorite) */
@@ -1478,7 +1479,7 @@ static void item_set(uint32_t id, int32_t v)
     case G_CLICK: set.click = (uint8_t)v; break;
     case G_ACCEL: set.accel = (uint8_t)v; break;
     case G_GR_PRE: grp_cur = (uint8_t)v; if (v) grp_apply((uint32_t)v); g_force = 1; return;
-    case G_UI: set.ui = (uint8_t)(v != 0); c3_show[page] = set.ui; vcur[page] = 0; break;
+    case G_UI: set.ui = (uint8_t)(v != 0); vcur[page] = 0; break;
     case G_ASK: set.ask = (uint8_t)v; break;
     case G_ZOOM: set.zoom = (uint8_t)v; font_set(set.font, set.zoom); g_force = 1; break;
     case G_NORM: set.norm = (uint8_t)v; ks_norm = (uint8_t)v; break;
@@ -2361,18 +2362,12 @@ static void new_step(uint32_t which)            /* 1 NEW PRESET, 2 NEW SONG: the
 static void name_trim(void) { int32_t i; for (i = 12; i >= 0 && pname[i] == ' '; i--) pname[i] = 0; }
 
 static void first_view(uint32_t pg) { vcur[pg] = 0; if (pg == PG_PLAY) cursor[0] = 0;   /* (HOME: always CUTOFF on K1) */
-    c3_show[pg] = COL3[pg].title ? 1u : 0u; if (pg == PG_FILT) { vcur[pg] = FILT_N; c3_show[pg] = 0; } }   /* (SEQ: its first view; the filter is on SEL, 1.0.53) */
-static int filt_zone(void) { return page == PG_FILT && !win && (c3_show[PG_FILT] || vcur[PG_FILT] < FILT_N); }   /* FILTER / COLOUR, FILTER MOD (and SHIFT's 3 columns): SEL's */
-static void view_next(void)                     /* the page's next view (SHIFT: the 3 columns first) */
+    if (pg == PG_FILT) vcur[pg] = FILT_N; }   /* (SEQ: its first view; the filter is on SEL, 1.0.53) */
+static int filt_zone(void) { return page == PG_FILT && !win && vcur[PG_FILT] < FILT_N; }   /* FILTER / COLOUR, FILTER MOD: SEL's */
+static void view_next(void)                     /* the page's next view */
 {
-    if (page == PG_FILT) { c3_show[PG_FILT] = 0; vcur[PG_FILT] = (uint8_t)(vcur[PG_FILT] < FILT_N || vcur[PG_FILT] + 1u >= FILT_N + SEQ_N ? FILT_N : vcur[PG_FILT] + 1u); return; }   /* (SEQ: its views, round) */
+    if (page == PG_FILT) { vcur[PG_FILT] = (uint8_t)(vcur[PG_FILT] < FILT_N || vcur[PG_FILT] + 1u >= FILT_N + SEQ_N ? FILT_N : vcur[PG_FILT] + 1u); return; }   /* (SEQ: its views, round) */
     uint32_t nv = (uint32_t)(PAGE_V0[page + 1u] - PAGE_V0[page]);
-    if (set.ui && COL3[page].title) {
-        if (c3_show[page]) { c3_show[page] = 0; vcur[page] = 0; }
-        else if (vcur[page] + 1u >= nv) { c3_show[page] = 1; vcur[page] = 0; }
-        else vcur[page]++;
-        return;
-    }
     vcur[page] = (uint8_t)((vcur[page] + 1u) % nv);
 }
 static void win_go(uint32_t w)                  /* a window opens, on its first row */
@@ -2383,17 +2378,22 @@ static void win_go(uint32_t w)                  /* a window opens, on its first 
     vpop_ms = 0; g_force = 1;
 }
 static uint32_t round_step(uint32_t at, int32_t d, uint32_t n) { return (uint32_t)(((int32_t)at + d % (int32_t)n + (int32_t)n) % (int32_t)n); }
-/* the ALGO knob: the tabs of the top bar, either way, round (SHIFT: the 3 columns first). SEL's tabs are the filter then
- * its windows; HOME's second one, the VISUAL, and SEQ's, the PIANO ROLL, are windows too */
+/* the ALGO knob: the tabs of the top bar, either way, round. SHIFT: its six pages. SEL's tabs are the filter then its
+ * windows; HOME's second one, the VISUAL, and SEQ's, the PIANO ROLL, are windows too */
 static void view_step(int32_t d)
 {
     static const uint8_t W[6] = {0, 7, 4, 1, 2, 5};
-    uint32_t c3 = set.ui && COL3[page].title, at;
+    uint32_t at;
     vpop_ms = 0; g_force = 1;
+    if (C3_ON) {
+        for (at = 5; at && C3_TAB[at] != page; at--) {}
+        win = 0; page = C3_TAB[round_step(at, d, 6u)]; vcur[page] = 0;
+        return;
+    }
     if (page == PG_PLAY && (!win || win == 10u)) {
-        at = round_step(win ? 1u + c3 : c3 && !c3_show[page] ? 1u : 0u, d, 2u + c3);
-        win = at == 1u + c3 ? 10u : 0u;
-        first_view(PG_PLAY); c3_show[page] = (uint8_t)(c3 && !at);
+        at = round_step(win ? 1u : 0u, d, 2u);
+        win = at ? 10u : 0u;
+        first_view(PG_PLAY);
         return;
     }
     if (page == PG_PRE && !win) {               /* (SAVE PATCH, BANK A, B, round: the ARP is not one of them) */
@@ -2403,25 +2403,20 @@ static void view_step(int32_t d)
         return;
     }
     if ((win && win != 3u && win != 8u) || filt_zone()) {
-        c3 = set.ui && COL3[PG_FILT].title;
         for (at = 5; at && W[at] != win; at--) {}
-        at = !win && c3_show[PG_FILT] && c3 ? 0u : at + c3;
-        at = round_step(at, d, 6u + c3);
-        if (at > c3) { win_go(W[at - c3]); return; }
-        win = 0; page = PG_FILT; vcur[PG_FILT] = 0; c3_show[PG_FILT] = (uint8_t)(c3 && !at);
+        at = round_step(at, d, 6u);
+        if (at) { win_go(W[at]); return; }
+        win = 0; page = PG_FILT; vcur[PG_FILT] = 0;
         return;
     }
     if (page == PG_FILT) {
         at = win == 8u ? 1u : vcur[PG_FILT] > FILT_N ? vcur[PG_FILT] - FILT_N + 1u : 0u;
         at = round_step(at, d, SEQ_N + 1u);
-        c3_show[PG_FILT] = 0;
         win = at == 1u ? 8u : 0u;
         vcur[PG_FILT] = (uint8_t)(FILT_N + (at > 1u ? at - 1u : 0u));
         return;
     }
-    at = round_step(c3 ? (c3_show[page] ? 0u : vcur[page] + 1u) : vcur[page], d, (uint32_t)(PAGE_V0[page + 1u] - PAGE_V0[page]) + c3);
-    c3_show[page] = (uint8_t)(c3 && !at);
-    vcur[page] = (uint8_t)(at ? at - c3 : 0u);
+    vcur[page] = (uint8_t)round_step(vcur[page], d, (uint32_t)(PAGE_V0[page + 1u] - PAGE_V0[page]));
 }
 static void on_button(uint32_t b)
 {
@@ -2445,7 +2440,7 @@ static void on_button(uint32_t b)
         return;
     }
     if (b == BTN_SEQ && (win == 8u || win == 9u)) { win = 0; view_next(); g_force = 1; return; }   /* (PIANO ROLL: on to DRUMS) */
-    if (b == BTN_SEQ && !win && page == PG_FILT && vidx() == V_SEQ && !C3_ON) { win = 8; g_force = 1; return; }   /* (SEQ BASS: the PIANO ROLL next) */
+    if (b == BTN_SEQ && !win && page == PG_FILT && vidx() == V_SEQ) { win = 8; g_force = 1; return; }   /* (SEQ BASS: the PIANO ROLL next) */
     if ((win == 8u || win == 9u) && (b == BTN_SEL || b == BTN_SAVE)) {   /* (the roll: SAVE names the pattern, SEL back to SEQ BASS; the name: SAVE keeps it, SEL leaves it) */
         if (b == BTN_SAVE) { if (win == 8u) sq_name_open(); else sq_name_keep(); }
         else { win = win == 9u ? 8u : 0u; g_force = 1; }
@@ -2455,8 +2450,8 @@ static void on_button(uint32_t b)
         if (PAGE_BTN[i] == b) {
             if (win && win != 3u) { win = 0; vpop_ms = 0; page = (uint8_t)i; first_view(i); if (i == PG_PRE) vcur[i] = ARP_VIEW; name_trim(); return; }   /* (a window open: back to that page) */
             if (page == i && i == PG_PRE) vcur[i] = ARP_VIEW;   /* (ARP: the ARPEGGIATOR only; the sounds are on SAVE, 1.0.60) */
-            else if (page == i && i == PG_PLAY && !C3_ON) { win = 10; g_force = 1; }   /* (HOME again: the VISUAL; SHIFT: the 3 columns, PLAY, the VISUAL) */
-            else if (page == i && !(i == PG_FILT && filt_zone())) view_next();
+            else if (page == i && i == PG_PLAY && !C3_ON) { win = 10; g_force = 1; }   /* (HOME again: the VISUAL) */
+            else if (page == i && !C3_ON && !(i == PG_FILT && filt_zone())) view_next();   /* (SHIFT: the button again stays on its 3 columns) */
             else if (i == PG_FILT) { page = (uint8_t)i; first_view(i); }
             else { page = (uint8_t)i; first_view(i); if (i == PG_PRE) vcur[i] = ARP_VIEW; }   /* (another page: always its first view; the ARP button's: the ARPEGGIATOR, then PRESETS A, B; 1.0.45) */
             if (VIEWS[vidx()].lay == LY_SAVE) vcur[i]++;   /* (SAVE opens from SAVE only: on to the ARP) */
@@ -2465,10 +2460,9 @@ static void on_button(uint32_t b)
         }
     switch (b) {
     case BTN_SEL:                               /* the windows: FX LIVE, MACROS, back (held: COMPARE) */
-        if (win == 5u || win == 10u || (!win && !filt_zone())) {   /* (1.0.53: FILTER / COLOUR first, FILTER MOD, then the windows; MORPH A/B: round to the filter) */
-            win = 0; page = PG_FILT; vcur[PG_FILT] = 0; c3_show[PG_FILT] = set.ui && COL3[PG_FILT].title ? 1u : 0u;
-        } else if (!win && c3_show[PG_FILT]) { c3_show[PG_FILT] = 0; vcur[PG_FILT] = 0; }
-        else if (!win && vcur[PG_FILT] + 1u < FILT_N) vcur[PG_FILT]++;
+        if (set.ui || win == 5u || win == 10u || (!win && !filt_zone())) {   /* (1.0.53: FILTER / COLOUR first, FILTER MOD, then the windows; MORPH A/B: round to the filter; SHIFT: always the filter's 3 columns) */
+            win = 0; page = PG_FILT; vcur[PG_FILT] = 0;
+        } else if (!win && vcur[PG_FILT] + 1u < FILT_N) vcur[PG_FILT]++;
         else { static const uint8_t NEXTW[8] = {7, 2, 5, 7, 1, 0, 0, 4}; win_go(NEXTW[win % 8u]); }   /* PERFORM, MORPH X/Y, FX LIVE, MACROS, MORPH A/B (from the EQ view: PERFORM) */
         vpop_ms = 0;
         g_force = 1;

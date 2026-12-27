@@ -153,7 +153,7 @@ def build():
                           ("t-crimson-tape", "<b>Crimson Tape</b> Warm off-white and red.")], "grid")
                   + '</div>'
                   + '<div class="card" id="uimode"><h3>' + "Display mode and the rest" + '</h3><p>'
-                  + "SYSTEM also holds FONT (3: SANS, OUTFIT, TEKTUR; SANS by default), LOUPE (off by default: the names and values bigger) and BRIGHTNESS. Two modes: <b>CLASSIC</b> (lists) and <b>SHIFT</b> (3 columns, OCT− / OCT+ held for the middle and right ones)." + '</p>'
+                  + "SYSTEM also holds FONT (3: SANS, OUTFIT, TEKTUR; SANS by default), LOUPE (off by default: the names and values bigger) and BRIGHTNESS. Two modes: <b>CLASSIC</b> (lists) and <b>SHIFT</b> (3 columns, OCT− / OCT+ held for the middle and right ones). In SHIFT the tabs are Play, FX, Filter, Env, LFO and Edit: ALGO goes along them, and HOME, FX, SEL, ENV, LFO and EDIT each open their own. SEQ, ARP, SAVE, GLO, PLAY and REC work as in CLASSIC. The detailed pages (Osc A, Mod Matrix, Perform…) are in CLASSIC." + '</p>'
                   + grid([("s-osc", "SHIFT")]) + '</div>'))
 
     # 7 sound

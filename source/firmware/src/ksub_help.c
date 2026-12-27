@@ -361,7 +361,7 @@ static uint32_t help_lines(const char **l)
         typedef char help_titles_fit[sizeof T / sizeof T[0] == sizeof VIEWS / sizeof VIEWS[0] ? 1 : -1];
         HL(T[vi]);
         (void)sizeof(help_titles_fit);
-        if (C3_ON) { for (i = 0; i < 4u; i++) id[i] = COL3[page].id[c3_cur >> 2][i]; se = "SELECT: Move the highlight"; }
+        if (C3_ON) { for (i = 0; i < 4u; i++) id[i] = COL3[page].id[c3_cur >> 2][i]; se = "SELECT: Move the highlight"; bt = 0; }
         else if (v->lay == LY_PRESET) { KN("Scroll", "Favorites only", "Load the sound", "Category"); se = "SELECT: Scroll"; }
         else if (v->lay == LY_SAVE) {
             pre = 0;
