@@ -1552,7 +1552,7 @@ static void ds_page_topbar(uint32_t vi)
     static const char *const T_EDIT[] = {"Bass", "Oscillator A", "Oscillator B", "Sub & Noise", "Sampler"};
     static const char *const T_ENV[]  = {"Amplitude Envelope", "Modulation Envelope"};
     static const char *const T_LFO[]  = {"Low Freq Osc 1", "Low Freq Osc 2", "Global LFO 3", "Step Effects", "Modulation Matrix"};
-    static const char *const T_SAVE[] = {"Preset Bank A", "Preset Bank B", "Save Patch"};
+    static const char *const T_SAVE[] = {"Save Patch", "Preset Bank A", "Preset Bank B"};
     static const char *const T_ARP[]  = {"Arpeggiator"};
     static const char *const T_GLO[]  = {"Device Setup", "Advanced", "MIDI"};
     if (page == PG_PLAY) ds_topbar("HOME", T_HOME, 2, 0);
@@ -1566,7 +1566,7 @@ static void ds_page_topbar(uint32_t vi)
     } else if (page == PG_LFO) ds_topbar("LFO", T_LFO, 5, (int32_t)(vi - PAGE_V0[PG_LFO]));
     else if (page == PG_FX) ds_topbar("FX", T_FX, 5, (int32_t)(vi - PAGE_V0[PG_FX]));
     else if (vi == V_ARP) ds_topbar("ARP", T_ARP, 1, 0);   /* (its own button, its own page) */
-    else if (page == PG_PRE) ds_topbar("SAVE", T_SAVE, 3, (int32_t)(vi - PAGE_V0[PG_PRE]));
+    else if (page == PG_PRE) ds_topbar("SAVE", T_SAVE, 3, (int32_t)((vi - PAGE_V0[PG_PRE] + 1u) % 3u));   /* (SAVE PATCH first, as the button opens it; its view is the third) */
     else ds_topbar("GLO", T_GLO, 3, (int32_t)(vi - PAGE_V0[PG_SYS]));
 }
 

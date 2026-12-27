@@ -2396,7 +2396,7 @@ static void view_step(int32_t d)
         first_view(PG_PLAY); c3_show[page] = (uint8_t)(c3 && !at);
         return;
     }
-    if (page == PG_PRE && !win) {               /* (PRESET BANK A, B, SAVE: the ARP is not one of them) */
+    if (page == PG_PRE && !win) {               /* (SAVE PATCH, BANK A, B, round: the ARP is not one of them) */
         at = round_step(vcur[page], d, 3u);
         if (vcur[page] == 2u) name_trim();
         if (at == 2u) save_open(); else vcur[page] = (uint8_t)at;

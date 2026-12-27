@@ -52,6 +52,7 @@ static void ask_row(uint32_t vi, uint32_t q)    /* a row that erases, pastes or 
     uint32_t id = VIEWS[vi].it[q], k = ENC_KNOB1 + (q & 3u), s0;
     int32_t d = id == G_SQ_COPY ? -1 : 1, z;
     if (id == G_SQ_COPY) sq_clip = 5;
+    if (id == G_CLEAR) { sq_fp(perf.cur % SQ_NPAT, 0)[0] |= SF_ON; dk_pp()->on[0] |= 1u; }   /* (something to erase) */
     s0 = song();
     for (z = 0; z < 25; z++) turn(k, d);
     CK(!rs_want && song() == s0, "%s (view %u): one long spin does it", item_name(id), vi);
@@ -200,6 +201,15 @@ static void test_pages(void)
     tap(BTN_SAVE);
     for (i = 0; i < 4 && !save_view(); i++) turn(ENC_ALGORITHM, 1);
     CK(save_view(), "SAVE: ALGO does not reach SAVE PATCH");
+    for (i = 0; i < 4; i++) {                   /* the button and ALGO go right through the top bar: SAVE PATCH, BANK A, B, round */
+        static const uint8_t V[4] = {2, 0, 1, 2};
+        tap(BTN_EDIT); tap(BTN_SAVE);
+        for (x = 0; x < i; x++) tap(BTN_SAVE);
+        CK(page == PG_PRE && vcur[PG_PRE] == V[i], "SAVE pressed %d times: view %u", i + 1, vcur[PG_PRE]);
+        ms(200); CK((fb[21 * 240 + 43] == K_LIME) == (i % 3 == 0), "SAVE pressed %d times: the first tab is %s", i + 1, i % 3 ? "lit" : "not lit");
+        tap(BTN_EDIT); tap(BTN_SAVE); turn(ENC_ALGORITHM, i);
+        CK(vcur[PG_PRE] == V[i], "SAVE, ALGO %d right: view %u", i, vcur[PG_PRE]);
+    }
     name_note(); turn(ENC_PRESETS, 1); CK(name_same(), "SAVE PATCH: PRESETS lost the name");
     CK(moves(P_STYLE, ENC_KNOB4, 1), "SAVE PATCH: K4 is not STYLE");
     turn(ENC_SELECT, 4); h = vals(); turn(ENC_KNOB2, 2); turn(ENC_KNOB4, 2); CK(vals() == h, "SAVE PATCH, NEW: K2 or K4 did something");
