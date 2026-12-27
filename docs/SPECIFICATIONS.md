@@ -31,7 +31,7 @@ This document says where the project stands: what is done, what has to be checke
 | Modes | CLASSIC (lists) and SHIFT (3 columns, OCT−/OCT+ = Shift); K1–K4 = the 4 rows of the page in view (SELECT scrolls; a row that erases, pastes or records asks first: turn, stop, turn again); knob acceleration | ≤ 0.9.7 |
 | SEL windows | FX LIVE, MACROS, **MORPH X/Y**, **MORPH A/B** | 0.9.9-6 → 7 |
 | **FX PADS** | Hold FX: white keys = wobble speed (4 8 16 24 32 48, 1/2, 1 bar), depth, shape; black = 4 stutters, tape stop, DJ filter, pump, saturation, phaser, crush | 0.9.10 |
-| Long presses | OCT− UNDO, OCT+ REDO, SAVE UNDO/REDO, HOME A + B (0.9.52), REC PANIC, GLO CLASSIC/SHIFT, FX FX PADS, SEL A/B, PLAY HOLD, LFO/ENV quick assign, page = controlled random | 0.9.10 |
+| Long presses | 2 s: HOME CLASSIC/SHIFT, REC PANIC (playing: erase automation), FX FX PADS, SEL A/B, PLAY HOLD, SAVE write / favorite, EDIT random sound, SEQ random pattern; GLO HELP (1 s); SAVE + OCT−/OCT+ UNDO/REDO; LFO/ENV + knob quick assign | 1.2.22b |
 | Visual feedback | Value big with the old one, modulation bars, loading bar for long presses, scrolling destination list | ≤ 0.9.8 |
 | Start | Screen with **the FM-1 seen from the front** (keys lit), no more question at every start | 0.9.10 |
 
@@ -67,7 +67,7 @@ Nothing has been tried on the device since 0.9.9-4. To look at first:
 2. **Switch-offs**: if the FM-1 still switches off, note `LAST STOP` at restart (and the address if CRASH).
 3. **Brightness and contrast**: MAX clearly brighter than NORMAL? HIGH and MAX blacks really black? MAX too dark?
 4. **Bass**: DEEP BASS (DEEP / MAX) on speakers or headphones; OTT at full stays clean?; AUTO LEVEL too slow / too pumping?
-5. **FX PADS, MORPH, long presses**: is the timing (2 s for OCT−/OCT+) comfortable? accidental triggers in SHIFT?
+5. **FX PADS, MORPH, long presses**: is the timing (2 s, the help 1 s) comfortable?
 6. **Screen**: smoothness of the gradients (TECH, CLASSIC GLOW, MORPH X/Y); banding?
 7. **RESAMPLE**: does it record and play back as in the emulator?
 

@@ -48,28 +48,28 @@ def build():
                       '<li><b>Play</b>: the keys; <kbd>PRESETS</kbd> changes the sound at once on every page (the factory ones, then yours); on SEQ it goes through the patterns instead. Each session starts at octave −1.</li>'
                       '<li><b>AUTOSAVE</b> keeps the sound you are making every minute; it comes back at the next start. <kbd>SAVE</kbd> opens the SAVE page (pressed again: SELECT PATCH A, then B, round) and <b>SAVE held</b> there keeps the sound for good in one of 32 slots (K1 the slot); on the naming screen the <b>keys are a letter keyboard</b>: black keys A B C · D E · F G H · I J · K, white keys L to Z then a space; each key writes its letter and moves on (K2 the place, K3 digits and signs, K4 the STYLE); the keyboard is drawn on the screen, the keys down lit. <b>SEL loads</b> the sound in the slot chosen with K1 (SLOT · SEL LOAD), and you stay on SAVE. The last row, <b>NEW</b> (scroll to it with SELECT, K1 turns it), starts again. Left, <b>NEW PRESET</b>: the INIT sound with an empty name. It asks first: turn, stop, then turn again within 3 s; SAVE held + OCT− brings the old sound back. <b>NEW SONG</b>: the same row to the right, or SYSTEM › NEW SONG: the INIT sound, the drums, SEQ BASS, the parameter locks and the automation all start empty and the EQ goes back flat (the EQ belongs to the song); your saved patches, macros and settings stay.</li>'
                   + '</ol></div>'
-                  + '<div class="card tip"><h3>' + "Quick start: a beat and a bassline in one minute" + '</h3><ol>' + '<li>Press <kbd>SEQ</kbd> until <b>GROOVE</b> shows. Turn <b>K1</b> for a drum style (TECHNO, DNB, DUB…), <b>K2</b> for more or fewer hats, <b>K3</b> for another take.</li>'
-                      '<li>Press <kbd>PLAY</kbd>: the drums and a bassline play. Turn K3 again while it plays until you like it.</li>'
+                  + '<div class="card tip"><h3>' + "Quick start: a beat and a bassline in one minute" + '</h3><ol>' + '<li>Press <kbd>SEQ</kbd> until <b>GROOVE</b> shows. Turn <b>K1</b> for a groove preset, <b>K2</b> for a drum style (TECHNO, DNB, DUB…), <b>K3</b> for more or fewer hats, <b>K4</b> for another take. Or hold <kbd>SEQ</kbd> for a random one.</li>'
+                      '<li>Press <kbd>PLAY</kbd>: the drums and a bassline play. Turn K4 again while it plays until you like it.</li>'
                       '<li>Set <b>SCALE</b> (MINOR is a safe start): the keys and the bassline stay in it, no wrong note.</li>'
                       '<li>To record your own bassline: <kbd>SEQ</kbd> to <b>SEQ BASS</b>, <kbd>REC</kbd>, then play the keys while it runs (the <b>METRONOME</b> ticks while you record). OCT− held + black key 10 clears the pattern to start again.</li>'
                       '<li>Change the sound with <kbd>PRESETS</kbd>. That’s it: the rest of the manual is for when you want more.</li>' + '</ol></div>'))
 
     # 2 buttons
-    rows = [("HOME", "PLAY (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 the sound's two MACROS; SELECT further: SUB, DRIVE, DELAY, VOLUME), VISUALIZER (a shape the sound bends)", "<b>BASS</b>: the two engines, MUTATE"),
-            ("EDIT", "BASS (A + B, MUTATE, BOUNCE), OSC A, OSC B, SUB, OSC C (sample)", "random of the page"),
+    rows = [("HOME", "PLAY (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 the sound's two MACROS; SELECT further: SUB, DRIVE, DELAY, VOLUME), VISUALIZER (a shape the sound bends)", "<b>SHIFT / CLASSIC</b> mode, back and forth, always on PLAY"),
+            ("EDIT", "BASS (A + B, MUTATE, BOUNCE), OSC A, OSC B, SUB, OSC C (sample)", "random: the bass sound"),
             ("ENV", "amp, mod envelopes", "+ knob: the mod envelope on it"),
-            ("SEQ", "SEQ BASS, PIANO ROLL, DRUMS, GROOVE", "random of the page"),
+            ("SEQ", "SEQ BASS, PIANO ROLL, DRUMS, GROOVE", "random: a new bass pattern, in the scale (on DRUMS: drums; on GROOVE: both), in an empty pattern, so none of yours is written over"),
             ("LFO", "LFO 1 (wobble), LFO 2, STEP, matrix, LFO 3", "+ knob: LFO 2 on it · with OCT−: LFO 1 · with OCT+: LFO 3"),
             ("FX", "DIRT, SPACE, DYNAMICS, EQ, MASTER", "<b>FX PADS</b>"),
-            ("ARP", "the ARPEGGIATOR, on its own page", "+ knob: K1–K4 of the page"),
-            ("GLO", "SYSTEM, MIDI", "<b>HELP</b>: what the chosen setting does, what the value it is on means and why you may not hear it, then the page's controls (any button closes it). CLASSIC / SHIFT: GLO › UI MODE"),
+            ("ARP", "the ARPEGGIATOR, on its own page", ""),
+            ("GLO", "SYSTEM, MIDI", "<b>HELP</b>: what the chosen setting does, what the value it is on means and why you may not hear it, then the page's controls (any button closes it)"),
             ("SEL", "FILTER (with its envelope) → PERFORM → MORPH X/Y → FX LIVE → MACROS → MORPH A/B", "hear the saved sound (compare)"),
             ("SAVE", "save", "+ OCT− UNDO / OCT+ REDO (16 steps); on presets: favourite"),
             ("PLAY", "SEQ start / stop", "HOLD: the keys stay on"),
             ("REC", "tap tempo · on SEQ: step record", "stopped: <b>PANIC</b> · playing: <b>AUTOMATION</b> (turn knobs), alone: erase"),
-            ("OCT− OCT+", "octave", "UNDO / REDO · with a knob: SHIFT")]
+            ("OCT− OCT+", "octave", "+ knob, in SHIFT: the middle / right column")]
     chaps.append(("panel", "2 · The buttons",
-                  f'<table><tr><th></th><th>Press</th><th>Hold (a bar fills)</th></tr>'
+                  f'<table><tr><th></th><th>Press</th><th>Hold (2 seconds, a bar fills; GLO: 1)</th></tr>'
                   + "".join(f'<tr><td>{" ".join(key(k) for k in b.split())}</td><td>{p}</td><td>{h}</td></tr>' for b, p, h in rows) + "</table>"
                   + f'<p>Pressing a page button again shows its next view. K1–K4 turn the four rows marked on the screen: scroll past them with <kbd>SELECT</kbd> and the knobs follow. A row that erases, pastes or records asks first: turn, stop, then turn again. <kbd>KNOB ACCEL</kbd> (SYSTEM): OFF, ON, FAST, ULTRA.</p>'
                   + '<ul class="tight">'
@@ -153,7 +153,7 @@ def build():
                           ("t-crimson-tape", "<b>Crimson Tape</b> Warm off-white and red.")], "grid")
                   + '</div>'
                   + '<div class="card" id="uimode"><h3>' + "Display mode and the rest" + '</h3><p>'
-                  + "SYSTEM also holds FONT (3: SANS, OUTFIT, TEKTUR; SANS by default), LOUPE (off by default: the names and values bigger) and BRIGHTNESS. Two modes: <b>CLASSIC</b> (lists) and <b>SHIFT</b> (3 columns, OCT− / OCT+ held for the middle and right ones). In SHIFT the tabs are Play, FX, Filter, Env, LFO and Edit: ALGO goes along them, and HOME, FX, SEL, ENV, LFO and EDIT each open their own. SEQ, ARP, SAVE, GLO, PLAY and REC work as in CLASSIC. The detailed pages (Osc A, Mod Matrix, Perform…) are in CLASSIC." + '</p>'
+                  + "SYSTEM also holds FONT (3: SANS, OUTFIT, TEKTUR; SANS by default), LOUPE (off by default: the names and values bigger) and BRIGHTNESS. Two modes: <b>CLASSIC</b> (lists) and <b>SHIFT</b> (3 columns, OCT− / OCT+ held for the middle and right ones). In SHIFT the tabs are Play, FX, Filter, Env, LFO and Edit: ALGO goes along them, and HOME, FX, SEL, ENV, LFO and EDIT each open their own. SEQ, ARP, SAVE, GLO, PLAY and REC work as in CLASSIC. The detailed pages (Osc A, Mod Matrix, Perform…) are in CLASSIC. Hold HOME to go from one mode to the other." + '</p>'
                   + grid([("s-osc", "SHIFT")]) + '</div>'))
 
     # 7 sound
@@ -183,7 +183,7 @@ def build():
         ("Notes stuck on",
          "Hold <kbd>REC</kbd> while stopped (PANIC), or press <kbd>OCT−</kbd> and <kbd>OCT+</kbd> together. MIDI CC 123 also stops every note."),
         ("Undo a change",
-         "Hold <kbd>OCT−</kbd> to undo, <kbd>OCT+</kbd> to redo (16 steps). On SEQ BASS and DRUMS, where OCT has another job: hold <kbd>SAVE</kbd> and press <kbd>OCT−</kbd> or <kbd>OCT+</kbd>."),
+         "Hold <kbd>SAVE</kbd> and press <kbd>OCT−</kbd> to undo, <kbd>OCT+</kbd> to redo (16 steps, on every page). It is for the sound: a pattern is not undone."),
         ("Not sure what a button or knob does here",
          "Hold <kbd>GLO</kbd>: HELP lists what each button, key and knob does on the page you are on. Any button closes it."),
         ("The installer does not work",

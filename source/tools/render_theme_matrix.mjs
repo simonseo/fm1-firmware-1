@@ -201,7 +201,7 @@ for (const pos of THEME_POSITIONS) {
   // Hold FX -> FX PADS
   {
     const s = await makeThemeSim(pos);
-    s.hold(BTN.FX, 1400);
+    s.hold(BTN.FX, 2200);
     s.capture(p("fxpads")); total++;
   }
 

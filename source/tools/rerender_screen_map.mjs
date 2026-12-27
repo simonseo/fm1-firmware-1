@@ -168,12 +168,12 @@ await captureNavGroup({
   key: "home",
   button: "HOME",
   role: "Play page + Visualizer (2 tabs)",
-  quirk: "HOME switches between PLAY and VISUALIZER, and PLAY always opens on its first four settings. ALGO turns the tabs, PRESETS steps through the sounds (on SEQ: through the patterns). Holding HOME jumps to EDIT → BASS.",
+  quirk: "HOME switches between PLAY and VISUALIZER, and PLAY always opens on its first four settings. ALGO turns the tabs, PRESETS steps through the sounds (on SEQ: through the patterns). Holding HOME switches between CLASSIC and SHIFT, always on PLAY.",
   steps: [
     { id: "nav-home-1", title: "CURRENT PATCH (PLAY)", action: "Boot / HOME ×1", layout: "LY_PLAY", knobs: "K1 Cutoff · K2 Wobble Rate · K3 Macro 1 · K4 Macro 2", run: async (s) => { s.step(40); } },
     { id: "nav-home-2", title: "CURRENT PATCH, page 2", action: "SELECT past the 4th setting", layout: "LY_PLAY", knobs: "K1 Sub · K2 Drive · K3 Delay · K4 Volume", run: async (s) => { s.turn(ENC.SELECT, 4); } },
     { id: "nav-home-3", title: "VISUAL (Fullscreen Scope)", action: "HOME ×2", layout: "win=10", knobs: "K1–K4 same as PLAY's first four", notes: "PRESETS changes the sound. Exits on any page button.", run: async (s) => { s.tap(BTN.HOME); } },
-    { id: "nav-home-hold", title: "BASS (Shortcut)", action: "Hold HOME 1.6s", layout: "LY_LIST", knobs: "K1 Osc A Eng · K2 Osc B Eng · K3 A/B Mix · K4 Mode", notes: "Jumps directly to EDIT view 1.", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.HOME, 1800); } },
+    { id: "nav-home-hold", title: "SHIFT MODE (Play)", action: "Hold HOME 2s", layout: "3 columns", knobs: "K1–K4 the left column (OCT− / OCT+ held: middle / right)", notes: "Hold HOME again for CLASSIC.", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.HOME, 2200); s.step(1500); } },
   ],
 });
 
@@ -233,14 +233,14 @@ await captureNavGroup({
   key: "fx",
   button: "FX",
   role: "Effects Rack, 4-Band EQ, Master, FX Pads (5 views + 1 hold)",
-  quirk: "FX ×4 opens the EQ as a custom window (win=3). Holding FX (0.6s) opens FX PADS (win=6) turning the 27 keys into live FX.",
+  quirk: "FX ×4 opens the EQ as a custom window (win=3). Holding FX (2s) opens FX PADS (win=6) turning the 27 keys into live FX.",
   steps: [
     { id: "nav-fx-1", title: "DIRT (Sat + Bitcrush)", action: "FX ×1", layout: "LY_LIST (8 rows)", knobs: "K1 On · K2 Drive · K3 Type · K4 Mix", run: async (s) => { s.tap(BTN.FX); } },
     { id: "nav-fx-2", title: "SPACE (Rev/Dly/Chr/Phs)", action: "FX ×2", layout: "LY_LIST (20 rows)", knobs: "K1 Rev On · K2 Rev Mix · K3 Dly On · K4 Dly Mix", run: async (s) => { s.tap(BTN.FX); } },
     { id: "nav-fx-3", title: "DYNAMICS (Comp + OTT)", action: "FX ×3", layout: "LY_LIST (9 rows)", knobs: "K1 Comp On · K2 Comp Amt · K3 OTT Amt · K4 Pump", run: async (s) => { s.tap(BTN.FX); } },
     { id: "nav-fx-4", title: "4-BAND VISUAL EQ", action: "FX ×4", layout: "LY_EQ / win=3", knobs: "K1 Freq · K2 Gain · K3 Q · K4 Shape (SELECT=band)", run: async (s) => { s.tap(BTN.FX); } },
     { id: "nav-fx-5", title: "MASTER (Vol/Glue/Mono)", action: "FX ×5", layout: "LY_LIST (4 rows)", knobs: "K1 Vol · K2 Glue · K3 Sub Boost · K4 Mono Bass", run: async (s) => { s.tap(BTN.FX); } },
-    { id: "nav-fx-hold", title: "FX PADS (Live Keys)", action: "Hold FX 1.2s", layout: "win=6", knobs: "K1 Cut · K2 Res · K3 Type · K4 Morph (keys=FX)", run: async (s) => { s.hold(BTN.FX, 1400); } },
+    { id: "nav-fx-hold", title: "FX PADS (Live Keys)", action: "Hold FX 2s", layout: "win=6", knobs: "K1 Cut · K2 Res · K3 Type · K4 Morph (keys=FX)", run: async (s) => { s.hold(BTN.FX, 2200); } },
   ],
 });
 
@@ -290,7 +290,7 @@ await captureNavGroup({
     { id: "nav-glo-1", title: "GLOBAL SETUP", action: "GLO ×1", layout: "LY_SYS (16 rows)", knobs: "K1 BPM · K2 Voice · K3 Glide · K4 Deep Bass", run: async (s) => { s.tap(BTN.GLO); } },
     { id: "nav-glo-2", title: "ADVANCED", action: "GLO ×2", layout: "LY_SYS (6 rows)", knobs: "CPU Load · Last Stop · Knob Accel · Contrast · New Song", run: async (s) => { s.tap(BTN.GLO); } },
     { id: "nav-glo-3", title: "MIDI & SYNC", action: "GLO ×3", layout: "LY_SYS (9 rows)", knobs: "MIDI Learn · Map · Channel · Clock · Sync Out · Monitor", run: async (s) => { s.tap(BTN.GLO); } },
-    { id: "nav-glo-hold", title: "BUILT-IN HELP OVERLAY", action: "Hold GLO 1.2s", layout: "Overlay", knobs: "Contextual help for whichever page is open", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.GLO, 1400); } },
+    { id: "nav-glo-hold", title: "BUILT-IN HELP OVERLAY", action: "Hold GLO 1s", layout: "Overlay", knobs: "Contextual help for whichever page is open", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.GLO, 1400); } },
   ],
 });
 

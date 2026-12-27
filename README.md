@@ -21,7 +21,7 @@
 1. **9 engines** per oscillator (ANALOG, **808**, CS, WAVETABLE, **FM 4 operators**, **GROWL**, **ADDITIVE**, PHASE DIST, HARD SYNC), each with a 4th setting: **FOLD** (CS: **RING**, 808: **CLICK**, FM: **ALGO**, 8 ways to wire the operators).
 2. **Drum sequencer with conditions & parameter locks** (on the bass too: hold a step, turn a knob) and **automation** (hold REC while it plays and turn any knob; hold REC alone to erase): 8 coloured tracks (808, 909, dub techno, acoustic kits), chance and trig conditions on every step, black keys choose the instrument, white keys (pads) place its steps, OCT−/OCT+ turn the pages; live REC; sync out for Pocket Operators and Volcas.
 3. **LFO learn**: hold `LFO` and turn any knob, LFO 2 is assigned to that setting in one gesture (`OCT−` too: LFO 1, `OCT+` too: LFO 3).
-4. **CLASSIC** or **SHIFT** mode (`OCT−` / `OCT+`) for a faster workflow, chosen in the options.
+4. **CLASSIC** or **SHIFT** mode (`OCT−` / `OCT+`) for a faster workflow: hold `HOME` to go from one to the other.
 5. **Not only basses** (1.2.1b): 24 **SYNTH** presets (plucks, dub chords and echoes, guitars, piano, e-piano, organ, DnB leads and pads, super saw) and INIT SYNTH. **GROOVE** (1.2.0b): a beat and a bassline in a few turns: drum style, density, variation, fill, scale lock and root, bass density, octaves, slides, on or between the kicks. **SEL windows**: PERFORM, MORPH, FX LIVE, MACROS (ready: GROWL, WOBBLE, DIRT, SPACE).
 6. **A/B morph**: blend two sounds live.
 7. **Three LFOs** (the third one global: it stays when you change sound) and a live **LFO page** to reshape your wobble basses while you play.

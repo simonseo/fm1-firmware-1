@@ -146,8 +146,8 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
         <li>Hold <b>LFO</b> and turn a knob: LFO 2 goes on what that knob sets (LFO 1 or 2: SYSTEM)</li>
         <li>Hold <b>FX</b>: FX PADS, the keys play effects (white: wobble speed, black: reverse, stutter, pitch dive, tape stop&hellip;)</li>
         <li><b>PLAY</b> held = HOLD (the note stays, hands free for the wobble); <b>REC</b> = TAP tempo</li>
-        <li>Held buttons (mouse): <b>OCT-</b> 2 s = UNDO, <b>OCT+</b> = REDO, <b>SAVE</b> = UNDO / REDO window, <b>HOME</b> = PANIC, <b>GLO</b> = HELP of the page, <b>SEL</b> = A/B</li>
-        <li><b>SEQ</b>: SEQ BASS, PIANO ROLL, DRUMS, then <b>GROOVE</b>: K1 drum style, K2 density, K3 variation, K4 fill, then kit, scale, root and the bassline &middot; <b>OCT-</b> held + black key 10 clears the pattern; the METRONOME ticks while recording &middot; not only basses: CAT <b>SYNTH</b> (plucks, dub chords, guitars, keys, DnB leads, pads)</li>
+        <li>Hold 2 s (mouse): <b>HOME</b> = SHIFT / CLASSIC mode, <b>SEQ</b> = random pattern, <b>EDIT</b> = random sound, <b>REC</b> = PANIC (stopped), <b>SEL</b> = the saved sound, <b>GLO</b> (1 s) = HELP of the page &middot; UNDO: <kbd>⌫</kbd> held, then <kbd>-</kbd> (REDO: <kbd>=</kbd>)</li>
+        <li><b>SEQ</b>: SEQ BASS, PIANO ROLL, DRUMS, then <b>GROOVE</b>: K1 groove preset, K2 drum style, K3 density, K4 variation, then fill, kit, scale, root and the bassline &middot; <b>OCT-</b> held + black key 10 clears the pattern; the METRONOME ticks while recording &middot; not only basses: CAT <b>SYNTH</b> (plucks, dub chords, guitars, keys, DnB leads, pads)</li>
         <li><b>EDIT</b> opens <b>BASS</b>: the two engines, <b>MUTATE</b> (turn up for a new sound near this one, back to 0 to undo), <b>BOUNCE</b> to OSC C</li>
         <li><b>OCT-</b> + <b>OCT+</b> together: everything off</li>
       </ul>
@@ -157,7 +157,7 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
       <ul>
         <li>Notes: <kbd>Z</kbd><kbd>S</kbd><kbd>X</kbd>… and <kbd>Q</kbd><kbd>2</kbd><kbd>W</kbd>…</li>
         <li><kbd>↑</kbd><kbd>↓</kbd> row &middot; <kbd>←</kbd><kbd>→</kbd> value &middot; <kbd>PgUp</kbd><kbd>PgDn</kbd> preset</li>
-        <li><kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>8</kbd> pages &middot; <kbd>Tab</kbd> SEL &middot; <kbd>Space</kbd> SEQ PLAY/STOP &middot; <kbd>Enter</kbd> TAP (SEQ view: REC) &middot; <kbd>⌫</kbd> SAVE (held: undo) &middot; <kbd>-</kbd> / <kbd>=</kbd> OCT− / OCT+ (held, in SHIFT: the columns)</li>
+        <li><kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>8</kbd> pages &middot; <kbd>Tab</kbd> SEL &middot; <kbd>Space</kbd> SEQ PLAY/STOP &middot; <kbd>Enter</kbd> TAP (SEQ view: REC) &middot; <kbd>⌫</kbd> SAVE (held + <kbd>-</kbd>: undo) &middot; <kbd>-</kbd> / <kbd>=</kbd> OCT− / OCT+ (held, in SHIFT: the columns)</li>
         <li>Mouse wheel or drag on a knob</li>
       </ul>
     </details>
@@ -279,10 +279,10 @@ const BTN = { OCT_DOWN: 0, OCT_UP: 1, FX: 2, SEL: 3, ENV: 4, LFO: 5, EDIT: 6, GL
 /* the FM-1's own 6x2 button grid, left to right, top row then bottom row (M-VAVE's manual) */
 const BTN_GRID = [["FX", "FX"], ["SEL", "SEL"], ["ENV", "ENV"], ["LFO", "LFO"], ["EDIT", "EDIT"], ["GLO", "GLO"],
                   ["HOME", "HOME"], ["SAVE", "SAVE"], ["ARP", "ARP"], ["SEQ", "SEQ"], ["PLAY", "PLAY<br>STOP"], ["REC", "REC"]];
-const BTN_TITLE = { HOME: "HOME \xB7 PLAY", EDIT: "EDIT \xB7 BASS", ENV: "ENV \xB7 ENVELOPE", SEQ: "SEQ \xB7 SEQ BASS \xB7 PIANO ROLL \xB7 DRUMS", LFO: "LFO",
-                    FX: "FX \xB7 held: FX PADS", ARP: "ARP \xB7 ARPEGGIATOR", GLO: "GLO \xB7 SYSTEM \xB7 held: CLASSIC/SHIFT",
-                    SEL: "SEL \xB7 FILTER \xB7 PERFORM \xB7 MORPH \xB7 FX LIVE \xB7 held: A/B", SAVE: "SAVE \xB7 SOUNDS A / B \xB7 held: WRITE (on SAVE) / UNDO-REDO",
-                    PLAY: "PLAY/STOP \xB7 held: HOLD", REC: "REC \xB7 TAP tempo" };
+const BTN_TITLE = { HOME: "HOME \xB7 PLAY \xB7 held: SHIFT / CLASSIC", EDIT: "EDIT \xB7 BASS \xB7 held: RANDOM", ENV: "ENV \xB7 ENVELOPE", SEQ: "SEQ \xB7 SEQ BASS \xB7 PIANO ROLL \xB7 DRUMS \xB7 held: RANDOM", LFO: "LFO",
+                    FX: "FX \xB7 held: FX PADS", ARP: "ARP \xB7 ARPEGGIATOR", GLO: "GLO \xB7 SYSTEM \xB7 held: HELP",
+                    SEL: "SEL \xB7 FILTER \xB7 PERFORM \xB7 MORPH \xB7 FX LIVE \xB7 held: A/B", SAVE: "SAVE \xB7 SOUNDS A / B \xB7 held: WRITE (on SAVE) \xB7 held + OCT: UNDO / REDO",
+                    PLAY: "PLAY/STOP \xB7 held: HOLD", REC: "REC \xB7 TAP tempo \xB7 held: PANIC" };
 const ENC = { SELECT: 0, ALGO: 1, K1: 2, K2: 3, K3: 4, K4: 5, PRESETS: 6 };
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const $ = id => document.getElementById(id);
@@ -441,7 +441,7 @@ for (const [name, label] of BTN_GRID) {
 }
 for (const name of ["OCT_DOWN", "OCT_UP"]) {
   const id = BTN[name], el = document.createElement("button");
-  el.type = "button"; el.className = "oct"; el.title = name === "OCT_DOWN" ? "OCT- \xB7 held: UNDO" : "OCT+ \xB7 held: REDO";
+  el.type = "button"; el.className = "oct"; el.title = name === "OCT_DOWN" ? "OCT- \xB7 held, in SHIFT: the middle column" : "OCT+ \xB7 held, in SHIFT: the right column";
   el.textContent = name === "OCT_DOWN" ? "OCT-" : "OCT+";
   el.addEventListener("pointerdown", e => { e.preventDefault(); press(id, true); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(t => el.addEventListener(t, () => { if (el.classList.contains("down")) press(id, false); }));
@@ -521,7 +521,7 @@ window.addEventListener("keydown", e => {
   if (e.shiftKey && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); tapBtn(BTN[PAGE_KEYS[+e.code[5] - 1]]); return; }
   const k = keyOf(e.code);
   if (k >= 0) { e.preventDefault(); if (!e.repeat) setKey(k, true); return; }
-  if (e.code === "Backspace") { e.preventDefault(); if (!e.repeat) press(BTN.SAVE, true); return; }   /* held: undo */
+  if (e.code === "Backspace") { e.preventDefault(); if (!e.repeat) press(BTN.SAVE, true); return; }   /* held, then - or =: undo, redo */
   if (e.code === "Minus" || e.code === "Equal") { e.preventDefault(); if (!e.repeat) press(e.code === "Minus" ? BTN.OCT_DOWN : BTN.OCT_UP, true); return; }   /* held: SHIFT */
   const map = { ArrowUp: () => encs.SELECT.turn(-1), ArrowDown: () => encs.SELECT.turn(1), ArrowLeft: () => encs.ALGO.turn(-1),
     ArrowRight: () => encs.ALGO.turn(1), PageUp: () => encs.PRESETS.turn(-1), PageDown: () => encs.PRESETS.turn(1),
