@@ -2018,10 +2018,11 @@ static void draw_all(void)
     if (help_on && g_vis(24, 216)) {
         const char *l[HELP_MAX];
         uint32_t n = help_lines(l), total, vis = HELP_VIS, s, i;
-        char hdr[32], pos[16], sel_sec[64], sel_val[32], *p;
+        char hdr[32], pos[16], sel_sec[96], sel_val[40], *p;
         uint32_t sel = help_sel();
-        int has_sel = sel != I_NONE;
-        total = (has_sel ? 3u : 0u) + (n > 1u ? n - 1u : 0u) + 1u;
+        uint32_t ns, meta = 0;                  /* (the SELECTED block's rows, its title too; 0: nothing selected) */
+        ns = sel != I_NONE ? 1u + help_sel_rows(sel, 0, 0, &meta) : 0u;
+        total = help_total(n);
         s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);
         str_cat(str_cat(hdr, "Help \xB7 "), l[0]);
         p = fmt_u(pos, s + 1u, 0); *p++ = '-'; p = fmt_u(p, s + vis < total ? s + vis : total, 0); *p++ = '/'; fmt_u(p, total, 0);
@@ -2031,32 +2032,28 @@ static void draw_all(void)
             g_text_c(T_XS, 120, 199, "SELECT: Scroll", K_GREY);
             g_text_c(T_XS, 120, 214, "Any button: Close", K_GREY);
         }
-        if (has_sel) {
+        if (ns) {                               /* (as the design: "Selected \xB7 K1 CUTOFF (3.2 kHz)"; too long: without the word) */
             item_text(sel, sel_val);
-            p = str_cat(sel_sec, "Selected \xB7 "); p = str_cat(p, item_name(sel));
+            p = str_cat(sel_sec, "Selected \xB7 "); p = help_kn(p); while (*p) p++;
+            *p++ = ' '; p = str_cat(p, help_kname(sel));
             p = str_cat(p, " ("); p = str_cat(p, sel_val); str_cat(p, ")");
+            p = g_text_w(g_fit(T_XS, sel_sec, 194), sel_sec) > 194 ? sel_sec + 11 : sel_sec;
         }
         for (i = 0; i < vis && s + i < total; i++) {
             uint32_t idx = s + i;
             int32_t y = 58 + (int32_t)i * 16;
             if (!g_vis(y - 2, 16)) continue;
             g_clip(16, y - 2, 218, y + 14);
-            if (has_sel && idx == 0u) {
+            if (ns && idx == 0u) {
                 g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
-                g_text(g_fit(T_XS, sel_sec, 194), 22, y + 1, sel_sec, K_LIME);
-            } else if (has_sel && idx == 1u) {
-                const char *desc = help_item_desc(sel);
-                g_text(g_fit(T_XS, desc, 196), 20, y + 1, desc, K_WHITE);
-            } else if (has_sel && idx == 2u) {
-                char hint[48], kn[12], *p = kn;     /* the knob it is on */
-                if (C3_ON && c3_cur >= 4u) p = str_cat(p, c3_cur < 8u ? "OCT- + " : "OCT+ + ");
-                *p++ = 'K'; *p++ = (char)('1' + ((C3_ON ? c3_cur : cursor[vidx()]) & 3u)); *p = 0;
-                p = str_cat(hint, kn);
-                if (row_ask(sel)) str_cat(p, ": turn, stop, then turn again.");
-                else str_cat(p, " changes it.");
-                g_text(g_fit(T_XS, hint, 196), 20, y + 1, hint, K_GREY);
+                g_text(g_fit(T_XS, p, 194), 22, y + 1, p, K_LIME);
+            } else if (idx < ns) {
+                char row[48];
+                row[0] = 0;
+                help_sel_rows(sel, idx - 1u, row, 0);
+                g_text(g_fit(T_XS, row, 196), 20, y + 1, row, idx - 1u < meta ? K_WHITE : K_GREY);
             } else {
-                uint32_t li = idx - (has_sel ? 3u : 0u);
+                uint32_t li = idx - ns;
                 if (li == 0u) {
                     g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
                     g_text(T_XS, 22, y + 1, "Page controls", K_LIME);

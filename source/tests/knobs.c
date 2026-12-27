@@ -289,9 +289,30 @@ static void help_order(uint32_t k, const char **l, uint32_t m)
     }
     if (k < (uint32_t)NVIEW) for (j = 0; j < 4u; j++) if (vrow(&VIEWS[k], j) != I_NONE) CK(str_eq(l[1u + j] + 4, help_kname(vrow(&VIEWS[k], j))), "help %u: K%u says \"%s\"", k, j + 1u, l[1u + j]);
 }
+/* the SELECTED block: two to four rows on what the setting does, then how it is turned, LFO and ENV held, what moves it:
+ * each fits, one control to a row, none left with the stand-in text */
+static void help_block(uint32_t id)
+{
+    uint32_t i, m = 0, n, d = 1;
+    const char *t = help_item_desc(id), *q;
+    if (id == I_NONE) return;
+    for (q = t; *q; q++) d += *q == '\n';
+    CK(d >= 2u && d <= 4u, "help on %s: %u lines", help_kname(id), d);
+    CK(!str_eq(t, "Adjusts this setting."), "help on %s: nothing said", help_kname(id));
+    n = help_sel_rows(id, 0, 0, &m);
+    CK(m > d && n >= m, "help on %s: %u rows, %u, %u", help_kname(id), n, m, d);
+    for (i = 0; i < n; i++) {
+        char b[48];
+        uint32_t k;
+        memset(b, 0x7F, sizeof b);
+        CK(help_sel_rows(id, i, b, 0) == n, "help on %s: the rows change", help_kname(id));
+        for (k = 0; k < sizeof b && b[k]; k++) {}
+        CK(k && k < sizeof b, "help on %s: row %u empty or too long", help_kname(id), i);
+        if (k && k < sizeof b) fits(b);
+    }
+}
 static void test_help(void)
 {
-    static const char *const HINT[2] = {"OCT- + K1: turn, stop, then turn again.", "OCT- + K1 changes it."};
     uint32_t f, z, k, c, i, m, f0 = set.font, z0 = set.zoom;
     for (z = 0; z < 2u; z++) for (f = 0; f < 3u; f++) {
         set.font = (uint8_t)f; set.zoom = (uint8_t)z;
@@ -305,7 +326,14 @@ static void test_help(void)
                 CK(m < HELP_MAX, "view %u: too many help lines", k);
                 for (i = 0; i < m; i++) fits(l[i]);
                 if (!z && !f) help_order(k, l, m);
-                if (k < (uint32_t)NVIEW && VIEWS[k].n) fits(help_item_desc(VIEWS[k].it[c]));
+                help_block(help_sel());
+                {                               /* (SELECT gets to the last row, and no further) */
+                    uint32_t tot = help_total(m);
+                    help_on = 1; help_scroll = 0;
+                    for (i = 0; i < 80u; i++) on_enc(ENC_SELECT, 1);
+                    CK(help_scroll == (tot > HELP_VIS ? tot - HELP_VIS : 0u), "help %u: SELECT stops at %u of %u", k, help_scroll, tot);
+                    help_on = 0; help_scroll = 0;
+                }
             }
         }
         win = 0; set.ui = 1;                    /* (SHIFT: the 3 columns) */
@@ -314,10 +342,33 @@ static void test_help(void)
             page = (uint8_t)k; vcur[k] = 0; c3_show[k] = 1; c3_cur = (uint8_t)c;
             m = help_lines(l);
             for (i = 0; i < m; i++) fits(l[i]);
+            help_block(help_sel());
             for (i = 0; i < 4u; i++) CK(str_eq(l[1u + i] + 4, help_kname(COL3[k].id[c >> 2][i])), "SHIFT help, page %u: K%u says \"%s\"", k, i + 1u, l[1u + i]);
         }
-        set.ui = 0;
-        fits(HINT[0]); fits(HINT[1]);
+        set.ui = 0; go(0);
+        for (k = 0; k < NENGO; k++) {           /* (what P1..P4 and the cutoff say goes with the engine and the filter) */
+            int8_t e0 = patch[A_ENG];
+            patch[A_ENG] = (int8_t)ENG_ORDER[k];
+            help_block(A_P1); help_block(A_P2); help_block(A_P3); help_block(A_P4);
+            patch[A_ENG] = e0;
+        }
+        for (k = 0; k < NFT; k++) { int8_t t0 = patch[F_TYPE]; patch[F_TYPE] = (int8_t)k; help_block(F_CUT); patch[F_TYPE] = t0; }
+        for (k = 0; k < 2u; k++) { int8_t y0 = patch[L1_SYNC]; patch[L1_SYNC] = (int8_t)k; help_block(I_L1RATE); patch[L1_SYNC] = y0; }
+        {                                       /* (all that can move one setting at once: a row each) */
+            int8_t keep[NP_MAX], l3[NL3];
+            uint32_t mt, all;
+            memcpy(keep, patch, sizeof keep); memcpy(l3, set.l3, sizeof l3);
+            patch[L1_DST] = patch[L2_DST] = patch[ME_DST] = patch[ST_DST] = set.l3[L3_DST] = D_CUT; patch[ST_ON] = 1;
+            patch[L1_DEP] = patch[L2_DEP] = patch[ME_AMT] = patch[ST_DEP] = set.l3[L3_DEP] = patch[F_ENV] = -64;
+            for (k = 0; k < 4u; k++) { patch[M1_SRC + k * 3u] = SR_VEL; patch[M1_DST + k * 3u] = D_CUT; patch[M1_AMT + k * 3u] = -64; }
+            help_block(F_CUT);
+            all = help_sel_rows(F_CUT, 0, 0, &mt);
+            CK(all - mt == 10u, "help: %u rows on what moves the cutoff, not 10", all - mt);
+            patch[L1_DST] = D_PITCH;
+            help_sel_rows(A_SEMI, 0, 0, &mt);
+            CK(help_sel_rows(A_SEMI, 0, 0, &mt) - mt == 1u, "help: PITCH does not show on an oscillator's SEMI");
+            memcpy(patch, keep, sizeof keep); memcpy(set.l3, l3, sizeof l3);
+        }
     }
     set.font = (uint8_t)f0; set.zoom = (uint8_t)z0; font_set(f0, z0);
 }
