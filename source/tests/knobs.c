@@ -289,7 +289,7 @@ static void help_order(uint32_t k, const char **l, uint32_t m)
     }
     if (k < (uint32_t)NVIEW) for (j = 0; j < 4u; j++) if (vrow(&VIEWS[k], j) != I_NONE) CK(str_eq(l[1u + j] + 4, help_kname(vrow(&VIEWS[k], j))), "help %u: K%u says \"%s\"", k, j + 1u, l[1u + j]);
 }
-/* the SELECTED block: two to four rows on what the setting does, then how it is turned, LFO and ENV held, what moves it:
+/* the SELECTED block: two to four rows on what the setting does, then LFO and ENV held, what moves it:
  * each fits, one control to a row, none left with the stand-in text */
 static void help_block(uint32_t id)
 {
@@ -300,7 +300,7 @@ static void help_block(uint32_t id)
     CK(d >= 2u && d <= 4u, "help on %s: %u lines", help_kname(id), d);
     CK(!str_eq(t, "Adjusts this setting."), "help on %s: nothing said", help_kname(id));
     n = help_sel_rows(id, 0, 0, &m);
-    CK(m > d && n >= m, "help on %s: %u rows, %u, %u", help_kname(id), n, m, d);
+    CK(m >= d && n >= m, "help on %s: %u rows, %u, %u", help_kname(id), n, m, d);
     for (i = 0; i < n; i++) {
         char b[48];
         uint32_t k;

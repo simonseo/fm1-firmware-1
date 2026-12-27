@@ -926,8 +926,8 @@ static const char *help_kname(uint32_t id)      /* a setting's name, whole: besi
     s = item_name(id);
     return s[0] == '0' && s[1] && s[2] == ' ' ? s + 3 : s;   /* (the envelopes' "01 ATTACK") */
 }
-/* the SELECTED block, a row at a time: what the setting does, how to turn it, LFO and ENV held, then what moves it now, one
- * thing to a row. Row `want` goes to b (0: only count them); *meta: the first of the rows on what moves it */
+/* the SELECTED block, a row at a time: what the setting does, LFO and ENV held, then what moves it now, one thing to a row
+ * (the title names its knob: a row on turning it only where that is not all there is to it). Row `want` goes to b (0: only count them); *meta: the first of the rows on what moves it */
 typedef struct { uint32_t n, want; char *b; } hrow_t;
 static void help_row(hrow_t *h, const char *a, const char *b)
 {
@@ -969,7 +969,6 @@ static uint32_t help_sel_rows(uint32_t id, uint32_t want, char *b, uint32_t *met
         help_row(&h, t, "");
         if (id == G_SQ_COPY) { str_cat(str_cat(t, kn), " left, twice: paste."); help_row(&h, t, ""); }
     } else if (lo == hi) help_row(&h, "To read only: no knob changes it.", "");
-    else { str_cat(str_cat(str_cat(t, C3_ON && c3_cur >= 4u ? "Hold " : "Turn "), kn), " to change it."); help_row(&h, t, ""); }
     if (meta) *meta = h.n;
     if (d < 0) return h.n;
     if (!(C3_ON && c3_cur >= 4u)) {             /* (OCT held picks another LFO: not from a side column) */
