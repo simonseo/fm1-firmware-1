@@ -3240,19 +3240,27 @@ static void app_init(void)
 {
     uint32_t i;
     int ok;
-    {                                           /* (a save from before a field was added: the fields it has, the rest as is) */
-        const uint32_t LEN[20] = {sizeof set, (uint32_t)(((uint8_t *)&set.click - (uint8_t *)&set + 1u) & ~1u), (uint32_t)(((uint8_t *)set.cr - (uint8_t *)&set + 1u) & ~1u), (uint32_t)(((uint8_t *)&set.scale - (uint8_t *)&set + 1u) & ~1u), (uint32_t)(((uint8_t *)set.fav3 - (uint8_t *)&set + 1u) & ~1u), (uint32_t)((uint8_t *)set.fav2 - (uint8_t *)&set), (uint32_t)((uint8_t *)set.l3 - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.sync - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.lang - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.pquant - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.asave - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.eng8 - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.qlfo - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.bri - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.norm - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.contrast - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.mstart - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.zoom - (uint8_t *)&set),
-                                 (uint32_t)((uint8_t *)&set.ui - (uint8_t *)&set), (uint32_t)((uint8_t *)&set.accel - (uint8_t *)&set)};
-        for (ok = 0, i = 0; i < 20u && !ok; i++) ok = !settings_load(&set, LEN[i]) && set.ver == 6u;
-        l3_push();
+    ok = !settings_load(&set, sizeof set) && set.ver == SET_VER;
+    if (!ok) {                                  /* (an older save, by its length: the fields it has, but its LANGUAGE byte; the rest as is) */
+        static const uint8_t LEN[] = {78, 62, 60, 56, 51, 45, 44, 43, 42, 41, 40, 39, 38, 35, 34, 31, 30, 28, 26};
+        uint8_t o[78], *t = (uint8_t *)&set;
+        const uint32_t at = (uint32_t)(&set.sync - t);   /* (where the byte was) */
+        for (i = 0; i < sizeof LEN && !ok; i++) {
+            uint32_t n = LEN[i];
+            if (settings_load(o, n) || o[0] != 6u) continue;
+            memcpy(t, o, n < at ? n : at);
+            if (n > at + 1u) memcpy(t + at, o + at + 1u, n - at - 1u);
+            set.ver = SET_VER; set_dirty = 1; set_ms = fm1_ms; ok = 1;
+        }
     }
+    l3_push();
     first_run = !ok || set.askv < 2u;           /* (the very first start, or a save from before 0.9.17: the question once) */
     pre_old = ok && set.askv < 13u;             /* (a save from before 1.1.03: the factory sounds' old order) */
     font_old = ok && set.askv < 14u;            /* (a save from before 1.2.0b: nine fonts) */
     if (!ok) {
         set.grid = set.browse = 0; set.font = 0; set.theme = 0; set.pal = 0;   /* Daylight Studio + Sans */
         memset(set.fav, 0, sizeof set.fav); memset(set.fav2, 0, sizeof set.fav2); memset(set.fav3, 0, sizeof set.fav3);
-        set.ver = 6; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.ui = 0; set.ask = 0; set.zoom = 0; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.askv = 18;
+        set.ver = SET_VER; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.ui = 0; set.ask = 0; set.zoom = 0; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.askv = 18;
     }
     set.eng8 = set.eng8 ? 1u : 0u;
     set.qlfo = set.qlfo ? 1u : 0u;

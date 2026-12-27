@@ -51,6 +51,7 @@ static void ux_migrate(void)                    /* a store saved with 16 or 20 a
     uext.magic = UX_MAGIC;
     uext.sum = ux_sum();
 }
+#define SET_VER 7u                              /* (6: had a LANGUAGE byte after pquant: app_init) */
 static struct {
     uint8_t ver, midich, clock, oct;            /* midich 0: omni; clock 0 internal, 1 MIDI */
     uint16_t bpm10;
@@ -70,7 +71,6 @@ static struct {
     uint8_t eng8;                               /* ENGINES: 0 ESSENTIAL (the first four: ANALOG CS WAVE FM), 1 ALL (nine) */
     uint8_t asave;                              /* AUTOSAVE: the sound being made kept every minute (back at the next start) */
     uint8_t pquant;                             /* FX PADS: the keys wait for the next 0 OFF, 1 BAR, 1/2, 1/4, 1/8, 1/16, 1/24, 1/32, 1/64 */
-    uint8_t lang;                               /* (LANGUAGE until 1.2.20b: unused, kept so older saves load) */
     uint8_t sync;                               /* SYNC OUT: 1 a pulse every eighth on the left (POCKET OPERATOR SY, VOLCA), the sound in mono on the right */
     int8_t l3[NL3];                             /* LFO 3: shape, sync, rate, division, depth, destination (whatever the patch: 1.0.17) */
     uint8_t fav2[4];                            /* the favourites 96 .. 127 (1.0.32: 96 factory presets, 32 user) */
@@ -78,7 +78,7 @@ static struct {
     uint8_t scale, root;                        /* GROOVE: the scale the keys and the bass keep to (0 OFF) and its root, C = 0 (1.2.0b) */
     uint8_t cr[16];                             /* the last crash, kept through a power off (1.2.3b): PC, RET, the last branch (LE), up time in 10 ms (LE16), vector, count */
     uint8_t click;                              /* (1.2.11b) METRONOME: 0 OFF, 1 while recording, 2 while playing */
-} set = {6, 0, 0, 0xFF, 1400, 0, 0, 1, 0, 0, 0, 0, 0, {0}, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 3, 1, 0, 1, 0, 0, 0, {0, 1, 64, 9, 0, D_CUT}, {0}, {0}, 0, 0, {0}, 1};
+} set = {SET_VER, 0, 0, 0xFF, 1400, 0, 0, 1, 0, 0, 0, 0, 0, {0}, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 3, 1, 0, 1, 0, 0, {0, 1, 64, 9, 0, D_CUT}, {0}, {0}, 0, 0, {0}, 1};
 static void l3_push(void) { uint32_t i; for (i = 0; i < NL3; i++) l3cfg[i] = set.l3[i]; }   /* (the settings to the audio) */
 /* ---- the user store (one sector) */
 static uint8_t sqx_dirty;

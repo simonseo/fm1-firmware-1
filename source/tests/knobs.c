@@ -6,6 +6,7 @@
  *   PRESETS   the next sound, or on SEQ the next pattern: one of the user's is never written over
  *   the rows that erase or record: one long spin never does it (a turn, a stop, a turn again)
  *   the help and hint lines fit the screen in every font
+ *   settings saved with the LANGUAGE byte (until 1.2.20b) load, each one in its place
  * Prints each failure; exits 1 if there is any. */
 #include "../firmware/src/ksub.c"
 #include <stdio.h>
@@ -281,6 +282,33 @@ static void test_help(void)
     set.font = (uint8_t)f0; set.zoom = (uint8_t)z0; font_set(f0, z0);
 }
 
+/* ---- the settings of an older firmware: a LANGUAGE byte after pquant */
+static void test_settings(void)
+{
+    static const uint8_t N[] = {78, 62, 51, 45, 44, 43, 28};
+    uint8_t keep[sizeof set], want[sizeof set], o[78], *t = (uint8_t *)&set;
+    uint32_t at = (uint32_t)(&set.sync - t), i, k, m;
+    memcpy(keep, t, sizeof set);
+    for (k = 0; k < sizeof N; k++) {
+        memcpy(t, keep, sizeof set);
+        set.midich = 5; set.bpm10 = 1740; set.theme = 3; set.fav[2] = 0x5A; set.bri = 2; set.deep = 1; set.pquant = 4;
+        set.sync = 1; set.l3[2] = 33; set.l3[4] = 21; set.fav2[1] = 0x3C; set.fav3[0] = 0x11; set.scale = 2; set.root = 7; set.click = 2;
+        memcpy(want, t, sizeof set);
+        memcpy(o, t, at); o[0] = 6; o[at] = 2; memcpy(o + at + 1u, t + at, sizeof o - at - 1u);
+        settings_save(o, N[k]);
+        memcpy(t, keep, sizeof set);
+        ksub_init();
+        m = N[k] <= at ? N[k] : N[k] - 1u;      /* (how many bytes it holds, once the LANGUAGE is out) */
+        for (i = 1; i < m && i < sizeof set - 1u; i++)
+            CK(t[i] == want[i] || i == 3u || &t[i] == &set.contrast || &t[i] == &set.deep, "settings of %u bytes: byte %u is %u, not %u", N[k], i, t[i], want[i]);
+        for (; i < sizeof set - 1u; i++) CK(t[i] == keep[i] || &t[i] == &set.contrast || &t[i] == &set.deep, "settings of %u bytes: byte %u is not the default", N[k], i);
+        CK(set.ver == SET_VER, "settings of %u bytes: not made new", N[k]);
+        set.sync = 1; settings_write(); set.sync = 0; ksub_init();
+        CK(set.sync == 1, "settings: a new save does not load back");
+    }
+    memcpy(t, keep, sizeof set); w_settings[0] = 0;
+}
+
 int main(void)
 {
     ksub_init(); ms(3000);
@@ -292,6 +320,7 @@ int main(void)
     test_help();
     ksub_init(); ms(3000); splash_until = 0; ask_on = 0;   /* (from the start again: every row is turned) */
     test_rows();
+    test_settings();
     printf("knobs     %d bad\n", bad);
     return bad ? 1 : 0;
 }
