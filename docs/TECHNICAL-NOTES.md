@@ -67,6 +67,7 @@ bash web/make_installer.sh                  # ../installer.html with the newest 
 sh web/make_data.sh                         # ../data.html (backup, WAV export, samples) with web/kwlink.js
 node tests/link.mjs                         # the Data link against the emulator
 bash tests/run_stress.sh                    # 13 000 parameter runs under UBSan
+bash tests/run_knobs.sh                     # every knob on every page, saved patterns never written over
 python3 tests/manual_shots.py               # every screen of the manual -> docs/img
 python3 tools/make_manual.py                # (from the repo root) manual.html and fr/manual.html, short, from one text
 ```

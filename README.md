@@ -51,6 +51,7 @@ cd source
 APP_VER=1.2.21b bash web/make_emulator.sh      # emulator
 bash web/make_installer.sh                    # installer.html with the newest package
 bash tests/run_stress.sh                      # load tests (UBSan)
+bash tests/run_knobs.sh                       # every knob on every page, saved patterns never written over
 python3 tests/manual_shots.py                 # the manual's screenshots (docs/img)
 ```
 JieLi toolchain and AC79 SDK: see `source/BUILDING.md` and `source/tools/get_toolchain.sh`.

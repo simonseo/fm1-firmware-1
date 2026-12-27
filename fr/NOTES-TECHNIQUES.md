@@ -68,6 +68,7 @@ sh web/make_data.sh                         # ../data.html (sauvegarde, export W
 node tests/link.mjs                         # le lien Données contre l'émulateur
 bash web/make_installer.sh                  # ../installer.html avec le dernier install/k-wasub-*.fwsc
 bash tests/run_stress.sh                    # 13 000 essais de réglages sous UBSan
+bash tests/run_knobs.sh                     # chaque potard sur chaque page, aucun pattern gardé n'est écrasé
 python3 tests/manual_shots.py               # tous les écrans du manuel -> docs/img
 ```
 Toolchain et SDK : voir [`source/BUILDING.md`](../source/BUILDING.md). La construction vérifie la carte mémoire, qu'aucune adresse de registre n'apparaît hors de `hal/`, et que le paquet tient dans les limites du chargeur.

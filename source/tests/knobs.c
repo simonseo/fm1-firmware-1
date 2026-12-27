@@ -1,0 +1,297 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* K-WASUB's knobs, tested on the browser build's firmware with the panel driven as hands would (tests/run_knobs.sh):
+ *   K1..K4    each turns the row it is marked on, on every page, scrolled or not
+ *   SELECT    scrolls: no value changes, the view stays
+ *   ALGO      the tabs, both ways, the same round as the page's button: no value changes
+ *   PRESETS   the next sound, or on SEQ the next pattern: one of the user's is never written over
+ *   the rows that erase or record: one long spin never does it (a turn, a stop, a turn again)
+ *   the help and hint lines fit the screen in every font
+ * Prints each failure; exits 1 if there is any. */
+#include "../firmware/src/ksub.c"
+#include <stdio.h>
+
+static int bad;
+#define CK(ok, ...) do { if (!(ok)) { bad++; printf("BAD  "); printf(__VA_ARGS__); puts(""); } } while (0)
+#define NVIEW ((int)(sizeof VIEWS / sizeof VIEWS[0]))
+
+/* ---- the panel */
+static void ms(uint32_t n) { uint32_t t = fm1_ms; while (fm1_ms - t < n) { ksub_audio(); ksub_step(); } }
+static void tap(uint32_t b) { ksub_button(b, 1); ms(60); ksub_button(b, 0); ms(60); }
+static void turn(uint32_t e, int32_t d) { ksub_turn(e, d); ms(40); }
+static void go(uint32_t vi)                     /* a view, by its number */
+{
+    uint32_t pg = 0;
+    while (pg + 1u < NPAGE && PAGE_V0[pg + 1u] <= vi) pg++;
+    page = (uint8_t)pg; vcur[pg] = (uint8_t)(vi - PAGE_V0[pg]); c3_show[pg] = 0; win = 0;
+}
+static int where(void) { return win == 3u ? page * 100 + 50 : win ? 1000 + win : page * 100 + vcur[page] * 2 + (C3_ON ? 1 : 0); }
+static void to_win(uint32_t w) { int i; for (i = 0; i < 9 && win != w; i++) turn(ENC_ALGORITHM, 1); CK(win == w, "ALGO does not reach window %u", w); }
+
+/* ---- what may not change by itself */
+static uint32_t hash(const void *p, uint32_t n, uint32_t h) { const uint8_t *b = p; while (n--) h = (h ^ *b++) * 16777619u; return h; }
+static uint32_t song(void) { return hash(pname, 12, hash(&dk, sizeof dk, hash(&perf, sizeof perf, 2166136261u))); }
+static uint32_t vals(void)
+{
+    uint32_t h = hash(patch, NP_MAX, song()), i;
+    h = hash(&set, sizeof set, h); h = hash(&pl, sizeof pl, h);
+    h = hash(&mx_x, 1, h); h = hash(&mx_y, 1, h); h = hash(&ab_amt, 1, h);
+    for (i = 0; i < sizeof LV_IT; i++) { int32_t v = item_get(LV_IT[i]); h = hash(&v, sizeof v, h); }
+    return h;
+}
+static uint32_t locks(void) { return hash(&pl, sizeof pl, 1); }
+static char nm[14];
+static void name_note(void) { memcpy(nm, pname, sizeof nm); }
+static int name_same(void) { return str_eq(nm, pname); }
+
+/* ---- K1..K4 on every row of every view */
+static void ask_row(uint32_t vi, uint32_t q)    /* a row that erases, pastes or records */
+{
+    uint32_t id = VIEWS[vi].it[q], k = ENC_KNOB1 + (q & 3u), s0;
+    int32_t d = id == G_SQ_COPY ? -1 : 1, z;
+    if (id == G_SQ_COPY) sq_clip = 5;
+    s0 = song();
+    for (z = 0; z < 25; z++) turn(k, d);
+    CK(!rs_want && song() == s0, "%s (view %u): one long spin does it", item_name(id), vi);
+    CK(cursor[vi] == q && (clr_arm || new_arm || sq_paste_arm || id == G_RS_GO), "%s (view %u): does not ask", item_name(id), vi);
+    ms(3200); turn(k, d);
+    CK(!rs_want && song() == s0, "%s (view %u): done by a turn 3 s later", item_name(id), vi);
+    ms(600); turn(ENC_KNOB1 + ((q + 1u) & 3u), 1);
+    s0 = song(); turn(k, d);
+    CK(!rs_want && song() == s0, "%s (view %u): done after another knob", item_name(id), vi);
+    ms(600); turn(k, d);
+    CK(rs_want || song() != s0, "%s (view %u): not done when turned again", item_name(id), vi);
+    if (rs_want) { turn(k, -1); CK(!rs_want, "BOUNCE does not stop at once"); }
+    ms(3200);
+}
+static void test_rows(void)
+{
+    uint32_t vi, q, n = 0;
+    for (vi = 0; vi < (uint32_t)NVIEW; vi++) {
+        const view_t *v = &VIEWS[vi];
+        for (q = 0; q < v->n; q++) {
+            uint32_t id = v->it[q], k = q & 3u, e = ENC_KNOB1 + k;
+            int32_t was;
+            go(vi); cursor[vi] = (uint8_t)(q & ~3u); n++;
+            if (v->lay == LY_SAVE || v->lay == LY_PRESET) { CK(vrow(v, k) == I_NONE, "view %u: a list with rows", vi); continue; }
+            CK(vrow(v, k) == id && str_eq(ksub_knob_label(k), row_sname(v, id)), "view %u row %u: K%u is on something else", vi, q, k + 1u);
+            if (row_ask(id)) { ask_row(vi, q); continue; }
+            if (id == G_CPU || id == G_RST || id == G_MIDIMON || id == G_MLEARN || id == G_MMAP) continue;   /* (shown, or a mode) */
+            was = item_get(id);
+            turn(e, 3); if (item_get(id) == was) turn(e, -3);
+            CK(cursor[vi] / 4u == q / 4u, "view %u row %u: the page scrolled", vi, q);
+            if (item_get(id) == was) printf("     (view %u, %s: does not move from %d here)\n", vi, item_name(id), was);
+        }
+        cursor[vi] = 0;
+    }
+    printf("rows      %u\n", n);
+}
+
+/* ---- the tabs: the page's button and ALGO go the same round; SELECT and PRESETS stay in the view */
+static void test_tabs(void)
+{
+    static const struct { uint32_t b; const char *n; int tabs[2]; } P[] = {   /* CLASSIC, SHIFT */
+        {BTN_EDIT, "EDIT", {5, 6}}, {BTN_ENV, "ENV", {2, 3}}, {BTN_LFO, "LFO", {5, 6}}, {BTN_FX, "FX", {5, 6}},
+        {BTN_GLO, "GLO", {3, 3}}, {BTN_SEQ, "SEQ", {4, 4}}, {BTN_SEL, "SEL", {6, 7}}, {BTN_HOME, "HOME", {2, 3}}};
+    int ui, i, k;
+    for (ui = 0; ui < 2; ui++) for (i = 0; i < 8; i++) {
+        int n = P[i].tabs[ui], a[8];
+        set.ui = (uint8_t)ui;
+        tap(BTN_EDIT); tap(BTN_HOME);
+        if (P[i].b == BTN_HOME) { tap(BTN_EDIT); tap(BTN_HOME); } else tap(P[i].b);
+        for (k = 0; k < n; k++) { a[k] = where(); if (k + 1 < n) tap(P[i].b); }
+        tap(P[i].b);
+        CK(where() == a[0], "%s ui %d: the button does not come round", P[i].n, ui);
+        for (k = 1; k <= n; k++) { uint32_t h = vals(); turn(ENC_ALGORITHM, 1); CK(where() == a[k % n] && vals() == h, "%s ui %d: ALGO right, step %d: at %d", P[i].n, ui, k, where()); }
+        for (k = n - 1; k >= 0; k--) { turn(ENC_ALGORITHM, -1); CK(where() == a[k], "%s ui %d: ALGO left, step %d: at %d", P[i].n, ui, k, where()); }
+        for (k = 0; k < n; k++) {
+            uint32_t h = vals();
+            turn(ENC_SELECT, 2); turn(ENC_SELECT, -1); turn(ENC_SELECT, -1);
+            CK(win == 8u || vals() == h, "%s ui %d tab %d: SELECT changed a value", P[i].n, ui, k);   /* (PIANO ROLL: it moves the step) */
+            CK(where() == a[k], "%s ui %d tab %d: SELECT left the view", P[i].n, ui, k);
+            name_note(); h = vals();
+            turn(ENC_PRESETS, 1);
+            CK(where() == a[k], "%s ui %d tab %d: PRESETS left the view", P[i].n, ui, k);
+            if (P[i].b == BTN_SEQ) CK(vals() != h && (vidx() == V_GROOVE || name_same()), "SEQ tab %d: PRESETS is not on the patterns", k);
+            else CK(!name_same(), "%s ui %d tab %d: PRESETS does not change the sound", P[i].n, ui, k);
+            turn(ENC_ALGORITHM, 1);
+        }
+    }
+    set.ui = 0;
+}
+
+/* ---- PRESETS on SEQ */
+static uint32_t slot(int dr, uint32_t k)        /* what a pattern holds (a rest: nothing) */
+{
+    uint32_t h = 1, i;
+    if (dr) return hash(dk.pat[k].on, DK_MAX, 1);
+    for (i = 0; i < SQ_MAX; i++) if (*sq_fp(k, i) & SF_ON) h = (h ^ i ^ (uint32_t)*sq_np(k, i) << 8 ^ (uint32_t)*sq_fp(k, i) << 16) * 16777619u;
+    return h;
+}
+static void bass_wipe(uint32_t k) { uint32_t i; for (i = 0; i < SQ_MAX; i++) *sq_fp(k, i) = 0; }
+static void pat_round(int dr)                   /* a whole round, then back: the user's patterns as they were */
+{
+    uint32_t np = dr ? DK_NPAT : SQ_NPAT, nl = dr ? NDKP : NSQP, s0[SQ_NPAT], kept = 0, lib = 0, own = 0, i, k;
+    go(dr ? V_DRUM : V_SEQ);
+    item_set(dr ? G_DK_PAT : G_SQ_PAT, 0);
+    for (k = 0; k < np; k++) { s0[k] = slot(dr, k); kept += !pat_empty(dr, k); }
+    for (i = 0; i < kept + nl; i++) {
+        uint32_t sel, cur;
+        turn(ENC_PRESETS, 1);
+        sel = dr ? dk_psel : sq_psel; cur = dr ? dk.cur : perf.cur;
+        if (sel) lib++; else own++;
+        CK(!pat_empty(dr, cur), "%s: stops on an empty pattern", dr ? "drums" : "bass");
+        for (k = 0; k < np; k++) CK(slot(dr, k) == s0[k] || (k == cur && sel), "%s: pattern %u was written over", dr ? "drums" : "bass", k + 1u);
+    }
+    CK(own == kept && lib == nl, "%s: a round is %u of %u kept, %u of %u in the library", dr ? "drums" : "bass", own, kept, lib, nl);
+    for (i = 0; i < kept + nl + 3u; i++) turn(ENC_PRESETS, -1);
+    if (dr ? dk_psel : sq_psel) item_set(dr ? G_DK_PRE : G_SQ_PRESET, 0);
+    for (k = 0; k < np; k++) CK(slot(dr, k) == s0[k], "%s: pattern %u is not as it was", dr ? "drums" : "bass", k + 1u);
+}
+static void test_patterns(void)
+{
+    uint32_t k, i, at, s1, s4, sa, h, all[SQ_NPAT];
+    dk_defaults(); item_set(G_DK_PAT, 2); item_set(G_DK_PRE, 4); dk_edited(); item_set(G_DK_PAT, 0);   /* one drum pattern kept, two of the bass */
+    for (k = 0; k < SQ_NPAT; k++) if (k != 1u && k != 4u) bass_wipe(k);
+    sq_edited();
+    pat_round(0); pat_round(1);
+    /* a library pattern changed by hand stays */
+    go(V_SEQ); item_set(G_SQ_PAT, 1); s1 = slot(0, 1); s4 = slot(0, 4);
+    for (i = 0; i < 9u && !sq_psel; i++) turn(ENC_PRESETS, 1);
+    at = perf.cur;
+    *sq_np(at, 0) += 1; *sq_fp(at, 0) |= SF_ON; sq_edited(); sa = slot(0, at);
+    for (i = 0; i < 12u; i++) turn(ENC_PRESETS, 1);
+    CK(slot(0, at) == sa && slot(0, 1) == s1 && slot(0, 4) == s4, "a library pattern changed by hand is lost");
+    if (sq_psel) item_set(G_SQ_PRESET, 0);
+    /* no empty pattern: only the user's, and GROOVE does nothing */
+    for (k = 0; k < SQ_NPAT; k++) *sq_fp(k, 3) |= SF_ON;
+    sqx_mark();
+    for (k = 0; k < SQ_NPAT; k++) all[k] = slot(0, k);
+    for (i = 0; i < 40u; i++) { turn(ENC_PRESETS, 1); CK(!sq_psel, "all full: a library pattern shows"); }
+    for (k = 0; k < SQ_NPAT; k++) CK(slot(0, k) == all[k], "all full: pattern %u was written over", k + 1u);
+    go(V_GROOVE); h = vals(); turn(ENC_PRESETS, 1);
+    CK(vals() == h, "all full: GROOVE wrote something");
+    /* GROOVE keeps what was there, and what was changed since */
+    for (k = 2; k < SQ_NPAT; k++) bass_wipe(k);
+    grp_cur = 0; item_set(G_SQ_PAT, 0); item_set(G_DK_PAT, 2);
+    all[0] = slot(0, 0); all[1] = slot(0, 1); all[2] = slot(1, 2);
+    for (i = 0; i < 30u; i++) turn(ENC_PRESETS, 1);
+    CK(slot(0, 0) == all[0] && slot(0, 1) == all[1] && slot(1, 2) == all[2], "GROOVE over a pattern kept");
+    at = perf.cur; *sq_fp(at, 5) ^= SF_ON; sq_edited(); sa = slot(0, at);
+    turn(ENC_PRESETS, 1);
+    CK(slot(0, at) == sa && perf.cur != at, "GROOVE over one changed by hand");
+}
+
+/* ---- the pages with knobs of their own */
+static int moves(uint32_t id, uint32_t e, int32_t d) { int32_t v = item_get(id); turn(e, d); if (item_get(id) == v) turn(e, -d); return item_get(id) != v; }
+static void test_pages(void)
+{
+    uint32_t h;
+    int32_t v, x, y;
+    int i;
+    tap(BTN_EDIT); tap(BTN_HOME);
+    turn(ENC_SELECT, 4); CK(moves(MS_VOL, ENC_KNOB4, -3) && where() == 0, "HOME: K4 is not VOLUME on the second four");
+    turn(ENC_ALGORITHM, 1); turn(ENC_ALGORITHM, 1); CK(where() == 0 && !cursor[0], "HOME does not open on its first four");
+    tap(BTN_ARP); i = where(); turn(ENC_ALGORITHM, 1); CK(where() == i, "ARP: ALGO left the page");
+    name_note(); turn(ENC_PRESETS, 1); CK(!name_same() && vidx() == V_ARP, "ARP: PRESETS");
+    /* SAVE */
+    tap(BTN_SAVE);
+    for (i = 0; i < 4 && !save_view(); i++) turn(ENC_ALGORITHM, 1);
+    CK(save_view(), "SAVE: ALGO does not reach SAVE PATCH");
+    name_note(); turn(ENC_PRESETS, 1); CK(name_same(), "SAVE PATCH: PRESETS lost the name");
+    CK(moves(P_STYLE, ENC_KNOB4, 1), "SAVE PATCH: K4 is not STYLE");
+    turn(ENC_SELECT, 4); h = vals(); turn(ENC_KNOB2, 2); turn(ENC_KNOB4, 2); CK(vals() == h, "SAVE PATCH, NEW: K2 or K4 did something");
+    for (i = 0; i < 20; i++) turn(ENC_KNOB1, -1);
+    CK(vals() == h && new_arm == 1u, "NEW PRESET: one long spin does it");
+    ms(600); turn(ENC_KNOB1, -1); CK(vals() != h, "NEW PRESET: not done when turned again");
+    /* FX PADS */
+    tap(BTN_HOME); win_go(6);
+    turn(ENC_ALGORITHM, 1); CK(win == 6u, "FX PADS: ALGO left the page");
+    v = set.pquant; turn(ENC_SELECT, 1); turn(ENC_KNOB1, 2); CK(set.pquant != v, "FX PADS: K1 is not QUANTIZE");
+    h = vals(); turn(ENC_KNOB3, 3); CK(vals() == h, "FX PADS, QUANTIZE: K3 did something");
+    turn(ENC_SELECT, -1); CK(moves(F_RES, ENC_KNOB2, 9), "FX PADS: K2 is not RESONANCE");
+    pad_mask = 1u << PB_SAT | 1u << PB_CRUSH; pad_apply(); turn(ENC_PRESETS, 1);
+    CK(!pad_ov && !(patch[DR_AMT] == 110 && patch[DR_MIX] == 127 && patch[CR_BITS] == 24), "FX PADS: a held effect went into the next sound");
+    /* the SEL windows */
+    win = 0; tap(BTN_EDIT); tap(BTN_HOME); tap(BTN_SEL); to_win(7);
+    CK(moves(G_MC1 + 2, ENC_KNOB3, 9), "PERFORM: K3");
+    turn(ENC_SELECT, 5); x = mx_x; y = mx_y; turn(ENC_KNOB1, 20); turn(ENC_KNOB2, -9);
+    CK(mx_x == x + 20 && mx_y == y - 9, "PERFORM: K1 and K2 are not X and Y");
+    to_win(2);
+    h = vals(); turn(ENC_SELECT, 5); CK(vals() == h && mc_pos >> 1 == 5, "MACROS: SELECT");
+    turn(ENC_KNOB1, 3); CK(perf.mc_dst[5] && perf.mc_amt[5], "MACROS: K1 is not the target");
+    v = perf.mc_amt[5]; turn(ENC_KNOB2, -6); CK(perf.mc_amt[5] != v, "MACROS: K2 is not the amount");
+    CK(moves(G_MC1 + 1, ENC_KNOB4, 7), "MACROS: K4 does not turn the macro");
+    h = vals(); turn(ENC_KNOB3, 1); CK(mc_pos == 16 && vals() == h, "MACROS: K3 is not the next macro");
+    to_win(1);
+    turn(ENC_SELECT, 5); turn(ENC_KNOB1, 5); CK(win_cur == 4, "FX LIVE: K1 on the second page");
+    h = vals(); turn(ENC_KNOB4, 5); CK(vals() == h, "FX LIVE: K4 has nothing there");
+    to_win(5); to_win(4);
+}
+
+/* ---- something held: the knobs are its own, and letting go is not a press */
+static void test_held(void)
+{
+    uint32_t h;
+    int a;
+    go(V_DRUM); cursor[V_DRUM] = 0;
+    ksub_keys(1u << PK_WHITE[3]); ms(60);
+    h = vals(); turn(ENC_SELECT, 1); turn(ENC_ALGORITHM, 1); turn(ENC_PRESETS, 1);
+    CK(vals() == h && vidx() == V_DRUM, "a step held: SELECT, ALGO or PRESETS did something");
+    turn(ENC_KNOB1, 2); CK(vals() != h, "a step held: K1 is not RATCHET");
+    h = vals(); turn(ENC_KNOB2, 9); CK(vals() != h, "a step held: K2 is not ECHO");
+    h = vals(); turn(ENC_KNOB3, 9); CK(vals() == h, "a step held, second page: K3 did something");
+    turn(ENC_SELECT, -1); turn(ENC_KNOB3, 9); CK(vals() != h, "a step held: K3 is not DECAY");
+    ksub_keys(0); ms(60);
+    CK(dk_pp()->on[dk_cur / 16 * 16 + 3] >> dk_trk & 1, "a step locked went off when let go");
+    tap(BTN_HOME); tap(BTN_EDIT);
+    ksub_button(BTN_LFO, 1); ms(80); h = vals(); turn(ENC_ALGORITHM, 1); ksub_button(BTN_LFO, 0); ms(60);
+    CK(page != PG_LFO && vals() == h, "LFO held + ALGO: letting go opened LFO");
+    go(0); cursor[0] = 0; a = where();
+    ksub_button(BTN_LFO, 1); ms(80); h = vals(); turn(ENC_KNOB1, 5); ksub_button(BTN_LFO, 0); ms(60);
+    CK(vals() != h && where() == a, "LFO held + K1: no quick assign");
+    seq_play(1); tap(BTN_EDIT); tap(BTN_HOME); ms(200);
+    ksub_button(BTN_REC, 1); ms(100);
+    h = locks(); turn(ENC_SELECT, 1); CK(cursor[0] == 1 && locks() == h, "REC held + SELECT");
+    turn(ENC_KNOB1, 3); CK(locks() != h, "REC held + K1: no automation");
+    ksub_button(BTN_REC, 0); ms(50); seq_play(0);
+}
+
+/* ---- the lines of the help and the hints, in the three fonts, loupe off and on */
+static void fits(const char *s) { CK(g_text_w(g_fit(T_XS, s, 196), s) <= 196, "too wide (font %u, loupe %u): %s", set.font, set.zoom, s); }
+static void test_help(void)
+{
+    static const char *const HINT[2] = {"OCT- + K1: turn, stop, then turn again.", "K1: edit \xB7 LFO/ENV + K1: mod"};
+    uint32_t f, z, k, c, i, m, f0 = set.font, z0 = set.zoom;
+    for (z = 0; z < 2u; z++) for (f = 0; f < 3u; f++) {
+        set.font = (uint8_t)f; set.zoom = (uint8_t)z;
+        font_set(f, z);
+        for (k = 0; k < (uint32_t)NVIEW + 10u; k++) {   /* (the views, then the windows) */
+            uint32_t n = k < (uint32_t)NVIEW && VIEWS[k].n ? VIEWS[k].n : 1u;
+            for (c = 0; c < n; c++) {
+                const char *l[HELP_MAX];
+                if (k < (uint32_t)NVIEW) { go(k); cursor[k] = (uint8_t)c; } else win = (uint8_t)(k - (uint32_t)NVIEW + 1u);
+                m = help_lines(l);
+                CK(m < HELP_MAX, "view %u: too many help lines", k);
+                for (i = 0; i < m; i++) fits(l[i]);
+                if (k < (uint32_t)NVIEW && VIEWS[k].n) fits(help_item_desc(VIEWS[k].it[c]));
+            }
+        }
+        fits(HINT[0]); fits(HINT[1]);
+    }
+    set.font = (uint8_t)f0; set.zoom = (uint8_t)z0; font_set(f0, z0);
+}
+
+int main(void)
+{
+    ksub_init(); ms(3000);
+    splash_until = 0; ask_on = 0;
+    test_tabs();
+    test_patterns();
+    test_pages();
+    test_held();
+    test_help();
+    ksub_init(); ms(3000); splash_until = 0; ask_on = 0;   /* (from the start again: every row is turned) */
+    test_rows();
+    printf("knobs     %d bad\n", bad);
+    return bad ? 1 : 0;
+}
