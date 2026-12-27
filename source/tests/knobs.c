@@ -6,7 +6,8 @@
  *   PRESETS   the next sound, or on SEQ the next pattern: one of the user's is never written over
  *   the rows that erase or record: one long spin never does it (a turn, a stop, a turn again)
  *   the help and hint lines fit the screen in every font
- *   settings saved with the LANGUAGE byte (until 1.2.20b) load, each one in its place
+ *   settings saved with the LANGUAGE byte (until 1.2.21b) load, each one in its place
+ *   the favourites and MORPH sounds of an older firmware still point at the same sounds, with factory sounds added
  * Prints each failure; exits 1 if there is any. */
 #include "../firmware/src/ksub.c"
 #include <stdio.h>
@@ -309,6 +310,36 @@ static void test_settings(void)
     memcpy(t, keep, sizeof set); w_settings[0] = 0;
 }
 
+/* ---- factory sounds added: the user slots' favourites and MORPH codes of an older save follow */
+static int fav_on(uint32_t i) { return *fav_b(i) >> (i & 7u) & 1; }
+static void test_moves(void)
+{
+    static const struct { uint8_t askv, nf; } OLD[2] = {{18, 121}, {14, 97}};   /* (1.2.20b; before the SYNTH sounds) */
+    uint8_t keep[sizeof set], pk[sizeof perf];
+    uint32_t k, i, n, m_;
+    CK(str_eq(FACTORY[120].name, "INIT SYNTH") && NFACTORY == 123u, "a factory sound changed its number");
+    memcpy(keep, &set, sizeof set); memcpy(pk, &perf, sizeof perf);
+    for (k = 0; k < 2u; k++) {
+        uint32_t nf = OLD[k].nf;
+        memset(set.fav, 0, sizeof set.fav); memset(set.fav2, 0, sizeof set.fav2); memset(set.fav3, 0, sizeof set.fav3);
+        *fav_b(nf - 1u) |= (uint8_t)(1u << ((nf - 1u) & 7u)); *fav_b(nf) |= (uint8_t)(1u << (nf & 7u)); *fav_b(nf + 31u) |= (uint8_t)(1u << ((nf + 31u) & 7u));
+        perf.mx_pre[0] = 2; perf.mx_pre[1] = (uint8_t)(MX_VAR + nf - 1u); perf.mx_pre[2] = (uint8_t)(MX_VAR + nf); perf.mx_pre[3] = (uint8_t)(MX_VAR + nf + 31u);
+        perf.ab_pre = (uint8_t)(MX_VAR + nf + 7u);
+        set.askv = OLD[k].askv; settings_write(); perf_touch(); perf_save();
+        for (i = 0; i < 2u; i++) {              /* (the second start moves nothing more) */
+            ksub_init();
+            CK(set.askv == 19u, "from %u: the move is not marked done", OLD[k].askv);
+            CK(fav_on(nf - 1u) && fav_on(NFACTORY) && fav_on(NFACTORY + 31u), "from %u, start %u: a favourite is lost", OLD[k].askv, i);
+            for (n = 0, m_ = 0; n < 160u; n++) m_ += (uint32_t)fav_on(n);
+            CK(m_ == 3u, "from %u, start %u: %u favourites, not 3", OLD[k].askv, i, m_);
+            CK(perf.mx_pre[0] == 2u && perf.mx_pre[1] == MX_VAR + nf - 1u && perf.mx_pre[2] == MX_VAR + NFACTORY && perf.mx_pre[3] == MX_VAR + NFACTORY + 31u
+               && perf.ab_pre == MX_VAR + NFACTORY + 7u, "from %u, start %u: a MORPH sound moved", OLD[k].askv, i);
+            settings_write(); perf_save();
+        }
+    }
+    memcpy(&set, keep, sizeof set); memcpy(&perf, pk, sizeof perf); w_settings[0] = 0; perf_save();
+}
+
 int main(void)
 {
     ksub_init(); ms(3000);
@@ -321,6 +352,7 @@ int main(void)
     ksub_init(); ms(3000); splash_until = 0; ask_on = 0;   /* (from the start again: every row is turned) */
     test_rows();
     test_settings();
+    test_moves();
     printf("knobs     %d bad\n", bad);
     return bad ? 1 : 0;
 }

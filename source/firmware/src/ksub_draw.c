@@ -98,6 +98,8 @@ static void vis_filter(int32_t x, int32_t y, int32_t w, int32_t h)
         switch (ft) {
         case FT_LP24: db = o > 0 ? -24 * o : 0; db += b; break;
         case FT_LP12: db = o > 0 ? -12 * o : 0; db += b; break;
+        case FT_DIODE: db = o > 0 ? -18 * o : 0; db += b; break;
+        case FT_BP24: db = -24 * ao + b; break;
         case FT_HP: db = o < 0 ? 24 * o : 0; db += b; break;
         case FT_BP: db = -12 * ao + b; break;
         case FT_NOTCH: db = ao < 77 ? -36 * 256 + 36 * 256 * ao / 77 : 0; break;

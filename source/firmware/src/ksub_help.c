@@ -36,7 +36,7 @@ static const char *help_item_desc(uint32_t id)  /* plain-English summary of what
     case X_AMT: return "Depth of ring or cross-modulation.";
     case X_DRIFT: return "Analog pitch drift between notes.";
     /* Filter & Envelopes */
-    case F_TYPE: return "Filter shape (LP, BP, HP, Vowel, Comb).";
+    case F_TYPE: return "Filter shape: LP, HP, Diode, Vowel...";
     case F_CUT: return "Filter cutoff frequency (brightness).";
     case F_RES: return "Filter resonance peak at cutoff.";
     case F_DRV: return "Overdrive going into the filter.";

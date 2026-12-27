@@ -66,7 +66,7 @@ int main(void)
     for (k = 0; k < 8; k++) {                   /* each engine on both oscillators, each filter, the extremes of P1..P3 */
         uint32_t f;
         for (f = 0; f < NFT; f++) {
-            load_preset(0, NFACTORY - 1u);
+            load_preset(0, NFACTORY - 3u);   /* (INIT SYNTH) */
             patch[A_ENG] = patch[B_ENG] = (int8_t)k; patch[B_LVL] = 127; patch[A_LVL] = 127; patch[F_TYPE] = (int8_t)f;
             patch[A_P1] = patch[A_P2] = patch[A_P3] = 127; patch[B_P1] = patch[B_P2] = patch[B_P3] = 0;
             patch[X_MODE] = (int8_t)(f % 4u); patch[X_AMT] = 127; patch[F_RES] = 127; patch[F_DRV] = 127;

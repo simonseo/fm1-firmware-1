@@ -97,9 +97,9 @@ static const uint8_t PAGE_V0[NPAGE + 1] = {0, 1, 6, 8, 12, 17, 22, 26, 29};   /*
 #define V_GROOVE 11u
 #define V_ARP 25u
 static const char *const FX_TITLE[NFXV] = {"DIRT", "SPACE", "DYNAMICS", "EQ", "MASTER"};
-static const char *const FT_TITLE[NFT] = {"DARK EDGE", "SOFT EDGE", "BAND RAZOR", "THIN AIR", "HOLLOW", "TALK BOX", "METAL COMB"};
+static const char *const FT_TITLE[NFT] = {"DARK EDGE", "SOFT EDGE", "BAND RAZOR", "THIN AIR", "HOLLOW", "TALK BOX", "METAL COMB", "ACID DIODE", "TIGHT BAND"};
 static const char *const FT_SUB[NFT] = {"LOW PASS \xB7 24 dB", "LOW PASS \xB7 12 dB", "BAND PASS \xB7 12 dB", "HIGH PASS \xB7 24 dB",
-                                        "NOTCH \xB7 12 dB", "FORMANT \xB7 A E I O U", "COMB \xB7 TUNED BY CUTOFF"};
+                                        "NOTCH \xB7 12 dB", "FORMANT \xB7 A E I O U", "COMB \xB7 TUNED BY CUTOFF", "LOW PASS \xB7 18 dB \xB7 DIODE", "BAND PASS \xB7 24 dB"};
 
 /* ---- state */
 static char pname[14];
@@ -639,14 +639,14 @@ static int8_t mu_base[NMU], mu_tgt[NMU];
 static uint8_t mu_amt, mu_lock, wob_rcp;
 static void mu_draw(void)
 {
-    static const uint8_t FT[5] = {FT_LP24, FT_LP12, FT_BP, FT_VOWEL, FT_COMB};
+    static const uint8_t FT[6] = {FT_LP24, FT_LP12, FT_BP, FT_VOWEL, FT_COMB, FT_DIODE};
     uint32_t i;
     for (i = 0; i < NMU; i++) {
         uint32_t id = MU[i].id, r = ui_rnd();
         int32_t b = mu_base[i] = patch[id], t;
         if ((MU[i].grp & mu_lock) || (id == B_ENG && !patch[B_LVL]) || (id == DR_AMT && !patch[DR_ON])) { mu_tgt[i] = (int8_t)b; continue; }
         if (id == A_ENG || id == B_ENG) t = ENG_ORDER[r % NENGO];
-        else if (id == F_TYPE) t = FT[r % 5u];
+        else if (id == F_TYPE) t = FT[r % 6u];
         else {                                  /* (halfway between here and anywhere in its range: near, not lost) */
             t = MU[i].lo + (int32_t)(r % (uint32_t)(MU[i].hi - MU[i].lo + 1));
             if (PD[id].fmt != FM_LIST && id != L1_DIV) t = (t + b) / 2;
@@ -3260,7 +3260,7 @@ static void app_init(void)
     if (!ok) {
         set.grid = set.browse = 0; set.font = 0; set.theme = 0; set.pal = 0;   /* Daylight Studio + Sans */
         memset(set.fav, 0, sizeof set.fav); memset(set.fav2, 0, sizeof set.fav2); memset(set.fav3, 0, sizeof set.fav3);
-        set.ver = SET_VER; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.ui = 0; set.ask = 0; set.zoom = 0; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.askv = 18;
+        set.ver = SET_VER; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.ui = 0; set.ask = 0; set.zoom = 0; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.askv = 19;
     }
     set.eng8 = set.eng8 ? 1u : 0u;
     set.qlfo = set.qlfo ? 1u : 0u;
@@ -3365,7 +3365,7 @@ static void app_init(void)
         set.askv = 14; set_dirty = 1; set_ms = fm1_ms;
     }
     if (set.askv == 14u) {                      /* (1.2.1b: the SYNTH presets after the 97: the user slots' favourites and MORPH codes move on, once) */
-        const int32_t nn = (int32_t)NFACTORY - 97;
+        const int32_t nn = 121 - 97;             /* (the 121 of then: askv 18 below moves on from there) */
         int32_t i;
         for (i = 97 + (int32_t)NUSER - 1 + nn; i >= 97; i--) {
             int32_t f = i - nn, on = f >= 97 && (*fav_b((uint32_t)f) >> (f & 7) & 1u);
@@ -3380,6 +3380,18 @@ static void app_init(void)
     if (set.askv == 15u) { set.mclk |= 2u; set.askv = 16; set_dirty = 1; set_ms = fm1_ms; }
     if (set.askv == 16u) { set.click = 1; set.askv = 17; set_dirty = 1; set_ms = fm1_ms; }   /* (1.2.11b: the METRONOME while recording, once) */
     if (set.askv == 17u) { set.zoom = 1; font_set(set.font, set.zoom); set.askv = 18; set_dirty = 1; set_ms = fm1_ms; }   /* (1.2.12b: the LOUPE on, once, for everyone: the hints and subtitles grow with it) */   /* (1.2.4b: MIDI OUT sends the keys, once) */
+    if (set.askv == 18u) {                      /* (two factory presets more, after the 121: the user slots' favourites and MORPH codes move 2 on, once; the public 1.2.21b did it with the same number) */
+        int32_t i;
+        for (i = 121 + (int32_t)NUSER - 1 + 2; i >= 121; i--) {
+            int32_t f = i - 2, on = f >= 121 && (*fav_b((uint32_t)f) >> (f & 7) & 1u);
+            uint8_t *b = fav_b((uint32_t)i);
+            *b = (uint8_t)((*b & ~(1u << (i & 7))) | (on ? 1u << (i & 7) : 0u));
+        }
+        for (i = 0; i < 4; i++) if (perf.mx_pre[i] >= MX_VAR + 121u && perf.mx_pre[i] < MX_VAR + 121u + NUSER) perf.mx_pre[i] = (uint8_t)(perf.mx_pre[i] + 2u);
+        if (perf.ab_pre >= MX_VAR + 121u && perf.ab_pre < MX_VAR + 121u + NUSER) perf.ab_pre = (uint8_t)(perf.ab_pre + 2u);
+        perf_touch();
+        set.askv = 19; set_dirty = 1; set_ms = fm1_ms;
+    }
     load_preset(set.bank, set.idx);
     if (set.asave && work.magic == WK_MAGIC && work.sum == wk_sum() && work.bank == set.bank && work.idx == set.idx) {   /* AUTOSAVE: the sound as it was left */
         int8_t p[NP_MAX];
