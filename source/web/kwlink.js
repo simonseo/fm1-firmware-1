@@ -8,11 +8,9 @@
   "use strict";
   const HEAD = [0x7D, 0x4B, 0x57];
   const PORT_RE = /fm-1|felucca|ota|composite|sinco|usb-midi|k-wasub/i;
-  let FR = false;
-  const M = (en, fr) => (FR ? fr : en);
-  const STATUS = () => [M("ok", "ok"), M("wrong size or place", "taille ou position fausse"), M("the data arrived damaged (CRC)", "les données sont arrivées abîmées (CRC)"),
-    M("not a K-WASUB backup, or one from another firmware layout", "pas une sauvegarde K-WASUB, ou d'une autre organisation de firmware"),
-    M("the FM-1 could not write its flash", "le FM-1 n'a pas pu écrire sa mémoire flash"), M("the FM-1 is busy, try again", "le FM-1 est occupé, réessaie")];
+  const STATUS = () => ["ok", "wrong size or place", "the data arrived damaged (CRC)",
+    "not a K-WASUB backup, or one from another firmware layout",
+    "the FM-1 could not write its flash", "the FM-1 is busy, try again"];
 
   function pack7(b) {
     const o = []; let acc = 0, nb = 0;
@@ -55,19 +53,19 @@
           if (this.poll) this.poll();
         }
       }
-      throw new LinkError(M("the FM-1 does not answer (is K-WASUB 0.9.26 or later installed, the USB cable plugged in, no other program using its MIDI port?)", "le FM-1 ne répond pas (K-WASUB 0.9.26 ou plus installé ? câble USB branché ? aucun autre programme sur son port MIDI ?)"));
+      throw new LinkError("the FM-1 does not answer (is K-WASUB 0.9.26 or later installed, the USB cable plugged in, no other program using its MIDI port?)");
     }
     close() {}
   }
 
   async function connectMidi() {
-    if (!(root.navigator && navigator.requestMIDIAccess)) throw new LinkError(M("this browser has no Web MIDI: use Chrome or Edge on a computer", "ce navigateur n'a pas Web MIDI : utilise Chrome ou Edge sur ordinateur"));
+    if (!(root.navigator && navigator.requestMIDIAccess)) throw new LinkError("this browser has no Web MIDI: use Chrome or Edge on a computer");
     let acc;
     try { acc = await navigator.requestMIDIAccess({ sysex: true }); }
-    catch (e) { throw new LinkError(M("MIDI access refused: allow MIDI (with SysEx) for this page", "accès MIDI refusé : autorise le MIDI (avec SysEx) pour cette page")); }
+    catch (e) { throw new LinkError("MIDI access refused: allow MIDI (with SysEx) for this page"); }
     const ins = [...acc.inputs.values()].filter(p => PORT_RE.test(p.name || ""));
     const outs = [...acc.outputs.values()].filter(p => PORT_RE.test(p.name || ""));
-    if (!ins.length || !outs.length) throw new LinkError(M("no FM-1 found: plug it in by USB, switched on, then try again", "aucun FM-1 trouvé : branche-le en USB, allumé, puis réessaie"));
+    if (!ins.length || !outs.length) throw new LinkError("no FM-1 found: plug it in by USB, switched on, then try again");
     const t = new Transport(), inp = ins[0], out = outs[0];
     inp.onmidimessage = e => t._rx(e.data);
     await inp.open(); await out.open();
@@ -106,31 +104,31 @@
       for (let off = 0; off < h.size;) {
         const n = Math.min(128, h.size - off);
         const r = await this.t.ask(0x02, [off & 0xFF, off >> 8, n]);
-        if ((r[0] | r[1] << 8) !== off || r[2] !== n) throw new LinkError(M("the backup came back in the wrong order", "la sauvegarde est revenue dans le désordre"));
+        if ((r[0] | r[1] << 8) !== off || r[2] !== n) throw new LinkError("the backup came back in the wrong order");
         blob.set(r.subarray(3, 3 + n), off);
         off += n;
         if (progress) progress(off / h.size);
       }
-      if (String.fromCharCode(...blob.subarray(0, 4)) !== "KSB1") throw new LinkError(M("the FM-1 sent something that is not a backup", "le FM-1 a envoyé autre chose qu'une sauvegarde"));
+      if (String.fromCharCode(...blob.subarray(0, 4)) !== "KSB1") throw new LinkError("the FM-1 sent something that is not a backup");
       return { blob, version: h.version };
     }
     async restore(blob, progress) {
-      if (String.fromCharCode(...blob.subarray(0, 4)) !== "KSB1") throw new LinkError(M("this file is not a K-WASUB backup (.kwsub)", "ce fichier n'est pas une sauvegarde K-WASUB (.kwsub)"));
+      if (String.fromCharCode(...blob.subarray(0, 4)) !== "KSB1") throw new LinkError("this file is not a K-WASUB backup (.kwsub)");
       const h = await this.hello();
       // (a backup from 0.9.53..0.9.56 has no parameter locks: 2052 bytes fewer, still taken)
-      if (h.size !== blob.length && h.size - 2052 !== blob.length) throw new LinkError(M(`this backup (${blob.length} bytes) does not fit this firmware (${h.size}): install the version it was made with, restore, then update`, `cette sauvegarde (${blob.length} octets) ne correspond pas à ce firmware (${h.size}) : installe la version avec laquelle elle a été faite, recharge-la, puis mets à jour`));
+      if (h.size !== blob.length && h.size - 2052 !== blob.length) throw new LinkError(`this backup (${blob.length} bytes) does not fit this firmware (${h.size}): install the version it was made with, restore, then update`);
       let st = (await this.t.ask(0x03, [blob.length & 0xFF, blob.length >> 8]))[0];
-      if (st) throw new LinkError(STATUS()[st] || M("refused", "refusé"));
+      if (st) throw new LinkError(STATUS()[st] || "refused");
       for (let off = 0; off < blob.length;) {
         const n = Math.min(120, blob.length - off);
         const r = await this.t.ask(0x04, [off & 0xFF, off >> 8, n, ...blob.subarray(off, off + n)]);
-        if (r[2]) throw new LinkError(STATUS()[r[2]] || M("refused", "refusé"));
+        if (r[2]) throw new LinkError(STATUS()[r[2]] || "refused");
         off += n;
         if (progress) progress(off / blob.length);
       }
       const c = crc16(blob);
       st = (await this.t.ask(0x05, [c & 0xFF, c >> 8], 6000, 1))[0];
-      if (st) throw new LinkError(STATUS()[st] || M("refused", "refusé"));
+      if (st) throw new LinkError(STATUS()[st] || "refused");
       return true;
     }
   }
@@ -138,12 +136,12 @@
   Session.prototype.recording = async function (progress) {
     const i = await this.t.ask(0x06, []);
     const len = (i[0] | i[1] << 8 | i[2] << 16 | i[3] << 24) >>> 0, rate = (i[4] | i[5] << 8 | i[6] << 16) >>> 0;
-    if (!len) throw new LinkError(M("no recording on the FM-1 yet: EDIT, the OSC C SAMPLE view, RESAMPLE (or it is still recording)", "pas encore d'enregistrement sur le FM-1 : EDIT, la vue SAMPLE d'OSC C, RESAMPLE (ou il enregistre encore)"));
+    if (!len) throw new LinkError("no recording on the FM-1 yet: EDIT, the OSC C SAMPLE view, RESAMPLE (or it is still recording)");
     const tab = await this.mulaw(), mu = new Uint8Array(len);
     for (let off = 0; off < len;) {
       const n = Math.min(128, len - off);
       const r = await this.t.ask(0x07, [off & 0xFF, off >> 8, n]);
-      if ((r[0] | r[1] << 8) !== off || r[2] !== n) throw new LinkError(M("the recording came back in the wrong order", "l'enregistrement est revenu dans le désordre"));
+      if ((r[0] | r[1] << 8) !== off || r[2] !== n) throw new LinkError("the recording came back in the wrong order");
       mu.set(r.subarray(3, 3 + n), off);
       off += n;
       if (progress) progress(off / len);
@@ -172,16 +170,16 @@
   Session.prototype.sendSample = async function (pcm, progress) {
     const mu = muEncode(pcm, await this.mulaw());
     let st = (await this.t.ask(0x09, [mu.length & 0xFF, mu.length >> 8]))[0];
-    if (st) throw new LinkError(st === 5 ? M("the FM-1 is recording (RESAMPLE): wait for the end, then try again", "le FM-1 enregistre (RESAMPLE) : attends la fin, puis réessaie") : M("the sample is too long (4 s at most)", "le sample est trop long (4 s au plus)"));
+    if (st) throw new LinkError(st === 5 ? "the FM-1 is recording (RESAMPLE): wait for the end, then try again" : "the sample is too long (4 s at most)");
     for (let off = 0; off < mu.length;) {
       const n = Math.min(120, mu.length - off);
       const r = await this.t.ask(0x0A, [off & 0xFF, off >> 8, n, ...mu.subarray(off, off + n)]);
-      if (r[2]) throw new LinkError(M("the FM-1 refused a part of the sample", "le FM-1 a refusé une partie du sample"));
+      if (r[2]) throw new LinkError("the FM-1 refused a part of the sample");
       off += n;
       if (progress) progress(off / mu.length);
     }
     st = (await this.t.ask(0x0B, [], 3000))[0];
-    if (st) throw new LinkError(M("the FM-1 did not take the sample", "le FM-1 n'a pas pris le sample"));
+    if (st) throw new LinkError("the FM-1 did not take the sample");
     return mu.length;
   };
   function wav16(pcm, rate) {
@@ -193,6 +191,6 @@
     for (let k = 0; k < pcm.length; k++) v.setInt16(44 + k * 2, pcm[k], true);
     return b;
   }
-  const api = { muEncode, wav16, setFrench: f => { FR = !!f; }, pack7, unpack7, crc16, frame, parse, Session, connectMidi, emuTransport, LinkError };
+  const api = { muEncode, wav16, pack7, unpack7, crc16, frame, parse, Session, connectMidi, emuTransport, LinkError };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KWLink = api;
 })(typeof window !== "undefined" ? window : globalThis);

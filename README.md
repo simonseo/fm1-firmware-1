@@ -4,8 +4,6 @@
 
 # K-WASUB · FM1 modern Bass firmware
 
-**English** · [Français](fr/README.md)
-
 **A modern bass synth for the M-VAVE FM-1**: DnB, dub, dubstep, techno. Live wobble, reese, sub, 808, an EQ, a morph between four sounds, effects on the keys. Free and open source (GPL-3.0). *Version 1.2.21b **BETA**: tested in the emulator and by automatic tests, not yet on the FM-1 hardware; tell me what you see (Issues tab).*
 
 | | |
@@ -17,7 +15,6 @@
 | 🏠 **Home page** | [`index.html`](index.html) (with GitHub Pages on: <https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/>) |
 | 🗺 **Specifications** | [`docs/SPECIFICATIONS.md`](docs/SPECIFICATIONS.md): done, to do, ideas |
 | 📜 Technical notes | [`docs/TECHNICAL-NOTES.md`](docs/TECHNICAL-NOTES.md) |
-| 🇫🇷 French | [`fr/`](fr/): the home page, manual, specifications and notes in French |
 
 ## Key features
 

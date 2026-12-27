@@ -2,8 +2,6 @@
 
 # Building K-WASUB
 
-[README](../README.md) · [Français](../fr/README.md)
-
 Everything here is for changing the firmware itself. To put K-WASUB on an FM-1, see the README: the ready package is in
 [`../install/`](../install/). Run every command below from this `source/` folder.
 
@@ -12,14 +10,14 @@ Everything here is for changing the firmware itself. To put K-WASUB on an FM-1, 
 ```sh
 tests/run_host.sh                    # tests/tour.txt: the demo, every page, live effects
 tests/run_host.sh tests/edit.txt     # step entry, the chopper, undo, the grid, saving
-tests/run_host.sh tests/docs-en.txt  # the screens of the docs (docs-fr.txt, docs-es.txt)
+tests/run_host.sh tests/docs-en.txt  # the screens of the docs
 tests/run_host.sh tests/new03.txt    # 0.3's pages: TABLE, SAMPLE EDIT, GROOVE, the clock, the second column
 tests/run_host.sh tests/new05.txt    # 0.5's pages: the empty start, EDIT and LFO, SENDS and LIVE, the yellow bar, the SAVE tools, OPTIONS, 64 steps
 ```
 
 It compiles `firmware/src/kawa.c` with `tests/host.c` (a fake FM-1) using the system C compiler. It writes
 `build/host/kawa.wav` and the screens as PNG (Python 3 with Pillow). In a script, each line is
-`T keys MASK`, `T press ID`, `T release ID`, `T btn ID`, `T enc ID STEPS`, `T lang L`, `T shot NAME` or
+`T keys MASK`, `T press ID`, `T release ID`, `T btn ID`, `T enc ID STEPS`, `T shot NAME` or
 `T end`, where T is in milliseconds. See `tests/host.c` for the button and knob ids.
 
 ## In a browser: the emulator

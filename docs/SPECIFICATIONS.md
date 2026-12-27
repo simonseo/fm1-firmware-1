@@ -1,7 +1,5 @@
 # K-WASUB · Specifications
 
-[English](SPECIFICATIONS.md) · [Français](../fr/CAHIER-DES-CHARGES.md)
-
 A modern bass synth for the M-VAVE FM-1 (JieLi AC79, two cores, no FPU). Last update: **1.2.21b (BETA)**, tested in the emulator and by automatic tests, not yet on a real FM-1.
 This document says where the project stands: what is done, what has to be checked, what is left, and ideas to go further.
 
@@ -53,7 +51,7 @@ This document says where the project stands: what is done, what has to be checke
 | Themes | **CLASSIC GLOW** (gradients, fluo green; 0.9.12) and **TECH** (the picture on almost the whole page, four tiles, gradients running in different directions; 0.9.13) |
 | Palettes | PINK, GOLD for every theme; VOLT and CYBER for TECH: 19 in all |
 | Brightness | **BRIGHTNESS** ECO / NORMAL / BRIGHT / MAX (0.9.13): MAX = every colour at its top, pure white, panel at 255 |
-| Languages | The firmware is in English only; the home page, manual, README, specifications and notes also exist in French under `fr/`; the emulator and the installer switch with `?lang=fr` |
+| Language | English only: the firmware, the web pages and the documents |
 
 ### Interface
 6 colour themes on one layout (Daylight by default, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape; the older themes and palettes are gone), 3 fonts (SANS, OUTFIT, TEKTUR since 1.2.0b), LOUPE, contrast fixed on MAX (DEEP BLACK), visuals everywhere (waves, envelopes with a dot, wavetable, FM operators, EQ…).
@@ -124,7 +122,6 @@ Nothing has been tried on the device since 0.9.9-4. To look at first:
 ### Community and project
 - A community **preset bank**, installable from the page.
 - A **download / version counter** on the home page, automatic changelog.
-- **More translations**: ES, then others.
 - A **contribution guide** (build, tests, screenshots) and sorted **issues** (bug / idea / sound).
 
 ## 6. Technical constraints (to keep in mind)

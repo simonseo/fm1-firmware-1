@@ -1,7 +1,6 @@
 # K-WASUB · Technical notes
 
 For the user guide see the [manual](../manual.html). These notes are for people who build, test or modify the firmware.
-(Version française : [`fr/NOTES-TECHNIQUES.md`](../fr/NOTES-TECHNIQUES.md).)
 
 ## The machine
 
@@ -69,7 +68,7 @@ node tests/link.mjs                         # the Data link against the emulator
 bash tests/run_stress.sh                    # 13 000 parameter runs under UBSan
 bash tests/run_knobs.sh                     # every knob on every page, saved patterns never written over
 python3 tests/manual_shots.py               # every screen of the manual -> docs/img
-python3 tools/make_manual.py                # (from the repo root) manual.html and fr/manual.html, short, from one text
+python3 tools/make_manual.py                # (from the repo root) manual.html
 ```
 Toolchain and SDK: see [`source/BUILDING.md`](../source/BUILDING.md). The build checks the memory map, that no register address appears outside `hal/`, and that the package fits the loader's limits.
 
