@@ -270,7 +270,7 @@ static void test_held(void)
 }
 
 /* ---- the lines of the help and the hints, in the three fonts, loupe off and on */
-static void fits(const char *s) { CK(g_text_w(g_fit(T_XS, s, 196), s) <= 196, "too wide (font %u, loupe %u): %s", set.font, set.zoom, s); }
+static void fits(const char *s) { CK(g_text_w(g_fit(T_XS, s, 196), s) <= 196 && g_text_w(&F_XS, s) <= 196, "too wide (font %u, loupe %u): %s", set.font, set.zoom, s); }
 /* one control to a line, K1 to K4 first and in order, each on what its knob is on; OCT- and OCT+ alone may share one */
 static int has(const char *s, const char *w) { for (; *s; s++) { uint32_t i = 0; while (w[i] && s[i] == w[i]) i++; if (!w[i]) return 1; } return 0; }
 static void help_order(uint32_t k, const char **l, uint32_t m)
@@ -306,7 +306,7 @@ static uint32_t help_rows(uint32_t id, uint32_t *vr)
         CK(help_sel_rows(id, i, b) == n, "help on %s: the rows change", help_kname(id));
         for (k = 0; k < sizeof b && b[k]; k++) {}
         CK(k && k < 64u, "help on %s: row %u empty or too long", help_kname(id), i);
-        if (k && k < 64u) CK(g_text_w(T_XS, b) <= 196, "help on %s: too wide (font %u, loupe %u): %s", help_kname(id), set.font, set.zoom, b);
+        if (k && k < 64u) CK(g_text_w(&F_XS, b) <= 196, "help on %s: too wide (font %u, loupe %u): %s", help_kname(id), set.font, set.zoom, b);
     }
     if (vr) {                                   /* (the rows without the value's, taken off) */
         hrow_t h = {0, 0, 0, 0, 0};

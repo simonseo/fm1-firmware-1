@@ -2030,6 +2030,8 @@ static void draw_all(void)
         char hdr[32], pos[16], sel_sec[96], sel_val[40], *p;
         uint32_t sel = help_sel();
         uint32_t ns;                            /* (the SELECTED block's rows, its title too; 0: nothing selected) */
+        const ks_font_t *own = T_XS;
+        T_XS = &F_XS;                           /* (in SANS whatever the FONT: OUTFIT and TEKTUR have capitals only, hard to read in sentences) */
         ns = sel != I_NONE ? 1u + help_sel_rows(sel, 0, 0) : 0u;
         total = help_total(n);
         s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);
@@ -2075,6 +2077,7 @@ static void draw_all(void)
             g_rect(221, 58, 3, 128, K_TRACK);
             g_rect(221, ty, 3, th, K_LIME);
         }
+        T_XS = own;
     }
 
     /* ---- TRANSIENT TOAST ---- */

@@ -87,7 +87,7 @@ static void help_para(hrow_t *h, uint32_t kind, const char *a, const char *s)   
         if (!*p) break;
         t[n++] = *p++; t[n] = 0;
         if (n == 1u && t[0] == ' ') { n = 0; continue; }
-        px += g_text_w(T_XS, t + n - 1u);
+        px += g_text_w(&F_XS, t + n - 1u);
         if (t[n - 1u] == ' ') { last = n; continue; }
         if ((px > 196 || n >= sizeof t - 2u) && last) {
             char w[64];
@@ -96,7 +96,7 @@ static void help_para(hrow_t *h, uint32_t kind, const char *a, const char *s)   
             t[last - 1u] = 0;
             help_put(h, kind, t);
             for (k = 0; w[k]; k++) t[k] = w[k];
-            t[k] = 0; n = k; last = 0; px = g_text_w(T_XS, t);
+            t[k] = 0; n = k; last = 0; px = g_text_w(&F_XS, t);
         }
     }
     while (n && t[n - 1u] == ' ') t[--n] = 0;
