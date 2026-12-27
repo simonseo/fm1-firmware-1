@@ -19,7 +19,7 @@ const IMG_DIR = path.join(OUT_DIR, "screens");
 
 if (process.argv.includes("--rebuild") || !fs.existsSync(WASM_PATH)) {
   const llvmBin = "/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin";
-  execSync(`PATH="${llvmBin}:$PATH" APP_VER=1.2.21b bash source/web/make_emulator.sh`, {
+  execSync(`PATH="${llvmBin}:$PATH" APP_VER=1.2.22b bash source/web/make_emulator.sh`, {
     cwd: ROOT,
     stdio: "inherit",
   });
@@ -339,6 +339,8 @@ const filterCards = [];
     [2, "BAND RAZOR (BP 12 dB)"],
     [5, "TALK BOX (Vowel Formant)"],
     [6, "METAL COMB (Tuned Comb)"],
+    [7, "ACID DIODE (LP 18 dB)"],
+    [8, "TIGHT BAND (BP 24 dB)"],
   ];
   let cur = 0;
   for (const [idx, label] of FILTERS) {
@@ -1145,7 +1147,7 @@ const html = `<!doctype html>
           <span class="line-mask"><span class="line-inner">All ${totalScreens} FM-1</span></span>
           <span class="line-mask"><span class="line-inner">screens.</span></span>
         </h1>
-        <p class="hero-sub">Every page, engine, theme, and Shift view of K-WASUB 1.2.21b, rendered live from WebAssembly.</p>
+        <p class="hero-sub">Every page, engine, theme, and Shift view of K-WASUB 1.2.22b, rendered live from WebAssembly.</p>
         <div class="hero-actions">
           <a class="btn-primary" href="#atlas">Open button deck</a>
           <span class="hero-stat">10 panel buttons · 39 core screens · 9 engines · 6 themes</span>
