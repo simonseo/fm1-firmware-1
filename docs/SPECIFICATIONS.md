@@ -76,7 +76,6 @@ Nothing has been tried on the device since 0.9.9-4. To look at first:
 | Priority | Topic | Notes |
 |---|---|---|
 | High | Feedback from the first try on the FM-1 | fix whatever comes out of the test (cores, load, screen) |
-| High | **Photo of the KAWA seen from the front** for the start screen | today drawn in code; a photo costs about 60 to 115 KB of flash |
 | Medium | Turn on GitHub Pages (Settings › Pages › main / root) | so the home page, emulator and manual are online |
 | Medium | Screen regression tests (compared screenshots) | `source/tests/manual_shots.py` is the base |
 | Low | Demo B presets for the new functions (MORPH, PADS) | |
@@ -134,9 +133,8 @@ Nothing has been tried on the device since 0.9.9-4. To look at first:
 
 ## 7. Decisions to take together
 
-1. A photo file of the KAWA seen from the front, to replace the start-screen drawing?
-2. Names: K-WASUB everywhere (done in the firmware, the pages and the packages); the repository is **K-WASUB_Firmware_for_FM1**.
-3. Next priority: **animated LFO shapes (drawn)**, **custom PADS**, **scenes**, **wobble tap**.
+1. Names: K-WASUB everywhere (done in the firmware, the pages and the packages); the repository is **K-WASUB_Firmware_for_FM1**.
+2. Next priority: **animated LFO shapes (drawn)**, **custom PADS**, **scenes**, **wobble tap**.
 
 ## 8. What Pure SUB and Serum do that would be worth adding here
 

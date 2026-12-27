@@ -7,6 +7,7 @@
  *   the rows that erase or record: one long spin never does it (a turn, a stop, a turn again)
  *   the help and hint lines fit the screen in every font
  *   settings saved with the LANGUAGE byte (until 1.2.21b) load, each one in its place
+ *   the start is HOME, with the reason of an unwanted stop
  *   the favourites and MORPH sounds of an older firmware still point at the same sounds, with factory sounds added
  * Prints each failure; exits 1 if there is any. */
 #include "../firmware/src/ksub.c"
@@ -340,16 +341,29 @@ static void test_moves(void)
     memcpy(&set, keep, sizeof set); memcpy(&perf, pk, sizeof perf); w_settings[0] = 0; perf_save();
 }
 
+/* ---- the start: HOME at once, and why it stopped, for 6 s, only when nobody asked for it */
+static void test_start(void)
+{
+    CK(!page && !vcur[0] && !win && !ask_on, "the start is not HOME");
+    CK(!toast_ms, "the start says something: %s", toast_txt);
+    tap(BTN_EDIT); CK(page == PG_BASS, "the first press after the start does nothing"); tap(BTN_HOME);
+    rst_bad = 1; ksub_init(); ms(5000);
+    CK(toast_ms && str_eq(toast_txt, "LAST STOP: -"), "a crash is not said at the start");
+    ms(2000); CK(!toast_ms, "LAST STOP stays");
+    rst_bad = 0; ksub_init();
+}
+
 int main(void)
 {
     ksub_init(); ms(3000);
-    splash_until = 0; ask_on = 0;
+    test_start();
+    ask_on = 0;
     test_tabs();
     test_patterns();
     test_pages();
     test_held();
     test_help();
-    ksub_init(); ms(3000); splash_until = 0; ask_on = 0;   /* (from the start again: every row is turned) */
+    ksub_init(); ms(3000); ask_on = 0;   /* (from the start again: every row is turned) */
     test_rows();
     test_settings();
     test_moves();

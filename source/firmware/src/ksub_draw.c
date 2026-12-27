@@ -1431,31 +1431,6 @@ static void draw_ask(void)
 }
 
 
-
-static void draw_logo_pic(void)             /* the start-screen picture (216 x 216, 16 greys), the current band */
-{
-    uint16_t lut[16];
-    int32_t y, x, y1 = g_y0 + (int32_t)BAND_H, rev = 999;
-    uint32_t a = fm1_ms - splash_t0, an = a < 1400u, tint = 0, br = 256;
-    if (an) {                                   /* (1.1.03) the start: a lime line sweeps down and reveals the logo, green fading to white */
-        rev = (int32_t)(a * 250u / 900u) - 6;
-        tint = a < 900u ? 256u : (1400u - a) * 256u / 500u;
-        br = a < 900u ? 120u + a * 136u / 900u : 256u;
-    }
-    for (x = 0; x < 16; x++) lut[x] = g_mix(0x0000u, g_mix(0xFFFFu, RGB(166, 255, 40), tint), (uint32_t)x * 17u * br >> 8);
-    g_rect(0, g_y0, 240, (int32_t)BAND_H, 0x0000u);                   /* (black, whatever the palette) */
-    for (y = g_y0; y < y1 && y < (int32_t)KS_LOGO_N; y++) {
-        if (y > rev) break;
-        if (an && y > rev - 3) { g_rect(0, y, 240, 1, RGB(166, 255, 40)); continue; }   /* (the scan line) */
-        const uint8_t *row = KS_LOGO + KS_LOGO_ROW[y];   /* (the black packed: 0x00 then how many black bytes) */
-        uint16_t *d = &g_buf[(uint32_t)(y - g_y0) * 240u + 12u];
-        for (x = 0; x < (int32_t)KS_LOGO_N / 2;) {
-            uint32_t v = *row++, n = 1;
-            if (!v) n = *row++;
-            for (; n && x < (int32_t)KS_LOGO_N / 2; n--, x++) { d[2 * x] = lut[v >> 4]; d[2 * x + 1] = lut[v & 15u]; }
-        }
-    }
-}
 /* SAVE: the keyboard the keys are, as on the FM-1: the 16 white keys (L .. Z, a space) with their letters at the foot, the
  * 11 black ones (A .. K) with theirs on top; theme-aware K_KEYW / K_KEYB / K_KEYBI */
 static void draw_save_kbd(void)
@@ -1901,14 +1876,14 @@ static void draw_all(void)
     const view_t *v = view();
     uint32_t vi = vidx();
     g_rect(0, g_y0, 240, (int32_t)BAND_H, K_BG);
-    if (ask_on && !splash_until) { draw_ask(); return; }
+    if (ask_on) { draw_ask(); return; }
     if (win == 3u) draw_eq();
     else if (win == 8u || win == 9u) draw_roll();
     else if (win == 10u) draw_visual_scr();
     else if (win) draw_win();
     else if (C3_ON) draw_c3();
     else ds_view(v, vi);
-    if (VIEWS[vidx()].lay == LY_SAVE && !win && !ask_on && !C3_ON && !splash_until) draw_save_kbd();
+    if (VIEWS[vidx()].lay == LY_SAVE && !win && !ask_on && !C3_ON) draw_save_kbd();
 
     /* ---- TIER 3: DESTINATION / SOURCE PICKER (dpop_ms) ---- */
     if (dpop_ms && g_vis(24, 216)) {
@@ -2037,25 +2012,6 @@ static void draw_all(void)
         g_text(T_XS, 131, 176, "OCT+", redo_n ? K_LIME : K_GREY);
         g_text(T_M, 131, 188, rb, redo_n ? K_WHITE : K_GREY);
         g_text(T_XS, 16, 213, "Release SAVE when done", K_GREY);
-    }
-
-    /* ---- SPLASH SCREEN ---- */
-    if (splash_until) {
-        char b[40], *p;
-        draw_logo_pic();
-        p = str_cat(b, pname);
-        p = str_cat(p, " \xB7 ");
-        eng_str(p, patch);
-        if (g_vis(218, 22) && fm1_ms - splash_t0 >= 1000u) {
-            if (rst_bad && rst_why[0] == 'C' && rst_info[0]) { str_cat(str_cat(b, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 220, b, RGB(255, 150, 60)); g_text(T_XS, 4, 232, rst_info, RGB(255, 150, 60)); }
-            else {
-            g_text_c(T_XS, 120, 220, b, RGB(255, 255, 255));
-            if (rst_bad) { str_cat(str_cat(b, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 231, b, RGB(255, 150, 60)); }
-            else g_text_c(T_XS, 120, 231, dual_on ? "TWO CORES \xB7 PRESS ANY BUTTON OR KEY" : dual_why == DW_SILENT ? "CORE 1 SILENT \xB7 ONE CORE" : dual_why == DW_SAFE ? "ONE CORE (SAFE) \xB7 PRESS A KEY" : "PRESS ANY BUTTON OR KEY", RGB(150, 150, 150));
-            g_text(T_XS, 4, 232, "BETA", RGB(88, 93, 95));
-            }
-            g_text_r(T_XS, 238, 232, "V" APP_VER, RGB(88, 93, 95));
-        }
     }
 
     /* ---- TIER 3: SCROLLABLE HELP MODAL SHEET (help_on) ---- */

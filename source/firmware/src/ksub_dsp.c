@@ -2176,7 +2176,7 @@ static volatile uint32_t c1_req, c1_done, c1_park_req, c1_parked;
 static volatile uint8_t dual_on;                /* the second core runs (fm1_cpu1_start said yes) */
 static volatile uint8_t c1_failed;              /* core 1 could not keep up: back on one core (this session) */
 enum { DW_NONE, DW_SILENT, DW_SLOW, DW_FLASH, DW_SAFE };
-static volatile uint8_t dual_why;               /* why two cores do not run now (SYSTEM, the start screen) */
+static volatile uint8_t dual_why;               /* why two cores do not run now (SYSTEM) */
 static volatile uint32_t c1_cut;                /* blocks core 1 could not finish (too slow) */
 static volatile uint32_t ks_load[2];            /* % of a block, per core (the SYSTEM page) */
 

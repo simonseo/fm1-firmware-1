@@ -191,7 +191,7 @@ def build():
         ("The screen says USB RESCUE",
          "Rescue mode: only USB and the updater run, no sound. Reinstall with <code>installer.html</code> or the <code>INSTALL-*</code> script. You enter it on purpose by holding <kbd>OCT−</kbd> at power-on."),
         ("It restarted or switched off",
-         "Read LAST STOP on the start screen, or in GLO › ADVANCED, then use the table below."),
+         "Read LAST STOP at the bottom of the screen as it starts, or later in GLO › ADVANCED, then use the table below."),
     ]
     stop = [
         ("<code>WATCHDOG (TOO BUSY)</code>",
@@ -214,7 +214,7 @@ def build():
                   '<p>' + f'Back them up on the <a href="{data}"><b>Data</b></a> page (Chrome / Edge) before an update, as <code>.kwsub</code> files.' + '</p>' +
                   '<h3>' + "Report a problem" + '</h3>' +
                   '<p>' + f'Send these on <a href="{GH}" target="_blank" rel="noopener">GitHub Issues</a>:' + '</p>' +
-                  '<ol>' + '<li>The firmware version (the start screen shows it, e.g. V1.2.22b).</li>'
+                  '<ol>' + '<li>The firmware version (press <kbd>GLO</kbd>: it is beside the title, e.g. 1.2.22b).</li>'
                       '<li>The LAST STOP line, word for word.</li>'
                       '<li>What you did just before: the page, the keys, whether a sequence was playing.</li>'
                       '<li>A photo of the screen.</li>' + '</ol>'))

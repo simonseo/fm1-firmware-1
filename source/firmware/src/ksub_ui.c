@@ -307,7 +307,7 @@ static void lcd_contrast(uint32_t c)
     (void)c;
 #endif
 }
-/* ---- why it stopped last time (the reset's source, a crash's mark): on the start screens and in SYSTEM */
+/* ---- why it stopped last time (the reset's source, a crash's mark): said once at the start and in SYSTEM */
 static char rst_why[28], rst_info[48];         /* the last stop; a crash's details (1.2.3b): RET, VEC, when, how many */
 static uint8_t rst_bad;                         /* a stop that was not asked for */
 static void hex8(char *p, uint32_t v) { int i; for (i = 28; i >= 0; i -= 4) *p++ = "0123456789ABCDEF"[(v >> i) & 15u]; *p = 0; }
@@ -509,7 +509,6 @@ static uint8_t vpop_id;
 static uint32_t vpop_ms;
 static char vpop_before[32], vpop_pre[12];
 static uint8_t pre_old, pre_idx_new, font_old;           /* (1.1.03's new preset order: a save to convert; the start sound already found by name) */
-static uint32_t splash_until, splash_t0;          /* (splash_t0: when the start screen came: its animation, 1.1.03) */
 static struct { uint8_t b, used, fired; uint32_t at, next; } hb = {0xFF, 0, 0, 0, 0};   /* the button held */
 /* SHIFT mode (SYSTEM > UI MODE, asked at each start): a page's first screen is 12 settings in three columns of four,
  * one row a knob: the knobs alone move the left column (the base), OCT- held the middle one, OCT+ held the right one
@@ -2922,7 +2921,6 @@ static void favorite(void)                       /* the preset under the PRESETS
 static void ask_done(uint32_t sel)
 {
     ask_on = 0;
-    splash_until = 0;
     if (set.ui != sel || first_run || set.askv < 2u) { set.ui = (uint8_t)sel; if (set.askv < 10u) set.askv = 10; set_dirty = 1; set_ms = fm1_ms; first_run = 0; }
     toast(sel ? "SHIFT MODE" : "CLASSIC MODE");
     g_force = 1;
@@ -2943,15 +2941,7 @@ static void ui_input(void)
 {
     uint32_t rel, pr = fm1_input_edges(&rel), b, k, now = fm1_in.notes, ne = fm1_input_note_edges();
     int32_t d;
-    if (splash_until) {                         /* the start screen stays until a button, a key or a knob is touched (that touch does nothing else) */
-        int any = pr || ne;
-        for (b = 0; b < 7u; b++) if (fm1_enc_take(b)) any = 1;
-        if (any) { splash_until = 0; idle_ms = fm1_ms; dim_set(0); g_force = 1; }
-        else if (fm1_ms - splash_t0 < 1500u) g_force = 1;   /* (the logo's animation: drawn every frame) */
-        ask_ms = fm1_ms;
-        prev_keys = now;                        /* (a key held now does not play when the screen goes) */
-        return;
-    } else if (help_on && (pr || ne)) {         /* (1.2.14b) the HELP open: any button or key closes it, and does nothing else */
+    if (help_on && (pr || ne)) {                /* (1.2.14b) the HELP open: any button or key closes it, and does nothing else */
         help_on = 0; g_force = 1; pr = 0; prev_keys = now;
         return;
     } else if (ask_on) {                        /* the start's question: OCT- CLASSIC, OCT+ SHIFT, a knob turns, SEL says yes */
@@ -2965,7 +2955,6 @@ static void ui_input(void)
     if (pr || ne) { idle_ms = fm1_ms; if (dimmed) { dim_set(0); pr = 0; } }   /* (the touch that wakes the screen does nothing else) */
     for (b = 0; b < 14u; b++) {
         if (!(pr & (1u << b))) continue;
-        splash_until = 0;
         if (hb.b == BTN_SAVE && !PRE_BROWSING && b <= BTN_OCT_UP) {   /* SAVE held: OCT- UNDO, OCT+ REDO */
             ur_on = 1; hb.fired = 1;
             if (b == BTN_OCT_DOWN) undo(); else redo();
@@ -3424,8 +3413,12 @@ static void app_init(void)
     if (!set.cores) dual_mark[0] = dual_mark[1] = 0;
 #endif
     booted = 1;
-    splash_until = 1;                           /* the start screen: the picture, the last patch, the cores; until a touch */
-    splash_t0 = fm1_ms | 1u;
+    if (rst_bad) {                              /* straight to HOME; a stop that was not asked for: why, for 6 s (SYSTEM keeps it) */
+        char b[40];
+        str_cat(str_cat(b, "LAST STOP: "), rst_why);
+        toast(b);
+        toast_ms += 4600u;
+    }
     if (first_run) { set.ui = 0; set_dirty = 1; set_ms = fm1_ms; first_run = 0; }   /* (1.2.1b: CLASSIC, no question) */
     if (set.ask) { ask_on = 1; ask_sel = set.ui; ask_ms = fm1_ms; }   /* ... and the question (the first start only, or ASK on): CLASSIC or SHIFT */
     g_force = 1;

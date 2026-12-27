@@ -24,10 +24,7 @@ static uint32_t dkp(const char *n) { for (uint32_t i = 0; i < sizeof DKP / sizeo
 
 int main(void)
 {
-    int bt[3] = {3, 0, 3};
     ksub_init(); st(900);
-    for (int j = 0; j < 3; j++) { ksub_button(bt[j], 1); st(2); ksub_button(bt[j], 0); st(40); }   /* (the start picture gone) */
-    st(400);                                    /* (their toasts gone) */
 
     goview(0); keys(1u << 12 | 1u << 14); st(60); shot("p-home"); keys(0); st(150);
     goview(vnamed("OSCILLATOR A")); shot("osc");

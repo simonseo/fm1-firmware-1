@@ -112,8 +112,6 @@ async function makeThemeSim(themePos) {
   }
 
   step(180);
-  keyOn(5);
-  step(80);
 
   // Switch to the target theme (row 5 in GLO ×1; default boot theme is pos 0 = Daylight Studio)
   if (themePos !== 0) {

@@ -132,9 +132,6 @@ async function makeSim() {
     return uri;
   }
   step(180);
-  // Hold a note briefly so oscilloscopes show a live waveform
-  keyOn(5);
-  step(80);
   return { x, step, tap, hold, turn, keyOn, keyOff, capture };
 }
 
