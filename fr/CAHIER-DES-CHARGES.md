@@ -2,7 +2,7 @@
 
 [English](../docs/SPECIFICATIONS.md) · **Français**
 
-Synthé de basses modernes pour le M-VAVE FM-1 (JieLi AC79, deux cœurs, sans FPU). Dernière mise à jour : **1.2.20b (BÊTA)**, testée sur le FM-1 (matériel), dans l’émulateur et par des tests automatiques (le détail des versions récentes est dans SPECIFICATIONS.md).
+Synthé de basses modernes pour le M-VAVE FM-1 (JieLi AC79, deux cœurs, sans FPU). Dernière mise à jour : **1.2.21b (BÊTA)**, testée dans l’émulateur et par des tests automatiques, pas encore sur le FM-1 (matériel) (le détail des versions récentes est dans SPECIFICATIONS.md).
 Ce document dit où en est le projet : ce qui est fait, ce qui est à vérifier, ce qui reste, et des idées pour aller plus loin.
 
 ## 1. Vision
@@ -29,7 +29,8 @@ Ce document dit où en est le projet : ce qui est fait, ce qui est à vérifier,
 ### Jeu et workflow
 | Domaine | Détail | Version |
 |---|---|---|
-| Modes | CLASSIC (listes) et SHIFT (3 colonnes, OCT−/OCT+ = Shift) ; K1–K4 = les 4 premières lignes ; accélération des potards | ≤ 0.9.7 |
+| Encodeurs | Sur chaque page : **K1–K4** changent les réglages affichés, **SELECT** défile vers les autres, **ALGO** fait défiler les onglets de la barre du haut, **PRESETS** passe en revue ce qui est gardé dans le firmware ou en mémoire : patterns de basse sur SEQ BASS et PIANO ROLL, patterns de batterie sur DRUMS, presets de groove sur GROOVE, sons partout ailleurs. Un pattern de la bibliothèque s’essaie dans un pattern vide, jamais par-dessus un des tiens. ENREGISTRER : PRESETS ne fait rien (le nom en cours est à l’abri) | 1.2.21b |
+| Modes | CLASSIC (listes) et SHIFT (3 colonnes, OCT−/OCT+ = Shift) ; K1–K4 = les 4 lignes de la page affichée (SELECT défile ; une ligne qui efface, colle ou enregistre demande d’abord : tourner, s’arrêter, retourner) ; accélération des potards | ≤ 0.9.7 |
 | Fenêtres SEL | FX LIVE, MACROS, **MORPH X/Y**, **MORPH A/B** | 0.9.9-6 → 7 |
 | **FX PADS** | FX maintenu : touches blanches = vitesse du wobble (4 8 16 24 32 48, 1/2, 1 bar), profondeur, forme ; noires = 4 stutters, tape stop, DJ filter, pump, saturation, phaser, crush | 0.9.10 |
 | Appuis longs | OCT− UNDO, OCT+ REDO, SAVE UNDO/REDO, HOME PANIC, GLO CLASSIC/SHIFT, FX FX PADS, SEL A/B, PLAY HOLD, LFO/ENV assignation rapide, page = aléatoire contrôlé | 0.9.10 |
@@ -42,7 +43,7 @@ Ce document dit où en est le projet : ce qui est fait, ce qui est à vérifier,
 | Son | **MULTIBAND / OTT** 3 bandes (par son) ; **MONO BASS** réglable (60–200 Hz) ; **SUB LOCK** (sub = OSC A plus bas, en phase) |
 | Resample | La sortie 2 à 4 s (11 kHz, µ-law, RAM) dans OSC C, puis boucle / once / speed / clavier |
 | Live | Fenêtre **PERFORM** : 4 macros nommées, morph X/Y, wobble, pads sur OCT+ maintenu ; MORPH X/Y : même son aux 4 coins (tel quel, cutoff ¼ res ¾, wobble 1/8, wobble 1/16) |
-| Presets | **Tags** (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE) déduits des réglages, filtre sur K4 ; changement de preset immédiat (sans question), seulement sur HOME et PRESETS |
+| Presets | **Tags** (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE) déduits des réglages, filtre sur K4 ; changement de preset immédiat (sans question) avec PRESETS, sur toutes les pages sauf SEQ (ses patterns) et ENREGISTRER |
 | Navigation | Chaque bouton ouvre la première vue de sa page ; vues et lignes réordonnées par importance (EDIT, FX, SYSTEM, SEL, SHIFT FX) ; aides K1–K4 au bas de chaque écran (forme courte si besoin) ; CLASSIC/SHIFT demandé au premier lancement seulement |
 | Thème | Palette **FLUO** (vert fluo sur noir) |
 
@@ -63,7 +64,7 @@ Rien n'a encore été essayé sur l'appareil depuis 0.9.9-4. À regarder en prem
 2. **Extinctions** : si le FM-1 s'éteint encore, noter `LAST STOP` au redémarrage (et l'adresse si CRASH).
 3. **Contraste** HIGH et MAX : noirs vraiment noirs ? MAX trop sombre ?
 4. **Basses** : DEEP BASS (DEEP / MAX) sur les haut-parleurs ou le casque ; AUTO LEVEL trop lent / trop pompant ?
-5. **FX PADS, MORPH, appuis longs** : timing (1 s pour OCT−/OCT+) confortable ? déclenchements par erreur en SHIFT ?
+5. **FX PADS, MORPH, appuis longs** : timing (2 s pour OCT−/OCT+) confortable ? déclenchements par erreur en SHIFT ?
 6. **Écran** : fluidité du dégradé MORPH X/Y.
 
 ## 4. Reste à faire

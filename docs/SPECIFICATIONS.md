@@ -2,7 +2,7 @@
 
 [English](SPECIFICATIONS.md) · [Français](../fr/CAHIER-DES-CHARGES.md)
 
-A modern bass synth for the M-VAVE FM-1 (JieLi AC79, two cores, no FPU). Last update: **1.2.20b (BETA)**, tested on a real FM-1, in the emulator and by automatic tests.
+A modern bass synth for the M-VAVE FM-1 (JieLi AC79, two cores, no FPU). Last update: **1.2.21b (BETA)**, tested in the emulator and by automatic tests, not yet on a real FM-1.
 This document says where the project stands: what is done, what has to be checked, what is left, and ideas to go further.
 
 ## 1. Vision
@@ -29,7 +29,8 @@ This document says where the project stands: what is done, what has to be checke
 ### Playing and workflow
 | Area | Detail | Version |
 |---|---|---|
-| Modes | CLASSIC (lists) and SHIFT (3 columns, OCT−/OCT+ = Shift); K1–K4 = the first 4 rows; knob acceleration | ≤ 0.9.7 |
+| Encoders | On every page: **K1–K4** change the settings in view, **SELECT** scrolls to the others, **ALGO** turns the tabs of the top bar, **PRESETS** steps through what is kept in the firmware or in memory: bass patterns on SEQ BASS and PIANO ROLL, drum patterns on DRUMS, groove presets on GROOVE, sounds everywhere else. A library pattern is tried in an empty pattern, never over one of yours. SAVE PATCH: PRESETS does nothing (the name being typed is safe) | 1.2.21b |
+| Modes | CLASSIC (lists) and SHIFT (3 columns, OCT−/OCT+ = Shift); K1–K4 = the 4 rows of the page in view (SELECT scrolls; a row that erases, pastes or records asks first: turn, stop, turn again); knob acceleration | ≤ 0.9.7 |
 | SEL windows | FX LIVE, MACROS, **MORPH X/Y**, **MORPH A/B** | 0.9.9-6 → 7 |
 | **FX PADS** | Hold FX: white keys = wobble speed (4 8 16 24 32 48, 1/2, 1 bar), depth, shape; black = 4 stutters, tape stop, DJ filter, pump, saturation, phaser, crush | 0.9.10 |
 | Long presses | OCT− UNDO, OCT+ REDO, SAVE UNDO/REDO, HOME A + B (0.9.52), REC PANIC, GLO CLASSIC/SHIFT, FX FX PADS, SEL A/B, PLAY HOLD, LFO/ENV quick assign, page = controlled random | 0.9.10 |
@@ -42,7 +43,7 @@ This document says where the project stands: what is done, what has to be checke
 | Sound | **MULTIBAND / OTT** 3 bands (per sound); adjustable **MONO BASS** (60–200 Hz); **SUB LOCK** (sub = OSC A lower, in phase) |
 | Resample | The output for 2 to 4 s (11 kHz, mu-law, RAM) into OSC C, then loop / once / speed / keyboard |
 | Live | **PERFORM** window: 4 named macros, X/Y morph, wobble, pads on OCT+ held; MORPH X/Y: the same sound in the 4 corners (as is, cutoff ¼ res ¾, wobble 1/8, wobble 1/16) |
-| Presets | **Tags** (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE) read from the settings, filter on K4; instant preset change (no question), only on HOME and PRESETS |
+| Presets | **Tags** (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE) read from the settings, filter on K4; instant preset change (no question) with PRESETS, on every page but SEQ (its patterns) and SAVE PATCH |
 | Navigation | Each button opens the first view of its page; views and rows reordered by importance (EDIT, FX, SYSTEM, SEL, SHIFT FX); K1–K4 hints at the bottom of every screen (short form when needed); CLASSIC/SHIFT asked on the first start only |
 | Theme | **FLUO** palette (fluo green on black) |
 
@@ -68,7 +69,7 @@ Nothing has been tried on the device since 0.9.9-4. To look at first:
 2. **Switch-offs**: if the FM-1 still switches off, note `LAST STOP` at restart (and the address if CRASH).
 3. **Brightness and contrast**: MAX clearly brighter than NORMAL? HIGH and MAX blacks really black? MAX too dark?
 4. **Bass**: DEEP BASS (DEEP / MAX) on speakers or headphones; OTT at full stays clean?; AUTO LEVEL too slow / too pumping?
-5. **FX PADS, MORPH, long presses**: is the timing (1 s for OCT−/OCT+) comfortable? accidental triggers in SHIFT?
+5. **FX PADS, MORPH, long presses**: is the timing (2 s for OCT−/OCT+) comfortable? accidental triggers in SHIFT?
 6. **Screen**: smoothness of the gradients (TECH, CLASSIC GLOW, MORPH X/Y); banding?
 7. **RESAMPLE**: does it record and play back as in the emulator?
 

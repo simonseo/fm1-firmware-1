@@ -686,8 +686,8 @@
   };
 
   const PAGES = [
-    { id: "home",      title: "HOME · PLAY",            btn: "HOME ×1", desc: "Patch title + style, live scope, and real K1–K4 pie deck (Cutoff, Wobble, Growl, Bite)." },
-    { id: "visual",    title: "VISUAL (Fullscreen Scope)", btn: "HOME ×3", desc: "Circular 3-ring radial visualizer matching firmware + K1–K4 home hint." },
+    { id: "home",      title: "HOME · PLAY",            btn: "HOME ×1", desc: "Patch title + style, live scope, and real K1–K4 pie deck (Cutoff, Wobble, Growl, Bite; SELECT scrolls to Sub, Drive, Delay, Volume)." },
+    { id: "visual",    title: "VISUAL (Fullscreen Scope)", btn: "HOME ×2", desc: "Circular 3-ring radial visualizer matching firmware + K1–K4 home hint." },
     { id: "fm",        title: "OSC A · ENGINE",         btn: "EDIT ×2", desc: "CS / DUAL waveform + Option A paged 2×2 pie deck (PG 1/3) with real K1–K4." },
     { id: "filter",    title: "FILTER · LP24",          btn: "SEL ×1",  desc: "DARK EDGE filter response + Option A paged 2×2 pie deck (PG 1/3) with K4 TYPE." },
     { id: "env",       title: "ENVELOPE · AMP",         btn: "ENV ×1",  desc: "ADSR contour with phase dots + K1–K4 Attack/Decay/Sustain/Release pies." },
@@ -977,7 +977,7 @@
     ctx.fillRect(0, 0, 240, 240);
 
     if (screenId === "home") {
-      drawTopBar(ctx, "HOME", ["Play", "Live Mix", "Visualizer"], 0);
+      drawTopBar(ctx, "HOME", ["Play", "Visualizer"], 0);
       drawSubtitle(ctx, "HOOVER DNB", "A01 · Jungle · 140 BPM");
 
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 96);
@@ -1002,7 +1002,7 @@
         { knum: "K4", k: "Bite",   v: "24",  u: "%",   pct: 0.24 },
       ]);
     } else if (screenId === "visual") {
-      drawTopBar(ctx, "HOME", ["Play", "Live Mix", "Visualizer"], 2);
+      drawTopBar(ctx, "HOME", ["Play", "Visualizer"], 1);
       drawSubtitle(ctx, "HOOVER DNB", "Jungle · 140 BPM");
       ctx.fillStyle = C.surf; ctx.fillRect(6, 44, 228, 168);
       // Real firmware circular 3-ring radial visualizer in Daylight Studio
@@ -1423,7 +1423,7 @@
       });
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
       ctx.fillStyle = C.surf; ctx.fillRect(6, 204, 228, 28);
-      ctx.font = F.xs; ctx.fillStyle = C.muted; ctx.fillText("K1-K4 Macros · SELECT X · ALGO Y", 12, 218);
+      ctx.font = F.xs; ctx.fillStyle = C.muted; ctx.fillText("K1-K4 Macros · SELECT: X, Y", 12, 218);
     } else if (screenId === "morphxy") {
       // Specialized Daylight Studio MORPH X/Y with mini cobalt pies on corner cards!
       drawTopBar(ctx, "SEL", ["Filter", "Perform", "Morph X/Y", "Live Effects", "Macros", "Morph A/B"], 2);
@@ -1580,7 +1580,7 @@
     } else if (screenId === "system") {
       // Option A list-only 2x4 pie grid (18 settings -> 3 pages at 8/page)
       drawTopBar(ctx, "GLO", ["Device Setup", "Advanced", "MIDI"], 0);
-      drawSubtitle(ctx, "Device Setup", "v1.2.20b", "1/3");
+      drawSubtitle(ctx, "Device Setup", "v1.2.21b", "1/3");
       drawPieDeck(ctx, [
         { knum: "K1", k: "Tempo", v: "140",  u: "BPM", pct: 0.56, active: true },
         { knum: "K2", k: "Voice", v: "Mono", u: "",    pct: 0.0 },
@@ -1604,15 +1604,15 @@
     { kind: "body", text: "Low-pass cutoff (20 Hz - 18 kHz)." },
     { kind: "body", text: "Rolls off highs above the cutoff" },
     { kind: "body", text: "frequency at 24 dB per octave." },
-    { kind: "body", text: "Turn K1 or ALGO to sweep live." },
+    { kind: "body", text: "Turn K1 to sweep live." },
     { kind: "body", text: "Hold LFO + turn K1 for wobble." },
     { kind: "body", text: "Hold ENV + turn K1 for filt env." },
     { kind: "meta", text: "Mod: LFO 1 (+0%) · F.Env (0%)" },
     { kind: "sec", text: "HOME · Play Controls" },
     { kind: "kv", k: "K1-K4",       d: "Cutoff, Wobble, Growl, Bite" },
-    { kind: "kv", k: "SELECT",      d: "Step highlighted parameter" },
-    { kind: "kv", k: "ALGO",        d: "Sound type (Sub, Reese...)" },
-    { kind: "kv", k: "PRESETS",     d: "Next / previous patch" },
+    { kind: "kv", k: "SELECT",      d: "Choose a parameter" },
+    { kind: "kv", k: "ALGO",        d: "Turn the tabs" },
+    { kind: "kv", k: "PRESETS",     d: "Next / previous sound or pattern" },
     { kind: "kv", k: "HOME held",   d: "Jump to Bass summary" },
     { kind: "kv", k: "FX held",     d: "27-key Live Effects Pads" },
     { kind: "kv", k: "PLAY held",   d: "Latch notes (Hold mode)" },
@@ -1859,7 +1859,7 @@
       desc: "Same centered Modal Sheet anatomy (header + counter + scrollable list + 3px scrollbar + footer) for LFO/Env/Matrix/Macro targets.",
       draw(ctx) {
         renderScreen(ctx, "lfo", 0);
-        drawModalSheet(ctx, 28, 204, "LFO 1 · Destination", "4 / 72", "ALGO: Choose · Any: Close", C.acc);
+        drawModalSheet(ctx, 28, 204, "LFO 1 · Destination", "4 / 72", "Turn: Choose · Any button: Close", C.acc);
         const rows = [
           ["Off", ""], ["Osc A Pitch", "Osc A"], ["Osc A Index", "Osc A"],
           ["Filter Cutoff", "Filter", true], ["Filter Reso", "Filter"],
@@ -1892,7 +1892,7 @@
       desc: "Same centered Modal Sheet anatomy rendering each available typeface live in itself.",
       draw(ctx) {
         renderScreen(ctx, "system", 0);
-        drawModalSheet(ctx, 56, 134, "Display Font", "1 / 3", "ALGO: Choose · Any: Close", C.acc);
+        drawModalSheet(ctx, 56, 134, "Display Font", "1 / 3", "Turn: Choose · Any button: Close", C.acc);
         [
           ["Sans   Aa 123", "700 12px -apple-system, sans-serif", true],
           ["OUTFIT  AA 123", "700 12px 'Avenir Next', sans-serif", false],
