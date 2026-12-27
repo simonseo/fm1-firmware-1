@@ -430,7 +430,6 @@ static uint32_t help_lines(const char **l)
         return n;
     } else switch (vi) {
     case 0u:
-        HL("HOME held: The bass page");
         HL("FX held: FX pads");
         HL("PLAY: Start, stop");
         HL("PLAY held: Hold the notes");
@@ -520,8 +519,8 @@ static uint32_t help_lines(const char **l)
     default: break;
     }
     HL("OCT- + OCT+: Panic (all notes off)");
-    if (win || vi == V_SEQ || vi == V_DRUM) HL("SAVE held + OCT- / OCT+: Undo / redo");   /* (OCT held alone: the pages, the mutes) */
-    else HL("OCT- / OCT+ held: Undo / redo");
+    HL("SAVE held + OCT- / OCT+: Undo / redo");
+    if (!win) HL(set.ui ? "HOME held: Classic mode" : "HOME held: Shift mode");
 #undef KN
 #undef HL
     return n;

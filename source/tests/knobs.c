@@ -3,6 +3,7 @@
  *   K1..K4    each turns the row it is marked on, on every page, scrolled or not
  *   SELECT    scrolls: no value changes, the view stays
  *   ALGO      the tabs, both ways, the same round as the page's button: no value changes
+ *   the holds how long each takes, and what it does; SEQ's RANDOM never goes over a pattern of the user's
  *   PRESETS   the next sound, or on SEQ the next pattern: one of the user's is never written over
  *   the rows that erase or record: one long spin never does it (a turn, a stop, a turn again)
  *   the help and hint lines fit the screen in every font; the help has one control to a line, K1 to K4 first, in order
@@ -289,10 +290,75 @@ static void test_held(void)
     ksub_button(BTN_REC, 0); ms(50); seq_play(0);
 }
 
+static int has(const char *s, const char *w) { for (; *s; s++) { uint32_t i = 0; while (w[i] && s[i] == w[i]) i++; if (!w[i]) return 1; } return 0; }
+/* ---- the holds: 2 s each (the help 1 s), not a moment before; HOME SHIFT or CLASSIC, on PLAY; OCT alone nothing; SEQ a new pattern, never over the user's */
+static void press(uint32_t b, uint32_t t) { ksub_button(b, 1); ms(t); }
+static void let(uint32_t b) { ksub_button(b, 0); ms(60); }
+static void test_holds(void)
+{
+    static const uint32_t FROM[] = {BTN_EDIT, BTN_ENV, BTN_SEL, BTN_SEQ, BTN_LFO, BTN_FX, BTN_ARP, BTN_SAVE, BTN_GLO, BTN_HOME};
+    static const uint32_t PB[] = {BTN_HOME, BTN_EDIT, BTN_FX, BTN_SEQ, BTN_GLO};
+    uint32_t i, k, h, ui, own;
+    set.ui = 0;
+    for (i = 0; i < 20u; i++) {                 /* (each page in both modes) */
+        uint32_t u = set.ui;
+        tap(BTN_EDIT); tap(BTN_HOME); tap(FROM[i % 10u]);
+        press(BTN_HOME, 1900); CK(set.ui == u, "HOME held 1.9 s: changed mode"); ms(200);
+        CK(set.ui == !u && page == PG_PLAY && !win && !vcur[PG_PLAY] && !!C3_ON == !u, "HOME held from %u: mode %u, at %d", i, set.ui, where());
+        let(BTN_HOME); CK(set.ui == !u && page == PG_PLAY && !win, "HOME let go: at %d", where());
+        if (i == 9u) press(BTN_HOME, 2100), let(BTN_HOME);
+    }
+    for (ui = 0; ui < 2u; ui++) {
+        set.ui = (uint8_t)ui; tap(BTN_EDIT); tap(BTN_HOME);
+        press(BTN_GLO, 900); CK(!help_on, "GLO held 0.9 s: the help"); ms(200); CK(help_on, "GLO held 1.1 s: no help"); let(BTN_GLO); tap(BTN_EDIT); CK(!help_on, "the help stays");
+        tap(BTN_HOME); press(BTN_FX, 1900); CK(win != 6u, "FX held 1.9 s"); ms(200); CK(win == 6u, "FX held 2.1 s: no pads"); let(BTN_FX); tap(BTN_HOME);
+        turn(ENC_KNOB1, 3); ms(1600); h = vals();
+        for (k = 0; k < 2u; k++) { uint32_t b = k ? BTN_OCT_UP : BTN_OCT_DOWN; press(b, 4000); CK(vals() == h && !toast_ms, "OCT held alone did something"); let(b); CK(vals() == h, "OCT held, let go"); }
+        press(BTN_OCT_DOWN, 3000); turn(ENC_KNOB1, 2); CK(vals() != h, "OCT- held 3 s + K1: nothing"); let(BTN_OCT_DOWN);
+        if (ui) { h = (uint32_t)patch[COL3[0].id[1][0]]; press(BTN_OCT_DOWN, 3000); turn(ENC_KNOB1, h ? -1 : 1); CK((uint32_t)patch[COL3[0].id[1][0]] != h, "SHIFT, OCT- held 3 s + K1: not the middle column"); let(BTN_OCT_DOWN); }
+        ms(1600); h = hash(patch, NP_MAX, 1); turn(ENC_KNOB1, 5); ms(100);
+        ksub_button(BTN_SAVE, 1); ms(80); tap(BTN_OCT_DOWN); CK(hash(patch, NP_MAX, 1) == h, "SAVE held + OCT-: no undo"); tap(BTN_OCT_UP); CK(hash(patch, NP_MAX, 1) != h, "SAVE held + OCT+: no redo"); let(BTN_SAVE);
+        tap(BTN_ENV);
+        for (i = 0; i < 5u; i++) {              /* (a page's button held: the knobs stay on the page shown) */
+            int8_t a = patch[AE_A], c = patch[F_CUT];
+            press(PB[i], 100); turn(ENC_KNOB1, a > 60 ? -2 : 2); CK(patch[AE_A] != a && patch[F_CUT] == c, "button %u held + K1: not the page shown", PB[i]);
+            ms(500); turn(ENC_KNOB1, 1); ms(2500); let(PB[i]); CK(page == PG_ENV && !help_on && !win, "button %u held + K1: at %d", PB[i], where());
+        }
+        for (i = 0; i < 3u; i++) {              /* RANDOM on SEQ BASS, DRUMS, GROOVE, then from HOME */
+            static const uint8_t V[3] = {V_SEQ, V_DRUM, V_GROOVE};
+            uint32_t s0[SQ_NPAT], d0[DK_NPAT], f = 0;
+            int8_t p0[NP_MAX];
+            tap(BTN_HOME); if (V[i] != V_SEQ) go(V[i]); else tap(BTN_SEQ);
+            memcpy(p0, patch, NP_MAX);
+            if (V[i] != V_DRUM && pat_room(0, perf.cur) == SQ_NPAT) bass_wipe(SQ_NPAT - 1u);
+            if (V[i] != V_SEQ && pat_room(1, dk.cur) == DK_NPAT) memset(dk.pat[DK_NPAT - 1u].on, 0, sizeof dk.pat[0].on);
+            for (k = 0; k < SQ_NPAT; k++) s0[k] = slot(0, k);
+            for (k = 0; k < DK_NPAT; k++) d0[k] = slot(1, k);
+            for (own = 0; own < 3u; own++) {
+                uint32_t b = perf.cur, d = dk.cur, hb0 = slot(0, b), hd0 = slot(1, d);
+                press(BTN_SEQ, 2100); let(BTN_SEQ);
+                CK(V[i] == V_DRUM ? slot(0, b) == hb0 && perf.cur == b : slot(0, perf.cur) != hb0 && !sq_empty(perf.cur), "SEQ held, view %u: the bass pattern", V[i]);
+                CK(V[i] == V_SEQ ? slot(1, d) == hd0 && dk.cur == d : slot(1, dk.cur) != hd0 && !pat_empty(1, dk.cur), "SEQ held, view %u: the drum pattern", V[i]);
+                if (own) CK(perf.cur == b && dk.cur == d, "SEQ held again: another pattern taken");
+                CK(vidx() == V[i], "SEQ held: at %d", where());
+                if (V[i] != V_DRUM) CK(str_eq(sq_name(perf.cur), "RANDOM"), "SEQ held: the pattern is called %s", sq_name(perf.cur));
+            }
+            for (k = 0; k < SQ_NPAT; k++) f += slot(0, k) != s0[k] && k != perf.cur;
+            for (k = 0; k < DK_NPAT; k++) f += slot(1, k) != d0[k] && k != dk.cur;
+            CK(!f, "SEQ held, view %u: a pattern of the user's was written over", V[i]);
+            CK(!memcmp(p0, patch, NP_MAX), "SEQ held, view %u: the sound changed", V[i]);
+        }
+        for (k = 0; k < SQ_NPAT; k++) if (sq_empty(k)) *sq_fp(k, 0) = SF_ON;   /* (none empty: it says so) */
+        *sq_np(perf.cur, 0) ^= 1u;              /* (the last one changed: it is the user's now) */
+        tap(BTN_HOME); h = song(); press(BTN_SEQ, 2100); let(BTN_SEQ); CK(song() == h && has(toast_txt, "No empty"), "SEQ held, no empty pattern: %s", toast_txt);
+        for (k = 1; k < SQ_NPAT; k++) bass_wipe(k);
+    }
+    set.ui = 0; tap(BTN_EDIT); tap(BTN_HOME);
+}
+
 /* ---- the lines of the help and the hints, in the three fonts, loupe off and on */
 static void fits(const char *s) { CK(g_text_w(g_fit(T_XS, s, 196), s) <= 196, "too wide (font %u, loupe %u): %s", set.font, set.zoom, s); }
 /* one control to a line, K1 to K4 first and in order, each on what its knob is on; OCT- and OCT+ alone may share one */
-static int has(const char *s, const char *w) { for (; *s; s++) { uint32_t i = 0; while (w[i] && s[i] == w[i]) i++; if (!w[i]) return 1; } return 0; }
 static void help_order(uint32_t k, const char **l, uint32_t m)
 {
     static const char *const W[] = {"K1", "K2", "K3", "K4", "SELECT", "PRESETS", "ALGO"};
@@ -520,6 +586,7 @@ int main(void)
     test_patterns();
     test_pages();
     test_held();
+    test_holds();
     test_help();
     test_case();
     ksub_init(); ms(3000); ask_on = 0;   /* (from the start again: every row is turned) */

@@ -7,11 +7,11 @@
  *   the page's button again: its next view
  *   SELECT: scrolls   ALGORITHM: the tabs   K1..K4: the four rows in view   PRESETS: the next sound, or pattern on SEQ
  *   PLAY: the sequencers play / stop   REC: TAP tempo (SEQ view: step record)   OCT- / OCT+: octave (both: all off)
- * Held buttons (a loading bar says what comes: hold_label; how long: hold_time): HOME: BASS; GLO: HELP; FX: FX PADS;
- * SEL: hear the saved sound (COMPARE); PLAY: HOLD; REC: PANIC, or AUTOMATION while it plays; OCT- UNDO, OCT+ REDO;
- * SAVE: write the sound on SAVE PATCH, FAVORITE on a sound bank, elsewhere + OCT- / OCT+ UNDO / REDO; EDIT, SEQ: RANDOM.
- * A page button held + K1..K4: that page's knobs from anywhere; LFO or ENV held + a knob: that LFO, or the mod
- * envelope, onto what the knob sets (QUICK ASSIGN).
+ * Held buttons, 2 s (a loading bar says what comes: hold_label; how long: hold_time): HOME: SHIFT or CLASSIC, on PLAY;
+ * GLO (1 s): HELP; FX: FX PADS; SEL: hear the saved sound (COMPARE); PLAY: HOLD; REC: PANIC, or AUTOMATION while it
+ * plays; SAVE: write the sound on SAVE PATCH, FAVORITE on a sound bank; EDIT, SEQ: RANDOM. SAVE held + OCT- / OCT+: UNDO /
+ * REDO. OCT- / OCT+ held + a knob: SHIFT's middle / right column. LFO or ENV held + a knob: that LFO, or the mod envelope,
+ * onto what the knob sets (QUICK ASSIGN).
  * Page buttons, SEL and PLAY act on release. */
 enum { PG_PLAY, PG_BASS, PG_ENV, PG_FILT, PG_LFO, PG_FX, PG_PRE, PG_SYS, NPAGE };
 static const uint8_t PAGE_BTN[NPAGE] = {BTN_HOME, BTN_EDIT, BTN_ENV, BTN_SEQ, BTN_LFO, BTN_FX, BTN_ARP, BTN_GLO};
@@ -507,7 +507,7 @@ static uint8_t cmp_on;
 /* ---- the value being turned, big, for a second (before -> after) */
 static uint8_t vpop_id;
 static uint32_t vpop_ms;
-static char vpop_before[32], vpop_pre[12];
+static char vpop_before[32];
 static uint8_t pre_old, pre_idx_new, font_old;           /* (1.1.03's new preset order: a save to convert; the start sound already found by name) */
 static struct { uint8_t b, used, fired; uint32_t at, next; } hb = {0xFF, 0, 0, 0, 0};   /* the button held */
 /* SHIFT mode (SYSTEM > UI MODE, asked at each start): a page's first screen is 12 settings in three columns of four,
@@ -547,8 +547,7 @@ static uint32_t c3_col(void) { return hb.b == BTN_OCT_DOWN ? 1u : hb.b == BTN_OC
 static uint32_t hold_time(uint32_t b);
 #define PRE_BROWSING (page == PG_PRE && vcur[PG_PRE] < 2u)   /* (SAVE held there: a favorite) */
 static const char *hold_label(uint32_t b);
-/* K1..K4 turn the group of four SELECT is in; a view that is not the one on the screen (a page button held + a knob): its
- * first four. The rows that erase or record ask first: a turn, a stop, a turn again (never one brushed knob) */
+/* K1..K4 turn the group of four SELECT is in (SHIFT: a view's first four). The rows that erase or record ask first: a turn, a stop, a turn again (never one brushed knob) */
 static int row_ask(uint32_t id) { return id == G_CLEAR || id == G_NEWSONG || id == G_SQ_COPY || id == G_RS_GO; }
 static uint32_t vrow(const view_t *v, uint32_t i)   /* the row knob i is on */
 {
@@ -2285,14 +2284,16 @@ static void pat_step(int dr, int32_t d)
     }
     g_force = 1;
 }
-static uint32_t groove_mark(void)               /* what the bass and drum patterns shown hold */
+static uint32_t pat_mark(int dr)                /* which pattern is shown, and what it holds */
 {
-    uint32_t h = perf.cur | (uint32_t)dk.cur << 8, i;
+    uint32_t h = dr ? dk.cur : perf.cur, i;
     const uint8_t *q = (const uint8_t *)dk_pp();
-    for (i = 0; i < SQ_MAX; i++) h = (h ^ *sq_np(perf.cur, i) ^ (uint32_t)*sq_fp(perf.cur, i) << 8 ^ (uint32_t)*sq_cp(perf.cur, i) << 16) * 16777619u;
-    for (i = 0; i < sizeof(dkpat_t); i++) h = (h ^ q[i]) * 16777619u;
-    return h;
+    if (dr) for (i = 0; i < sizeof(dkpat_t); i++) h = (h ^ q[i]) * 16777619u;
+    else for (i = 0; i < SQ_MAX; i++) h = (h ^ *sq_np(perf.cur, i) ^ (uint32_t)*sq_fp(perf.cur, i) << 8 ^ (uint32_t)*sq_cp(perf.cur, i) << 16) * 16777619u;
+    if (!dr) { const char *nm = sq_name(perf.cur); while (*nm) h = (h ^ (uint8_t)*nm++) * 16777619u; }   /* (named: kept) */
+    return h | 1u;                              /* (0: none yet) */
 }
+static uint32_t groove_mark(void) { return pat_mark(0) * 31u ^ pat_mark(1); }
 static void groove_step(int32_t d)              /* PRESETS on GROOVE: its presets, each over the last one; what was there, or was changed since, is kept (the next goes in empty slots) */
 {
     static uint32_t mark;
@@ -2539,7 +2540,6 @@ static void on_button(uint32_t b)
 
 static void c3_edit(uint32_t id, int32_t d)
 {
-    vpop_pre[0] = 0;
     edit_item(id, d);
 }
 static uint32_t enc_n;                          /* the turns so far */
@@ -2604,14 +2604,12 @@ static void on_enc(uint32_t e, int32_t d)
     }
     if (win == 8u) {                            /* PIANO ROLL: K1 / SELECT the step, K2 the note, K3 its length, K4 its type */
         static const uint8_t RK[4] = {G_SQ_STEP, G_SQ_NOTE, G_SQ_GATE, G_SQ_TYPE};
-        vpop_pre[0] = 0;
         edit_item(e == ENC_SELECT ? G_SQ_STEP : RK[(e - ENC_KNOB1) & 3u], d);
         g_force = 1;
         return;
     }
     if (win == 3u) {                            /* the EQ: the band chosen (SELECT); K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE */
         static const uint8_t EK[4] = {G_EQ_F, G_EQ_G, G_EQ_Q, G_EQ_T};
-        vpop_pre[0] = 0;
         if (e == ENC_SELECT) { eq_cur = (uint8_t)clampi(eq_cur + d, 0, 3); g_force = 1; }
         else if (e >= ENC_KNOB1 && e <= ENC_KNOB4) edit_item(EK[e - ENC_KNOB1], d);
         return;
@@ -2622,7 +2620,7 @@ static void on_enc(uint32_t e, int32_t d)
     }
     if (win) {                                  /* the SEL windows: SELECT a row, K1..K4 the four of its page */
         uint32_t k = e == ENC_SELECT ? 0u : e - ENC_KNOB1, at = (win_cur & ~3u) + k;
-        vpop_pre[0] = 0; g_force = 1;
+        g_force = 1;
         if (win == 6u) {                        /* FX PADS: K1 CUTOFF, K2 RESONANCE, K3 FILTER TYPE, K4 MORPH A/B; SELECT right: K1 the QUANTIZE */
             static const uint8_t PK[3] = {F_CUT, F_RES, F_TYPE};
             if (e == ENC_SELECT) { win_cur = d > 0 ? 4u : 0u; return; }
@@ -2732,7 +2730,7 @@ static void on_enc(uint32_t e, int32_t d)
 }
 
 static int page_of_btn(uint32_t b) { uint32_t i; for (i = 0; i < NPAGE; i++) if (PAGE_BTN[i] == b) return (int)i; return -1; }
-static int holdable(uint32_t b) { return page_of_btn(b) >= 0 || b == BTN_SAVE || b == BTN_SEL || b == BTN_PLAY || b == BTN_REC || b <= BTN_OCT_UP; }
+static int holdable(uint32_t b) { return (page_of_btn(b) >= 0 && b != BTN_ARP) || b == BTN_SAVE || b == BTN_SEL || b == BTN_PLAY || b == BTN_REC || b <= BTN_OCT_UP; }
 static void hold_toggle(void)
 {
     uint32_t i;
@@ -2740,42 +2738,31 @@ static void hold_toggle(void)
     if (!hold) for (i = 0; i < 128u; i++) if (latched[i]) { latched[i] = 0; ev_push(EV_OFF, i, 0); }
     toast(hold ? "Hold on" : "Hold off");
 }
+#define HOLD_MS 2000u
 static uint32_t hold_time(uint32_t b)           /* how long until the held action (0: none, only combos) */
 {
-    if (b == BTN_SAVE) return PRE_BROWSING ? 1400u : 1200u;   /* (all the held times doubled: time to read the popup, and to let go) */
-    if (b == BTN_SEL) return 800u;
-    if (b == BTN_FX) return 1200u;
-    if (b == BTN_REC && sq_play) return 0u;    /* (playing: REC held records the knobs, or erases) */
-    if (b == BTN_HOME || b == BTN_REC) return 1600u;
-    if (b == BTN_GLO) return 1200u;
-    if (b == BTN_OCT_UP && win == 7u) return 0u;   /* (PERFORM: OCT+ held is the pads) */
-    if (b <= BTN_OCT_UP && (dk_view() || sb_view())) return 0u;   /* (DRUMS: OCT- held + a black key mutes; no UNDO there, SAVE held + OCT- still) */
-    if (b <= BTN_OCT_UP) return 2000u;      /* (no knob turned: UNDO / REDO; with one it is SHIFT) */
-    if (b == BTN_PLAY) return 1200u;
-    if (b == BTN_ARP) return 0u;
+    if (b == BTN_GLO) return 1000u;             /* (the help: sooner) */
+    if (b <= BTN_OCT_UP) return 0u;             /* (SHIFT's columns, for as long as it is held; UNDO, REDO: SAVE held too) */
     if (b == BTN_LFO || b == BTN_ENV) return 0u;   /* (they wait for a knob: QUICK ASSIGN) */
-    return 2400u;
+    if (b == BTN_REC && sq_play) return 0u;     /* (playing: REC held records the knobs, or erases) */
+    return HOLD_MS;
 }
 static const char *hold_label(uint32_t b)
 {
-    static char t[32];
-    int pg = page_of_btn(b);
     if (b == BTN_SAVE && PRE_BROWSING) { uint32_t bk = vcur[PG_PRE] ? 1u : 0u;
         return fav_is(bk, pre_cur[bk]) ? "Remove from favorites" : "Add to favorites"; }
     if (b == BTN_SAVE) return save_view() ? "Write the sound" : "Undo / Redo";
     if (b == BTN_SEL) return "Compare: the saved sound";
     if (b == BTN_FX) return win == 6u ? "Back" : "FX pads: the keys play effects";
-    if (b == BTN_HOME) return "Bass: the two engines";
+    if (b == BTN_HOME) return set.ui ? "Classic mode" : "Shift mode";
     if (b == BTN_REC && sq_play) return "Automation: turn a knob \xB7 None: erase";
     if (b == BTN_REC) return "Panic: all notes off";
     if (b == BTN_GLO) return help_on ? "Close the help" : "Help: what does what here";   /* (1.2.14b; CLASSIC / SHIFT: GLO > UI MODE) */
-    if (b == BTN_OCT_DOWN) return "Undo  (or turn a knob: Shift)";
-    if (b == BTN_OCT_UP) return "Redo  (or turn a knob: Shift)";
     if (b == BTN_PLAY) return hold ? "Hold off" : "Hold: the keys stay on";
     if (b == BTN_LFO) return set.qlfo ? "Knob: LFO 2 \xB7 OCT-: 1 \xB7 OCT+: 3" : "Knob: LFO 1 \xB7 OCT-: 2 \xB7 OCT+: 3";
     if (b == BTN_ENV) return "Turn a knob: Mod Env on it";
-    str_cat(str_cat(t, "Random: "), PAGE_SHORT[pg >= 0 ? pg : 0]);
-    return t;
+    if (b == BTN_SEQ) return page == PG_FILT && !win && vidx() == V_DRUM ? "Random: new drums" : page == PG_FILT && !win && vidx() == V_GROOVE ? "Random: new groove" : "Random: new bass line";
+    return "Random: the bass sound";
 }
 
 /* QUICK ASSIGN (as Pure SUB's drag and drop): an LFO (or the mod envelope) onto what this knob moves, the turn
@@ -2861,12 +2848,50 @@ static void qa_dst(uint32_t src, int32_t dst, int32_t d)
     toast(t);
 }
 /* RANDOM: the page's view shaken by about a quarter (lists move one time in five; switches and destinations stay) */
-static void randomize(uint32_t pg)
+static void pat_random(void)                    /* SEQ held: a new pattern on SEQ BASS (GROOVE: the drums too; DRUMS: them), in the scale, as GROOVE makes them. Never over one of the user's: in an empty pattern, then over itself while it is not changed */
 {
-    static const uint8_t PLAYR[] = {A_P1, A_P2, A_P3, B_P1, B_P2, B_P3, F_CUT, F_RES, X_AMT, L1_DIV, L1_SHP, L1_DEP};
-    const view_t *v = &VIEWS[PAGE_V0[pg] + vcur[pg]];
-    const uint8_t *it = pg == PG_PLAY ? PLAYR : v->it;
-    uint32_t n = pg == PG_PLAY ? sizeof PLAYR : v->n, i;
+    static uint32_t mark[2];
+    uint32_t v = page == PG_FILT && win != 8u ? vidx() : V_SEQ, dr, k, i;
+    uint8_t g0[sizeof gr];
+    char t[40], *p;
+    for (dr = 0; dr < 2u; dr++) {               /* (both have a place before either is made) */
+        uint32_t cur = dr ? dk.cur % DK_NPAT : perf.cur % SQ_NPAT;
+        if (v == V_DRUM ? !dr : v != V_GROOVE && dr) continue;
+        if (dr ? dk_psel : sq_psel) item_set(dr ? G_DK_PRE : G_SQ_PRESET, 0);   /* (a library pattern being tried leaves, as with PRESETS) */
+        if (mark[dr] != pat_mark((int)dr) && pat_room((int)dr, cur) == (dr ? DK_NPAT : SQ_NPAT)) { toast(dr ? "No empty drum pattern" : "No empty bass pattern"); return; }
+    }
+    memcpy(g0, gr, sizeof g0);
+    for (i = G_GR_STYLE; i <= G_GR_BSLIDE; i++) if (i != G_GR_SCALE && i != G_GR_ROOT) {
+        int32_t lo, hi;
+        item_range(i, &lo, &hi);
+        if (i == G_GR_DENS || i == G_GR_BDENS) lo = 3;   /* (never next to nothing) */
+        gr[i < G_GR_SCALE ? i - G_GR_STYLE : i - G_GR_STYLE - 2u] = (uint8_t)(lo + (int32_t)(ui_rnd() % (uint32_t)(hi - lo + 1)));
+    }
+    gr[7] = ui_rnd() & 1u ? 2u : 0u;            /* (KICK: free, or between them) */
+    for (i = 2; i--;) {                         /* (the drums first: the bass goes around their kicks) */
+        uint32_t cur = i ? dk.cur % DK_NPAT : perf.cur % SQ_NPAT;
+        if (v == V_DRUM ? !i : v != V_GROOVE && i) continue;
+        if (mark[i] != pat_mark((int)i)) {
+            k = pat_room((int)i, cur);
+            if (k != cur && i) { dk.pat[k].len = dk.pat[cur].len; item_set(G_DK_PAT, (int32_t)k); }
+            else if (k != cur) { sq_hd(k)->len = sq_hd(cur)->len; sq_hd(k)->rate = sq_hd(cur)->rate; sq_hd(k)->swing = sq_hd(cur)->swing; item_set(G_SQ_PAT, (int32_t)k); }
+        }
+        if (i) gr_drums();
+        else for (k = 0; k < 20u; k++) { gr_bass(); if (!sq_empty(perf.cur % SQ_NPAT)) break; gr[2] = (uint8_t)k; gr[4] = 9; }
+        if (!i) { for (k = 0; k < 10u; k++) sqy.name[perf.cur % SQ_NPAT][k] = "RANDOM    "[k]; sqy_mark(); }
+        mark[i] = pat_mark((int)i);
+    }
+    if (v != V_GROOVE) memcpy(gr, g0, sizeof g0);   /* (on GROOVE its rows show what made it) */
+    p = str_cat(t, v == V_GROOVE ? "Random groove \xB7 P" : v == V_DRUM ? "Random drums \xB7 P" : "Random bass \xB7 P");
+    fmt_u(p, (v == V_DRUM ? dk.cur : perf.cur) + 1u, 0);
+    toast(t);
+    g_force = 1;
+}
+static void randomize(void)                     /* EDIT held: the settings of its view, shaken */
+{
+    const view_t *v = &VIEWS[PAGE_V0[PG_BASS] + vcur[PG_BASS]];
+    const uint8_t *it = v->it;
+    uint32_t n = v->n, i;
     undo_push();
     undo_id = 0xFFFFu;
     for (i = 0; i < n; i++) {
@@ -2883,7 +2908,7 @@ static void randomize(uint32_t pg)
     }
     pdirty = 1;
     prev_dirty = 1;
-    toast("Random \xB7 SAVE held = Undo");
+    toast("Random \xB7 SAVE + OCT- = Undo");
 }
 static void compare(int on)
 {
@@ -2912,12 +2937,17 @@ static void favorite(void)                       /* the preset under the PRESETS
     toast(fav_is(bk, k) ? "* Favorite" : "Not a favorite");
 }
 
+static void ui_mode(uint32_t shift)             /* CLASSIC 0, SHIFT 1, kept */
+{
+    set.ui = (uint8_t)shift; set_dirty = 1; set_ms = fm1_ms;
+    toast(shift ? "Shift mode" : "Classic mode");
+    g_force = 1;
+}
 static void ask_done(uint32_t sel)
 {
     ask_on = 0;
-    if (set.ui != sel || first_run || set.askv < 2u) { set.ui = (uint8_t)sel; if (set.askv < 10u) set.askv = 10; set_dirty = 1; set_ms = fm1_ms; first_run = 0; }
-    toast(sel ? "Shift mode" : "Classic mode");
-    g_force = 1;
+    if (first_run || set.askv < 2u) { if (set.askv < 10u) set.askv = 10; first_run = 0; }
+    ui_mode(sel);
 }
 /* DIM: 2 minutes untouched, the screen goes to its lowest brightness; the next touch wakes it (a button or a knob only
  * wakes it, a key wakes it and plays) */
@@ -2975,19 +3005,18 @@ static void ui_input(void)
             else if (hb.b == BTN_SEL) { compare(1); hb.next = 0; }
             else if (hb.b == BTN_PLAY) { hold_toggle(); hb.next = 0; }
             else if (hb.b == BTN_FX) { win_go(win == 6u ? 0u : 6u); hb.next = 0; }
-            else if (hb.b == BTN_HOME) {        /* HOME held: COMBINE A + B, the two oscillators' main settings */
-                uint32_t j;
-                for (j = 0; j < sizeof VIEWS / sizeof VIEWS[0]; j++) if (str_eq(VIEWS[j].cat, "BASS")) break;
-                for (page = 0; page + 1u < NPAGE && PAGE_V0[page + 1u] <= j; page++) {}
-                vcur[page] = (uint8_t)(j - PAGE_V0[page]); win = 0; vpop_ms = 0; g_force = 1; hb.next = 0;
+            else if (hb.b == BTN_HOME) {        /* HOME held: SHIFT or CLASSIC, always on PLAY */
+                name_trim();
+                win = 0; page = PG_PLAY; first_view(PG_PLAY); vpop_ms = 0; hb.next = 0;
+                ui_mode(!set.ui);
             }
             else if (hb.b == BTN_REC) { panic_all(); hb.next = 0; }
             else if (hb.b == BTN_GLO) { help_on = (uint8_t)!help_on; help_scroll = 0; g_force = 1; hb.next = 0; }   /* (1.2.14b: the HELP of the page shown) */
-            else if (hb.b <= BTN_OCT_UP) { if (hb.b == BTN_OCT_DOWN) undo(); else redo(); hb.next = 0; }
-            else { randomize((uint32_t)page_of_btn(hb.b)); hb.next = 0; }
+            else if (hb.b == BTN_SEQ) { pat_random(); hb.next = 0; }
+            else { randomize(); hb.next = 0; }
             hb.fired = 1;
         }
-        if (hb.b == BTN_REC && held && sq_play && !hb.used && !aut_erasing && fm1_ms - hb.at >= 800u) { aut_erasing = 1; aut_erased = 0; aut_last = 0xFF; toast("Erasing automation..."); }   /* (REC held alone: erase as it passes) */
+        if (hb.b == BTN_REC && held && sq_play && !hb.used && !aut_erasing && fm1_ms - hb.at >= HOLD_MS) { aut_erasing = 1; aut_erased = 0; aut_last = 0xFF; toast("Erasing automation..."); }   /* (REC held alone: erase as it passes) */
         if ((rel >> hb.b) & 1u || !held) {
             uint32_t bb = hb.b;
             hb.b = 0xFF;
@@ -3011,6 +3040,7 @@ static void ui_input(void)
             int kn = b >= ENC_KNOB1 && b <= ENC_KNOB4;
             if (hb.b == BTN_REC && sq_play) { hb.used = 1; aut_erasing = 0; }
             if (hb.b == BTN_REC && sq_play && kn) { aut_turn(b, d); continue; }   /* AUTOMATION: recorded */
+            if (kn && hb.b != 0xFF && page_of_btn(hb.b) >= 0 && fm1_ms - hb.at >= 500u) hb.used = 1;   /* (a knob turned: no RANDOM behind the hand's back) */
             if (hb.b != 0xFF && !kn) hb.used = 1;   /* (a button held to turn a knob: not a press too) */
         }
         if (hb.b != 0xFF && (hb.b == BTN_LFO || hb.b == BTN_ENV || ((hb.b == BTN_OCT_DOWN || hb.b == BTN_OCT_UP) && (fm1_in.buttons >> BTN_LFO & 1u))) && b >= ENC_KNOB1 && b <= ENC_KNOB4) {   /* (OCT- then LFO held: LFO 1 too) */
@@ -3023,15 +3053,6 @@ static void ui_input(void)
             else toast("Not a destination");
             continue;
         }
-        if (hb.b != 0xFF && page_of_btn(hb.b) >= 0 && b >= ENC_KNOB1 && b <= ENC_KNOB4) {   /* SHIFT: that page's knobs */
-            uint32_t pg = (uint32_t)page_of_btn(hb.b), id = vknob(&VIEWS[PAGE_V0[pg] + vcur[pg]], b - ENC_KNOB1);
-            hb.used = 1;
-            if (id == I_NONE || VIEWS[PAGE_V0[pg] + vcur[pg]].lay >= LY_PRESET) continue;
-            str_cat(str_cat(vpop_pre, PAGE_SHORT[pg]), " \xB7 ");
-            edit_item(id, d);
-            continue;
-        }
-        vpop_pre[0] = 0;
         on_enc(b, d);
     }
     for (k = 0; k < 27u; k++) {

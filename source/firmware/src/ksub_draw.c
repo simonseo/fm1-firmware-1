@@ -5,7 +5,6 @@ enum { VZ_NONE, VZ_SCOPE, VZ_OSCA, VZ_OSCB, VZ_SUB, VZ_MIX, VZ_ENV0, VZ_ENV1, VZ
        VZ_SEQ, VZ_SMP, VZ_DRIVE, VZ_CRUSH, VZ_CHORUS, VZ_DELAY, VZ_REVERB, VZ_MASTER, VZ_COMP, VZ_PHASER, VZ_OTT, VZ_CPU, VZ_DRUM, VZ_ARP };
 static const uint8_t VZ_OF[] = {VZ_SCOPE, VZ_MIX, VZ_OSCA, VZ_OSCB, VZ_SUB, VZ_SMP, VZ_ENV0, VZ_ENV2, VZ_FILT, VZ_SEQ, VZ_DRUM, VZ_DRUM, VZ_LFO1, VZ_LFO2, VZ_NONE, VZ_STEP, VZ_NONE, VZ_DRIVE, VZ_DELAY, VZ_COMP, VZ_NONE, VZ_MASTER, VZ_NONE, VZ_NONE, VZ_NONE, VZ_ARP, VZ_NONE, VZ_CPU, VZ_NONE};
 typedef char vz_fits[sizeof VZ_OF == sizeof VIEWS / sizeof VIEWS[0] ? 1 : -1];
-static const char *const PAGE_SHORT[NPAGE] = {"Play", "Bass", "ENV", "SEQ", "LFO", "FX", "Pre", "Sys"};
 static int16_t live[224];
 
 /* ---------------------------------------------------------------- small pieces */
@@ -1979,7 +1978,7 @@ static void draw_all(void)
         }
     } else if (vpop_ms && !dpop_ms && !pend_on && !win && g_vis(146, 88)) {
         char now[32], hdr[40], was[40];
-        str_cat(str_cat(hdr, vpop_pre), item_name(vpop_id));
+        str_cat(hdr, item_name(vpop_id));
         item_text(vpop_id, now);
         ds_bottom_toast(hdr, K_LIME);
         g_text(g_fit(T_L, now, 152), 16, 174, now, K_WHITE);
