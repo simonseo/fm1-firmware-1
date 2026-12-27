@@ -50,7 +50,7 @@ cd source
 APP_VER=1.2.21b bash web/make_emulator.sh      # émulateur
 bash web/make_installer.sh                    # installer.html avec le dernier paquet
 bash tests/run_stress.sh                      # tests de charge (UBSan)
-bash source/tests/run_knobs.sh     # les encodeurs : chaque page, chaque réglage
+bash tests/run_knobs.sh                       # chaque encodeur sur chaque page, les patterns enregistrés jamais écrasés
 python3 tests/manual_shots.py                 # captures du manuel (docs/img)
 ```
 Toolchain JieLi et SDK AC79 : voir `source/BUILDING.md` et `source/tools/get_toolchain.sh`.
