@@ -19,7 +19,7 @@ const IMG_DIR = path.join(OUT_DIR, "screens");
 
 if (process.argv.includes("--rebuild") || !fs.existsSync(WASM_PATH)) {
   const llvmBin = "/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin";
-  execSync(`PATH="${llvmBin}:$PATH" APP_VER=1.2.20b bash source/web/make_emulator.sh`, {
+  execSync(`PATH="${llvmBin}:$PATH" APP_VER=1.2.21b bash source/web/make_emulator.sh`, {
     cwd: ROOT,
     stdio: "inherit",
   });
@@ -170,13 +170,13 @@ async function captureNavGroup(group) {
 await captureNavGroup({
   key: "home",
   button: "HOME",
-  role: "Performance landing views + hidden Visual screen",
-  quirk: "Tapping HOME cycles 2 views (PLAY → MIX), then jumps into a 3rd window (VISUAL) only in CLASSIC mode. Holding HOME (0.8s) jumps to EDIT → BASS.",
+  role: "Play page + Visualizer (2 tabs)",
+  quirk: "HOME switches between PLAY and VISUALIZER, and PLAY always opens on its first four settings. ALGO turns the tabs, PRESETS steps through the sounds (on SEQ: through the patterns). Holding HOME jumps to EDIT → BASS.",
   steps: [
     { id: "nav-home-1", title: "CURRENT PATCH (PLAY)", action: "Boot / HOME ×1", layout: "LY_PLAY", knobs: "K1 Cutoff · K2 Wobble Rate · K3 Macro 1 · K4 Macro 2", run: async (s) => { s.step(40); } },
-    { id: "nav-home-2", title: "LIVE MIX", action: "HOME ×2", layout: "LY_PLAY", knobs: "K1 Sub · K2 Drive · K3 Delay Mix · K4 Master Vol", run: async (s) => { s.tap(BTN.HOME); } },
-    { id: "nav-home-3", title: "VISUAL (Fullscreen Scope)", action: "HOME ×3", layout: "win=10", knobs: "K1–K4 same as HOME", notes: "Exits on any page button.", run: async (s) => { s.tap(BTN.HOME); } },
-    { id: "nav-home-hold", title: "BASS (Shortcut)", action: "Hold HOME 0.8s", layout: "LY_LIST", knobs: "K1 Osc A Eng · K2 Osc B Eng · K3 A/B Mix · K4 Mode", notes: "Jumps directly to EDIT view 1.", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.HOME, 900); } },
+    { id: "nav-home-2", title: "CURRENT PATCH, page 2", action: "SELECT past the 4th setting", layout: "LY_PLAY", knobs: "K1 Sub · K2 Drive · K3 Delay · K4 Volume", run: async (s) => { s.turn(ENC.SELECT, 4); } },
+    { id: "nav-home-3", title: "VISUAL (Fullscreen Scope)", action: "HOME ×2", layout: "win=10", knobs: "K1–K4 same as PLAY's first four", notes: "PRESETS changes the sound. Exits on any page button.", run: async (s) => { s.tap(BTN.HOME); } },
+    { id: "nav-home-hold", title: "BASS (Shortcut)", action: "Hold HOME 1.6s", layout: "LY_LIST", knobs: "K1 Osc A Eng · K2 Osc B Eng · K3 A/B Mix · K4 Mode", notes: "Jumps directly to EDIT view 1.", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.HOME, 1800); } },
   ],
 });
 
@@ -184,7 +184,7 @@ await captureNavGroup({
   key: "edit",
   button: "EDIT",
   role: "Oscillators, Sub/Noise, and Sample/Resample layer (5 views)",
-  quirk: "First view is a 16-row 'BASS' summary; views 2–5 are individual oscillators. K1–K4 control the first 4 rows of the list.",
+  quirk: "First view is a 16-row 'BASS' summary; views 2–5 are individual oscillators. K1–K4 control the four rows in view; SELECT scrolls to the next four.",
   steps: [
     { id: "nav-edit-1", title: "BASS (A+B Summary)", action: "EDIT ×1", layout: "LY_LIST (16 rows)", knobs: "K1 A Eng · K2 B Eng · K3 A/B Mix · K4 X-Mode", run: async (s) => { s.tap(BTN.EDIT); } },
     { id: "nav-edit-2", title: "OSCILLATOR A", action: "EDIT ×2", layout: "LY_LIST (11 rows)", knobs: "K1 Engine · K2 P1 · K3 P2 · K4 P3", run: async (s) => { s.tap(BTN.EDIT); } },
@@ -228,7 +228,7 @@ await captureNavGroup({
     { id: "nav-lfo-2", title: "LFO 2 · MOTION", action: "LFO ×2", layout: "LY_LFO (9 rows)", knobs: "K1 Rate · K2 Depth · K3 Shape · K4 Dest", run: async (s) => { s.tap(BTN.LFO); } },
     { id: "nav-lfo-3", title: "LFO 3 · GLOBAL", action: "LFO ×3", layout: "LY_LIST (5 rows)", knobs: "K1 Rate · K2 Depth · K3 Shape · K4 Dest", run: async (s) => { s.tap(BTN.LFO); } },
     { id: "nav-lfo-4", title: "STEP FX", action: "LFO ×4", layout: "LY_STEP (7 rows)", knobs: "K1 Pattern · K2 Rate · K3 Gate · K4 Depth", run: async (s) => { s.tap(BTN.LFO); } },
-    { id: "nav-lfo-5", title: "MOD MATRIX", action: "LFO ×5", layout: "LY_LIST (12 rows)", knobs: "K1–K4 Slot 1–4 Amounts (scroll for Src/Dst)", run: async (s) => { s.tap(BTN.LFO); } },
+    { id: "nav-lfo-5", title: "MOD MATRIX", action: "LFO ×5", layout: "LY_LIST (12 rows)", knobs: "K1–K4 the four rows in view (source, destination, amount)", run: async (s) => { s.tap(BTN.LFO); } },
   ],
 });
 
@@ -243,7 +243,7 @@ await captureNavGroup({
     { id: "nav-fx-3", title: "DYNAMICS (Comp + OTT)", action: "FX ×3", layout: "LY_LIST (9 rows)", knobs: "K1 Comp On · K2 Comp Amt · K3 OTT Amt · K4 Pump", run: async (s) => { s.tap(BTN.FX); } },
     { id: "nav-fx-4", title: "4-BAND VISUAL EQ", action: "FX ×4", layout: "LY_EQ / win=3", knobs: "K1 Freq · K2 Gain · K3 Q · K4 Shape (SELECT=band)", run: async (s) => { s.tap(BTN.FX); } },
     { id: "nav-fx-5", title: "MASTER (Vol/Glue/Mono)", action: "FX ×5", layout: "LY_LIST (4 rows)", knobs: "K1 Vol · K2 Glue · K3 Sub Boost · K4 Mono Bass", run: async (s) => { s.tap(BTN.FX); } },
-    { id: "nav-fx-hold", title: "FX PADS (Live Keys)", action: "Hold FX 0.6s", layout: "win=6", knobs: "K1 Cut · K2 Res · K3 Type · K4 Morph (keys=FX)", run: async (s) => { s.hold(BTN.FX, 700); } },
+    { id: "nav-fx-hold", title: "FX PADS (Live Keys)", action: "Hold FX 1.2s", layout: "win=6", knobs: "K1 Cut · K2 Res · K3 Type · K4 Morph (keys=FX)", run: async (s) => { s.hold(BTN.FX, 1400); } },
   ],
 });
 
@@ -254,11 +254,11 @@ await captureNavGroup({
   quirk: "Biggest IA surprise: SEL opens FILTER first, then cycles 5 completely different fullscreen performance windows (PERFORM → MORPH X/Y → FX LIVE → MACROS → MORPH A/B). Hold SEL = Compare.",
   steps: [
     { id: "nav-sel-1", title: "FILTER (Cut/Res/Env)", action: "SEL ×1", layout: "LY_LIST (11 rows)", knobs: "K1 Cutoff · K2 Reso · K3 Filt Env · K4 Type", run: async (s) => { s.tap(BTN.SEL); } },
-    { id: "nav-sel-2", title: "PERFORM (Macros + XY)", action: "SEL ×2", layout: "win=7", knobs: "K1–K4 Macros 1–4 · SEL/ALGO = X/Y Morph", run: async (s) => { s.tap(BTN.SEL); } },
+    { id: "nav-sel-2", title: "PERFORM (Macros + XY)", action: "SEL ×2", layout: "win=7", knobs: "K1–K4 Macros 1–4 · SELECT to X, Y: K1 X · K2 Y", run: async (s) => { s.tap(BTN.SEL); } },
     { id: "nav-sel-3", title: "MORPH X/Y (4 Corners)", action: "SEL ×3", layout: "win=4", knobs: "K1 X · K2 Y · K3/K4 Corner Sound", run: async (s) => { s.tap(BTN.SEL); } },
     { id: "nav-sel-4", title: "FX LIVE", action: "SEL ×4", layout: "win=1", knobs: "K1 DJ Filter · K2 Pump · K3 Stutter · K4 Tape Stop", run: async (s) => { s.tap(BTN.SEL); } },
-    { id: "nav-sel-5", title: "MACROS (Editor)", action: "SEL ×5", layout: "win=2", knobs: "K1–K4 Macro 1–4 · SEL=slot · ALGO=dest/amt", run: async (s) => { s.tap(BTN.SEL); } },
-    { id: "nav-sel-6", title: "MORPH A/B", action: "SEL ×6", layout: "win=5", knobs: "K1–K4 Blend · PLAY=auto-morph across", run: async (s) => { s.tap(BTN.SEL); } },
+    { id: "nav-sel-5", title: "MACROS (Editor)", action: "SEL ×5", layout: "win=2", knobs: "SELECT = target · K1 Target · K2 Amount · K3 Macro · K4 Turn it", run: async (s) => { s.tap(BTN.SEL); } },
+    { id: "nav-sel-6", title: "MORPH A/B", action: "SEL ×6", layout: "win=5", knobs: "K1 Morph · K2 B · K3 Parts · K4 Time · PLAY=auto-morph across", run: async (s) => { s.tap(BTN.SEL); } },
   ],
 });
 
@@ -293,7 +293,7 @@ await captureNavGroup({
     { id: "nav-glo-1", title: "GLOBAL SETUP", action: "GLO ×1", layout: "LY_SYS (16 rows)", knobs: "K1 BPM · K2 Voice · K3 Glide · K4 Deep Bass", run: async (s) => { s.tap(BTN.GLO); } },
     { id: "nav-glo-2", title: "ADVANCED", action: "GLO ×2", layout: "LY_SYS (6 rows)", knobs: "CPU Load · Last Stop · Knob Accel · Contrast · New Song", run: async (s) => { s.tap(BTN.GLO); } },
     { id: "nav-glo-3", title: "MIDI & SYNC", action: "GLO ×3", layout: "LY_SYS (9 rows)", knobs: "MIDI Learn · Map · Channel · Clock · Sync Out · Monitor", run: async (s) => { s.tap(BTN.GLO); } },
-    { id: "nav-glo-hold", title: "BUILT-IN HELP OVERLAY", action: "Hold GLO 0.6s", layout: "Overlay", knobs: "Contextual help for whichever page is open", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.GLO, 700); } },
+    { id: "nav-glo-hold", title: "BUILT-IN HELP OVERLAY", action: "Hold GLO 1.2s", layout: "Overlay", knobs: "Contextual help for whichever page is open", run: async (s) => { s.tap(BTN.HOME); s.hold(BTN.GLO, 1400); } },
   ],
 });
 
@@ -396,7 +396,7 @@ for (const th of THEMES) {
   if (th.pos !== 0) {
     sim.tap(BTN.GLO);
     sim.turn(ENC.SELECT, 5, 80); // row 5 = THEME (starts at pos 0 = Daylight)
-    sim.turn(ENC.ALGO, th.pos, 120);
+    sim.turn(ENC.K2, th.pos, 120); // K2: the 2nd of rows 4-7
     sim.step(1400);
     sim.tap(BTN.HOME);
   }
@@ -414,7 +414,7 @@ const shiftCards = [];
   const sim = await makeSim();
   sim.tap(BTN.GLO);
   sim.turn(ENC.SELECT, 7, 80); // row 7 = UI MODE
-  sim.turn(ENC.ALGO, 1, 120);  // switch to SHIFT mode
+  sim.turn(ENC.K4, 1, 120);    // K4: the 4th of rows 4-7 -> SHIFT
   sim.step(1400);
   const shiftPages = [
     ["HOME (PLAY · LIVE)", BTN.HOME, "Col 1: LIVE · OCT−: MIX · OCT+: TONE"],
@@ -443,7 +443,7 @@ const auditCases = [
     label: "One top bar per button",
     summary: "The top bar shows only the views of the button you pressed (1 to 6), with their names spelled out. It scrolls sideways when they do not all fit.",
     screen: dataUriById.get("nav-home-1"),
-    caption: "HOME ×1 · The top bar lists Play, Live Mix and Visualizer, the three HOME views.",
+    caption: "HOME ×1 · The top bar lists Play and Visualizer, the two HOME views.",
   },
   {
     id: "sel",
@@ -1145,7 +1145,7 @@ const html = `<!doctype html>
           <span class="line-mask"><span class="line-inner">All ${totalScreens} FM-1</span></span>
           <span class="line-mask"><span class="line-inner">screens.</span></span>
         </h1>
-        <p class="hero-sub">Every page, engine, theme, and Shift view of K-WASUB 1.2.20b, rendered live from WebAssembly.</p>
+        <p class="hero-sub">Every page, engine, theme, and Shift view of K-WASUB 1.2.21b, rendered live from WebAssembly.</p>
         <div class="hero-actions">
           <a class="btn-primary" href="#atlas">Open button deck</a>
           <span class="hero-stat">10 panel buttons · 39 core screens · 9 engines · 6 themes</span>
@@ -1175,7 +1175,7 @@ const html = `<!doctype html>
       <div class="term-columns">
         <article class="term-block reveal">
           <h3>Classic mode</h3>
-          <p>The default workflow in Global Setup. Each physical button cycles through full views of 4 to 21 rows. Encoders K1 through K4 edit the first four rows; Select scrolls deeper; Algorithm changes the highlighted value.</p>
+          <p>The default workflow in Global Setup. Each physical button cycles through full views of 4 to 21 rows. Encoders K1 through K4 edit the four rows marked on screen; Select scrolls and they follow; Algorithm changes the highlighted value.</p>
         </article>
         <article class="term-block reveal">
           <h3>Shift mode</h3>

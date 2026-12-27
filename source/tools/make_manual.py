@@ -51,33 +51,33 @@ def build(L):
                   '<div class="card"><ol>' + t(T(
                       f'<li><b>Install</b>: <a href="{inst}">installer.html</a> in Chrome or Edge, FM-1 plugged in with a USB data cable. Without it: <code>INSTALL-*</code> scripts (Python 3).</li>'
                       '<li><b>First start</b>: no question: CLASSIC mode, Daylight theme. The start picture waits for any button or key.</li>'
-                      '<li><b>Play</b>: the keys; <kbd>PRESETS</kbd> changes the sound at once on HOME and on the sound lists (SELECT PATCH A / B, on the <kbd>SAVE</kbd> button); on EDIT, ENV, SEQ, LFO, FX and GLO it turns the page\'s views, in a SEL window it goes from one window to the next. Each session starts at octave −1.</li>'
-                      '<li><b>AUTOSAVE</b> keeps the sound you are making every minute; it comes back at the next start. <kbd>SAVE</kbd> opens the SAVE page (pressed again: SELECT PATCH A, then B, round) and <b>SAVE held</b> there keeps the sound for good in one of 32 slots (K1 the slot; SELECT picks a row, ALGO changes it); on the naming screen the <b>keys are a letter keyboard</b>: black keys A B C · D E · F G H · I J · K, white keys L to Z then a space; each key writes its letter and moves on (K2 the place, K3 digits and signs); the keyboard is drawn on the screen, the keys down lit. <b>SEL loads</b> the sound in the slot chosen with K1 (SLOT · SEL LOAD), and you stay on SAVE. The 4th row, <b>NEW PRESET</b>, starts from the INIT sound with an empty name: turn <b>K4 to the left</b> twice (the 2nd time within 3 s); SAVE held + OCT− brings the old sound back. <b>SELECT</b> chooses the row (SLOT, PLACE, LETTER, STYLE, NEW), <b>ALGO</b> changes it; K1, K2, K3, K4 still go straight to theirs. <b>NEW SONG</b>: turn <b>K4 to the right</b> twice, or SYSTEM › NEW SONG with ALGO twice: the INIT sound, the drums, SEQ BASS, the parameter locks and the automation all start empty and the EQ goes back flat (the EQ belongs to the song); your saved patches, macros and settings stay.</li>',
+                      '<li><b>Play</b>: the keys; <kbd>PRESETS</kbd> changes the sound at once on every page (the factory ones, then yours); on SEQ it goes through the patterns instead. Each session starts at octave −1.</li>'
+                      '<li><b>AUTOSAVE</b> keeps the sound you are making every minute; it comes back at the next start. <kbd>SAVE</kbd> opens the SAVE page (pressed again: SELECT PATCH A, then B, round) and <b>SAVE held</b> there keeps the sound for good in one of 32 slots (K1 the slot); on the naming screen the <b>keys are a letter keyboard</b>: black keys A B C · D E · F G H · I J · K, white keys L to Z then a space; each key writes its letter and moves on (K2 the place, K3 digits and signs, K4 the STYLE); the keyboard is drawn on the screen, the keys down lit. <b>SEL loads</b> the sound in the slot chosen with K1 (SLOT · SEL LOAD), and you stay on SAVE. The last row, <b>NEW</b> (scroll to it with SELECT, K1 turns it), starts again. Left, <b>NEW PRESET</b>: the INIT sound with an empty name. It asks first: turn, stop, then turn again within 3 s; SAVE held + OCT− brings the old sound back. <b>NEW SONG</b>: the same row to the right, or SYSTEM › NEW SONG: the INIT sound, the drums, SEQ BASS, the parameter locks and the automation all start empty and the EQ goes back flat (the EQ belongs to the song); your saved patches, macros and settings stay.</li>',
                       f'<li><b>Installer</b> : <a href="{inst}">installer.html</a> dans Chrome ou Edge, FM-1 branché avec un câble USB de données. Sinon : les scripts <code>INSTALL-*</code> (Python 3).</li>'
                       '<li><b>Premier démarrage</b> : aucune question : mode CLASSIC, thème Daylight. L’image de départ attend n’importe quel bouton ou touche.</li>'
-                      '<li><b>Jouer</b> : les touches ; <kbd>PRESETS</kbd> change de son tout de suite sur HOME et sur les listes de sons (SELECT PATCH A / B, sur le bouton <kbd>SAVE</kbd>) ; sur EDIT, ENV, SEQ, LFO, FX et GLO il fait défiler les vues de la page, dans une fenêtre SEL il passe d’une fenêtre à l’autre. Chaque session démarre à l’octave −1.</li>'
-                      '<li><b>AUTOSAVE</b> garde le son en cours toutes les minutes ; il revient au démarrage suivant. <kbd>SAVE</kbd> ouvre la page SAVE (rappuyé : SELECT PATCH A, puis B, en boucle) et <b>SAVE maintenu</b> y garde le son pour de bon dans un des 32 emplacements (K1 l’emplacement ; SELECT choisit une ligne, ALGO la change) ; sur l’écran du nom, <b>les touches forment un clavier de lettres</b> : noires A B C · D E · F G H · I J · K, blanches L à Z puis une espace ; chaque touche écrit sa lettre et avance (K2 la place, K3 chiffres et signes) ; le clavier est dessiné à l’écran, les touches enfoncées allumées. <b>SEL charge</b> le son de l’emplacement choisi avec K1 (SLOT · SEL LOAD), et tu restes sur SAVE. La 4e ligne, <b>NEW PRESET</b>, repart du son INIT avec un nom vide : tourne <b>K4 vers la gauche</b> deux fois (la 2e dans les 3 s) ; SAVE maintenu + OCT− rend l’ancien son. <b>SELECT</b> choisit la ligne (SLOT, PLACE, LETTER, STYLE, NEW), <b>ALGO</b> la change ; K1, K2, K3, K4 vont toujours directement à la leur. <b>NEW SONG</b> : tourne <b>K4 vers la droite</b> deux fois, ou SYSTEM › NEW SONG avec ALGO deux fois : le son INIT, la batterie, SEQ BASS, les parameter locks et l’automation repartent vides et l’EQ revient à plat (l’EQ appartient au song) ; tes patches sauvegardés, macros et réglages restent.</li>'))
+                      '<li><b>Jouer</b> : les touches ; <kbd>PRESETS</kbd> change de son tout de suite sur toutes les pages (ceux d’usine, puis les tiens) ; sur SEQ, il passe d’un pattern à l’autre. Chaque session démarre à l’octave −1.</li>'
+                      '<li><b>AUTOSAVE</b> garde le son en cours toutes les minutes ; il revient au démarrage suivant. <kbd>SAVE</kbd> ouvre la page SAVE (rappuyé : SELECT PATCH A, puis B, en boucle) et <b>SAVE maintenu</b> y garde le son pour de bon dans un des 32 emplacements (K1 l’emplacement) ; sur l’écran du nom, <b>les touches forment un clavier de lettres</b> : noires A B C · D E · F G H · I J · K, blanches L à Z puis une espace ; chaque touche écrit sa lettre et avance (K2 la place, K3 chiffres et signes, K4 le STYLE) ; le clavier est dessiné à l’écran, les touches enfoncées allumées. <b>SEL charge</b> le son de l’emplacement choisi avec K1 (SLOT · SEL LOAD), et tu restes sur SAVE. La dernière ligne, <b>NEW</b> (SELECT pour y aller, K1 la tourne), repart de zéro. À gauche, <b>NEW PRESET</b> : le son INIT avec un nom vide. Elle demande d’abord : tourne, arrête-toi, puis retourne dans les 3 s ; SAVE maintenu + OCT− rend l’ancien son. <b>NEW SONG</b> : la même ligne vers la droite, ou SYSTEM › NEW SONG : le son INIT, la batterie, SEQ BASS, les parameter locks et l’automation repartent vides et l’EQ revient à plat (l’EQ appartient au song) ; tes patches sauvegardés, macros et réglages restent.</li>'))
                   + '</ol></div>'
                   + '<div class="card tip"><h3>' + t(T("Quick start: a beat and a bassline in one minute", "Démarrage rapide : un rythme et une basse en une minute")) + '</h3><ol>' + t(T(
                       '<li>Press <kbd>SEQ</kbd> until <b>GROOVE</b> shows. Turn <b>K1</b> for a drum style (TECHNO, DNB, DUB…), <b>K2</b> for more or fewer hats, <b>K3</b> for another take.</li>'
                       '<li>Press <kbd>PLAY</kbd>: the drums and a bassline play. Turn K3 again while it plays until you like it.</li>'
                       '<li>Set <b>SCALE</b> (MINOR is a safe start): the keys and the bassline stay in it, no wrong note.</li>'
                       '<li>To record your own bassline: <kbd>SEQ</kbd> to <b>SEQ BASS</b>, <kbd>REC</kbd>, then play the keys while it runs (the <b>METRONOME</b> ticks while you record). OCT− held + black key 10 clears the pattern to start again.</li>'
-                      '<li>Change the sound with <kbd>PRESETS</kbd> (or ALGO on HOME, by kind). That’s it: the rest of the manual is for when you want more.</li>',
+                      '<li>Change the sound with <kbd>PRESETS</kbd>. That’s it: the rest of the manual is for when you want more.</li>',
                       '<li>Appuie sur <kbd>SEQ</kbd> jusqu’à <b>GROOVE</b>. Tourne <b>K1</b> pour un style de batterie (TECHNO, DNB, DUB…), <b>K2</b> pour plus ou moins de charleston, <b>K3</b> pour une autre version.</li>'
                       '<li>Appuie sur <kbd>PLAY</kbd> : la batterie et une ligne de basse jouent. Retourne K3 pendant la lecture jusqu’à ce que ça te plaise.</li>'
                       '<li>Règle <b>SCALE</b> (MINOR pour commencer) : les touches et la basse y restent, aucune fausse note.</li>'
                       '<li>Pour enregistrer ta propre basse : <kbd>SEQ</kbd> jusqu’à <b>SEQ BASS</b>, <kbd>REC</kbd>, puis joue sur les touches pendant la lecture (le <b>METRONOME</b> bat pendant l’enregistrement). OCT− maintenu + touche noire 10 efface le pattern pour recommencer.</li>'
-                      '<li>Change de son avec <kbd>PRESETS</kbd> (ou ALGO sur HOME, par type). C’est tout : le reste du manuel sert quand tu veux aller plus loin.</li>')) + '</ol></div>'))
+                      '<li>Change de son avec <kbd>PRESETS</kbd>. C’est tout : le reste du manuel sert quand tu veux aller plus loin.</li>')) + '</ol></div>'))
 
     # 2 buttons
-    rows = [("HOME", T("PLAY, LIVE MIX, VISUAL (a shape the sound bends) (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 the sound's two MACROS)", "PLAY, LIVE MIX, VISUAL (une forme que le son déforme) (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 les deux MACROS du son)"), T("<b>BASS</b>: the two engines, MUTATE", "<b>BASS</b> : les deux moteurs, MUTATE")),
+    rows = [("HOME", T("PLAY (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 the sound's two MACROS; SELECT further: SUB, DRIVE, DELAY, VOLUME), VISUALIZER (a shape the sound bends)", "PLAY (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 les deux MACROS du son ; SELECT plus loin : SUB, DRIVE, DELAY, VOLUME), VISUALIZER (une forme que le son déforme)"), T("<b>BASS</b>: the two engines, MUTATE", "<b>BASS</b> : les deux moteurs, MUTATE")),
             ("EDIT", T("BASS (A + B, MUTATE, BOUNCE), OSC A, OSC B, SUB, OSC C (sample)", "BASS (A + B, MUTATE, BOUNCE), OSC A, OSC B, SUB, OSC C (sample)"), T("random of the page", "aléatoire de la page")),
             ("ENV", T("amp, mod envelopes", "enveloppes ampli, mod"), T("+ knob: the mod envelope on it", "+ potard : l’enveloppe de mod dessus")),
             ("SEQ", T("SEQ BASS, PIANO ROLL, DRUMS, GROOVE", "SEQ BASS, PIANO ROLL, DRUMS, GROOVE"), T("random of the page", "aléatoire de la page")),
             ("LFO", T("LFO 1 (wobble), LFO 2, STEP, matrix, LFO 3", "LFO 1 (wobble), LFO 2, STEP, matrice, LFO 3"), T("+ knob: LFO 2 on it · with OCT−: LFO 1 · with OCT+: LFO 3", "+ potard : LFO 2 dessus · avec OCT− : LFO 1 · avec OCT+ : LFO 3")),
             ("FX", T("DIRT, SPACE, DYNAMICS, EQ, MASTER", "DIRT, SPACE, DYNAMICS, EQ, MASTER"), T("<b>FX PADS</b>", "<b>FX PADS</b>")),
-            ("ARP", T("presets A / B, SAVE, ARP", "presets A / B, SAVE, ARP"), T("random of the page", "aléatoire de la page")),
+            ("ARP", T("the ARPEGGIATOR, on its own page", "l’ARPÉGIATEUR, sur sa propre page"), T("+ knob: K1–K4 of the page", "+ potard : K1–K4 de la page")),
             ("GLO", T("SYSTEM, MIDI", "SYSTEM, MIDI"), T("<b>HELP</b>: what each button, key and knob does on the page shown (any button closes it). CLASSIC / SHIFT: GLO › UI MODE", "<b>AIDE</b> : ce que fait chaque bouton, touche et potard sur la page affichée (n’importe quel bouton la ferme). CLASSIC / SHIFT : GLO › UI MODE")),
             ("SEL", T("FILTER (with its envelope) → PERFORM → MORPH X/Y → FX LIVE → MACROS → MORPH A/B", "FILTER (avec son enveloppe) → PERFORM → MORPH X/Y → FX LIVE → MACROS → MORPH A/B"), T("hear the saved sound (compare)", "écouter le son enregistré (comparer)")),
             ("SAVE", T("save", "enregistrer"), T("+ OCT− UNDO / OCT+ REDO (16 steps); on presets: favourite", "+ OCT− UNDO / OCT+ REDO (16 pas) ; sur les presets : favori")),
@@ -87,19 +87,21 @@ def build(L):
     chaps.append(("panel", t(T("2 · The buttons", "2 · Les boutons")),
                   f'<table><tr><th></th><th>{t(T("Press", "Appui"))}</th><th>{t(T("Hold (a bar fills)", "Maintien (une barre se remplit)"))}</th></tr>'
                   + "".join(f'<tr><td>{" ".join(key(k) for k in b.split())}</td><td>{t(p)}</td><td>{t(h)}</td></tr>' for b, p, h in rows) + "</table>"
-                  + f'<p>{t(T("Pressing a page button again shows its next view. <kbd>SELECT</kbd> a row, <kbd>ALGO</kbd> its value. <kbd>KNOB ACCEL</kbd> (SYSTEM): OFF, ON, FAST, ULTRA.", "Rappuyer sur un bouton de page montre sa vue suivante. <kbd>SELECT</kbd> une ligne, <kbd>ALGO</kbd> sa valeur. <kbd>KNOB ACCEL</kbd> (SYSTEM) : OFF, ON, FAST, ULTRA."))}</p>'
+                  + f'<p>{t(T("Pressing a page button again shows its next view. K1–K4 turn the four rows marked on the screen: scroll past them with <kbd>SELECT</kbd> and the knobs follow. A row that erases, pastes or records asks first: turn, stop, then turn again. <kbd>KNOB ACCEL</kbd> (SYSTEM): OFF, ON, FAST, ULTRA.", "Rappuyer sur un bouton de page montre sa vue suivante. K1–K4 tournent les quatre lignes marquées à l’écran : dépasse-les avec <kbd>SELECT</kbd> et les potards suivent. Une ligne qui efface, colle ou enregistre demande d’abord : tourne, arrête-toi, puis retourne. <kbd>KNOB ACCEL</kbd> (SYSTEM) : OFF, ON, FAST, ULTRA."))}</p>'
                   + t(T('<ul class="tight">'
-                        '<li><b>The PRESETS knob</b> changes view, either way, round, on the pages <kbd>FX</kbd>, <kbd>SEL</kbd>, <kbd>ENV</kbd>, <kbd>LFO</kbd>, <kbd>EDIT</kbd>, <kbd>GLO</kbd> and <kbd>SEQ</kbd> (the same as pressing the page button again, and backwards). On <kbd>HOME</kbd> and on the sound lists (<kbd>SAVE</kbd> pressed twice or three times) it scrolls the sounds instead; <kbd>ARP</kbd> opens the arpeggiator only.</li>'
+                        '<li><b>The PRESETS knob</b> goes through what is kept in the FM-1, either way, round: on SEQ BASS and the PIANO ROLL your bass patterns then the library\'s, on DRUMS the drum patterns, on GROOVE its presets, everywhere else the sounds, factory then yours. A library pattern is tried in an empty pattern, so none of yours is written over: change a note and it stays there, go on and it leaves. With no empty pattern left, only yours are shown. On SAVE PATCH it does nothing, so the name you are typing is safe.</li>'
+                        '<li><b>The ALGO knob</b> turns the tabs at the top of the screen, either way, round: the same as pressing the page button again, and backwards. <kbd>ARP</kbd> and FX PADS have one view, so it does nothing there.</li>'
                         '<li><b>HOLD</b>: hold <kbd>PLAY</kbd> (the bar fills). The keys you are holding stay on after you let them go, as a drone, until you play a new phrase or hold <kbd>PLAY</kbd> again “HOLD ON” / “HOLD OFF” shows; the PLAY light is dim while it is on.</li>'
                         '<li><b>PANIC</b>: hold <kbd>REC</kbd> while stopped, or press <kbd>OCT−</kbd> + <kbd>OCT+</kbd> together (any time, playing too, CLASSIC or SHIFT). All notes go off at once, with the FX PADS and their effects, and the delay, reverb and dub echo are emptied. “ALL NOTES OFF” shows. Use it for a stuck note.</li></ul>',
                         '<ul class="tight">'
-                        '<li><b>Le potard PRESETS</b> change de vue, dans les deux sens, en boucle, sur les pages <kbd>FX</kbd>, <kbd>SEL</kbd>, <kbd>ENV</kbd>, <kbd>LFO</kbd>, <kbd>EDIT</kbd>, <kbd>GLO</kbd> et <kbd>SEQ</kbd> (comme rappuyer sur le bouton de la page, et à l’envers). Sur <kbd>HOME</kbd> et sur les listes de sons (<kbd>SAVE</kbd> appuyé deux ou trois fois), il fait défiler les sons ; <kbd>ARP</kbd> n’ouvre que l’arpégiateur.</li>'
+                        '<li><b>Le potard PRESETS</b> passe en revue ce qui est gardé dans le FM-1, dans les deux sens, en boucle : sur SEQ BASS et le PIANO ROLL tes patterns de basse puis ceux de la bibliothèque, sur DRUMS les patterns de batterie, sur GROOVE ses presets, partout ailleurs les sons, ceux d’usine puis les tiens. Un pattern de la bibliothèque s’essaie dans un pattern vide, aucun des tiens n’est écrasé : change une note et il y reste, continue et il repart. Sans pattern vide, seuls les tiens défilent. Sur ENREGISTRER il ne fait rien : le nom que tu écris est à l’abri.</li>'
+                        '<li><b>Le potard ALGO</b> fait défiler les onglets en haut de l’écran, dans les deux sens, en boucle : comme rappuyer sur le bouton de la page, et à l’envers. <kbd>ARP</kbd> et FX PADS n’ont qu’une vue : il n’y fait rien.</li>'
                         '<li><b>HOLD</b> : maintenir <kbd>PLAY</kbd> (la barre se remplit). Les touches que tu tiens restent allumées après les avoir lâchées, comme un drone, jusqu’à une nouvelle phrase ou un nouveau maintien de <kbd>PLAY</kbd> « HOLD ON » / « HOLD OFF » s’affiche ; la lumière de PLAY est tamisée quand il est actif.</li>'
                         '<li><b>PANIC</b> : maintenir <kbd>REC</kbd> à l’arrêt, ou appuyer sur <kbd>OCT−</kbd> + <kbd>OCT+</kbd> ensemble (à tout moment, en lecture aussi, en CLASSIC comme en SHIFT). Toutes les notes s’arrêtent d’un coup, avec les FX PADS et leurs effets, et le delay, la reverb et l’écho dub sont vidés. « ALL NOTES OFF » s’affiche. Pour une note bloquée.</li></ul>'))))
 
     # 3 pages -- one picture (HOME); every view listed as text, grouped by the button that opens it (complete, not a
     # sample: FX alone has 10 views, showing a thumbnail of each would not fit a short manual)
-    pages = [("HOME", T("CURRENT PATCH, LIVE MIX, then VISUAL (HOME a third time); on HOME, <kbd>SELECT</kbd> goes to the next view (as HOME again) and <kbd>ALGO</kbd> changes the kind of sound (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE, SYNTH): the first sound of that kind loads", "CURRENT PATCH, LIVE MIX, puis VISUAL (HOME une 3e fois) ; sur HOME, <kbd>SELECT</kbd> passe à la vue suivante (comme rappuyer sur HOME) et <kbd>ALGO</kbd> change le type de son (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE, SYNTH) : le premier son de ce type se charge")),
+    pages = [("HOME", T("PLAY (eight settings: the sound, then its live mix), VISUALIZER (HOME again); HOME always opens on the first four. To stay in one kind of sound (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE, SYNTH), choose it with K4 on a sound list (<kbd>SAVE</kbd> twice): <kbd>PRESETS</kbd> then keeps to it on HOME too", "PLAY (huit réglages : le son, puis son mix live), VISUALIZER (HOME encore) ; HOME s’ouvre toujours sur les quatre premiers. Pour rester dans un type de son (SUB, REESE, GROWL, WOBBLE, PLUCK, 808, DRONE, SYNTH), choisis-le avec K4 sur une liste de sons (<kbd>SAVE</kbd> deux fois) : <kbd>PRESETS</kbd> s’y tient ensuite, sur HOME aussi")),
              ("EDIT", T("BASS (both engines, A/B mix, X-MOD, MUTATE, LOCK, BOUNCE), OSCILLATOR A, OSCILLATOR B, SUB + NOISE, OSCILLATOR C · SAMPLE", "BASS (les deux moteurs, mix A/B, X-MOD, MUTATE, LOCK, BOUNCE), OSCILLATEUR A, OSCILLATEUR B, SUB + BRUIT, OSCILLATEUR C · SAMPLE")),
              ("ENV", T("AMP ENVELOPE (ADSR), PITCH / MOD ENVELOPE (the filter envelope is on the FILTER view)", "ENVELOPPE AMPLI (ADSR), ENVELOPPE PITCH / MOD (l’enveloppe du filtre est dans la vue FILTER)")),
              ("SEL", T("FILTER (type, cutoff, resonance, drive, its envelope), then the windows (PERFORM, MORPH, FX LIVE, MACROS)", "FILTER (type, cutoff, résonance, drive, son enveloppe), puis les fenêtres (PERFORM, MORPH, FX LIVE, MACROS)")),
@@ -127,13 +129,13 @@ def build(L):
                   grid([("x-sel-filter", T("SEL: FILTER first", "SEL : FILTER d’abord")), ("x-save", T("SAVE: SEL loads, SAVE held writes", "SAVE : SEL charge, SAVE maintenu écrit")), ("x-presets", T("SELECT PATCH: CAT on its bar", "SELECT PATCH : CAT sur sa barre"))]) +
                   '<div class="row">' + fig("w-morph-xy", T("MORPH X/Y: 4 versions of the sound in the corners, a point blends them", "MORPH X/Y : 4 versions du son dans les coins, un point les mélange"))
                   + '<div><ul class="tight">' + t(T(
-                      '<li><b>PERFORM</b>: K1–K4 the 4 macros, SELECT / ALGO the morph.</li>'
-                      '<li><b>MORPH X/Y</b>: SELECT / ALGO move the point (an LFO can too); the four corners are A, B, C, D.</li>'
+                      '<li><b>PERFORM</b>: K1–K4 the 4 macros; SELECT goes on to the morph, K1 its X, K2 its Y.</li>'
+                      '<li><b>MORPH X/Y</b>: K1 / K2 move the point (an LFO can too), K3 or SELECT picks a corner, K4 its sound; the four corners are A, B, C, D.</li>'
                       '<li><b>FX LIVE</b>: DJ filter, pump, stutter, tape stop, resonance, live, not stored.</li>'
                       '<li><b>MACROS</b>: 4 knobs, each wired to up to 4 destinations. <b>MACROS 1 and 2 belong to the sound</b> (1.2.14b): a factory sound brings two that suit it (a bass GROWL + WOBBLE or BITE, a synth TONE + MOTION; DIRT and SPACE stay on 3 and 4), SAVE keeps yours with your sound, and they are K3 and K4 on HOME for playing live. MACROS 3 and 4 stay the same for every sound. Ready from the start: <b>GROWL</b> (cutoff, resonance, both shapes), <b>WOBBLE</b> (depth, rate), <b>DIRT</b> (filter drive, saturation, X-MOD, noise), <b>SPACE</b> (reverb, delay, chorus: switched on at mix 0 when the knob first moves).</li>'
                       '<li><b>MORPH A/B</b>: PLAY makes the trip between two sounds on the beat.</li>',
-                      '<li><b>PERFORM</b> : K1–K4 les 4 macros, SELECT / ALGO le morph.</li>'
-                      '<li><b>MORPH X/Y</b> : SELECT / ALGO déplacent le point (un LFO aussi) ; les quatre coins sont A, B, C, D.</li>'
+                      '<li><b>PERFORM</b> : K1–K4 les 4 macros ; SELECT passe au morph, K1 son X, K2 son Y.</li>'
+                      '<li><b>MORPH X/Y</b> : K1 / K2 déplacent le point (un LFO aussi), K3 ou SELECT choisit un coin, K4 son son ; les quatre coins sont A, B, C, D.</li>'
                       '<li><b>FX LIVE</b> : filtre DJ, pump, stutter, tape stop, résonance, en direct, non enregistrés.</li>'
                       '<li><b>MACROS</b> : 4 potards, chacun branché sur jusqu’à 4 destinations. <b>Les MACROS 1 et 2 font partie du son</b> (1.2.14b) : un son d’usine en apporte deux qui lui vont (une basse GROWL + WOBBLE ou BITE, un synthé TONE + MOTION ; DIRT et SPACE restent sur 3 et 4), SAVE garde les tiennes avec ton son, et ce sont K3 et K4 sur HOME pour jouer en live. Les MACROS 3 et 4 restent les mêmes pour tous les sons. Prêts dès le départ : <b>GROWL</b> (cutoff, résonance, les deux formes), <b>WOBBLE</b> (profondeur, vitesse), <b>DIRT</b> (drive du filtre, saturation, X-MOD, bruit), <b>SPACE</b> (reverb, delay, chorus : allumés à mix 0 quand le potard bouge).</li>'
                       '<li><b>MORPH A/B</b> : PLAY fait le trajet entre deux sons en rythme.</li>')) + '</ul></div></div>'
@@ -146,7 +148,7 @@ def build(L):
                         '<tr><td>Black 1–4</td><td><b>REVERSE</b> (the last 0.7 s backwards), stutter 1/8, stutter 1/16, <b>PITCH DIVE</b> (down two octaves while held)</td></tr><tr><td>OCT+</td><td><b>LATCH</b>: a black pad stays on when let go, off at its next press (OCT+ again: all off)</td></tr><tr><td>Black 5–11</td><td>tape stop, DJ filters, pump, saturate, <b>freeze</b> (the delay\'s last echo held as a loop, without feedback: it does not grow; the delay must be on), crush</td></tr>',
                         '<tr><td>Blanches 1–8</td><td>vitesse du wobble</td></tr><tr><td>Blanches 9–16</td><td>profondeur, forme du wobble</td></tr>'
                         '<tr><td>Noires 1–4</td><td><b>REVERSE</b> (les 0,7 dernières s à l’envers), stutter 1/8, stutter 1/16, <b>PITCH DIVE</b> (descend de deux octaves tant qu’on tient)</td></tr><tr><td>OCT+</td><td><b>LATCH</b> : une touche noire reste active après l’avoir lâchée, s’arrête au prochain appui (OCT+ encore : tout s’arrête)</td></tr><tr><td>Noires 5–11</td><td>tape stop, filtres DJ, pump, saturation, <b>freeze</b> (le dernier écho du delay tenu en boucle, sans feedback : il ne grossit pas ; le delay doit être allumé), crush</td></tr>'))
-                  + f'</table><p>{t(T("K1 CUTOFF · K2 RESONANCE · K3 FILTER TYPE · K4 MORPH A/B · <b>ALGO: QUANTIZE</b> (OFF to 1/64): a key waits for the next division, so it lands on time. <b>WOBBLE TAP</b>: hold <kbd>LFO</kbd> and press white keys 1–8 (1/2, 1/4, 1/8, 1/16, 1/32, 1/4T, 1/8T, 1/16T): LFO 1 jumps to that division, synced, on the next QUANTIZE step (at once when OFF).", "K1 CUTOFF · K2 RÉSONANCE · K3 TYPE DE FILTRE · K4 MORPH A/B · <b>ALGO : QUANTISATION</b> (OFF à 1/64) : une touche attend la prochaine division, elle tombe en rythme. <b>WOBBLE TAP</b> : maintenir <kbd>LFO</kbd> et appuyer sur les blanches 1–8 (1/2, 1/4, 1/8, 1/16, 1/32, 1/4T, 1/8T, 1/16T) : le LFO 1 passe à cette division, synchronisé, au prochain pas de QUANTISATION (tout de suite sur OFF)."))}</p></div></div>'))
+                  + f'</table><p>{t(T("K1 CUTOFF · K2 RESONANCE · K3 FILTER TYPE · K4 MORPH A/B · SELECT right, then K1: <b>QUANTIZE</b> (OFF to 1/64): a key waits for the next division, so it lands on time. <b>WOBBLE TAP</b>: hold <kbd>LFO</kbd> and press white keys 1–8 (1/2, 1/4, 1/8, 1/16, 1/32, 1/4T, 1/8T, 1/16T): LFO 1 jumps to that division, synced, on the next QUANTIZE step (at once when OFF).", "K1 CUTOFF · K2 RÉSONANCE · K3 TYPE DE FILTRE · K4 MORPH A/B · SELECT à droite, puis K1 : <b>QUANTISATION</b> (OFF à 1/64) : une touche attend la prochaine division, elle tombe en rythme. <b>WOBBLE TAP</b> : maintenir <kbd>LFO</kbd> et appuyer sur les blanches 1–8 (1/2, 1/4, 1/8, 1/16, 1/32, 1/4T, 1/8T, 1/16T) : le LFO 1 passe à cette division, synchronisé, au prochain pas de QUANTISATION (tout de suite sur OFF)."))}</p></div></div>'))
 
     # 6 sequencers -- the drums' grid and the keys that fill it
     chaps.append(("seq", t(T("6 · SEQ BASS and DRUMS", "6 · SEQ BASS et DRUMS")),
@@ -160,8 +162,8 @@ def build(L):
                         '<tr><td>White keys 1–16</td><td>its steps on the page shown (on / off)</td></tr>'
                         '<tr><td>OCT− · OCT+</td><td>previous · next page of 16 steps (32 and 64-step patterns)</td></tr>'
                         '<tr><td>K1–K4</td><td>LEVEL, TUNE, DECAY, TONE of the instrument</td></tr>'
-                        '<tr><td>A white key held + K1–K4 · ALGO · SELECT</td><td><b>parameter lock</b> on that step: its own LEVEL, TUNE, DECAY, TONE · RATCHET (2–4 hits) · ECHO (DUB TECHNO); a white corner marks it. Held + black 10: its locks cleared. Let go untouched: the step goes off</td></tr>'
-                        '<tr><td>SELECT · ALGO</td><td>a row, its value: STEP, HIT (on / accent), PROB (chance), COND, PAT (8 patterns), PRESET, STEPS, KIT, VOL, PLAYS, SWING</td></tr></table>'
+                        '<tr><td>A white key held + K1–K4 · SELECT</td><td><b>parameter lock</b> on that step: its own LEVEL, TUNE, DECAY, TONE (K1–K4); SELECT right: K1 RATCHET (2–4 hits), K2 ECHO (DUB TECHNO); a white corner marks it. Held + black 10: its locks cleared. Let go untouched: the step goes off</td></tr>'
+                        '<tr><td>SELECT, then K1–K4</td><td>the other settings: STEP, HIT (on / accent), PROB (chance), COND, PAT (8 patterns), PRESET, STEPS, KIT, VOL, PLAYS, SWING</td></tr></table>'
                         '<p><b>Colour</b>: all the tracks take the theme\u2019s accent colour (the track chosen has a bigger sphere); muted tracks go grey. '
                         'Each step is a shaded sphere with a thick black outline (an accent is bigger and lighter); a hollow dot has a chance or a condition, a white spark a parameter lock. The light column is the step playing.</p>'
                         '<p><b>Conditions</b> (per step, SEQ BASS too): 1/2, 2/2, 1/4…4/4 (that time round), START / NOT START (the first time round), IF BEFORE (the step before played), IF AFTER (the next one plays). '
@@ -181,8 +183,8 @@ def build(L):
                         '<tr><td>Blanches 1–16</td><td>ses pas sur la page affichée (on / off)</td></tr>'
                         '<tr><td>OCT− · OCT+</td><td>page de 16 pas précédente · suivante (patterns de 32 et 64 pas)</td></tr>'
                         '<tr><td>K1–K4</td><td>LEVEL, TUNE, DECAY, TONE de l’instrument</td></tr>'
-                        '<tr><td>Blanche maintenue + K1–K4 · ALGO · SELECT</td><td><b>parameter lock</b> sur ce pas : ses propres LEVEL, TUNE, DECAY, TONE · RATCHET (2 à 4 coups) · ECHO (DUB TECHNO) ; un coin blanc le marque. Maintenue + noire 10 : ses verrous effacés. Relâchée sans rien tourner : le pas s’éteint</td></tr>'
-                        '<tr><td>SELECT · ALGO</td><td>une ligne, sa valeur : STEP, HIT (on / accent), PROB (chance), COND, PAT (8 patterns), PRESET, STEPS, KIT, VOL, PLAYS, SWING</td></tr></table>'
+                        '<tr><td>Blanche maintenue + K1–K4 · SELECT</td><td><b>parameter lock</b> sur ce pas : ses propres LEVEL, TUNE, DECAY, TONE (K1–K4) ; SELECT à droite : K1 RATCHET (2 à 4 coups), K2 ECHO (DUB TECHNO) ; un coin blanc le marque. Maintenue + noire 10 : ses verrous effacés. Relâchée sans rien tourner : le pas s’éteint</td></tr>'
+                        '<tr><td>SELECT, puis K1–K4</td><td>les autres réglages : STEP, HIT (on / accent), PROB (chance), COND, PAT (8 patterns), PRESET, STEPS, KIT, VOL, PLAYS, SWING</td></tr></table>'
                         '<p><b>Couleur</b> : toutes les pistes prennent la couleur d’accent du thème (la piste choisie a une bille plus grosse) ; les pistes coupées passent en gris. '
                         'Chaque pas est une bille ombrée avec un épais contour noir (un accent est plus gros et plus clair) ; un point creux a une chance ou une condition, une étincelle blanche un parameter lock. La colonne claire est le pas joué.</p>'
                         '<p><b>Conditions</b> (par pas, SEQ BASS aussi) : 1/2, 2/2, 1/4…4/4 (ce tour-là), START / NOT START (le premier tour), IF BEFORE (le pas d’avant a joué), IF AFTER (le suivant joue). '
@@ -235,12 +237,69 @@ def build(L):
                       f'<a href="{data}"><b>Données</b></a> (Chrome / Edge) : sauvegarder et recharger tes sons (<code>.kwsub</code>), enregistrer un RESAMPLE en WAV, envoyer un fichier son à toi vers OSC C (jusqu’à l’extinction).')) + '</p>'))
 
     # 9 help
+    GH = "https://github.com/Guizmoh/Kawa-Tracker-Fm1"
+
+    def table(head, rows):
+        return ("<table><tr>" + "".join(f"<th>{t(h)}</th>" for h in head) + "</tr>" +
+                "".join("<tr>" + "".join(f"<td>{t(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>")
+
+    fix = [
+        (T("No sound", "Pas de son"),
+         T("Turn <kbd>MASTER</kbd> up, then check FX › MASTER › OUTPUT. If the screen shows a LAST STOP, read it in the table below.",
+           "Monte <kbd>MASTER</kbd>, puis vérifie FX › MASTER › OUTPUT. Si l’écran affiche un LAST STOP, lis-le dans le tableau plus bas.")),
+        (T("Notes stuck on", "Notes bloquées"),
+         T("Hold <kbd>REC</kbd> while stopped (PANIC), or press <kbd>OCT−</kbd> and <kbd>OCT+</kbd> together. MIDI CC 123 also stops every note.",
+           "Tiens <kbd>REC</kbd> à l’arrêt (PANIC), ou appuie sur <kbd>OCT−</kbd> et <kbd>OCT+</kbd> ensemble. Le CC MIDI 123 coupe aussi toutes les notes.")),
+        (T("Undo a change", "Annuler une modification"),
+         T("Hold <kbd>OCT−</kbd> to undo, <kbd>OCT+</kbd> to redo (16 steps). On SEQ BASS and DRUMS, where OCT has another job: hold <kbd>SAVE</kbd> and press <kbd>OCT−</kbd> or <kbd>OCT+</kbd>.",
+           "Tiens <kbd>OCT−</kbd> pour annuler, <kbd>OCT+</kbd> pour refaire (16 étapes). Sur SEQ BASS et DRUMS, où OCT sert à autre chose : tiens <kbd>SAVE</kbd> et appuie sur <kbd>OCT−</kbd> ou <kbd>OCT+</kbd>.")),
+        (T("Not sure what a button or knob does here", "Je ne sais pas ce que fait une touche ici"),
+         T("Hold <kbd>GLO</kbd>: HELP lists what each button, key and knob does on the page you are on. Any button closes it.",
+           "Tiens <kbd>GLO</kbd> : l’AIDE liste ce que fait chaque bouton, touche et potard de la page affichée. Un bouton ferme l’aide.")),
+        (T("The installer does not work", "L’installation ne marche pas"),
+         T("Use Chrome or Edge, with a data cable (not a charge-only one), and close other MIDI software. Or run the <code>INSTALL-*</code> script (Python 3) from the install folder.",
+           "Utilise Chrome ou Edge, avec un câble de données (pas un câble de charge seul), et ferme les autres logiciels MIDI. Sinon, lance le script <code>INSTALL-*</code> (Python 3) du dossier install.")),
+        (T("The screen says USB RESCUE", "L’écran dit USB RESCUE"),
+         T("Rescue mode: only USB and the updater run, no sound. Reinstall with <code>installer.html</code> or the <code>INSTALL-*</code> script. You enter it on purpose by holding <kbd>OCT−</kbd> at power-on.",
+           "Mode secours : seuls l’USB et la mise à jour tournent, sans son. Réinstalle avec <code>installer.html</code> ou le script <code>INSTALL-*</code>. On y entre volontairement en maintenant <kbd>OCT−</kbd> à l’allumage.")),
+        (T("It restarted or switched off", "Il a redémarré ou s’est éteint"),
+         T("Read LAST STOP on the start screen, or in GLO › ADVANCED, then use the table below.",
+           "Lis LAST STOP sur l’écran de départ, ou dans GLO › ADVANCED, puis utilise le tableau ci-dessous.")),
+    ]
+    stop = [
+        (T("<code>WATCHDOG (TOO BUSY)</code>", "<code>WATCHDOG (TOO BUSY)</code>"),
+         T("The firmware was overloaded and restarted itself.", "Le firmware était surchargé et a redémarré tout seul."),
+         T("Run fewer effects at once. If it comes back, send a report.", "Moins d’effets en même temps. Si ça revient, envoie un rapport.")),
+        (T("<code>LOW VOLTAGE (POWER)</code> · <code>1.2 V LOW (POWER)</code>", "<code>LOW VOLTAGE (POWER)</code> · <code>1.2 V LOW (POWER)</code>"),
+         T("The power dipped: the battery, the cable or the port.", "L’alimentation a faibli : batterie, câble ou port."),
+         T("Use a data cable in a direct USB port, with a charged battery if you run on one.",
+           "Câble de données sur un port USB direct, batterie chargée si tu l’utilises.")),
+        (T("<code>CRASH</code> + RET, VEC, AT, #", "<code>CRASH</code> + RET, VEC, AT, #"),
+         T("A bug in the firmware. The numbers say where.", "Un bug du firmware. Les chiffres indiquent où."),
+         T("Send a report with those numbers.", "Envoie un rapport avec ces chiffres.")),
+    ]
     chaps.append(("help", t(T("10 · Help", "10 · Aide")),
-                  '<div class="card warn">' + t(T(
-                      '<b>It switched off or restarted?</b> The reason shows at the next start (<code>LAST STOP</code>): WATCHDOG = overloaded, LOW VOLTAGE = power (battery, cable), CRASH + address = send it to me. '
-                      '<b>No sound?</b> Check MASTER. <b>Stuck notes?</b> REC held, stopped (PANIC), or OCT− + OCT+. <b>Rescue:</b> OCT− held at power-on, the installer always works.',
-                      '<b>Il s’est éteint ou a redémarré ?</b> La cause s’affiche au démarrage suivant (<code>LAST STOP</code>) : WATCHDOG = surchargé, LOW VOLTAGE = alimentation (batterie, câble), CRASH + adresse = envoie-la-moi. '
-                      '<b>Pas de son ?</b> Vérifie MASTER. <b>Notes bloquées ?</b> REC maintenu à l’arrêt (PANIC), ou OCT− + OCT+. <b>Secours :</b> OCT− maintenu à l’allumage, l’installateur marche toujours.')) + '</div>'))
+                  '<p>' + t(T("Find your problem in the first table. LAST STOP tells you why the FM-1 restarted.",
+                              "Cherche ton problème dans le premier tableau. LAST STOP dit pourquoi le FM-1 a redémarré.")) + '</p>'
+                  '<h3>' + t(T("Quick fixes", "Solutions rapides")) + '</h3>' +
+                  table([T("Problem", "Problème"), T("What to do", "Quoi faire")], fix) +
+                  '<h3>' + t(T("LAST STOP: why it restarted", "LAST STOP : pourquoi il a redémarré")) + '</h3>' +
+                  table([T("Reads", "Affiche"), T("Means", "Signifie"), T("Do", "Faire")], stop) +
+                  '<h3>' + t(T("Keep your sounds", "Garder tes sons")) + '</h3>' +
+                  '<p>' + t(T(f'Back them up on the <a href="{data}"><b>Data</b></a> page (Chrome / Edge) before an update, as <code>.kwsub</code> files.',
+                              f'Sauvegarde-les sur la page <a href="{data}"><b>Données</b></a> (Chrome / Edge) avant une mise à jour, en fichiers <code>.kwsub</code>.')) + '</p>' +
+                  '<h3>' + t(T("Report a problem", "Signaler un problème")) + '</h3>' +
+                  '<p>' + t(T(f'Send these on <a href="{GH}" target="_blank" rel="noopener">GitHub Issues</a>:',
+                              f'Envoie-les sur <a href="{GH}" target="_blank" rel="noopener">GitHub Issues</a> :')) + '</p>' +
+                  '<ol>' + t(T(
+                      '<li>The firmware version (the start screen shows it, e.g. V1.2.21b).</li>'
+                      '<li>The LAST STOP line, word for word.</li>'
+                      '<li>What you did just before: the page, the keys, whether a sequence was playing.</li>'
+                      '<li>A photo of the screen.</li>',
+                      '<li>La version du firmware (l’écran de départ l’affiche, par ex. V1.2.21b).</li>'
+                      '<li>La ligne LAST STOP, mot pour mot.</li>'
+                      '<li>Ce que tu as fait juste avant : la page, les touches, si une séquence tournait.</li>'
+                      '<li>Une photo de l’écran.</li>')) + '</ol>'))
 
     o = [f'<!doctype html>\n<!-- SPDX-License-Identifier: GPL-3.0-only -- K-WASUB: the manual, generated by source/tools/make_manual.py -->\n'
          f'<html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
@@ -275,7 +334,7 @@ def build(L):
     o.append(dbar)
     spec = "CAHIER-DES-CHARGES.md" if fr else "docs/SPECIFICATIONS.md"
     o.append(f'<footer>{t(T("K-WASUB is free software (GPL-3.0), born from", "K-WASUB est un logiciel libre (GPL-3.0), né de"))} <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments). '
-             f'{t(T("BETA version 1.2.20b, tested on the FM-1 hardware. Tell me what you see on yours (GitHub, Issues).", "Version BÊTA 1.2.20b, testée sur le FM-1. Dis-moi ce que tu vois sur le tien (GitHub, Issues)."))} <a href="index.html">← {t(T("Home", "Accueil"))}</a> · <a href="{spec}">{t(T("Specifications", "Cahier des charges"))}</a></footer>')
+             f'{t(T("BETA version 1.2.21b, not yet tested on the FM-1 hardware. Tell me what you see on yours (GitHub, Issues).", "Version BÊTA 1.2.21b, pas encore testée sur le FM-1. Dis-moi ce que tu vois sur le tien (GitHub, Issues)."))} <a href="index.html">← {t(T("Home", "Accueil"))}</a> · <a href="{spec}">{t(T("Specifications", "Cahier des charges"))}</a></footer>')
     o.append('</main></div>')
     o.append(f'<a class="fab" href="{KOFI}" target="_blank" rel="noopener">☕ {t(T("Support K-WASUB", "Soutenir K-WASUB"))}</a>')
     o.append('''<script>

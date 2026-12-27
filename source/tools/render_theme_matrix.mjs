@@ -119,7 +119,7 @@ async function makeThemeSim(themePos) {
   if (themePos !== 0) {
     tap(BTN.GLO);
     turn(ENC.SELECT, 5, 80);
-    turn(ENC.ALGO, themePos, 120);
+    turn(ENC.K2, themePos, 120); // K2: the 2nd of rows 4-7
     step(1300); // let theme change popup clear
     tap(BTN.HOME);
   }
@@ -139,13 +139,12 @@ for (const pos of THEME_POSITIONS) {
   {
     const s = await makeThemeSim(pos);
     s.capture(p("home")); total++;
-    s.tap(BTN.HOME); // MIX
     s.tap(BTN.HOME); // VISUAL (win=10)
     s.capture(p("visual")); total++;
   }
   {
     const s = await makeThemeSim(pos);
-    s.hold(BTN.GLO, 700); // BUILT-IN HELP OVERLAY on HOME
+    s.hold(BTN.GLO, 1400); // BUILT-IN HELP OVERLAY on HOME
     s.capture(p("help")); total++;
   }
 
@@ -204,7 +203,7 @@ for (const pos of THEME_POSITIONS) {
   // Hold FX -> FX PADS
   {
     const s = await makeThemeSim(pos);
-    s.hold(BTN.FX, 700);
+    s.hold(BTN.FX, 1400);
     s.capture(p("fxpads")); total++;
   }
 
