@@ -14,7 +14,14 @@
  *   ksub_dsp.c    the voices (core 1) and the effects (core 0)
  *   ksub_gfx.c    drawing in bands
  *   ksub_ui.c     the pages, the panel, MIDI, app_main
- *   ksub_draw.c   what each page looks like (included by ksub_ui.c)
+ * and, included by ksub_ui.c where they are needed (the order matters):
+ *   ksub_store.c  what is kept in the flash: the sounds, the settings, the patterns
+ *   ksub_patlib.c the pattern library, as text
+ *   ksub_seq.c    whole patterns: names, the library loaded, GROOVE
+ *   ksub_help.c   the HELP's lines
+ *   ksub_steps.c  steps: the parameter locks, the keys on DRUMS and SEQ BASS
+ *   ksub_draw.c   what each page looks like
+ * then
  *   ksub_link.c   the backup with the web page, over USB
  * Rules of the chip (docs/RULES.md of Dinghy): integers only, no 64-bit division, the audio interrupt short. */
 #define APP_NAME "K-WASUB"
