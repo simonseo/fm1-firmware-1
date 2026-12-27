@@ -99,7 +99,7 @@ static const uint8_t PAGE_V0[NPAGE + 1] = {0, 1, 6, 8, 12, 17, 22, 26, 29};   /*
 static const char *const FX_TITLE[NFXV] = {"DIRT", "SPACE", "DYNAMICS", "EQ", "MASTER"};
 static const char *const FT_TITLE[NFT] = {"DARK EDGE", "SOFT EDGE", "BAND RAZOR", "THIN AIR", "HOLLOW", "TALK BOX", "METAL COMB", "ACID DIODE", "TIGHT BAND"};
 static const char *const FT_SUB[NFT] = {"LOW PASS \xB7 24 dB", "LOW PASS \xB7 12 dB", "BAND PASS \xB7 12 dB", "HIGH PASS \xB7 24 dB",
-                                        "NOTCH \xB7 12 dB", "FORMANT \xB7 A E I O U", "COMB \xB7 TUNED BY CUTOFF", "LOW PASS \xB7 18 dB \xB7 DIODE", "BAND PASS \xB7 24 dB"};
+                                        "NOTCH \xB7 12 dB", "FORMANT \xB7 A E I O U", "COMB \xB7 TUNED BY CUTOFF", "LOW PASS \xB7 18 dB", "BAND PASS \xB7 24 dB"};
 
 /* ---- state */
 static char pname[14];
