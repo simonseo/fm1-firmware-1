@@ -3275,7 +3275,7 @@ static void app_init(void)
     if (set.askv == 4u) { set.askv = 5; set_dirty = 1; set_ms = fm1_ms; }   /* (0.9.56's OUTFIT step: folded into the next) */
     if (set.askv == 5u) { set.theme = 0; set.pal = 0; set.font = 2; set.zoom = 1; set.accel = 2; set.askv = 7; set_dirty = 1; set_ms = fm1_ms; }   /* (1.0.3: CLASSIC GLOW, FLUO GREEN, TEKTUR, LOUPE, once) */
     if (set.askv == 6u) { set.accel = 2; set.askv = 7; set_dirty = 1; set_ms = fm1_ms; }   /* (1.0.23: KNOB ACCEL FAST, once; new installs too) */
-    set.norm = set.norm ? 1u : 0u; set.deep = set.deep < 3u ? set.deep : 1u;
+    set.norm = set.norm ? 1u : 0u; set.deep = set.deep < 5u ? set.deep : 1u;
     ks_norm = set.norm; ks_deep = set.deep;
     set.sync = set.sync ? 1u : 0u; ks_sync = set.sync;
     set.contrast = 2;                           /* no CONTRAST setting any more: always MAX (DEEP BLACK), the one look that shows right on the FM-1 */

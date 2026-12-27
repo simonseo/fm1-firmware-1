@@ -291,7 +291,7 @@ static void test_settings(void)
     memcpy(keep, t, sizeof set);
     for (k = 0; k < sizeof N; k++) {
         memcpy(t, keep, sizeof set);
-        set.midich = 5; set.bpm10 = 1740; set.theme = 3; set.fav[2] = 0x5A; set.bri = 2; set.deep = 1; set.pquant = 4;
+        set.midich = 5; set.bpm10 = 1740; set.theme = 3; set.fav[2] = 0x5A; set.bri = 2; set.deep = 4; set.pquant = 4;
         set.sync = 1; set.l3[2] = 33; set.l3[4] = 21; set.fav2[1] = 0x3C; set.fav3[0] = 0x11; set.scale = 2; set.root = 7; set.click = 2;
         memcpy(want, t, sizeof set);
         memcpy(o, t, at); o[0] = 6; o[at] = 2; memcpy(o + at + 1u, t + at, sizeof o - at - 1u);
@@ -300,8 +300,8 @@ static void test_settings(void)
         ksub_init();
         m = N[k] <= at ? N[k] : N[k] - 1u;      /* (how many bytes it holds, once the LANGUAGE is out) */
         for (i = 1; i < m && i < sizeof set - 1u; i++)
-            CK(t[i] == want[i] || i == 3u || &t[i] == &set.contrast || &t[i] == &set.deep, "settings of %u bytes: byte %u is %u, not %u", N[k], i, t[i], want[i]);
-        for (; i < sizeof set - 1u; i++) CK(t[i] == keep[i] || &t[i] == &set.contrast || &t[i] == &set.deep, "settings of %u bytes: byte %u is not the default", N[k], i);
+            CK(t[i] == want[i] || i == 3u || &t[i] == &set.contrast, "settings of %u bytes: byte %u is %u, not %u", N[k], i, t[i], want[i]);
+        for (; i < sizeof set - 1u; i++) CK(t[i] == keep[i] || &t[i] == &set.contrast, "settings of %u bytes: byte %u is not the default", N[k], i);
         CK(set.ver == SET_VER, "settings of %u bytes: not made new", N[k]);
         set.sync = 1; settings_write(); set.sync = 0; ksub_init();
         CK(set.sync == 1, "settings: a new save does not load back");
