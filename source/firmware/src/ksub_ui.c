@@ -4,11 +4,11 @@
  *   HOME 01 PLAY     EDIT 02 BASS     ENV 03 ENVELOPE  SEQ 04 FILTER + SEQ BASS
  *   LFO  05 LFO      FX   06 FX       ARP 07 PRESETS + ARP  GLO 08 SYSTEM
  *   the page's button again, or SEL: its next view (OSC A, OSC B, SUB, COMBINE...)
- *   SELECT: the row   ALGORITHM: the row's value   K1..K4: what the footer says   PRESETS: the next patch
+ *   SELECT: scrolls   ALGORITHM: the tabs   K1..K4: the four rows in view   PRESETS: the next sound, or pattern on SEQ
  *   PLAY: SEQ BASS play / stop   REC: TAP tempo (SEQ view: step record)   OCT- / OCT+: octave (both: all off)
  *   SAVE: save; held: OCT- UNDO, OCT+ REDO (PRESETS: FAVORITE)
- * Held buttons (a loading bar says what comes): a page button 1.2 s: RANDOM on that page; with K1..K4: that page's
- * knobs from anywhere (SHIFT); LFO or ENV held + a knob or ALGO: assigns LFO 1 / the mod envelope to it (QUICK ASSIGN);
+ * Held buttons (a loading bar says what comes): a page button 2.4 s: RANDOM on that page; with K1..K4: that page's
+ * knobs from anywhere (SHIFT); LFO or ENV held + a knob: assigns LFO 1 / the mod envelope to it (QUICK ASSIGN);
  * SEL held: hear the saved sound (COMPARE); SAVE held on PRESETS: FAVORITE (elsewhere UNDO); PLAY held: HOLD.
  * Page buttons, SEL and PLAY act on release. */
 enum { PG_PLAY, PG_BASS, PG_ENV, PG_FILT, PG_LFO, PG_FX, PG_PRE, PG_SYS, NPAGE };
@@ -43,14 +43,13 @@ typedef char item_ids_fit[G_LAST_ID < I_NONE ? 1 : -1];
 typedef struct {
     uint8_t lay;
     const char *cat;
-    uint8_t n, it[25];                          /* the rows, in the order shown: K1..K4 are the first four */
+    uint8_t n, it[25];                          /* the rows, in the order shown, four to a page: K1..K4 are the four of the page the cursor is on */
     const char *tag;
 } view_t;
 #define OSCV(L, X) {LY_LIST, "OSCILLATOR " L, 11, {X##_ENG, X##_P1, X##_P2, X##_P3, X##_P4, X##_LVL, X##_OCT, X##_SEMI, X##_FINE, V_MODE, V_GLIDE}, "EDIT"}   /* (the voice mode and the glide at the bottom: one voice plays both oscillators) */
 #define FXV(...) {LY_LIST, "FX RACK", 4, {__VA_ARGS__}, "FX"}
 static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main settings on each button's first view) */
-    {LY_PLAY, "CURRENT PATCH", 4, {F_CUT, I_L1RATE, G_MC1, G_MC2}, "HOME"},   /* (1.2.14b: K3 K4 the sound's two MACROS; 1.2.17b: K2 the wobble's RATE / SYNC again) */
-    {LY_PLAY, "LIVE MIX", 4, {S_LVL, DR_AMT, DL_MIX, MS_VOL}, "HOME"},
+    {LY_PLAY, "CURRENT PATCH", 8, {F_CUT, I_L1RATE, G_MC1, G_MC2, S_LVL, DR_AMT, DL_MIX, MS_VOL}, "HOME"},   /* (1.2.14b: K3 K4 the sound's two MACROS; 1.2.17b: K2 the wobble's RATE / SYNC again; then the live mix) */
     {LY_LIST, "BASS", 16, {A_ENG, B_ENG, I_ABMIX, X_MODE, X_AMT, A_P1, B_P1, A_P4, B_P4, S_LVL, G_MUTATE, G_MU_LOCK, G_RS_GO, A_LVL, B_LVL, X_DRIFT}, "EDIT"},   /* (the two engines and how they meet; HOME held opens it too) */
     OSCV("A", A), OSCV("B", B),
     {LY_LIST, "SUB + NOISE", 7, {S_LVL, S_OCT, S_WAVE, N_LVL, S_LOCK, N_COL, S_ROUTE}, "EDIT"},
@@ -84,18 +83,17 @@ static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main 
     {LY_SYS, "ADVANCED", 6, {G_CPU, G_RST, G_ACCEL, G_ASK, G_CON, G_NEWSONG}, "SYSTEM"},
     {LY_SYS, "MIDI", 9, {G_MLEARN, G_MMAP, G_MIDICH, G_CLOCK, G_MSTART, G_MPROG, G_MCLK, G_SYNC, G_MIDIMON}, "SYSTEM"},
 };
-/* what K1..K4 turn: the first four rows (the preset lists and SAVE have their own) */
-static uint32_t vknob(const view_t *v, uint32_t i) { return v->lay == LY_PRESET || v->lay == LY_SAVE || i >= v->n ? I_NONE : v->it[i]; }
 #define NFXV 5u                                /* the FX page's views, in order: their ON (0: none), their title */
 static const uint8_t FX_ON[NFXV] = {DR_ON, RV_ON, CP_ON, 0, 0};
-static const uint8_t PAGE_V0[NPAGE + 1] = {0, 2, 7, 9, 13, 18, 23, 27, 30};   /* each page's first view */
-#define V_EQ 21u
+static const uint8_t PAGE_V0[NPAGE + 1] = {0, 1, 6, 8, 12, 17, 22, 26, 29};   /* each page's first view */
+#define V_EQ 20u
 #define ARP_VIEW 3u                             /* the ARP button's page: PRESET BANK A, B, SAVE, then ARPEGGIATOR (its view 3); the button opens it first */
-#define V_SMP 6u
-#define V_SEQ 10u                               /* (1.2.1b) SEQ: SEQ BASS, its PIANO ROLL, DRUMS, GROOVE */
-#define V_DRUM 11u
-#define V_GROOVE 12u
-#define V_ARP 26u
+#define V_SMP 5u
+#define V_SEQ 9u                                /* (1.2.1b) SEQ: SEQ BASS, its PIANO ROLL, DRUMS, GROOVE */
+#define V_DRUM 10u
+#define V_MATRIX 16u
+#define V_GROOVE 11u
+#define V_ARP 25u
 static const char *const FX_TITLE[NFXV] = {"DIRT", "SPACE", "DYNAMICS", "EQ", "MASTER"};
 static const char *const FT_TITLE[NFT] = {"DARK EDGE", "SOFT EDGE", "BAND RAZOR", "THIN AIR", "HOLLOW", "TALK BOX", "METAL COMB"};
 static const char *const FT_SUB[NFT] = {"LOW PASS \xB7 24 dB", "LOW PASS \xB7 12 dB", "BAND PASS \xB7 12 dB", "HIGH PASS \xB7 24 dB",
@@ -1065,6 +1063,16 @@ static uint32_t c3_col(void) { return hb.b == BTN_OCT_DOWN ? 1u : hb.b == BTN_OC
 static uint32_t hold_time(uint32_t b);
 #define PRE_BROWSING (page == PG_PRE && vcur[PG_PRE] < 2u)   /* (SAVE held there: a favorite) */
 static const char *hold_label(uint32_t b);
+/* K1..K4 turn the group of four SELECT is in; a view that is not the one on the screen (a page button held + a knob): its
+ * first four. The rows that erase or record ask first: a turn, a stop, a turn again (never one brushed knob) */
+static int row_ask(uint32_t id) { return id == G_CLEAR || id == G_NEWSONG || id == G_SQ_COPY || id == G_RS_GO; }
+static uint32_t vrow(const view_t *v, uint32_t i)   /* the row knob i is on */
+{
+    if (v->lay == LY_PRESET || v->lay == LY_SAVE) return I_NONE;
+    if (v == view() && !win && !C3_ON) i += cursor[vidx()] & ~3u;
+    return i >= v->n ? I_NONE : v->it[i];
+}
+static uint32_t vknob(const view_t *v, uint32_t i) { uint32_t id = vrow(v, i); return id == I_NONE || row_ask(id) ? I_NONE : id; }   /* ... the setting it turns (none: a row that asks first) */
 /* ---- HELP (1.2.14b): GLO held shows what each button, key and knob does on the page shown; SELECT scrolls, any button closes it */
 static uint8_t help_on, help_scroll;
 static uint32_t help_sel(void)                  /* the setting ALGO / the knobs edit once the HELP is closed (I_NONE: a window, a list of sounds) */
@@ -1074,28 +1082,532 @@ static uint32_t help_sel(void)                  /* the setting ALGO / the knobs 
     if (C3_ON) return COL3[page].id[c3_cur >> 2][c3_cur & 3u];
     return cursor[vidx()] < v->n ? v->it[cursor[vidx()]] : I_NONE;
 }
+static const char *help_item_desc(uint32_t id)  /* plain-English summary of what the selected setting does */
+{
+    switch (id) {
+    /* Oscillators A & B */
+    case A_ENG: case B_ENG: return "Picks the synth engine (9 types).";
+    case A_LVL: case B_LVL: return "Oscillator output volume.";
+    case A_P1: case B_P1: return "Main tone control for this engine.";
+    case A_P2: case B_P2: return "Second tone control for this engine.";
+    case A_P3: case B_P3: return "Third tone control for this engine.";
+    case A_P4: case B_P4: return "Folds the wave (CS: ring mod).";
+    case A_OCT: case B_OCT: return "Pitch shift in octaves.";
+    case A_SEMI: case B_SEMI: return "Pitch shift in semitones.";
+    case A_FINE: case B_FINE: return "Fine pitch detune in cents.";
+    case I_ABMIX: return "Balance between Osc A and Osc B.";
+    /* Sub, Noise, Combine */
+    case S_LVL: return "Sub oscillator volume.";
+    case S_OCT: return "Sub pitch relative to main note.";
+    case S_WAVE: return "Sine, triangle, square or pulse.";
+    case S_ROUTE: return "Sub through filter, or direct out.";
+    case S_LOCK: return "Phase-locks sub to Osc A.";
+    case N_LVL: return "Noise generator volume.";
+    case N_COL: return "Noise tone (dark rumble to bright).";
+    case X_MODE: return "How A and B mix: add, ring, mod, sync.";
+    case X_AMT: return "Depth of ring or cross-modulation.";
+    case X_DRIFT: return "Analog pitch drift between notes.";
+    /* Filter & Envelopes */
+    case F_TYPE: return "Filter shape (LP, BP, HP, Vowel, Comb).";
+    case F_CUT: return "Filter cutoff frequency (brightness).";
+    case F_RES: return "Filter resonance peak at cutoff.";
+    case F_DRV: return "Overdrive going into the filter.";
+    case F_ENV: return "How much Filter Env moves cutoff.";
+    case F_KEY: return "Higher notes open the filter more.";
+    case F_VEL: return "Harder hits open the filter more.";
+    case AE_A: case FE_A: case ME_A: return "Attack: time to rise to peak.";
+    case AE_D: case FE_D: case ME_D: return "Decay: time to fall after peak.";
+    case AE_S: case FE_S: return "Sustain: level while key is held.";
+    case AE_R: case FE_R: return "Release: fade time after key up.";
+    case ME_AMT: return "Mod Env depth (negative inverts).";
+    case ME_DST: return "Target moved by the Mod Envelope.";
+    /* LFOs, Step FX, Mod Matrix */
+    case I_L1RATE: case I_L2RATE: case L1_RATE: case L2_RATE: case G_L3_RATE:
+        return "LFO speed: Hz, or beats when synced.";
+    case L1_DEP: case L2_DEP: case G_L3_DEP: return "LFO modulation depth (+/-).";
+    case L1_SHP: case L2_SHP: case G_L3_SHP: return "LFO waveform shape.";
+    case L1_DST: case L2_DST: case G_L3_DST: return "Target parameter modulated by LFO.";
+    case L1_SYNC: case L2_SYNC: case G_L3_SYNC: return "Syncs LFO speed to project BPM.";
+    case L1_TRIG: case L2_TRIG: return "Restarts LFO phase on each note.";
+    case L1_PH: case L2_PH: return "Starting phase offset of the LFO.";
+    case L1_SMO: case L2_SMO: return "Smooths sharp edges in LFO wave.";
+    case G_WOB_RCP: return "Loads a ready-made wobble.";
+    case ST_ON: return "Turns rhythmic Step FX on or off.";
+    case ST_PAT: return "16-step modulation pattern shape.";
+    case ST_RATE: return "Speed of each Step FX step.";
+    case ST_GATE: return "Length of each step pulse.";
+    case ST_DST: return "Parameter modulated by Step FX.";
+    case ST_DEP: return "Depth of Step FX modulation.";
+    case ST_SMO: return "Smooths jumps between steps.";
+    case M1_AMT: case M2_AMT: case M3_AMT: case M4_AMT: return "Mod Matrix slot depth (+/-).";
+    case M1_SRC: case M2_SRC: case M3_SRC: case M4_SRC: return "Modulation source for this slot.";
+    case M1_DST: case M2_DST: case M3_DST: case M4_DST: return "Target parameter for this slot.";
+    /* FX */
+    case DR_ON: return "Turns saturation drive on or off.";
+    case DR_TYPE: return "Saturation circuit flavor.";
+    case DR_AMT: return "Saturation distortion intensity.";
+    case DR_MIX: return "Dry/wet blend of saturation.";
+    case CR_ON: return "Turns bitcrusher on or off.";
+    case CR_BITS: return "Reduces bit depth for grit.";
+    case CR_RATE: return "Lowers sample rate for aliasing.";
+    case CR_MIX: return "Dry/wet blend of bitcrusher.";
+    case RV_ON: return "Turns reverb on or off.";
+    case RV_MIX: return "Reverb wet/dry mix.";
+    case RV_SIZE: return "Reverb room size and decay tail.";
+    case RV_TYPE: return "Room, hall, plate or spring.";
+    case RV_DAMP: return "Darkens high frequencies in reverb.";
+    case DL_ON: return "Turns stereo delay on or off.";
+    case DL_MIX: return "Delay wet/dry mix.";
+    case DL_TIME: return "Delay echo time (synced to BPM).";
+    case DL_FB: return "Number of repeating delay echoes.";
+    case DL_TYPE: return "Ping-pong, tape, digital or dub.";
+    case DL_TONE: return "Tone filter on delay repeats.";
+    case CH_ON: return "Turns chorus on or off.";
+    case CH_MIX: return "Chorus wet/dry blend.";
+    case CH_RATE: return "Chorus modulation speed.";
+    case CH_DEP: return "Chorus pitch detune depth.";
+    case PH_ON: return "Turns phaser on or off.";
+    case PH_MIX: return "Phaser wet/dry blend.";
+    case PH_RATE: return "Phaser sweep speed.";
+    case PH_DEP: return "Phaser sweep depth.";
+    case PH_FB: return "Phaser resonance feedback.";
+    case CP_ON: return "Turns bus compressor on or off.";
+    case CP_AMT: return "Compression squeeze amount.";
+    case CP_ATK: return "Compressor attack speed.";
+    case CP_REL: return "Compressor release speed.";
+    case CP_PUMP: return "Sidechain-style rhythmic ducking.";
+    case CP_PRATE: return "Rhythm rate of the pump ducking.";
+    case OT_AMT: return "Squashes 3 bands: loud and dense.";
+    case OT_LOW: return "OTT low band boost or cut.";
+    case OT_HIGH: return "OTT high band boost or cut.";
+    case MS_VOL: return "Final patch output volume.";
+    case MS_GLUE: return "Master bus glue compression.";
+    case MS_SUB: return "Master sub-bass boost.";
+    case MB_MONO: return "Sums bass to mono below this freq.";
+    /* OSC C Sample */
+    case SM_SEL: return "Picks sample (or Resample buffer).";
+    case SM_LVL: return "Sample layer volume.";
+    case SM_START: return "Sample playback start trim point.";
+    case SM_END: return "Sample playback end trim point.";
+    case SM_SPEED: return "Playback speed; the pitch stays.";
+    case SM_DIR: return "Forward, Reverse, or Ping-Pong.";
+    case SM_MODE: return "Loop continuously or play once.";
+    case SM_TUNE: return "Sample pitch shift in semitones.";
+    case SM_KEY: return "Follows the keys, or stays fixed.";
+    case G_RS_GO: return "Records the output into OSC C.";
+    case G_RS_LEN: return "Resample recording length (2-4 s).";
+    /* Voice, Macros, Mutate */
+    case V_MODE: return "Mono, Legato, or 4-voice Poly.";
+    case V_GLIDE: return "Portamento pitch slide time.";
+    case V_BEND: return "MIDI pitch wheel range (semitones).";
+    case V_VEL: return "How much velocity sets the volume.";
+    case G_MC1: case G_MC2: case G_MC3: case G_MC4: return "Macro knob driving up to 4 targets.";
+    case G_MUTATE: return "A new sound close by (0: back).";
+    case G_MU_LOCK: return "What MUTATE must leave alone.";
+    /* Sequencers & Arp */
+    case G_SQ_PRESET: return "Loads a built-in bassline pattern.";
+    case G_SQ_LEN: return "Pattern length in steps (up to 64).";
+    case G_SQ_STEP: return "Selects step to inspect or edit.";
+    case G_SQ_NOTE: return "Note pitch for the selected step.";
+    case G_SQ_GATE: return "Note duration for the selected step.";
+    case G_SQ_TYPE: return "Rest, note, accent or slide.";
+    case G_SQ_PROB: return "Chance (%) that this step plays.";
+    case G_SQ_COND: return "Which loops it plays on (1/2, 2/4...).";
+    case G_SQ_PAT: return "Active bass pattern slot (1-32).";
+    case G_SQ_SWING: return "Delays off-beats for groove swing.";
+    case G_SQ_RATE: return "Sequencer step speed division.";
+    case G_SQ_ON: return "Bass seq on/off, or keys transpose.";
+    case G_SQ_COPY: return "Right: copy. Left, again: paste.";
+    case G_SQ_LKP: return "Parameter to lock on this step.";
+    case G_SQ_LKV: return "Locked value for this step.";
+    case G_SQ_CHAIN: return "Chains patterns to play in order.";
+    case G_SQ_CHPOS: return "Position in the pattern chain.";
+    case G_SQ_CHPAT: return "Pattern played at this chain slot.";
+    case G_DK_LVL: return "Volume of the selected drum track.";
+    case G_DK_TUNE: return "Pitch tuning of the selected drum.";
+    case G_DK_DEC: return "Decay length of the selected drum.";
+    case G_DK_TONE: return "How bright the selected drum is.";
+    case G_DK_PAT: return "Active drum pattern slot.";
+    case G_DK_PRE: return "Loads a preset drum rhythm.";
+    case G_DK_KIT: return "Drum kit (808, 909, Dub, Acoustic).";
+    case G_DK_LEN: return "Drum pattern length in steps.";
+    case G_DK_TRK: return "Which drum you are editing.";
+    case G_DK_STEP: return "Selects drum step to edit.";
+    case G_DK_HIT: return "This step: off, on or accent.";
+    case G_DK_PROB: return "Chance (%) that this drum hit plays.";
+    case G_DK_COND: return "Which loops it plays on (1/2, 2/4...).";
+    case G_DK_VOL: return "Volume of all the drums.";
+    case G_DK_KSAT: return "Warm saturation on the kick drum.";
+    case G_DK_SNAP: return "Snare wires: louder and longer.";
+    case G_DK_ECHO: return "Echo of the DUB TECHNO kit only.";
+    case G_DK_MODE: return "What PLAY starts: bass, drums, both.";
+    case G_DK_SWING: return "Swing feel for the drum pattern.";
+    case G_GR_PRE: return "One-turn preset: drums, bass & sound.";
+    case G_GR_STYLE: return "The rhythm style GROOVE writes.";
+    case G_GR_DENS: return "How busy the drum pattern is.";
+    case G_GR_VAR: return "Picks a new pattern variation.";
+    case G_GR_FILL: return "Adds fills at the end of bars.";
+    case G_GR_SCALE: return "Musical scale for keys and bass.";
+    case G_GR_ROOT: return "Root note of the musical scale.";
+    case G_GR_BDENS: return "How busy the generated bassline is.";
+    case G_GR_BOCT: return "Octave jump range for bass notes.";
+    case G_GR_BSLIDE: return "Amount of bass slides and accents.";
+    case G_GR_KICK: return "Places bass on or between kicks.";
+    case G_GR_LEN: return "Generated groove length in steps.";
+    case G_CLEAR: return "Erases the pattern. It asks first.";
+    case G_AR_ON: return "Turns the arpeggiator on or off.";
+    case G_AR_MODE: return "Arp order (Up, Down, UpDn, Rand...).";
+    case G_AR_RATE: return "Arpeggiator note speed division.";
+    case G_AR_OCT: return "Octave range repeated by the arp.";
+    case G_AR_GATE: return "Length of each arpeggiated note.";
+    /* System & MIDI */
+    case G_BPM: return "Project tempo in beats per minute.";
+    case G_DEEP: return "Low-end boost + sub harmonics.";
+    case G_GRID: return "LFO beats: all, or straight only.";
+    case G_THEME: return "Picks one of 6 Studio color themes.";
+    case G_FONT: return "UI typeface (Sans, Outfit, Tektur).";
+    case G_UI: return "Classic (lists) or Shift (3 columns).";
+    case G_ZOOM: return "Loupe: enlarges UI labels & values.";
+    case G_BRI: return "Screen backlight brightness.";
+    case G_QLFO: return "Default LFO for LFO-held + knob.";
+    case G_ASAVE: return "Auto-saves current patch every min.";
+    case G_NORM: return "Auto-levels patch output volume.";
+    case G_CLICK: return "Click: off, recording, or playing.";
+    case G_CPU: return "Live DSP CPU load (read-only).";
+    case G_RST: return "Reason for last restart (read-only).";
+    case G_ACCEL: return "Knob turn acceleration speed.";
+    case G_ASK: return "Asks CLASSIC or SHIFT at start.";
+    case G_CON: return "LCD display contrast level.";
+    case G_NEWSONG: return "Erases sound + patterns. Asks first.";
+    case G_MLEARN: return "Turn a knob, then send MIDI CC.";
+    case G_MMAP: return "Shows or clears MIDI CC mappings.";
+    case G_MIDICH: return "MIDI receive channel (All or 1-16).";
+    case G_CLOCK: return "Syncs BPM to external MIDI clock.";
+    case G_MSTART: return "Starts/stops seq on MIDI Start/Stop.";
+    case G_MPROG: return "MIDI Program Change loads a sound.";
+    case G_MCLK: return "Sends clock, keys, or both.";
+    case G_SYNC: return "Sync pulse on the left output.";
+    case G_MIDIMON: return "Shows incoming MIDI messages.";
+    default: return "Adjusts this parameter.";
+    }
+}
+#define HELP_MAX 24u
+static const char *row_sname(const view_t *v, uint32_t id);
 static uint32_t help_lines(const char **l)      /* the lines for where we are; returns how many (the title first) */
 {
     uint32_t n = 0, vi = vidx();
-#define HL(x) l[n++] = (x)
-    if (win == 6u) { HL("FX PADS"); HL("WHITE 1-8: WOBBLE SPEED"); HL("WHITE 9-16: WOBBLE DEPTH, SHAPE"); HL("BLACK: EFFECTS WHILE HELD (OR LATCHED)"); HL("REVERSE, STUTTER, DIVE, TAPE, DJ..."); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 TYPE"); HL("ALGO: QUANTIZE \xB7 OCT+: LATCH"); HL("FX HELD AGAIN: BACK"); return n; }
-    switch (page) {
-    case 0: HL("HOME"); HL("K1 CUT \xB7 K2 RATE \xB7 K3-K4 MACROS"); HL("SELECT: NEXT VIEW (LIVE MIX)"); HL("ALGO: KIND OF SOUND (SUB, REESE...)"); HL("PRESETS: NEXT SOUND"); HL("HOME HELD: THE BASS VIEW"); HL("FX HELD: THE KEYS PLAY EFFECTS"); HL("PLAY HELD: NOTES STAY ON (HOLD)"); break;
-    case PG_BASS: HL("EDIT \xB7 THE SOUND"); HL("EDIT AGAIN: BASS, OSC A, B, SUB, C"); HL("SELECT: ROW \xB7 ALGO: ITS VALUE"); HL("K1-K4: THE FIRST FOUR ROWS"); HL("MUTATE (BASS): A NEW SOUND NEARBY"); HL("  BACK TO 0: THE SOUND AS IT WAS"); HL("EDIT HELD: A RANDOM SOUND"); break;
-    case PG_ENV: HL("ENV \xB7 ENVELOPES"); HL("ENV AGAIN: AMP, PITCH / MOD"); HL("K1-K4: ATTACK DECAY SUSTAIN RELEASE"); HL("ENV HELD + A KNOB: MOD ENV ON IT"); break;
-    case PG_FILT:
-        if (vi == V_SEQ) { HL("SEQ BASS"); HL("WHITE KEYS: STEPS ON / OFF"); HL("STEP HELD + K1: ITS NOTE, K2: LENGTH"); HL("REC: RECORD \xB7 PLAY: START / STOP"); HL("OCT- / OCT+: THE PAGE OF 16 STEPS"); HL("OCT- HELD + BLACK 10: CLEAR"); HL("SEQ AGAIN: PIANO ROLL, DRUMS, GROOVE"); }
-        else if (vi == V_DRUM) { HL("DRUMS"); HL("BLACK 1-8: INSTRUMENT (AND PLAY IT)"); HL("WHITE KEYS: ITS STEPS"); HL("BLACK 9: MUTE \xB7 BLACK 10: CLEAR TRACK"); HL("OCT- HELD + BLACK 1-8: MUTE IT"); HL("OCT- HELD + BLACK 10: CLEAR ALL"); HL("STEP HELD + K1-K4: LOCK ITS SOUND"); HL("REC + PLAY: RECORD LIVE"); }
-        else if (vi == V_GROOVE) { HL("GROOVE"); HL("K1 STYLE \xB7 K2 DENSITY"); HL("K3 VARIATION \xB7 K4 FILL"); HL("PLAY: HEAR IT \xB7 TURN AGAIN"); HL("SCALE: KEYS AND BASS IN TUNE"); HL("THEN SEQ BASS / DRUMS TO EDIT"); HL("CLEAR PATTERN: LAST ROW"); }
-        else { HL("SEL \xB7 FILTER"); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 ENV \xB7 K4 TYPE"); HL("SEL AGAIN: PERFORM, MORPH, FX LIVE,"); HL("  MACROS, MORPH A/B"); HL("SEL HELD: HEAR THE SAVED SOUND"); HL("SEQ: THE SEQUENCERS"); }
-        break;
-    case PG_LFO: HL("LFO \xB7 MOVEMENT"); HL("LFO AGAIN: LFO 1, 2, 3, STEP, MATRIX"); HL("LFO HELD + A KNOB: LFO 2 ON IT"); HL("  WITH OCT-: LFO 1 \xB7 OCT+: LFO 3"); HL("RECIPE (LFO 1): A WOBBLE IN ONE TURN"); HL("LFO ON LFO: DEST = WOB DEPTH / RATE"); break;
-    case PG_FX: HL("FX \xB7 EFFECTS"); HL("FX AGAIN: DIRT, SPACE, DYNAMICS, EQ,"); HL("  MASTER"); HL("FIRST ROW: THE EFFECT ON / OFF"); HL("FX HELD: KEYS = EFFECT PADS"); break;
-    case PG_PRE: HL("SOUNDS \xB7 ARP"); HL("PRESETS / K1: SCROLL \xB7 K3: LOAD"); HL("K2: FAVORITES \xB7 K4: CATEGORY"); HL("SAVE HELD IN A LIST: FAVORITE"); HL("SAVE: SAVE PAGE \xB7 KEYS TYPE A NAME"); HL("ARP AGAIN: THE ARPEGGIATOR"); break;
-    default: HL("GLO \xB7 SYSTEM"); HL("GLO AGAIN: SETUP, ADVANCED, MIDI"); HL("UI MODE: CLASSIC OR SHIFT"); HL("LOUPE: BIGGER TEXT"); break;
+#define HL(x) do { if (n < HELP_MAX) l[n++] = (x); } while (0)
+    if (win) {
+        switch (win) {
+        case 1u:
+            HL("FX LIVE");
+            HL("K1-K4: THE ROWS IN VIEW");
+            HL("SELECT: SCROLL (2 MORE ROWS)");
+            HL("LIVE ONLY: NOT SAVED WITH PATCH");
+            HL("SEL / ALGO: MACROS");
+            break;
+        case 2u:
+            HL("MACROS");
+            HL("SELECT: PICK ONE OF THE TARGETS");
+            HL("K1: WHAT IT MOVES \xB7 K2: HOW MUCH");
+            HL("K3: NEXT MACRO \xB7 K4: TURN IT");
+            HL("EACH MACRO DRIVES UP TO 4 TARGETS");
+            HL("M1-M2 SAVE WITH PATCH (HOME K3-K4)");
+            HL("M3-M4 STAY GLOBAL (DIRT, SPACE)");
+            HL("SEL / ALGO: MORPH A/B");
+            break;
+        case 3u:
+            HL("4-BAND EQ");
+            HL("SELECT: PICK BAND 1-4");
+            HL("K1 FREQ \xB7 K2 GAIN \xB7 K3 Q \xB7 K4 SHAPE");
+            HL("LFO/ENV HELD + K1/K2: MODULATE");
+            HL("FX / ALGO: MASTER");
+            break;
+        case 4u:
+            HL("MORPH X/Y");
+            HL("K1: MOVE X \xB7 K2: MOVE Y");
+            HL("K3 / SELECT: CORNER A-D");
+            HL("K4: THAT CORNER'S SOUND");
+            HL("BLENDS 4 SOUNDS IN REAL TIME");
+            HL("LFO HELD + K1/K2: MODULATE X/Y");
+            HL("SEL / ALGO: FX LIVE");
+            break;
+        case 5u:
+            HL("MORPH A/B");
+            HL("K1: MORPH POSITION A TO B");
+            HL("K2: SOUND B \xB7 K3: PARTS \xB7 K4: TIME");
+            HL("PLAY: AUTO-MORPH ON THE BEAT");
+            HL("SEL / ALGO: FILTER");
+            break;
+        case 6u:
+            HL("FX PADS");
+            HL("WHITE 1-8: WOBBLE SPEED");
+            HL("WHITE 9-16: WOBBLE DEPTH, SHAPE");
+            HL("BLACK 1-4: REV, STUT 1/8, 1/16, DIVE");
+            HL("BLACK 5-11: TAPE, DJ, PUMP, SAT, FRZ");
+            HL("K1 CUT \xB7 K2 RESO \xB7 K3 TYPE \xB7 K4 A/B");
+            HL("SELECT RIGHT: K1 IS QUANTIZE");
+            HL("OCT+: LATCH PADS");
+            HL("FX HELD AGAIN: EXIT FX PADS");
+            return n;
+        case 7u:
+            HL("PERFORM");
+            HL("K1-K4: THE 4 MACROS");
+            HL("SELECT ON X, Y: K1 X \xB7 K2 Y");
+            HL("OCT+ HELD: KEYS BECOME FX PADS");
+            HL("SEL / ALGO: MORPH X/Y");
+            break;
+        case 8u:
+            HL("PIANO ROLL");
+            HL("K1 / SELECT: STEP \xB7 K2: NOTE");
+            HL("K3: LENGTH \xB7 K4: TYPE");
+            HL("STOPPED + KEYS: WRITE NOTES IN ORDER");
+            HL("PLAY: START / STOP \xB7 REC: LIVE REC");
+            HL("SAVE: NAME PATTERN \xB7 SEL: SEQ BASS");
+            HL("SEQ / ALGO: DRUMS");
+            break;
+        case 9u:
+            HL("PATTERN NAME");
+            HL("KEYS: LETTERS (BLACK A-K, WHITE L-Z)");
+            HL("K1 / SELECT: CURSOR \xB7 K2: CHAR");
+            HL("SAVE: KEEP NAME \xB7 SEL: CANCEL");
+            return n;
+        case 10u:
+            HL("VISUALIZER");
+            HL("K1-K4: SAME AS HOME (LIVE CONTROLS)");
+            HL("HOME / ALGO: PLAY");
+            break;
+        default:
+            HL("WINDOW");
+            HL("ANY PAGE BUTTON: CLOSE WINDOW");
+            break;
+        }
+        HL(win == 8u ? "PRESETS: NEXT PATTERN" : "PRESETS: NEXT SOUND");
+        HL("OCT- + OCT+: PANIC (ALL NOTES OFF)");
+        HL("SAVE HELD + OCT- / OCT+: UNDO / REDO");
+        return n;
     }
-    HL("OCT- + OCT+: ALL NOTES OFF");
-    HL("SAVE HELD: UNDO / REDO");
+    switch (vi) {
+    case 0u:
+        HL("HOME \xB7 PLAY");
+        HL("K1 CUT \xB7 K2 RATE \xB7 K3-K4 MACROS");
+        HL("SELECT: SUB, DRIVE, DELAY, VOLUME");
+        HL("ONE KIND ONLY: SAVE x2, THEN K4");
+        HL("HOME / ALGO: VISUALIZER");
+        HL("HOME HELD: BASS \xB7 FX HELD: FX PADS");
+        HL("PLAY HELD: HOLD NOTES \xB7 REC: TAP BPM");
+        break;
+    case 1u:
+        HL("EDIT \xB7 BASS");
+        HL("K1 OSC A \xB7 K2 OSC B \xB7 K3 A/B \xB7 K4 X-MOD");
+        HL("MUTATE: NEW SOUND NEARBY (0 = RESET)");
+        HL("LOCK: PROTECT PARTS FROM MUTATE");
+        HL("EDIT HELD: RANDOM SOUND");
+        HL("EDIT / ALGO: OSC A, B, SUB, OSC C");
+        break;
+    case 2u: case 3u:
+        HL(vi == 2u ? "EDIT \xB7 OSC A" : "EDIT \xB7 OSC B");
+        HL("K1 ENGINE \xB7 K2-K4 ENGINE CONTROLS");
+        HL("9 ENGINES: ANALOG, 808, CS, WAVE, FM,");
+        HL("  GROWL, ADDITIVE, PHASE, SYNC");
+        HL("SELECT: FOLD, LEVEL, OCT, SEMI, FINE");
+        HL("LFO/ENV HELD + KNOB: MODULATE IT");
+        HL("EDIT / ALGO: NEXT EDIT VIEW");
+        break;
+    case 4u:
+        HL("EDIT \xB7 SUB + NOISE");
+        HL("K1 SUB LVL \xB7 K2 OCT \xB7 K3 WAVE \xB7 K4 NOISE");
+        HL("SUB LOCK: PHASE-LOCK SUB TO OSC A");
+        HL("ROUTE: SUB THROUGH FILTER, OR DIRECT");
+        HL("EDIT / ALGO: NEXT EDIT VIEW");
+        break;
+    case 5u:
+        HL("EDIT \xB7 OSC C SAMPLE");
+        HL("K1 SAMPLE \xB7 K2 LVL \xB7 K3 START \xB7 K4 END");
+        HL("RESAMPLE: RECORD 2-4 S OF OUTPUT");
+        HL("SELECT: SPEED, DIR, MODE, TUNE, KEY");
+        HL("EDIT / ALGO: NEXT EDIT VIEW");
+        break;
+    case 6u:
+        HL("ENV \xB7 AMP");
+        HL("K1 ATTACK \xB7 K2 DECAY");
+        HL("K3 SUSTAIN \xB7 K4 RELEASE");
+        HL("ENV HELD + ANY KNOB: MOD ENV ON IT");
+        HL("ENV / ALGO: MOD ENVELOPE");
+        break;
+    case 7u:
+        HL("ENV \xB7 MOD");
+        HL("K1 ATTACK \xB7 K2 DECAY");
+        HL("K3 AMOUNT \xB7 K4 DESTINATION");
+        HL("ENV HELD + ANY KNOB: ROUTE TO IT");
+        HL("ENV / ALGO: AMP ENVELOPE");
+        break;
+    case 8u:
+        HL("SEL \xB7 FILTER");
+        HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 ENV \xB7 K4 TYPE");
+        HL("7 TYPES: LP24, LP12, BP, HP, NOTCH,");
+        HL("  VOWEL, COMB (SELECT FOR ENV ADSR)");
+        HL("SEL HELD: COMPARE WITH SAVED SOUND");
+        HL("SEL / ALGO: PERFORM, MORPH...");
+        break;
+    case V_SEQ:
+        HL("SEQ BASS");
+        HL("WHITE KEYS: STEPS ON / OFF");
+        HL("HOLD STEP + K1 NOTE, K2 LEN, K3 COND");
+        HL("HOLD STEP + K4 VELOCITY");
+        HL("REC: RECORD \xB7 PLAY: START / STOP");
+        HL("OCT- / OCT+: PAGE OF 16 STEPS");
+        HL("OCT- HELD + BLACK 10: CLEAR PATTERN");
+        HL("SEQ / ALGO: PIANO ROLL, DRUMS...");
+        break;
+    case V_DRUM:
+        HL("DRUMS");
+        HL("BLACK 1-8: PICK & PLAY INSTRUMENT");
+        HL("WHITE KEYS: STEPS FOR THAT TRACK");
+        HL("BLACK 9: MUTE \xB7 BLACK 10: CLEAR TRACK");
+        HL("OCT- HELD + BLACK 1-8: MUTE TRACK");
+        HL("OCT- HELD + BLACK 10: CLEAR ALL");
+        HL("HOLD STEP + K1-K4: LOCK SOUND");
+        HL("  SELECT RIGHT: K1 RATCHET, K2 ECHO");
+        HL("REC + PLAY: RECORD LIVE");
+        HL("SEQ / ALGO: GROOVE");
+        break;
+    case V_GROOVE:
+        HL("GROOVE");
+        HL("K1 STYLE \xB7 K2 DENSITY");
+        HL("K3 VARIATION \xB7 K4 FILL");
+        HL("ROW 1 PRESET: SETS BEAT, BASS, SOUND");
+        HL("SCALE & ROOT: KEEPS KEYS IN TUNE");
+        HL("PLAY: HEAR IT \xB7 EDIT IN SEQ / DRUMS");
+        HL("LAST ROW: CLEAR PATTERN");
+        break;
+    case 12u: case 13u:
+        HL(vi == 12u ? "LFO 1 \xB7 WOBBLE" : "LFO 2 \xB7 MOTION");
+        HL("K1 RATE \xB7 K2 DEPTH \xB7 K3 SHAPE \xB7 K4 DEST");
+        HL("LFO HELD + KNOB: LFO 2 ON IT");
+        HL("  + OCT-: LFO 1 \xB7 + OCT+: LFO 3");
+        if (vi == 12u) {
+            HL("LFO HELD + WHITE 1-8: WOBBLE TAP");
+            HL("RECIPE ROW: INSTANT WOBBLE PRESET");
+        }
+        HL("LFO / ALGO: NEXT LFO VIEW");
+        break;
+    case 14u:
+        HL("LFO 3 \xB7 GLOBAL");
+        HL("K1 RATE \xB7 K2 DEPTH \xB7 K3 SHAPE \xB7 K4 DEST");
+        HL("STAYS ACTIVE ACROSS PATCH CHANGES");
+        HL("LFO HELD + OCT+ + KNOB: ROUTE LFO 3");
+        HL("LFO / ALGO: STEP FX, MOD MATRIX");
+        break;
+    case 15u:
+        HL("LFO \xB7 STEP FX");
+        HL("K1 PATTERN \xB7 K2 RATE \xB7 K3 GATE \xB7 K4 DEP");
+        HL("SELECT: ON/OFF, DESTINATION, SMOOTH");
+        HL("RHYTHMIC STEPPED MODULATION");
+        HL("LFO / ALGO: MOD MATRIX");
+        break;
+    case 16u:
+        HL("LFO \xB7 MOD MATRIX");
+        HL("K1-K4: AMOUNTS FOR SLOTS 1-4");
+        HL("SELECT: PICK SLOT SOURCE OR DEST");
+        HL("K1-K4: CHANGE THE ONES IN VIEW");
+        HL("LFO / ALGO: BACK TO LFO 1");
+        break;
+    case 17u:
+        HL("FX \xB7 DIRT");
+        HL("K1 ON \xB7 K2 DRIVE \xB7 K3 TYPE \xB7 K4 MIX");
+        HL("SELECT: BITCRUSH (ON, BITS, RATE, MIX)");
+        HL("FX HELD: FX PADS \xB7 FX: SPACE");
+        break;
+    case 18u:
+        HL("FX \xB7 SPACE");
+        HL("K1 REV ON \xB7 K2 REV MIX");
+        HL("K3 DLY ON \xB7 K4 DLY MIX");
+        HL("SELECT: REVERB, DELAY, CHORUS, PHASER");
+        HL("FX HELD: FX PADS \xB7 FX: DYNAMICS");
+        break;
+    case 19u:
+        HL("FX \xB7 DYNAMICS");
+        HL("K1 ON \xB7 K2 COMP \xB7 K3 OTT \xB7 K4 PUMP");
+        HL("SELECT: ATTACK, RELEASE, OTT BANDS");
+        HL("FX HELD: FX PADS \xB7 FX: 4-BAND EQ");
+        break;
+    case 21u:
+        HL("FX \xB7 MASTER");
+        HL("K1 OUTPUT \xB7 K2 GLUE");
+        HL("K3 SUB BOOST \xB7 K4 MONO BASS");
+        HL("MONO BASS: MONO BELOW 120 HZ");
+        HL("FX HELD: FX PADS \xB7 FX: DIRT");
+        break;
+    case 22u: case 23u:
+        HL(vi == 22u ? "PATCH BANK A (FACTORY)" : "PATCH BANK B (USER)");
+        HL("SELECT / K1: SCROLL \xB7 K3: LOAD");
+        HL("K2: FAVORITES \xB7 K4: CATEGORY FILTER");
+        HL("SAVE HELD: TOGGLE FAVORITE");
+        HL("SAVE: NEXT BANK / SAVE PATCH");
+        break;
+    case 24u:
+        HL("SAVE PATCH");
+        HL("K1 SLOT \xB7 K2 PLACE \xB7 K3 LETTER");
+        HL("K4: STYLE, THE KIND OF SOUND");
+        HL("KEYS: TYPE NAME (BLACK A-K, WHITE L-Z)");
+        HL("SAVE HELD: WRITE TO SLOT");
+        HL("SEL: LOAD SLOT \xB7 SELECT TO NEW: K1");
+        break;
+    case V_ARP:
+        HL("ARPEGGIATOR");
+        HL("K1 ON/OFF \xB7 K2 MODE \xB7 K3 RATE \xB7 K4 OCT");
+        HL("SELECT: GATE LENGTH");
+        HL("PLAY HELD: LATCH HELD NOTES");
+        break;
+    case 26u:
+        HL("GLO \xB7 GLOBAL SETUP");
+        HL("K1 BPM \xB7 K2 VOICE \xB7 K3 GLIDE \xB7 K4 DEEP");
+        HL("SELECT: THEME (6), FONT (3), UI MODE,");
+        HL("  LOUPE, BRIGHTNESS, AUTOSAVE");
+        HL("GLO / ALGO: ADVANCED, MIDI");
+        break;
+    case 27u:
+        HL("GLO \xB7 ADVANCED");
+        HL("CPU LOAD \xB7 LAST STOP \xB7 KNOB ACCEL");
+        HL("CONTRAST \xB7 NEW SONG");
+        HL("LAST STOP SHOWS WHY IT RESTARTED");
+        HL("GLO / ALGO: MIDI");
+        break;
+    default:
+        HL("GLO \xB7 MIDI");
+        HL("K1 MIDI LEARN \xB7 K2 MAP \xB7 K3 CH \xB7 K4 CLK");
+        HL("MIDI LEARN: TURN KNOB, SEND ANY CC");
+        HL("CC 1 WHEEL \xB7 74 CUT \xB7 71 RES \xB7 123 OFF");
+        HL("GLO / ALGO: GLOBAL SETUP");
+        break;
+    }
+    if (!C3_ON && view()->n > 4u) {
+        if (cursor[vi] >= 4u) {                 /* past the first page: what the knobs turn there, not what the lines above say of the first */
+            static char kl[2][48];
+            uint32_t i, j, m = 1;
+            for (i = 1; i < n; i++) if (!(l[i][0] == 'K' && l[i][1] >= '1' && l[i][1] <= '4')) l[m++] = l[i];
+            for (i = m; i > 1u; i--) l[i + 1u] = l[i - 1u];
+            n = m + 2u;
+            for (i = 0; i < 2u; i++) {
+                char *p = kl[i];
+                for (j = 0; j < 2u; j++) {
+                    uint32_t q = i * 2u + j, id = vrow(view(), q);
+                    if (j) p = str_cat(p, " \xB7 ");
+                    *p++ = 'K'; *p++ = (char)('1' + q); *p++ = ' ';
+                    p = str_cat(p, id == I_NONE ? "-" : row_sname(view(), id));
+                }
+                l[1u + i] = kl[i];
+            }
+        }
+        HL("SELECT: SCROLL \xB7 K1-K4 FOLLOW");
+    }
+    if (vi == V_SEQ || vi == V_DRUM) { HL("PRESETS: YOUR PATTERNS, THEN THE"); HL("  LIBRARY'S (IN AN EMPTY ONE)"); }
+    else if (vi == V_GROOVE) HL("PRESETS: NEXT GROOVE");
+    else if (view()->lay != LY_SAVE) HL("PRESETS: NEXT SOUND");
+    HL("OCT- + OCT+: PANIC (ALL NOTES OFF)");
+    if (vi == V_SEQ || vi == V_DRUM) HL("SAVE HELD + OCT- / OCT+: UNDO / REDO");   /* (OCT held alone: the pages, the mutes) */
+    else HL("OCT- / OCT+ HELD: UNDO / REDO");
 #undef HL
     return n;
 }
@@ -1458,7 +1970,7 @@ static void mx_tick(void)
         mx_last[0] = (uint8_t)a; mx_last[2] = MX_AB;
     }
 }
-static void mx_knob(uint32_t k, int32_t d)      /* K1..K4 (SELECT and ALGO: K3 and K4) in a MORPH window */
+static void mx_knob(uint32_t k, int32_t d)      /* K1..K4 in a MORPH window */
 {
     if (win == 4u || win == 7u) {
         if (k == 0u || k == 1u) {
@@ -1551,7 +2063,7 @@ static void pad_key(uint32_t k, int down)
             return;
         }
 }
-/* FX PADS QUANTIZE (ALGO in the pads): a key waits for the next division of the beat (the LFOs' clock, ks_beats) */
+/* FX PADS QUANTIZE (SELECT right in the pads, then K1): a key waits for the next division of the beat (the LFOs' clock, ks_beats) */
 static const char *const L_PQ[9] = {"OFF", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/24", "1/32", "1/64"};
 static const uint32_t PQ_DIV[9] = {0, 4u << 24, 2u << 24, 1u << 24, 1u << 23, 1u << 22, (1u << 24) / 6u, 1u << 21, 1u << 20};
 #define NPQ 8u
@@ -1664,20 +2176,29 @@ static void lk_toast(uint32_t step, const char *what, const char *val)
     p = fmt_u(p, step + 1u, 0); p = str_cat(p, " \xB7 "); p = str_cat(p, what); p = str_cat(p, " "); str_cat(p, val);
     toast(t);
 }
-static void dk_lock_at(uint32_t s, uint32_t w, int32_t d)   /* DRUMS: lock w of the track chosen on step s, d further */
+static uint8_t dk_lpg;                          /* a step held: K1-K4 LEVEL TUNE DECAY TONE, or (SELECT right) K1 RATCHET, K2 ECHO */
+static const int8_t DLK_LO[NPKD] = {0, -64, 0, 0, 1, 0}, DLK_HI[NPKD] = {127, 63, 127, 127, 4, 127};
+static int32_t dk_lock_get(uint32_t s, uint32_t w)   /* DRUMS: what the track chosen plays on step s: its lock w, or its own */
 {
-    static const int8_t LO[NPKD] = {0, -64, 0, 0, 1, 0}, HI[NPKD] = {127, 63, 127, 127, 4, 127};
-    uint32_t t = dk_trk % NDK, k = dk.cur % DK_NPAT;
-    int32_t i = pl_find(k, s, t << 4 | w), v;
-    char b[12];
-    v = i >= 0 ? pl.l[i].v : w < 4u ? dk.prm[t][w] : w == PK_RAT ? 1 : DK_SEND[t] / 258;
-    v = clampi(v + d, LO[w], HI[w]);
-    if (!(dk_pp()->on[s] >> t & 1u)) { dk_pp()->on[s] |= (uint8_t)(1u << t); dk_edited(); dk_touch(); }   /* (a lock makes a hit) */
-    if (!pl_set(k, s, t << 4 | w, v)) return;
-    dk_hold_used = 1;
+    uint32_t t = dk_trk % NDK;
+    int32_t i = pl_find(dk.cur % DK_NPAT, s, t << 4 | w);
+    return i >= 0 ? pl.l[i].v : w < 4u ? dk.prm[t][w] : w == PK_RAT ? 1 : DK_SEND[t] / 258;
+}
+static void dk_lock_text(uint32_t w, int32_t v, char *b)
+{
     if (w == PK_RAT) { char *p = fmt_u(b, (uint32_t)v, 0); str_cat(p, v > 1 ? " HITS" : " HIT"); }
     else if (w == PK_TUNE) fmt_s(b, v);
     else fmt_u(b, (uint32_t)v, 0);
+}
+static void dk_lock_at(uint32_t s, uint32_t w, int32_t d)   /* DRUMS: lock w of the track chosen on step s, d further */
+{
+    uint32_t t = dk_trk % NDK, k = dk.cur % DK_NPAT;
+    int32_t v = clampi(dk_lock_get(s, w) + d, DLK_LO[w], DLK_HI[w]);
+    char b[12];
+    if (!(dk_pp()->on[s] >> t & 1u)) { dk_pp()->on[s] |= (uint8_t)(1u << t); dk_edited(); dk_touch(); }   /* (a lock makes a hit) */
+    if (!pl_set(k, s, t << 4 | w, v)) return;
+    dk_hold_used = 1;
+    dk_lock_text(w, v, b);
     lk_toast(s, PLD_NAME[w], b);
 }
 static void lk_text(uint32_t id, int32_t v, char *b);
@@ -1737,8 +2258,8 @@ static void dk_key(uint32_t k)
     if (i >= 16u) return;
     s = dk_cur / 16u * 16u + i;
     if (s >= len) { toast("PAST THE PATTERN'S END"); return; }
-    dk_cur = (uint8_t)s;                        /* (held: K1-K4, ALGO, SELECT lock it; let go untouched: an on step goes off) */
-    dk_hold = (uint8_t)(s + 1u); dk_hold_used = 0; dk_hold_was = (uint8_t)(q->on[s] >> t & 1u);
+    dk_cur = (uint8_t)s;                        /* (held: K1-K4 lock it, SELECT the two others; let go untouched: an on step goes off) */
+    dk_hold = (uint8_t)(s + 1u); dk_hold_used = 0; dk_lpg = 0; dk_hold_was = (uint8_t)(q->on[s] >> t & 1u);
     if (!dk_hold_was) {
         q->on[s] |= (uint8_t)(1u << t);
         if (!sq_play) ev_push(EV_DRUM, t, 96);
@@ -2448,6 +2969,16 @@ static const char *item_sname(uint32_t id)
     if (id == G_WOB_RCP) return "RECIPE";
     return id == G_MIDICH ? "MIDI" : id == G_BPM ? "BPM" : id == G_CLOCK ? "CLOCK" : id == G_OCT ? "OCT" : id == G_THEME ? "THEME" : id == G_FONT ? "FONT" : id == G_GRID ? "GRID" : id == G_CLICK ? "CLICK" : id == G_ACCEL ? "ACCEL" : id == G_GR_PRE ? "PRESET" : id == G_UI ? "UI" : id == G_ASK ? "ASK" : id == G_ZOOM ? "LOUPE" : id == G_CON ? "CONTRAST" : id == G_NORM ? "LEVEL" : id == G_BRI ? "BRIGHT" : id == G_QLFO ? "QLFO" : id == G_ASAVE ? "AUTOSAVE" : id == G_RS_GO ? "BOUNCE" : id == G_RS_LEN ? "LENGTH" : id == G_DEEP ? "DEEP" : id == G_MLEARN ? "LEARN" : id == G_MMAP ? "CC MAP" : id == I_ABMIX ? "A/B" : id == G_SQ_TYPE ? "TYPE" : id == G_SQ_PROB ? "PROB" : id == G_SQ_COND ? "COND" : id == G_SQ_PAT ? "PAT" : id == G_SQ_LEN || id == G_DK_LEN ? "STEPS" : id == G_SQ_GATE ? "NOTE LEN" : id == G_DK_LVL ? "LVL" : id == G_DK_DEC ? "DEC" : id == G_DK_TRK ? "INSTR" : id == G_DK_PROB ? "PROB" : id == G_DK_COND ? "COND" : id == G_DK_PAT ? "PAT" : id == G_DK_VOL ? "VOL" : id == G_AR_OCT ? "OCT" : item_name(id);
 }
+static const char *row_sname(const view_t *v, uint32_t id)   /* ... in a cell: HOME's rows come from four pages, so each says whose it is */
+{
+    if (v->lay == LY_PLAY) switch (id) {
+    case S_LVL: return "SUB";
+    case DR_AMT: return "DRIVE";
+    case DL_MIX: return "DELAY";
+    case MS_VOL: return "VOLUME";
+    }
+    return item_sname(id);
+}
 static uint32_t ilog2q8(uint32_t x)             /* log2(x) in Q8, x >= 1 */
 {
     uint32_t m = 31;
@@ -2572,8 +3103,8 @@ static void item_text(uint32_t id, char *b)
         case G_RS_GO: {
             char *q;
             if (rs_want) { q = str_cat(b, "REC "); q = fmt_u(q, rs_pos * 10u / RS_RATE / 10u, 0); *q++ = '.'; q = fmt_u(q, rs_pos * 10u / RS_RATE % 10u, 0); str_cat(q, " s"); }
-            else if (rs_desc.len) { q = str_cat(b, "DONE "); q = fmt_u(q, rs_desc.len / RS_RATE, 0); str_cat(q, " s \xB7 AGAIN: +"); }
-            else str_cat(b, "TURN +: RECORD");
+            else if (rs_desc.len) { q = str_cat(b, "DONE "); q = fmt_u(q, rs_desc.len / RS_RATE, 0); str_cat(q, " s \xB7 TURN x2"); }
+            else str_cat(b, "TURN x2");
             break;
         }
         case G_RS_LEN: { char *q = fmt_u(b, 2u + (uint32_t)v, 0); str_cat(q, " s"); break; }
@@ -2643,7 +3174,7 @@ static void item_text(uint32_t id, char *b)
         case G_DK_KSAT: case G_DK_SNAP: if (v) fmt_u(b, (uint32_t)v, 0); else str_cat(b, "OFF"); break;
         case G_DK_ECHO: str_cat(b, v ? "ON" : "OFF"); break;
         case G_SQ_ON: str_cat(b, v == 2 ? "ON \xB7 KEYS TRANSPOSE" : v ? "ON \xB7 KEYS PLAY" : "OFF (BASS LIVE)"); break;
-        case G_NEWSONG: str_cat(b, new_arm == 2u ? "TURN AGAIN: ERASES ALL" : "TURN ALGO"); break;
+        case G_NEWSONG: str_cat(b, new_arm == 2u ? "TURN AGAIN: ERASES ALL" : "TURN x2"); break;
         case G_DK_MODE: str_cat(b, v == 2 ? "BASS ONLY" : v ? "DRUMS ONLY" : "BASS + DRUMS"); break;
         case G_DK_SWING: if (v) { b = fmt_u(b, 50u + (uint32_t)v / 2u, 0); str_cat(b, "%"); } else str_cat(b, "OFF"); break;
         case G_SQ_PAT: { const char *nm = sq_name((uint32_t)v); b = str_cat(b, "P"); b = fmt_u(b, (uint32_t)v + 1u, 2); if (nm[0]) { b = str_cat(b, " "); str_cat(b, nm); } break; }
@@ -3014,7 +3545,65 @@ static void preset_step(int32_t d)              /* bank A then the user's saved 
             if (!--tries) { toast("NO SOUND: FAVORITES + TAG"); return; }
         }
     }
+    if (pad_ov) pad_release_all();             /* (a pad's saturation or crush: put back before the sound goes, not onto the next) */
     ask_load(at >= NFACTORY, at >= NFACTORY ? at - NFACTORY : at);
+    if (win == 4u || win == 5u || win == 7u) mx_open();   /* (a MORPH window: from this sound now) */
+}
+/* PRESETS on SEQ: the patterns kept (the slots with something in them), then the library's, round. A library pattern is
+ * tried in an empty slot, so none of yours is ever written over; it leaves again when the knob goes on, and stays, as a
+ * pattern of yours, once it is changed or another page is worked on */
+static int sq_empty(uint32_t k) { uint32_t i; for (i = 0; i < SQ_MAX; i++) if (*sq_fp(k, i) & SF_ON) return 0; return 1; }
+static int dk_empty(const dkpat_t *q) { uint32_t i; for (i = 0; i < DK_MAX; i++) if (q->on[i]) return 0; return 1; }
+static int pat_empty(int dr, uint32_t k) { return dr ? dk_empty(&dk.pat[k]) : sq_empty(k); }
+static uint32_t pat_room(int dr, uint32_t cur)  /* the slot shown if it is empty, else the first empty one (none: how many there are) */
+{
+    uint32_t k, np = dr ? DK_NPAT : SQ_NPAT;
+    if (pat_empty(dr, cur)) return cur;
+    for (k = 0; k < np && !pat_empty(dr, k); k++) {}
+    return k;
+}
+static void pat_step(int dr, int32_t d)
+{
+    uint32_t np = dr ? DK_NPAT : SQ_NPAT, n = np + (dr ? NDKP : NSQP), cur = dr ? dk.cur % DK_NPAT : perf.cur % SQ_NPAT, sel = dr ? dk_psel : sq_psel;
+    uint32_t pat = dr ? G_DK_PAT : G_SQ_PAT, pre = dr ? G_DK_PRE : G_SQ_PRESET, room = sel ? cur : pat_room(dr, cur), at = sel ? np + sel - 1u : cur;
+    uint32_t st = d < 0 ? n - 1u : 1u, cnt = (uint32_t)(d < 0 ? -d : d), i, was = 0;   /* (was: the slot shown had a pattern under the library's) */
+    char b[40], t[48];
+    if (sel && dr) was = dk_bk.ok && dk_bk.k == cur && !dk_empty(&dk_bk.p);
+    else if (sel && sq_bk.ok && sq_bk.k == cur) for (i = 0; i < SQ_MAX; i++) was |= sq_bk.fl[i] & SF_ON;
+    while (cnt--) {
+        uint32_t tries = n;
+        do { if (!tries--) return; at = (at + st) % n; } while (at < np ? (sel && at == cur ? !was : pat_empty(dr, at)) : room == np);
+    }
+    if (at < np) {
+        if (sel) item_set(pre, 0);              /* (the slot as it was) */
+        item_set(pat, (int32_t)at);
+        item_text(pat, b); toast(b);
+    } else {
+        if (room != cur) item_set(pat, (int32_t)room);
+        item_set(pre, (int32_t)(at - np + 1u));
+        str_cat(str_cat(t, "LIBRARY \xB7 "), dr ? DKP[at - np].name : SQP[at - np].name); toast(t);
+    }
+    g_force = 1;
+}
+static uint32_t groove_mark(void)               /* what the bass and drum patterns shown hold */
+{
+    uint32_t h = perf.cur | (uint32_t)dk.cur << 8, i;
+    const uint8_t *q = (const uint8_t *)dk_pp();
+    for (i = 0; i < SQ_MAX; i++) h = (h ^ *sq_np(perf.cur, i) ^ (uint32_t)*sq_fp(perf.cur, i) << 8 ^ (uint32_t)*sq_cp(perf.cur, i) << 16) * 16777619u;
+    for (i = 0; i < sizeof(dkpat_t); i++) h = (h ^ q[i]) * 16777619u;
+    return h;
+}
+static void groove_step(int32_t d)              /* PRESETS on GROOVE: its presets, each over the last one; what was there, or was changed since, is kept (the next goes in empty slots) */
+{
+    static uint32_t mark;
+    int32_t n = (int32_t)NGRP, v = grp_cur ? ((grp_cur - 1 + d) % n + n) % n + 1 : d > 0 ? 1 : n;
+    if (!grp_cur || mark != groove_mark()) {
+        uint32_t b = pat_room(0, perf.cur % SQ_NPAT), k = pat_room(1, dk.cur % DK_NPAT);
+        if (b == SQ_NPAT || k == DK_NPAT) { toast(b == SQ_NPAT ? "NO EMPTY BASS PATTERN" : "NO EMPTY DRUM PATTERN"); return; }
+        item_set(G_SQ_PAT, (int32_t)b); item_set(G_DK_PAT, (int32_t)k);
+    }
+    item_set(G_GR_PRE, v);
+    mark = groove_mark();
 }
 static void save_open(void)
 {
@@ -3072,7 +3661,8 @@ static void new_step(uint32_t which)            /* 1 NEW PRESET, 2 NEW SONG: the
 }
 static void name_trim(void) { int32_t i; for (i = 12; i >= 0 && pname[i] == ' '; i--) pname[i] = 0; }
 
-static void first_view(uint32_t pg) { vcur[pg] = 0; c3_show[pg] = COL3[pg].title ? 1u : 0u; if (pg == PG_FILT) { vcur[pg] = FILT_N; c3_show[pg] = 0; } }   /* (SEQ: its first view; the filter is on SEL, 1.0.53) */
+static void first_view(uint32_t pg) { vcur[pg] = 0; if (pg == PG_PLAY) cursor[0] = 0;   /* (HOME: always CUTOFF on K1) */
+    c3_show[pg] = COL3[pg].title ? 1u : 0u; if (pg == PG_FILT) { vcur[pg] = FILT_N; c3_show[pg] = 0; } }   /* (SEQ: its first view; the filter is on SEL, 1.0.53) */
 static int filt_zone(void) { return page == PG_FILT && !win && (c3_show[PG_FILT] || vcur[PG_FILT] < FILT_N); }   /* FILTER / COLOUR, FILTER MOD (and SHIFT's 3 columns): SEL's */
 static void view_next(void)                     /* the page's next view (SHIFT: the 3 columns first) */
 {
@@ -3086,29 +3676,53 @@ static void view_next(void)                     /* the page's next view (SHIFT: 
     }
     vcur[page] = (uint8_t)((vcur[page] + 1u) % nv);
 }
-static void view_step(int32_t d)               /* the PRESET knob off HOME and PRESETS: the page's views, either way, round (SHIFT: its 3 columns first) */
+static void win_go(uint32_t w)                  /* a window opens, on its first row */
 {
-    uint32_t nv = (uint32_t)(PAGE_V0[page + 1u] - PAGE_V0[page]), c3 = set.ui && COL3[page].title, n = nv + c3, at;
-    if (page == PG_FILT) {                      /* (the filter's views and SEQ's apart: 1.0.53) */
-        if (filt_zone()) { n = FILT_N + c3; at = c3 ? (c3_show[page] ? 0u : vcur[page] + 1u) : vcur[page]; at = (uint32_t)(((int32_t)at + d % (int32_t)n + (int32_t)n) % (int32_t)n);
-                           if (c3) { c3_show[page] = (uint8_t)(at == 0u); vcur[page] = (uint8_t)(at ? at - 1u : 0u); } else vcur[page] = (uint8_t)at; }
-        else { int32_t q = (int32_t)SEQ_N; c3_show[page] = 0; vcur[page] = (uint8_t)(FILT_N + (uint32_t)((((int32_t)vcur[page] - (int32_t)FILT_N + d) % q + q) % q)); }
-        vpop_ms = 0; g_force = 1;
-        return;
-    }
-    at = c3 ? (c3_show[page] ? 0u : vcur[page] + 1u) : vcur[page];
-    at = (uint32_t)(((int32_t)at + d % (int32_t)n + (int32_t)n) % (int32_t)n);
-    if (c3) { c3_show[page] = (uint8_t)(at == 0u); vcur[page] = (uint8_t)(at ? at - 1u : 0u); }
-    else vcur[page] = (uint8_t)at;
+    win = (uint8_t)w;
+    if (win == 4u || win == 5u || win == 7u) mx_open();
+    win_cur = 0;
     vpop_ms = 0; g_force = 1;
 }
-static void win_step(int32_t d)                 /* ... in a SEL window: the windows, round (PERFORM, MORPH, FX LIVE, MACROS, MORPH A/B) */
+static uint32_t round_step(uint32_t at, int32_t d, uint32_t n) { return (uint32_t)(((int32_t)at + d % (int32_t)n + (int32_t)n) % (int32_t)n); }
+/* the ALGO knob: the tabs of the top bar, either way, round (SHIFT: the 3 columns first). SEL's tabs are the filter then
+ * its windows; HOME's second one, the VISUAL, and SEQ's, the PIANO ROLL, are windows too */
+static void view_step(int32_t d)
 {
-    static const uint8_t W[5] = {7, 4, 1, 2, 5};
-    int32_t i, at = 0;
-    for (i = 0; i < 5; i++) if (W[i] == win) at = i;
-    win = W[((at + d % 5) % 5 + 5) % 5];
+    static const uint8_t W[6] = {0, 7, 4, 1, 2, 5};
+    uint32_t c3 = set.ui && COL3[page].title, at;
     vpop_ms = 0; g_force = 1;
+    if (page == PG_PLAY && (!win || win == 10u)) {
+        at = round_step(win ? 1u + c3 : c3 && !c3_show[page] ? 1u : 0u, d, 2u + c3);
+        win = at == 1u + c3 ? 10u : 0u;
+        first_view(PG_PLAY); c3_show[page] = (uint8_t)(c3 && !at);
+        return;
+    }
+    if (page == PG_PRE && !win) {               /* (PRESET BANK A, B, SAVE: the ARP is not one of them) */
+        at = round_step(vcur[page], d, 3u);
+        if (vcur[page] == 2u) name_trim();
+        if (at == 2u) save_open(); else vcur[page] = (uint8_t)at;
+        return;
+    }
+    if ((win && win != 3u && win != 8u) || filt_zone()) {
+        c3 = set.ui && COL3[PG_FILT].title;
+        for (at = 5; at && W[at] != win; at--) {}
+        at = !win && c3_show[PG_FILT] && c3 ? 0u : at + c3;
+        at = round_step(at, d, 6u + c3);
+        if (at > c3) { win_go(W[at - c3]); return; }
+        win = 0; page = PG_FILT; vcur[PG_FILT] = 0; c3_show[PG_FILT] = (uint8_t)(c3 && !at);
+        return;
+    }
+    if (page == PG_FILT) {
+        at = win == 8u ? 1u : vcur[PG_FILT] > FILT_N ? vcur[PG_FILT] - FILT_N + 1u : 0u;
+        at = round_step(at, d, SEQ_N + 1u);
+        c3_show[PG_FILT] = 0;
+        win = at == 1u ? 8u : 0u;
+        vcur[PG_FILT] = (uint8_t)(FILT_N + (at > 1u ? at - 1u : 0u));
+        return;
+    }
+    at = round_step(c3 ? (c3_show[page] ? 0u : vcur[page] + 1u) : vcur[page], d, (uint32_t)(PAGE_V0[page + 1u] - PAGE_V0[page]) + c3);
+    c3_show[page] = (uint8_t)(c3 && !at);
+    vcur[page] = (uint8_t)(at ? at - c3 : 0u);
 }
 static void on_button(uint32_t b)
 {
@@ -3142,7 +3756,7 @@ static void on_button(uint32_t b)
         if (PAGE_BTN[i] == b) {
             if (win && win != 3u) { win = 0; vpop_ms = 0; page = (uint8_t)i; first_view(i); if (i == PG_PRE) vcur[i] = ARP_VIEW; name_trim(); return; }   /* (a window open: back to that page) */
             if (page == i && i == PG_PRE) vcur[i] = ARP_VIEW;   /* (ARP: the ARPEGGIATOR only; the sounds are on SAVE, 1.0.60) */
-            else if (page == i && i == 0u && !set.ui && vcur[0] + 1u >= (uint32_t)(PAGE_V0[1] - PAGE_V0[0])) { win = 10; g_force = 1; }   /* (1.2.15b: HOME after LIVE MIX: the VISUAL) */
+            else if (page == i && i == PG_PLAY && !C3_ON) { win = 10; g_force = 1; }   /* (HOME again: the VISUAL; SHIFT: the 3 columns, PLAY, the VISUAL) */
             else if (page == i && !(i == PG_FILT && filt_zone())) view_next();
             else if (i == PG_FILT) { page = (uint8_t)i; first_view(i); }
             else { page = (uint8_t)i; first_view(i); if (i == PG_PRE) vcur[i] = ARP_VIEW; }   /* (another page: always its first view; the ARP button's: the ARPEGGIATOR, then PRESETS A, B; 1.0.45) */
@@ -3152,13 +3766,11 @@ static void on_button(uint32_t b)
         }
     switch (b) {
     case BTN_SEL:                               /* the windows: FX LIVE, MACROS, back (held: COMPARE) */
-        if (win == 5u || (!win && !filt_zone())) {   /* (1.0.53: FILTER / COLOUR first, FILTER MOD, then the windows; MORPH A/B: round to the filter) */
+        if (win == 5u || win == 10u || (!win && !filt_zone())) {   /* (1.0.53: FILTER / COLOUR first, FILTER MOD, then the windows; MORPH A/B: round to the filter) */
             win = 0; page = PG_FILT; vcur[PG_FILT] = 0; c3_show[PG_FILT] = set.ui && COL3[PG_FILT].title ? 1u : 0u;
         } else if (!win && c3_show[PG_FILT]) { c3_show[PG_FILT] = 0; vcur[PG_FILT] = 0; }
         else if (!win && vcur[PG_FILT] + 1u < FILT_N) vcur[PG_FILT]++;
-        else { static const uint8_t NEXTW[8] = {7, 2, 5, 7, 1, 0, 0, 4}; win = NEXTW[win % 8u]; }   /* PERFORM, MORPH X/Y, FX LIVE, MACROS, MORPH A/B (from the EQ view: PERFORM) */
-        if (win == 4u || win == 5u || win == 7u) mx_open();
-        win_cur = 0;
+        else { static const uint8_t NEXTW[8] = {7, 2, 5, 7, 1, 0, 0, 4}; win_go(NEXTW[win % 8u]); }   /* PERFORM, MORPH X/Y, FX LIVE, MACROS, MORPH A/B (from the EQ view: PERFORM) */
         vpop_ms = 0;
         g_force = 1;
         break;
@@ -3237,13 +3849,25 @@ static void c3_edit(uint32_t id, int32_t d)
     vpop_pre[0] = 0;
     edit_item(id, d);
 }
+static uint32_t enc_n;                          /* the turns so far */
+static uint32_t ask_turn(uint32_t what)         /* a knob on a row that erases or records: 2 the first turn (ask), 0 still that turn, 1 turned again after a stop (do it) */
+{
+    static uint32_t last, t, n;
+    uint32_t was = fm1_ms - t, same = enc_n == n + 1u;
+    t = fm1_ms; n = enc_n; what |= vidx() << 16;
+    if (last != what || was > 3000u || !same) { last = what; return 2; }   /* (another knob or another page in between: asked again) */
+    if (was < 400u) return 0;
+    last = 0;
+    return 1;
+}
 static void on_enc(uint32_t e, int32_t d)
 {
     const view_t *v = view();
     uint32_t vi = vidx();
+    enc_n++;
     if (help_on) {
         if (e == ENC_SELECT) {
-            const char *hl[16];
+            const char *hl[HELP_MAX];
             uint32_t hn = help_lines(hl), tot = (help_sel() != I_NONE ? 3u : 0u) + (hn > 1u ? hn - 1u : 0u) + 1u;
             int32_t maxs = tot > 9u ? (int32_t)(tot - 9u) : 0;
             help_scroll = (uint8_t)clampi((int32_t)help_scroll + d, 0, maxs);
@@ -3251,15 +3875,32 @@ static void on_enc(uint32_t e, int32_t d)
         }
         return;
     }
-    if (sb_hold && sb_view() && e >= ENC_KNOB1 && e <= ENC_KNOB4) { sb_knob(e - ENC_KNOB1, d); g_force = 1; return; }   /* (SEQ BASS: a step held) */
-    if (dk_view() && e != ENC_PRESETS) {        /* DRUMS: a step held, its locks (K1-K4 LEVEL TUNE DECAY TONE, ALGO RATCHET, SELECT ECHO); REC playing: K1-K4 locked on the step now */
-        if (dk_hold) { dk_lock_at(dk_hold - 1u, e == ENC_ALGORITHM ? PK_RAT : e == ENC_SELECT ? PK_ECHO : e - ENC_KNOB1, d); return; }
-        if (sq_rec && sq_play && e >= ENC_KNOB1 && e <= ENC_KNOB4) { dk_lock_at(dk_now_step(), e - ENC_KNOB1, d); return; }
+    if (e == ENC_PRESETS) {                     /* the next thing kept: a pattern on SEQ, a sound everywhere else */
+        if (win == 9u || save_view() || dk_hold || sb_hold) return;   /* (a name being typed, a step held) */
+        if (page == PG_FILT && (win == 8u || (!win && !filt_zone()))) {
+            if (vi == V_GROOVE) groove_step(d); else pat_step(vi == V_DRUM, d);
+        } else preset_step(d);
+        return;
     }
-    if (win == 9u) {                            /* PATTERN NAME: K1 / SELECT the place, K2 / ALGO the letter */
+    if (e == ENC_ALGORITHM) {                   /* the tabs (one only: nothing) */
+        if (win == 6u || win == 9u || dk_hold || sb_hold || (!win && vi == V_ARP)) return;
+        view_step(d);
+        return;
+    }
+    if (sb_hold && sb_view() && e >= ENC_KNOB1 && e <= ENC_KNOB4) { sb_knob(e - ENC_KNOB1, d); g_force = 1; return; }   /* (SEQ BASS: a step held) */
+    if (dk_view()) {                            /* DRUMS: a step held, its locks (K1-K4 LEVEL TUNE DECAY TONE, SELECT right: K1 RATCHET, K2 ECHO); REC playing: K1-K4 locked on the step now */
+        if (dk_hold && e == ENC_SELECT) {       /* (the step stays: it was not a tap) */
+            dk_lpg = (uint8_t)(d > 0); dk_hold_used = 1; g_force = 1;
+            toast(dk_lpg ? "K1 RATCHET \xB7 K2 ECHO" : "K1-K4: LEVEL TUNE DECAY TONE");
+            return;
+        }
+        if (dk_hold) { uint32_t w = e - ENC_KNOB1 + (dk_lpg ? 4u : 0u); if (w < NPKD) dk_lock_at(dk_hold - 1u, w, d); return; }
+        if (sq_rec && sq_play && cursor[V_DRUM] < 4u && e >= ENC_KNOB1 && e <= ENC_KNOB4) { dk_lock_at(dk_now_step(), e - ENC_KNOB1, d); return; }
+    }
+    if (win == 9u) {                            /* PATTERN NAME: K1 / SELECT the place, K2 the letter */
         sq_nfresh = 0;
         if (e == ENC_KNOB1 || e == ENC_SELECT) sq_npos = (uint8_t)clampi(sq_npos + d, 0, 9);
-        else if (e == ENC_KNOB2 || e == ENC_ALGORITHM) {
+        else if (e == ENC_KNOB2) {
             static const char CH[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/.#";
             int32_t i, n = (int32_t)sizeof CH - 1;
             for (i = 0; i < n && CH[i] != sq_nbuf[sq_npos % 10u]; i++) {}
@@ -3268,80 +3909,75 @@ static void on_enc(uint32_t e, int32_t d)
         g_force = 1;
         return;
     }
-    if (win == 8u) {                            /* PIANO ROLL: K1 / SELECT the step, K2 / ALGO the note, K3 its length, K4 its type, PRESETS the pattern */
+    if (win == 8u) {                            /* PIANO ROLL: K1 / SELECT the step, K2 the note, K3 its length, K4 its type */
         static const uint8_t RK[4] = {G_SQ_STEP, G_SQ_NOTE, G_SQ_GATE, G_SQ_TYPE};
         vpop_pre[0] = 0;
-        edit_item(e == ENC_PRESETS ? G_SQ_PAT : e == ENC_SELECT ? G_SQ_STEP : e == ENC_ALGORITHM ? G_SQ_NOTE : RK[(e - ENC_KNOB1) & 3u], d);
+        edit_item(e == ENC_SELECT ? G_SQ_STEP : RK[(e - ENC_KNOB1) & 3u], d);
         g_force = 1;
         return;
     }
-    if (win == 3u && e != ENC_PRESETS) {        /* the EQ: the band chosen (SELECT); K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE; ALGO its frequency */
+    if (win == 3u) {                            /* the EQ: the band chosen (SELECT); K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE */
         static const uint8_t EK[4] = {G_EQ_F, G_EQ_G, G_EQ_Q, G_EQ_T};
         vpop_pre[0] = 0;
         if (e == ENC_SELECT) { eq_cur = (uint8_t)clampi(eq_cur + d, 0, 3); g_force = 1; }
-        else if (e == ENC_ALGORITHM) edit_item(G_EQ_F, d);
         else if (e >= ENC_KNOB1 && e <= ENC_KNOB4) edit_item(EK[e - ENC_KNOB1], d);
         return;
     }
-    if (win == 10u && e != ENC_PRESETS) {       /* (1.2.15b) VISUAL: K1-K4 as on HOME */
+    if (win == 10u) {      /* (1.2.15b) VISUAL: K1-K4 as on HOME */
         if (e >= ENC_KNOB1 && e <= ENC_KNOB4) edit_item(VIEWS[0].it[e - ENC_KNOB1], d);
         return;
     }
-    if (win && e != ENC_PRESETS) {              /* the SEL windows: K1..K4 their four, SELECT a row, ALGO its value */
-        vpop_pre[0] = 0;
-        if (win == 6u) {                        /* FX PADS: K1 CUTOFF, K2 RESONANCE, K3 FILTER TYPE, K4 MORPH A/B; ALGO the QUANTIZE */
+    if (win) {                                  /* the SEL windows: SELECT a row, K1..K4 the four of its page */
+        uint32_t k = e == ENC_SELECT ? 0u : e - ENC_KNOB1, at = (win_cur & ~3u) + k;
+        vpop_pre[0] = 0; g_force = 1;
+        if (win == 6u) {                        /* FX PADS: K1 CUTOFF, K2 RESONANCE, K3 FILTER TYPE, K4 MORPH A/B; SELECT right: K1 the QUANTIZE */
             static const uint8_t PK[3] = {F_CUT, F_RES, F_TYPE};
-            if (e == ENC_ALGORITHM) { set.pquant = (uint8_t)clampi(set.pquant + d, 0, 8); set_dirty = 1; set_ms = fm1_ms; }
-            else if (e >= ENC_KNOB1 && e <= ENC_KNOB3) edit_item(PK[e - ENC_KNOB1], d);
-            else if (e == ENC_KNOB4) mx_knob(0, d);
+            if (e == ENC_SELECT) { win_cur = d > 0 ? 4u : 0u; return; }
+            if (at > 4u) return;
+            win_cur = (uint8_t)at;
+            if (at == 4u) { set.pquant = (uint8_t)clampi(set.pquant + d, 0, 8); set_dirty = 1; set_ms = fm1_ms; }
+            else if (at == 3u) mx_knob(0, d);
+            else edit_item(PK[at], d);
             return;
         }
-        if (win == 7u) {                        /* PERFORM: K1..K4 the macros, SELECT / ALGO the morph's X / Y */
-            if (e >= ENC_KNOB1 && e <= ENC_KNOB4) edit_item(G_MC1 + (e - ENC_KNOB1), d);
-            else mx_knob(e == ENC_SELECT ? 0u : 1u, d);
+        if (win == 7u) {                        /* PERFORM: K1..K4 the macros; SELECT on the morph's X, Y: K1 and K2 them */
+            if (e == ENC_SELECT) { win_cur = (uint8_t)clampi(win_cur + d, 0, 5); return; }
+            if (at > 5u) return;
+            win_cur = (uint8_t)at;
+            if (at < 4u) edit_item(G_MC1 + at, d); else mx_knob(at - 4u, d);
             return;
         }
-        if (win >= 4u) {                        /* MORPH: SELECT and ALGO are K3 and K4 */
-            if (e >= ENC_KNOB1 && e <= ENC_KNOB4) mx_knob(e - ENC_KNOB1, d);
-            else mx_knob(e == ENC_SELECT ? 2u : 3u, d);
+        if (win == 5u) {                        /* MORPH A/B: the four */
+            if (e == ENC_SELECT) win_cur = (uint8_t)clampi(win_cur + d, 0, 3);
+            else { win_cur = (uint8_t)k; mx_knob(k, d); }
             return;
         }
+        if (win == 4u) { mx_knob(e == ENC_SELECT ? 2u : k, d); return; }   /* MORPH X/Y: SELECT the corner (K3 too) */
         if (win == 1u) {
             if (e == ENC_SELECT) win_cur = (uint8_t)clampi(win_cur + d, 0, 5);
-            else if (e == ENC_ALGORITHM) edit_item(LV_IT[win_cur], d);
-            else if (e >= ENC_KNOB1 && e <= ENC_KNOB4) { win_cur = (uint8_t)(e - ENC_KNOB1); edit_item(LV_IT[win_cur], d); }
+            else if (at < sizeof LV_IT) { win_cur = (uint8_t)at; edit_item(LV_IT[at], d); }
             return;
         }
-        if (e == ENC_SELECT) mc_pos = (uint8_t)clampi(mc_pos + d, 0, 31);
-        else if (e == ENC_ALGORITHM) {
-            if (mc_pos & 1u) edit_item(G_MC_AMT, d);
-            else {                              /* (a target: every destination, the oscillators' with their engine's words) */
-                int32_t i, at = 0, cur = perf.mc_dst[(mc_pos >> 1) & 15u];
-                for (i = 0; i < ND; i++) if (DST_ORDER[i] == cur) at = i;
-                item_set(G_MC_DST, DST_ORDER[clampi(at + d, 0, ND - 1)]);
-                dpop_id = G_MC_DST; dpop_ms = fm1_ms | 1u;
-                if (!perf.mc_amt[(mc_pos >> 1) & 15u] && perf.mc_dst[(mc_pos >> 1) & 15u]) item_set(G_MC_AMT, 32);
-            }
-        } else if (e >= ENC_KNOB1 && e <= ENC_KNOB4) edit_item(G_MC1 + (e - ENC_KNOB1), d);
-        return;
-    }
-    if (C3_ON && e != ENC_PRESETS) {
-        const col3_t *c = &COL3[page];
-        if (e == ENC_SELECT) { c3_cur = (uint8_t)clampi(c3_cur + d, 0, 11); return; }
-        if (e == ENC_ALGORITHM) { c3_edit(c->id[c3_cur >> 2][c3_cur & 3u], d); return; }
-        if (e >= ENC_KNOB1 && e <= ENC_KNOB4) {
-            uint32_t col = c3_col(), r = e - ENC_KNOB1;
-            c3_cur = (uint8_t)(col * 4u + r);
-            c3_edit(c->id[col][r], d);
+        /* MACROS: SELECT one of the 16 targets; K1 what it moves, K2 how much, K3 the macro, K4 that macro turned */
+        if (e == ENC_SELECT) mc_pos = (uint8_t)(clampi((mc_pos >> 1) + d, 0, 15) * 2);
+        else if (k == 1u) edit_item(G_MC_AMT, d);
+        else if (k == 2u) mc_pos = (uint8_t)(clampi((mc_pos >> 3) + (d > 0 ? 1 : -1), 0, 3) * 8);
+        else if (k == 3u) edit_item(G_MC1 + (mc_pos >> 3 & 3u), d);
+        else {                                  /* (every destination, the oscillators' with their engine's words) */
+            int32_t i, was = 0, cur = perf.mc_dst[(mc_pos >> 1) & 15u];
+            for (i = 0; i < ND; i++) if (DST_ORDER[i] == cur) was = i;
+            item_set(G_MC_DST, DST_ORDER[clampi(was + d, 0, ND - 1)]);
+            dpop_id = G_MC_DST; dpop_ms = fm1_ms | 1u;
+            if (!perf.mc_amt[(mc_pos >> 1) & 15u] && perf.mc_dst[(mc_pos >> 1) & 15u]) item_set(G_MC_AMT, 32);
         }
         return;
     }
-    if (e == ENC_PRESETS) {                     /* HOME and PRESETS: the sounds; a SEL window: the windows; the other pages: their views */
-        if (win == 6u) return;                  /* (FX PADS: nothing) */
-        if (save_view()) return;                /* (SAVE: the sound being saved stays: 1.0.52) */
-        if (win && win != 3u) win_step(d);
-        else if (page == PG_PLAY || page == PG_PRE) preset_step(d);
-        else view_step(d);
+    if (C3_ON) {
+        const col3_t *c = &COL3[page];
+        uint32_t col = c3_col(), k = e - ENC_KNOB1;
+        if (e == ENC_SELECT) { c3_cur = (uint8_t)clampi(c3_cur + d, 0, 11); return; }
+        c3_cur = (uint8_t)(col * 4u + k);
+        c3_edit(c->id[col][k], d);
         return;
     }
     if (v->lay == LY_PRESET) {
@@ -3360,13 +3996,14 @@ static void on_enc(uint32_t e, int32_t d)
             q = str_cat(str_cat(t, "CAT "), L_TAG[pre_tag]); q = str_cat(q, " \xB7 "); fmt_u(q, pre_count(bank), 0);
             toast(t);
         }
-        else if (e == ENC_KNOB3 || e == ENC_ALGORITHM) ask_load(bank, pre_cur[bank]);
+        else ask_load(bank, pre_cur[bank]);
         return;
     }
-    if (v->lay == LY_SAVE) {                    /* (1.0.57: SELECT picks the row, ALGO changes it; K1..K4 as before, ALGO alone was STYLE) */
-        uint32_t r = e == ENC_KNOB1 ? 0u : e == ENC_KNOB2 ? 1u : e == ENC_KNOB3 ? 2u : e == ENC_KNOB4 ? 4u : cursor[vi] % 5u;
+    if (v->lay == LY_SAVE) {                    /* (K1..K4 the slot, the place, the letter, the style; SELECT past them: K1 NEW) */
+        uint32_t r = (cursor[vi] & ~3u) + (e - ENC_KNOB1);
         if (e == ENC_SELECT) { cursor[vi] = (uint8_t)clampi((int32_t)cursor[vi] + d, 0, 4); return; }
-        if (e != ENC_ALGORITHM) cursor[vi] = (uint8_t)r;
+        if (r > 4u) return;
+        cursor[vi] = (uint8_t)r;
         if (r == 0u) save_slot = (uint8_t)clampi(save_slot + d, 0, NUSER - 1);
         else if (r == 1u) save_pos = (uint8_t)clampi(save_pos + d, 0, 12);
         else if (r == 2u) {
@@ -3375,39 +4012,29 @@ static void on_enc(uint32_t e, int32_t d)
             for (i = 0; i < n && CH[i] != pname[save_pos]; i++) {}
             pname[save_pos] = CH[((i + d) % n + n) % n];
         } else if (r == 3u) patch[P_STYLE] = (int8_t)clampi(patch[P_STYLE] + d, 0, NSTYLE - 1);
-        else new_step(d > 0 ? 2u : 1u);         /* (left: NEW PRESET, right: NEW SONG) */
-        return;
-    }
-    if (page == 0u) {   /* (1.2.6b) HOME: SELECT the next view (as HOME again), ALGO the kind of sound */
-        if (e == ENC_SELECT) { view_step(d > 0 ? 1 : -1); g_force = 1; return; }
-        if (e == ENC_ALGORITHM) {
-            uint32_t k, n;
-            static uint8_t home_tag;            /* (1.2.9b: HOME's own kind; the preset lists' CAT filter left as it was) */
-            uint8_t keep = pre_tag;
-            if (!tag_ok) tags_make();
-            home_tag = (uint8_t)(((int32_t)home_tag - 1 + (d > 0 ? 1 : -1) + (int32_t)NTAG) % (int32_t)NTAG + 1);   /* (round the kinds, ALL left out) */
-            pre_tag = home_tag;
-            for (n = 0; n < NFACTORY; n++) { k = (set.bank ? 0u : set.idx + 1u + n) % NFACTORY; if (pre_match(0, k)) break; }
-            pre_tag = keep;
-            if (n < NFACTORY) { load_preset(0, k); pre_cur[0] = (uint8_t)k; }
-            { char t[24]; str_cat(str_cat(t, "TYPE: "), L_TAG[home_tag]); toast(t); }
-            g_force = 1;
-            return;
+        else {                                  /* (left: NEW PRESET, right: NEW SONG) */
+            uint32_t w = d > 0 ? 2u : 1u, g = ask_turn(1000u + w);
+            if (g) { new_arm = g == 1u ? (uint8_t)w : 0u; new_ms = fm1_ms; new_step(w); }
         }
+        return;
     }
     if (e == ENC_SELECT) {
         if (v->n) cursor[vi] = (uint8_t)clampi(cursor[vi] + d, 0, v->n - 1);
         return;
     }
-    if (e == ENC_ALGORITHM) {
-        if (v->n) edit_item(v->it[cursor[vi]], d);
-        return;
-    }
-    if (e >= ENC_KNOB1 && e <= ENC_KNOB4) {
-        uint32_t id = vknob(v, e - ENC_KNOB1), i;
+    {
+        uint32_t id = vrow(v, e - ENC_KNOB1), g;
         if (id == I_NONE) return;
+        cursor[vi] = (uint8_t)((cursor[vi] & ~3u) + (e - ENC_KNOB1));
+        if (row_ask(id) && !(id == G_SQ_COPY && d > 0) && !(id == G_RS_GO && rs_want)) {   /* (a copy, a recording stopped: at once) */
+            g = ask_turn(id);
+            clr_ms = new_ms = sq_paste_ms = fm1_ms;
+            if (!g) return;
+            clr_arm = sq_paste_arm = g == 1u; new_arm = g == 1u ? 2u : 0u;   /* (each has its own question: asked now, or answered) */
+            if (id == G_RS_GO && g == 2u) { toast("RECORD OVER OSC C? TURN AGAIN"); return; }
+            if (id == G_RS_GO) d = 1;
+        }
         edit_item(id, d);
-        for (i = 0; i < v->n; i++) if (v->it[i] == id) cursor[vi] = (uint8_t)i;
     }
 }
 
@@ -3422,19 +4049,19 @@ static void hold_toggle(void)
 }
 static uint32_t hold_time(uint32_t b)           /* how long until the held action (0: none, only combos) */
 {
-    if (b == BTN_SAVE) return PRE_BROWSING ? 700u : 600u;
-    if (b == BTN_SEL) return 400u;
-    if (b == BTN_FX) return 600u;
+    if (b == BTN_SAVE) return PRE_BROWSING ? 1400u : 1200u;   /* (all the held times doubled: time to read the popup, and to let go) */
+    if (b == BTN_SEL) return 800u;
+    if (b == BTN_FX) return 1200u;
     if (b == BTN_REC && sq_play) return 0u;    /* (playing: REC held records the knobs, or erases) */
-    if (b == BTN_HOME || b == BTN_REC) return 800u;
-    if (b == BTN_GLO) return 600u;
+    if (b == BTN_HOME || b == BTN_REC) return 1600u;
+    if (b == BTN_GLO) return 1200u;
     if (b == BTN_OCT_UP && win == 7u) return 0u;   /* (PERFORM: OCT+ held is the pads) */
     if (b <= BTN_OCT_UP && (dk_view() || sb_view())) return 0u;   /* (DRUMS: OCT- held + a black key mutes; no UNDO there, SAVE held + OCT- still) */
-    if (b <= BTN_OCT_UP) return 1000u;      /* (no knob turned: UNDO / REDO; with one it is SHIFT) */
-    if (b == BTN_PLAY) return 600u;
+    if (b <= BTN_OCT_UP) return 2000u;      /* (no knob turned: UNDO / REDO; with one it is SHIFT) */
+    if (b == BTN_PLAY) return 1200u;
     if (b == BTN_ARP) return 0u;
     if (b == BTN_LFO || b == BTN_ENV) return 0u;   /* (they wait for a knob: QUICK ASSIGN) */
-    return 1200u;
+    return 2400u;
 }
 static const char *hold_label(uint32_t b)
 {
@@ -3468,10 +4095,10 @@ static void aut_turn(uint32_t e, int32_t d)     /* REC held, a knob: record what
     uint32_t id, k = PL_AUTO | perf.cur % SQ_NPAT, s = sq_now_step(), r;
     int32_t i, val, lo, hi;
     char b[24], nm[24];
-    if (dk_view() && e >= ENC_KNOB1 && e <= ENC_KNOB4) { dk_lock_at(dk_now_step(), e - ENC_KNOB1, d); return; }   /* (DRUMS: the track's locks) */
-    id = e == ENC_ALGORITHM || e == ENC_SELECT ? (v->n ? v->it[cursor[vidx()]] : I_NONE) : vknob(v, e - ENC_KNOB1);
+    if (dk_view() && cursor[V_DRUM] < 4u && e >= ENC_KNOB1 && e <= ENC_KNOB4) { dk_lock_at(dk_now_step(), e - ENC_KNOB1, d); return; }   /* (DRUMS: the track's locks, on its first page) */
+    id = vknob(v, e - ENC_KNOB1);
     if (win) id = I_NONE;
-    else if (C3_ON) id = e == ENC_ALGORITHM || e == ENC_SELECT ? COL3[page].id[c3_cur >> 2][c3_cur & 3u] : COL3[page].id[c3_col()][e - ENC_KNOB1];
+    else if (C3_ON) id = COL3[page].id[c3_col()][e - ENC_KNOB1];
     r = id == I_NONE ? I_NONE : rate_like(id);
     if (r == I_NONE || !item_patch(r)) { toast("AUTOMATION: A SOUND SETTING ONLY"); return; }
     item_range(r, &lo, &hi);
@@ -3509,10 +4136,10 @@ static void qa_dst(uint32_t src, int32_t dst, int32_t d);
 static void quick_assign(uint32_t src, uint32_t id, int32_t d) { qa_dst(src, dest_of(id), d); }
 static int32_t win_dest(uint32_t e)             /* the windows: what this knob moves, as a destination (-1: none) */
 {
-    if (win == 3u) return e == ENC_KNOB1 || e == ENC_ALGORITHM ? (int32_t)(D_EQ1F + (eq_cur & 3u)) : e == ENC_KNOB2 ? (int32_t)(D_EQ1G + (eq_cur & 3u)) : -1;
-    if (win == 6u) return e == ENC_KNOB1 ? D_CUT : e == ENC_KNOB2 ? D_RES : e == ENC_KNOB4 ? D_MORPH : -1;
+    if (win == 3u) return e == ENC_KNOB1 ? (int32_t)(D_EQ1F + (eq_cur & 3u)) : e == ENC_KNOB2 ? (int32_t)(D_EQ1G + (eq_cur & 3u)) : -1;
+    if (win == 6u) return win_cur >= 4u ? -1 : e == ENC_KNOB1 ? D_CUT : e == ENC_KNOB2 ? D_RES : e == ENC_KNOB4 ? D_MORPH : -1;
     if (win == 4u || win == 5u) return e == ENC_KNOB1 ? D_MORPHX : e == ENC_KNOB2 ? D_MORPHY : -1;
-    if (win == 7u) return e == ENC_SELECT ? D_MORPHX : e == ENC_ALGORITHM ? D_MORPHY : -1;
+    if (win == 7u) return win_cur < 4u ? -1 : e == ENC_KNOB1 ? D_MORPHX : e == ENC_KNOB2 ? D_MORPHY : -1;
     return -1;
 }
 static void qa_dst(uint32_t src, int32_t dst, int32_t d)
@@ -3664,7 +4291,7 @@ static void ui_input(void)
             else if (hb.b == BTN_SAVE) { ur_on = 1; hb.next = 0; }   /* (then OCT- UNDO, OCT+ REDO) */
             else if (hb.b == BTN_SEL) { compare(1); hb.next = 0; }
             else if (hb.b == BTN_PLAY) { hold_toggle(); hb.next = 0; }
-            else if (hb.b == BTN_FX) { win = win == 6u ? 0u : 6u; vpop_ms = 0; g_force = 1; hb.next = 0; }
+            else if (hb.b == BTN_FX) { win_go(win == 6u ? 0u : 6u); hb.next = 0; }
             else if (hb.b == BTN_HOME) {        /* HOME held: COMBINE A + B, the two oscillators' main settings */
                 uint32_t j;
                 for (j = 0; j < sizeof VIEWS / sizeof VIEWS[0]; j++) if (str_eq(VIEWS[j].cat, "BASS")) break;
@@ -3677,7 +4304,7 @@ static void ui_input(void)
             else { randomize((uint32_t)page_of_btn(hb.b)); hb.next = 0; }
             hb.fired = 1;
         }
-        if (hb.b == BTN_REC && held && sq_play && !hb.used && !aut_erasing && fm1_ms - hb.at >= 400u) { aut_erasing = 1; aut_erased = 0; aut_last = 0xFF; toast("ERASING AUTOMATION..."); }   /* (REC held alone: erase as it passes) */
+        if (hb.b == BTN_REC && held && sq_play && !hb.used && !aut_erasing && fm1_ms - hb.at >= 800u) { aut_erasing = 1; aut_erased = 0; aut_last = 0xFF; toast("ERASING AUTOMATION..."); }   /* (REC held alone: erase as it passes) */
         if ((rel >> hb.b) & 1u || !held) {
             uint32_t bb = hb.b;
             hb.b = 0xFF;
@@ -3689,7 +4316,7 @@ static void ui_input(void)
             }
             if (bb == BTN_SAVE) ur_on = 0;
             if (cmp_on) compare(0);
-            else if (!hb.used && !hb.fired && (bb > BTN_OCT_UP || fm1_ms - hb.at < 500u)) on_button(bb);   /* (OCT held long: no octave) */
+            else if (!hb.used && !hb.fired && ((bb > BTN_OCT_UP && !hb.next) || fm1_ms - hb.at < 500u)) on_button(bb);   /* (let go after 0.5 s, before the bar is full: cancelled, as the popup says) */
         }
     }
     for (b = 0; b < 7u; b++) if ((d = fm1_enc_take(b)) != 0) {
@@ -3697,13 +4324,18 @@ static void ui_input(void)
         if (dimmed) { dim_set(0); continue; }
         if (cmp_on) continue;                   /* (comparing: nothing changes) */
         if (hb.b <= BTN_OCT_UP && b >= ENC_KNOB1 && b <= ENC_KNOB4) hb.used = 1;   /* (SHIFT: no octave on release) */
-        if (hb.b == BTN_REC && sq_play && b != ENC_PRESETS) { hb.used = 1; aut_erasing = 0; aut_turn(b, d); continue; }   /* AUTOMATION: recorded */
-        if (hb.b != 0xFF && (hb.b == BTN_LFO || hb.b == BTN_ENV || ((hb.b == BTN_OCT_DOWN || hb.b == BTN_OCT_UP) && (fm1_in.buttons >> BTN_LFO & 1u))) && ((b >= ENC_KNOB1 && b <= ENC_KNOB4) || b == ENC_ALGORITHM)) {   /* (OCT- then LFO held: LFO 1 too) */
+        {
+            int kn = b >= ENC_KNOB1 && b <= ENC_KNOB4;
+            if (hb.b == BTN_REC && sq_play) { hb.used = 1; aut_erasing = 0; }
+            if (hb.b == BTN_REC && sq_play && kn) { aut_turn(b, d); continue; }   /* AUTOMATION: recorded */
+            if (hb.b != 0xFF && !kn) hb.used = 1;   /* (a button held to turn a knob: not a press too) */
+        }
+        if (hb.b != 0xFF && (hb.b == BTN_LFO || hb.b == BTN_ENV || ((hb.b == BTN_OCT_DOWN || hb.b == BTN_OCT_UP) && (fm1_in.buttons >> BTN_LFO & 1u))) && b >= ENC_KNOB1 && b <= ENC_KNOB4) {   /* (OCT- then LFO held: LFO 1 too) */
             const view_t *v = view();
-            uint32_t id = b == ENC_ALGORITHM ? (v->n ? v->it[cursor[vidx()]] : I_NONE) : vknob(v, b - ENC_KNOB1);
+            uint32_t id = vknob(v, b - ENC_KNOB1);
             hb.used = 1;
             if (win) { qa_dst(hb.b == BTN_ENV ? BTN_ENV : BTN_LFO, win_dest(b), d); continue; }   /* (the EQ, FX PADS, MORPH: their knobs too) */
-            if (C3_ON) id = b == ENC_ALGORITHM ? COL3[page].id[c3_cur >> 2][c3_cur & 3u] : COL3[page].id[0][b - ENC_KNOB1];
+            if (C3_ON) id = COL3[page].id[0][b - ENC_KNOB1];
             if (id != I_NONE) quick_assign(hb.b == BTN_ENV ? BTN_ENV : BTN_LFO, rate_like(id), d);
             else toast("NOT A DESTINATION");
             continue;
@@ -4162,16 +4794,20 @@ WASM_EXPORT("ksub_knob_label") const char *ksub_knob_label(uint32_t i)
 {
     const view_t *v = view();
     if (i >= 4u) return "";
-    if (v->lay == LY_PRESET) return i == 0u ? "SCROLL" : i == 2u ? "LOAD" : "";
-    if (v->lay == LY_SAVE) return i == 0u ? "SLOT" : i == 1u ? "POSITION" : i == 2u ? "LETTER" : "INIT";
+    if (v->lay == LY_PRESET && !win) return i == 0u ? "SCROLL" : i == 1u ? "FAVS" : i == 2u ? "LOAD" : "CAT";
+    if (v->lay == LY_SAVE && !win) return cursor[vidx()] >= 4u ? (i ? "" : "NEW") : i == 0u ? "SLOT" : i == 1u ? "POSITION" : i == 2u ? "LETTER" : "STYLE";
     if (win == 3u) { static const char *const KE[4] = {"FREQ", "GAIN", "Q", "SHAPE"}; return KE[i]; }
-    if (win == 6u) { static const char *const KP[4] = {"CUTOFF", "RESO", "TYPE", "A/B"}; return KP[i]; }
-    if (win == 7u) return mc_name(i);
+    if (win == 6u) { static const char *const KP[4] = {"CUTOFF", "RESO", "TYPE", "A/B"}; return win_cur >= 4u ? (i ? "" : "QUANTIZE") : KP[i]; }
+    if (win == 7u) return win_cur >= 4u ? (i == 0u ? "X" : i == 1u ? "Y" : "") : mc_name(i);
+    if (win == 2u) { static const char *const KM[4] = {"TARGET", "AMOUNT", "MACRO", "TURN"}; return KM[i]; }
     if (win == 4u) { static const char *const KX[4] = {"X", "Y", "CORNER", "SOUND"}; return KX[i]; }
     if (win == 5u) { static const char *const KA[4] = {"MORPH", "B", "PARTS", "TIME"}; return KA[i]; }
-    if (win) return item_sname(win == 1u ? LV_IT[i] : G_MC1 + i);
+    if (win == 10u) return item_sname(VIEWS[0].it[i]);
+    if (win == 1u) return (win_cur & ~3u) + i < sizeof LV_IT ? item_sname(LV_IT[(win_cur & ~3u) + i]) : "";
+    if (win) return item_sname(G_MC1 + i);
+    if (dk_hold && dk_view()) return i + dk_lpg * 4u < NPKD ? PLD_NAME[i + dk_lpg * 4u] : "";
     if (C3_ON) return item_sname(COL3[page].id[c3_col()][i]);
-    return vknob(v, i) == I_NONE ? "" : item_sname(vknob(v, i));
+    return vrow(v, i) == I_NONE ? "" : row_sname(v, vrow(v, i));
 }
 WASM_EXPORT("ksub_store") uint8_t *ksub_store(void) { return w_store; }
 WASM_EXPORT("ksub_store_size") uint32_t ksub_store_size(void) { return sizeof w_store; }

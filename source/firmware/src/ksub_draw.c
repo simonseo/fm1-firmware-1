@@ -3,7 +3,7 @@
  * Every visual is drawn with integers only (no FPU), from the patch and what the voices say (ksub_dsp.c). */
 enum { VZ_NONE, VZ_SCOPE, VZ_OSCA, VZ_OSCB, VZ_SUB, VZ_MIX, VZ_ENV0, VZ_ENV1, VZ_ENV2, VZ_FILT, VZ_LFO1, VZ_LFO2, VZ_STEP,
        VZ_SEQ, VZ_SMP, VZ_DRIVE, VZ_CRUSH, VZ_CHORUS, VZ_DELAY, VZ_REVERB, VZ_MASTER, VZ_COMP, VZ_PHASER, VZ_OTT, VZ_CPU, VZ_DRUM, VZ_ARP };
-static const uint8_t VZ_OF[] = {VZ_SCOPE, VZ_SCOPE, VZ_MIX, VZ_OSCA, VZ_OSCB, VZ_SUB, VZ_SMP, VZ_ENV0, VZ_ENV2, VZ_FILT, VZ_SEQ, VZ_DRUM, VZ_DRUM, VZ_LFO1, VZ_LFO2, VZ_NONE, VZ_STEP, VZ_NONE, VZ_DRIVE, VZ_DELAY, VZ_COMP, VZ_NONE, VZ_MASTER, VZ_NONE, VZ_NONE, VZ_NONE, VZ_ARP, VZ_NONE, VZ_CPU, VZ_NONE};
+static const uint8_t VZ_OF[] = {VZ_SCOPE, VZ_MIX, VZ_OSCA, VZ_OSCB, VZ_SUB, VZ_SMP, VZ_ENV0, VZ_ENV2, VZ_FILT, VZ_SEQ, VZ_DRUM, VZ_DRUM, VZ_LFO1, VZ_LFO2, VZ_NONE, VZ_STEP, VZ_NONE, VZ_DRIVE, VZ_DELAY, VZ_COMP, VZ_NONE, VZ_MASTER, VZ_NONE, VZ_NONE, VZ_NONE, VZ_ARP, VZ_NONE, VZ_CPU, VZ_NONE};
 typedef char vz_fits[sizeof VZ_OF == sizeof VIEWS / sizeof VIEWS[0] ? 1 : -1];
 static const char *const PAGE_SHORT[NPAGE] = {"PLAY", "BASS", "ENV", "SEQ", "LFO", "FX", "PRE", "SYS"};
 static int16_t live[224];
@@ -837,7 +837,7 @@ static void draw_c3(void)
     for (k = 0; k < 12u; k++) {
         uint32_t col = k >> 2, r = k & 3u, id = c->id[col][r];
         int32_t x = 6 + (int32_t)col * 77, y = 44 + (int32_t)r * 48;
-        int on = col == act && k == c3_cur;
+        int on = k == c3_cur;
         if (!g_vis(y, 44)) continue;
         g_rect(x, y, 73, 44, on ? K_SURF2 : K_PANEL);
         if (on) g_rect(x, y, 2, 44, K_LIME);
@@ -855,7 +855,7 @@ static void draw_c3(void)
 static const char *const T_SEL[]  = {"Filter", "Perform", "Morph X/Y", "Live Effects", "Macros", "Morph A/B"};   /* the top bar's tabs */
 static const char *const T_SEQ[]  = {"Bass Sequencer", "Piano Roll", "Drum Sequencer", "Groove Generator"};
 static const char *const T_FX[]   = {"Distortion", "Space Effects", "Dynamics", "4-Band Equalizer", "Master Output"};
-static const char *const T_HOME[] = {"Play", "Live Mix", "Visualizer"};
+static const char *const T_HOME[] = {"Play", "Visualizer"};
 static void ds_sel_topbar(int32_t active)
 {
     ds_topbar("SEL", T_SEL, 6, active);
@@ -998,25 +998,32 @@ static void draw_mab(void)
     if (g_vis(196, 38)) {
         g_rect(6, 196, 228, 38, K_SURF2);
         g_rect(6, 196, 2, 38, K_LIME);
-        g_text(T_XS, 14, 202, "K1 Morph \xB7 K2 B \xB7 K3 Parts \xB7 K4 Time", K_GREY);
+        for (k = 0; k < 4; k++) {               /* the four: SELECT's one marked */
+            static const char *const KL[4] = {"K1 Morph", "K2 B", "K3 Parts", "K4 Time"};
+            static const int16_t KX[4] = {14, 76, 116, 176};
+            int on = win_cur == (uint32_t)k;
+            g_text(T_XS, KX[k], 201, KL[k], on ? K_LIME : K_GREY);
+            if (on) g_rect(KX[k], 211, g_text_w(T_XS, KL[k]), 2, K_LIME);
+        }
         if (ab_run) str_cat(t, "Going...");
         else if (!ABT_BEATS[perf.ab_time % 7u]) str_cat(t, "K4: Pick a time, then PLAY");
         else { p = str_cat(t, "PLAY: To "); p = str_cat(p, a < 64 ? "B" : "A"); p = str_cat(p, " in "); str_cat(p, L_ABT[perf.ab_time % 7u]); }
-        g_text(T_S, 14, 215, t, ab_run ? K_LIME : K_WHITE);
+        g_text(T_S, 14, 218, t, ab_run ? K_LIME : K_WHITE);
     }
 }
 /* FX PADS: the white keys (the wobble: rate, depth, shape) above, the black ones (effects held) below */
 static void draw_pads(void)
 {
-    static const char *const T_PADS[] = {"Effects Pads"};
+    static const char *const T_PADS[] = {"Effects Pads"}, *const PN[5] = {"K1 Cutoff", "K2 Reso", "K3 Type", "K4 Morph", "K1 Quantize"};
     uint32_t k, j, cur_rate = 99, cur_dep = 99, cur_shp = 99;
     int32_t bd = 99, i;
     char t[64], b[16], *p;
     ds_topbar("FX", T_PADS, 1, 0);
-    p = str_cat(t, pad_latch ? "Latch \xB7 Q " : "Q ");
-    p = str_cat(p, L_PQ[set.pquant % 9u]);
-    p = str_cat(p, " \xB7 K1 "); item_text(F_CUT, b); p = str_cat(p, b);
-    p = str_cat(p, " \xB7 K4 "); p = fmt_u(p, (uint32_t)ab_amt * 100u / 127u, 0); str_cat(p, "%");
+    p = str_cat(t, pad_latch ? "Latch \xB7 " : "");   /* the last one turned */
+    p = str_cat(p, PN[win_cur % 5u]); *p++ = ' ';
+    if (win_cur < 3u) { static const uint8_t PK[3] = {F_CUT, F_RES, F_TYPE}; item_text(PK[win_cur], b); str_cat(p, b); }
+    else if (win_cur == 3u) str_cat(fmt_u(p, (uint32_t)ab_amt * 100u / 127u, 0), "%");
+    else str_cat(p, L_PQ[set.pquant % 9u]);
     ds_subtitle("Keys = FX", t, "");
     for (k = 0; k < 8u; k++) if (patch[L1_SYNC] && patch[L1_DIV] == (int8_t)PW_DIV[k]) cur_rate = k;
     for (k = 0; k < 4u; k++) {
@@ -1057,11 +1064,13 @@ static void draw_perf(void)
     win_head(pname, t);
     for (k = 0; k < 4u; k++) {
         int32_t x = 6 + (int32_t)(k & 1u) * 76, y = 43 + (int32_t)(k >> 1) * 45;
-        int on = mc_val[k] != 0;
+        int on = win_cur == k;
         if (!g_vis(y, 41)) continue;
         g_rect(x, y, 72, 41, on ? K_SURF2 : K_PANEL);
         if (on) g_rect(x, y, 2, 41, K_LIME);
-        p = str_cat(t, "K"); *p++ = (char)('1' + k); *p++ = ' '; str_cat(p, mc_name(k));
+        p = t;
+        if (win_cur < 4u) { p = str_cat(p, "K"); *p++ = (char)('1' + k); *p++ = ' '; }
+        str_cat(p, mc_name(k));
         g_clip(x + 4, y, x + 48, y + 41);
         g_text(T_XS, x + 5, y + 6, t, on ? K_LIME : K_GREY);
         item_text(G_MC1 + k, b);
@@ -1095,9 +1104,15 @@ static void draw_perf(void)
         g_rect(x, y, 19, 22, hot ? K_LIME : K_SURF2);
         g_text_c(T_XS, x + 9, y + 7, PBS[k], hot ? K_INK : K_WHITE);
     }
-    if (g_vis(204, 28)) {
-        g_rect(6, 204, 228, 28, K_PANEL);
-        g_text(T_XS, 12, 214, "K1-K4 Macros \xB7 SELECT X \xB7 ALGO Y", K_GREY);
+    for (k = 0; k < 2u; k++) {                  /* the morph's X and Y: K1 and K2 once SELECT is on them */
+        int32_t x = 6 + (int32_t)k * 117;
+        int on = win_cur == 4u + k;
+        if (!g_vis(204, 28)) continue;
+        g_rect(x, 204, 111, 28, on ? K_SURF2 : K_PANEL);
+        if (on) g_rect(x, 204, 2, 28, K_LIME);
+        g_text(T_XS, x + 8, 214, win_cur < 4u ? (k ? "Morph Y" : "Morph X") : k ? "K2 Morph Y" : "K1 Morph X", on ? K_LIME : K_GREY);
+        str_cat(fmt_u(b, (uint32_t)(k ? ey : ex) * 100u / 127u, 0), "%");
+        g_text_r(T_S, x + 104, 213, b, K_WHITE);
     }
 }
 
@@ -1254,15 +1269,17 @@ static void draw_win(void)
         p = str_cat(t, "Pump "); item_text(LV_IT[4], b); p = str_cat(p, b);
         p = str_cat(p, " \xB7 Res "); item_text(LV_IT[5], b); p = str_cat(p, b);
         str_cat(p, " \xB7 Temp");
-        win_head("Live FX", t);
-        for (k = 0; k < 4u; k++) {
+        ds_sel_topbar(3);
+        ds_subtitle("Live FX", t, win_cur < 4u ? "1/2" : "2/2");
+        const uint32_t p0 = win_cur & ~3u;      /* (the page SELECT is on; K1-K4 turn it) */
+        for (k = p0; k < p0 + 4u && k < sizeof LV_IT; k++) {
             uint32_t id = LV_IT[k];
-            win_row(44 + (int32_t)k * 24, id, win_cur == k, item_get(id) != 0, id == G_LV_FLT);
+            win_row(44 + (int32_t)(k - p0) * 24, id, win_cur == k, item_get(id) != 0, id == G_LV_FLT);
         }
-        for (k = 0; k < 4u; k++) {
-            int32_t col = (int32_t)(k & 1u), row = (int32_t)(k >> 1);
+        for (k = p0; k < p0 + 4u && k < sizeof LV_IT; k++) {
+            int32_t col = (int32_t)(k & 1u), row = (int32_t)(k >> 1 & 1u);
             item_text(LV_IT[k], b);
-            ds_pie_cell(6 + col * 117, 146 + row * 47, 111, 41, KN[k], item_sname(LV_IT[k]), b, item_frac(LV_IT[k]), win_cur == k);
+            ds_pie_cell(6 + col * 117, 146 + row * 47, 111, 41, KN[k & 3u], item_sname(LV_IT[k]), b, item_frac(LV_IT[k]), win_cur == k);
         }
         return;
     }
@@ -1270,7 +1287,7 @@ static void draw_win(void)
     if (win == 7u) { draw_perf(); return; }
     if (win == 4u) { draw_mxy(); return; }
     if (win == 5u) { draw_mab(); return; }
-    /* win == 2: MACROS EDITOR (4 underline tabs + 4 target rows + K1-K4 macro pie deck) */
+    /* win == 2: MACROS EDITOR (4 underline tabs + 4 target rows + K1-K4 on the target chosen) */
     {
         uint32_t cur_m = (mc_pos >> 3) & 3u, cur_t = (mc_pos >> 1) & 3u;
         ds_sel_topbar(4);
@@ -1299,8 +1316,14 @@ static void draw_win(void)
         }
         for (k = 0; k < 4u; k++) {
             int32_t col = (int32_t)(k & 1u), row = (int32_t)(k >> 1);
-            item_text(G_MC1 + k, b);
-            ds_pie_cell(6 + col * 117, 146 + row * 47, 111, 41, KN[k], mc_name(k), b, item_frac(G_MC1 + k), k == cur_m);
+            static const char *const ML[4] = {"Target", "Amount", "Macro", "Turn"};
+            const uint32_t q = cur_m * 4u + cur_t, id = G_MC1 + cur_m;
+            uint32_t fr = 0;
+            if (k == 0u) { str_cat(b, perf.mc_dst[q] ? dst_name(perf.mc_dst[q]) : "Off"); b[23] = 0; }
+            else if (k == 1u) { int32_t a = perf.mc_amt[q]; p = a ? fmt_s(b, a * 100 / 64) : fmt_u(b, 0, 0); str_cat(p, "%"); fr = (uint32_t)(a + 64) * 256u / 127u; }
+            else if (k == 2u) { p = str_cat(b, "M"); *p++ = (char)('1' + cur_m); *p = 0; fr = cur_m * 256u / 3u; }
+            else { item_text(id, b); fr = item_frac(id); }
+            ds_pie_cell(6 + col * 117, 146 + row * 47, 111, 41, KN[k], ML[k], b, fr, 0);
         }
     }
 }
@@ -1385,7 +1408,7 @@ static void draw_eq(void)
 static void draw_ask(void)
 {
     static const char *const TX[2][4] = {
-        {"CLASSIC", "PAGES OF LISTS, LIKE A SYNTH", "SELECT: ROW  ALGO: ITS VALUE", "K1-K4: THE FIRST 4 ROWS"},
+        {"CLASSIC", "PAGES OF LISTS, LIKE A SYNTH", "SELECT: SCROLL  ALGO: TABS", "K1-K4: THE 4 ROWS MARKED"},
         {"SHIFT", "12 SETTINGS A PAGE, 3 COLUMNS", "KNOBS: LEFT  HOLD OCT-: MIDDLE", "HOLD OCT+: RIGHT  TAP: OCTAVE"}};
     uint32_t k;
     if (rst_bad) { char t[40]; str_cat(str_cat(t, "LAST STOP: "), rst_why); g_text_c(T_XS, 120, 22, t, K_ORANGE); }
@@ -1552,9 +1575,10 @@ static void ds_page_topbar(uint32_t vi)
     static const char *const T_EDIT[] = {"Bass", "Oscillator A", "Oscillator B", "Sub & Noise", "Sampler"};
     static const char *const T_ENV[]  = {"Amplitude Envelope", "Modulation Envelope"};
     static const char *const T_LFO[]  = {"Low Freq Osc 1", "Low Freq Osc 2", "Global LFO 3", "Step Effects", "Modulation Matrix"};
-    static const char *const T_SAVE[] = {"Preset Bank A", "Preset Bank B", "Save Patch", "Arpeggiator"};
+    static const char *const T_SAVE[] = {"Preset Bank A", "Preset Bank B", "Save Patch"};
+    static const char *const T_ARP[]  = {"Arpeggiator"};
     static const char *const T_GLO[]  = {"Device Setup", "Advanced", "MIDI"};
-    if (page == PG_PLAY) ds_topbar("HOME", T_HOME, 3, (int32_t)(vi - PAGE_V0[PG_PLAY]));
+    if (page == PG_PLAY) ds_topbar("HOME", T_HOME, 2, 0);
     else if (page == PG_BASS) ds_topbar("EDIT", T_EDIT, 5, (int32_t)(vi - PAGE_V0[PG_BASS]));
     else if (page == PG_ENV) ds_topbar("ENV", T_ENV, 2, (int32_t)(vi - PAGE_V0[PG_ENV]));
     else if (page == PG_FILT) {
@@ -1564,29 +1588,47 @@ static void ds_page_topbar(uint32_t vi)
         else ds_topbar("SEQ", T_SEQ, 4, 3);
     } else if (page == PG_LFO) ds_topbar("LFO", T_LFO, 5, (int32_t)(vi - PAGE_V0[PG_LFO]));
     else if (page == PG_FX) ds_topbar("FX", T_FX, 5, (int32_t)(vi - PAGE_V0[PG_FX]));
-    else if (page == PG_PRE) ds_topbar("SAVE", T_SAVE, 4, (int32_t)(vi - PAGE_V0[PG_PRE]));
+    else if (vi == V_ARP) ds_topbar("ARP", T_ARP, 1, 0);   /* (its own button, its own page) */
+    else if (page == PG_PRE) ds_topbar("SAVE", T_SAVE, 3, (int32_t)(vi - PAGE_V0[PG_PRE]));
     else ds_topbar("GLO", T_GLO, 3, (int32_t)(vi - PAGE_V0[PG_SYS]));
 }
 
+/* the subtitle's text too long for its room: it waits, slides to its end, waits, starts again (from the start on another
+ * page or title; a value that changes in the status does not restart it). Worked out once a frame, in the first band. */
+static int32_t ds_slide(const char *title, int32_t over)
+{
+    static uint32_t key, t0;
+    static int32_t off;
+    if (g_y0 == 0) {
+        uint32_t k = vidx() | (uint32_t)win << 8, t;
+        for (; *title; title++) k = (k ^ (uint8_t)*title) * 16777619u;
+        if (k != key) { key = k; t0 = fm1_ms; }
+        t = over > 0 ? (fm1_ms - t0) % (2700u + (uint32_t)over * 33u) : 0u;   /* (1.5 s, 30 pixels a second, 1.2 s) */
+        off = t < 1500u ? 0 : (int32_t)((t - 1500u) / 33u);
+        if (off > over) off = over;
+    }
+    return over > 0 ? off : 0;
+}
 static void ds_subtitle(const char *title, const char *status, const char *pg_str)
 {
-    int32_t tw, max_x = 233;
+    int32_t tw = g_text_w(T_M, title), sw = status && status[0] ? g_text_w(T_XS, status) : 0, max_x = 233, x0 = 7, over, off;
     if (!g_vis(25, 18)) return;
     if (pg_str && pg_str[0]) {
         g_text_r(T_XS, 233, 30, pg_str, K_LIME);
         max_x = 229 - g_text_w(T_XS, pg_str);
     }
-    g_clip(6, 25, max_x, 43);
-    g_text(T_M, 7, 29, title, K_WHITE);
+    if (sw && 7 + tw + 8 + sw > max_x && max_x - (7 + tw + 8) >= 60) {   /* the title stays, the status slides beside it */
+        g_text(T_M, 7, 29, title, K_WHITE);
+        x0 = 7 + tw + 8;
+        over = x0 + sw - max_x;
+    } else over = 7 + tw + (sw ? 8 + sw : 0) - max_x;   /* (a long title: both slide) */
+    off = ds_slide(title, over);
+    g_clip(x0, 25, max_x, 43);
+    if (x0 == 7) g_text(T_M, 7 - off, 29, title, K_WHITE);
+    if (sw) g_text(T_XS, 7 + tw + 8 - off, 30, status, K_GREY);
+    if (off > 0) g_fade_x(x0, 25, 10, 18, K_BG, 0);
+    if (over > off) g_fade_x(max_x - 10, 25, 10, 18, K_BG, 1);
     g_clip(0, 0, 240, 240);
-    if (status && status[0]) {
-        tw = g_text_w(T_M, title);
-        if (7 + tw + 10 < max_x) {
-            g_clip(7 + tw + 8, 25, max_x, 43);
-            g_text(T_XS, 7 + tw + 8, 30, status, K_GREY);
-            g_clip(0, 0, 240, 240);
-        }
-    }
 }
 
 static void ds_pie_cell(int32_t x, int32_t y, int32_t w, int32_t h, const char *knum, const char *label, const char *val, uint32_t frac, int active)
@@ -1608,7 +1650,7 @@ static void ds_pie_cell(int32_t x, int32_t y, int32_t w, int32_t h, const char *
     g_pie(pie_x, y + h / 2, 11, frac, K_TRACK, K_LIME);
 }
 
-static void ds_pie_deck(const view_t *v, uint32_t vi, int32_t y0, int32_t h, uint32_t start, int show_knum)
+static void ds_pie_deck(const view_t *v, uint32_t vi, int32_t y0, int32_t h, uint32_t start)
 {
     static const char *const KN[4] = {"K1", "K2", "K3", "K4"};
     const int32_t cw = 111, ch = (h - 6) / 2;
@@ -1618,9 +1660,18 @@ static void ds_pie_deck(const view_t *v, uint32_t vi, int32_t y0, int32_t h, uin
         int32_t col = (int32_t)(i & 1u), row = (int32_t)(i >> 1);
         int32_t x = 6 + col * (cw + 6), y = y0 + row * (ch + 6);
         char val[32];
+        if (dk_hold && vi == V_DRUM) {          /* (a step held: its own values, SELECT the other two) */
+            uint32_t w = i + dk_lpg * 4u;
+            int32_t lv;
+            if (w >= NPKD) continue;
+            lv = dk_lock_get(dk_hold - 1u, w);
+            dk_lock_text(w, lv, val);
+            ds_pie_cell(x, y, cw, ch, KN[i], PLD_NAME[w], val, (uint32_t)(lv - DLK_LO[w]) * 256u / (uint32_t)(DLK_HI[w] - DLK_LO[w]), 0);
+            continue;
+        }
         if (idx >= v->n) continue;
         item_text(v->it[idx], val);
-        ds_pie_cell(x, y, cw, ch, (show_knum && start == 0u) ? KN[i] : "", item_sname(v->it[idx]), val, item_frac(v->it[idx]), idx == c);
+        ds_pie_cell(x, y, cw, ch, idx / 4u == c / 4u ? KN[i] : "", row_sname(v, v->it[idx]), val, item_frac(v->it[idx]), idx == c);
     }
 }
 
@@ -1726,7 +1777,7 @@ static void ds_presets_view(uint32_t bank)
 
 static void ds_save_view(uint32_t vi)
 {
-    static const char *const KN[5] = {"K1", "K2", "K3", "", "K4"};
+    static const char *const KN[5] = {"K1", "K2", "K3", "K4", "K1"};
     const char *lab[5] = {up_valid(save_slot) ? "Slot (SEL load)" : "Slot", "Place", "Letter", "Style", "New"};
     char v1[24], v2[8], v3[4], *q;
     const char *val[5];
@@ -1748,7 +1799,7 @@ static void ds_save_view(uint32_t vi)
         g_rect(6, y, 228, 21, act ? K_SURF2 : K_PANEL);
         if (act) g_rect(6, y, 2, 21, K_LIME);
         g_text(T_S, 13, y + 6, lab[i], K_WHITE);
-        if (KN[i][0]) g_text(T_XS, 102, y + 7, KN[i], K_LIME);
+        if ((uint32_t)i / 4u == cursor[vi] % 5u / 4u) g_text(T_XS, 102, y + 7, KN[i], K_LIME);
         g_text_r(T_S, 226, y + 6, val[i], act ? K_LIME : K_WHITE);
     }
 }
@@ -1792,12 +1843,12 @@ static void ds_view(const view_t *v, uint32_t vi)
         ds_save_view(vi);
         return;
     }
-    if (vi == 17u) {                            /* MOD MATRIX: 4 routing rows + paged 2x2 pie deck */
+    if (vi == V_MATRIX) {                            /* MOD MATRIX: 4 routing rows + paged 2x2 pie deck */
         uint32_t npg = (v->n + 3u) / 4u, cur_pg = c / 4u;
         if (npg > 1u) { char *p = fmt_u(pg, cur_pg + 1u, 0); *p++ = '/'; fmt_u(p, npg, 0); }
         ds_subtitle("Routing", "4 slots \xB7 Src > Dst", pg);
         ds_matrix_slots(vi);
-        ds_pie_deck(v, vi, 146, 88, cur_pg * 4u, 1);
+        ds_pie_deck(v, vi, 146, 88, cur_pg * 4u);
         return;
     }
     if (vz != VZ_NONE) {                        /* Hero visual (y=44..140) + Option A paged 2x2 pie deck (y=146..234) */
@@ -1808,13 +1859,13 @@ static void ds_view(const view_t *v, uint32_t vi)
             g_rect(6, 44, 228, 96, K_PANEL);
             draw_visual(vz, 6, 44, 228, 96, 0);
         }
-        ds_pie_deck(v, vi, 146, 88, cur_pg * 4u, 1);
+        ds_pie_deck(v, vi, 146, 88, cur_pg * 4u);
     } else {                                    /* List-only page: 2x4 (8 pie blocks per page) */
         uint32_t npg = (v->n + 7u) / 8u, cur_pg = c / 8u;
         if (npg > 1u) { char *p = fmt_u(pg, cur_pg + 1u, 0); *p++ = '/'; fmt_u(p, npg, 0); }
         ds_subtitle(title, sub, pg);
-        ds_pie_deck(v, vi, 46, 88, cur_pg * 8u, 1);
-        if (cur_pg * 8u + 4u < v->n) ds_pie_deck(v, vi, 140, 88, cur_pg * 8u + 4u, 0);
+        ds_pie_deck(v, vi, 46, 88, cur_pg * 8u);
+        if (cur_pg * 8u + 4u < v->n) ds_pie_deck(v, vi, 140, 88, cur_pg * 8u + 4u);   /* (K1-K4 marked on the four with the cursor) */
     }
 }
 
@@ -1822,7 +1873,7 @@ static void draw_visual_scr(void)
 {
     int32_t i, j, r;
     if (g_y0 == 0) vis_frame();
-    ds_topbar("HOME", T_HOME, 3, 2);
+    ds_topbar("HOME", T_HOME, 2, 1);
     ds_subtitle(pname, L_STYLE[clampi(patch[P_STYLE], 0, NSTYLE - 1)], "");
     if (g_vis(44, 168)) g_rect(6, 44, 228, 168, K_PANEL);
     g_clip(6, 44, 234, 212);
@@ -1880,7 +1931,7 @@ static void draw_all(void)
             str_cat(p, " \xB7 Destination");
         }
         p = fmt_u(pos, (uint32_t)at + 1u, 0); *p++ = '/'; fmt_u(p, (uint32_t)n, 0);
-        ds_modal_sheet(28, 204, hd, pos, "ALGO: Choose \xB7 Any: Close", K_LIME);
+        ds_modal_sheet(28, 204, hd, pos, "Turn: Choose \xB7 Any button: Close", K_LIME);
         if (vis > n) vis = n;
         top = at - vis / 2;
         if (top < 0) top = 0;
@@ -1931,7 +1982,7 @@ static void draw_all(void)
             int32_t cur = (int32_t)(set.font % NFONT), i;
             char pos[8];
             pos[0] = (char)('1' + cur); pos[1] = '/'; pos[2] = '3'; pos[3] = 0;
-            ds_modal_sheet(56, 134, "Display Font", pos, "ALGO: Choose \xB7 Any: Close", K_LIME);
+            ds_modal_sheet(56, 134, "Display Font", pos, "Turn: Choose \xB7 Any button: Close", K_LIME);
             for (i = 0; i < (int32_t)NFONT; i++) {
                 int32_t y = 90 + i * 24;
                 if (!g_vis(y - 3, 22)) continue;
@@ -2007,7 +2058,7 @@ static void draw_all(void)
 
     /* ---- TIER 3: SCROLLABLE HELP MODAL SHEET (help_on) ---- */
     if (help_on && g_vis(24, 216)) {
-        const char *l[16];
+        const char *l[HELP_MAX];
         uint32_t n = help_lines(l), total, vis = 9u, s, i;
         char hdr[32], pos[16], sel_sec[64], sel_val[32], *p;
         uint32_t sel = help_sel();
@@ -2029,11 +2080,19 @@ static void draw_all(void)
             g_clip(16, y - 2, 218, y + 14);
             if (has_sel && idx == 0u) {
                 g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
-                g_text(T_XS, 22, y + 1, sel_sec, K_LIME);
+                g_text(g_fit(T_XS, sel_sec, 194), 22, y + 1, sel_sec, K_LIME);
             } else if (has_sel && idx == 1u) {
-                g_text(T_XS, 20, y + 1, page == PG_PLAY && !C3_ON ? "Turn K1-K4 to edit live." : "Turn ALGO or K1-K4 to edit live.", K_WHITE);
+                const char *desc = help_item_desc(sel);
+                g_text(g_fit(T_XS, desc, 196), 20, y + 1, desc, K_WHITE);
             } else if (has_sel && idx == 2u) {
-                g_text(T_XS, 20, y + 1, "Hold LFO or ENV + knob to modulate.", K_GREY);
+                char hint[48], kn[12], *p = kn;     /* the knob it is on */
+                if (C3_ON && c3_cur >= 4u) p = str_cat(p, c3_cur < 8u ? "OCT- + " : "OCT+ + ");
+                *p++ = 'K'; *p++ = (char)('1' + ((C3_ON ? c3_cur : cursor[vidx()]) & 3u)); *p = 0;
+                p = str_cat(hint, kn);
+                if (row_ask(sel)) str_cat(p, ": turn, stop, then turn again.");
+                else if (dest_of(sel) >= 0 && !(C3_ON && c3_cur >= 4u)) str_cat(str_cat(str_cat(p, ": edit \xB7 LFO/ENV + "), kn), ": mod");
+                else str_cat(p, " changes it.");
+                g_text(g_fit(T_XS, hint, 196), 20, y + 1, hint, K_GREY);
             } else {
                 uint32_t li = idx - (has_sel ? 3u : 0u);
                 if (li == 0u) {
