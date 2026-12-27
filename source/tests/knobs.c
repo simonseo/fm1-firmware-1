@@ -289,28 +289,52 @@ static void help_order(uint32_t k, const char **l, uint32_t m)
     }
     if (k < (uint32_t)NVIEW) for (j = 0; j < 4u; j++) if (vrow(&VIEWS[k], j) != I_NONE) CK(str_eq(l[1u + j] + 4, help_kname(vrow(&VIEWS[k], j))), "help %u: K%u says \"%s\"", k, j + 1u, l[1u + j]);
 }
-/* the SELECTED block: two to four rows on what the setting does, then LFO and ENV held, what moves it:
- * each fits, one control to a row, none left with the stand-in text */
-static void help_block(uint32_t id)
+/* the SELECTED block: what the setting is, what its value means, why it is not heard, LFO and ENV held, what moves it:
+ * each row fits, none is left unsaid; returns how many rows there are, how many on its value in *vr */
+static uint32_t help_rows(uint32_t id, uint32_t *vr)
 {
-    uint32_t i, m = 0, n, d = 1;
-    const char *t = help_item_desc(id), *q;
-    if (id == I_NONE) return;
-    for (q = t; *q; q++) d += *q == '\n';
-    CK(d >= 2u && d <= 4u, "help on %s: %u lines", help_kname(id), d);
-    CK(!str_eq(t, "Adjusts this setting."), "help on %s: nothing said", help_kname(id));
-    n = help_sel_rows(id, 0, 0, &m);
-    CK(m >= d && n >= m, "help on %s: %u rows, %u, %u", help_kname(id), n, m, d);
+    uint32_t i, n;
+    if (vr) *vr = 0;
+    if (id == I_NONE) return 0;
+    CK(help_item_desc(id)[0], "help on %s: nothing said", help_kname(id));
+    n = help_sel_rows(id, 0, 0);
+    CK(n && n < 40u, "help on %s: %u rows", help_kname(id), n);
     for (i = 0; i < n; i++) {
-        char b[48];
+        char b[80];
         uint32_t k;
-        memset(b, 0x7F, sizeof b);
-        CK(help_sel_rows(id, i, b, 0) == n, "help on %s: the rows change", help_kname(id));
+        memset(b, 0x7F, sizeof b); b[0] = 0;
+        CK(help_sel_rows(id, i, b) == n, "help on %s: the rows change", help_kname(id));
         for (k = 0; k < sizeof b && b[k]; k++) {}
-        CK(k && k < sizeof b, "help on %s: row %u empty or too long", help_kname(id), i);
-        if (k && k < sizeof b) fits(b);
+        CK(k && k < 64u, "help on %s: row %u empty or too long", help_kname(id), i);
+        if (k && k < 64u) CK(g_text_w(T_XS, b) <= 196, "help on %s: too wide (font %u, loupe %u): %s", help_kname(id), set.font, set.zoom, b);
+    }
+    if (vr) {                                   /* (the rows without the value's, taken off) */
+        hrow_t h = {0, 0, 0, 0, 0};
+        help_value(&h, id); *vr = h.n;
+    }
+    return n;
+}
+/* every value of every setting of a sound, and of the lists elsewhere, is explained in words */
+static void help_values(void)
+{
+    static const uint16_t G[] = {G_AR_MODE, G_AR_GATE, G_SQ_GATE, G_SQ_PROB, G_DK_PROB, G_SQ_SWING, G_GR_DENS, G_GR_BDENS, G_GR_BOCT, G_DK_KSAT, G_DK_SNAP, G_CLOCK, G_MIDICH, G_L3_SHP};
+    uint32_t id, i, vr;
+    int32_t v, lo, hi;
+    for (id = 0; id < NP; id++) {
+        int8_t k = patch[id];
+        if (!help_item_desc(id)[0]) continue;   /* (not on any page) */
+        for (v = PD[id].lo; v <= PD[id].hi; v++) {
+            patch[id] = (int8_t)v; help_rows(id, &vr);
+            if (id != DL_TIME || v) CK(vr, "help on %s: nothing on the value %d", help_kname(id), v);
+        }
+        patch[id] = k;
+    }
+    for (i = 0; i < sizeof G / sizeof G[0]; i++) {
+        item_range(G[i], &lo, &hi);
+        for (v = lo; v <= hi; v++) CK(help_val(G[i], v), "help on %s: nothing on the value %d", help_kname(G[i]), v);
     }
 }
+static void help_rows0(uint32_t id) { uint32_t vr; help_rows(id, &vr); }
 static void test_help(void)
 {
     uint32_t f, z, k, c, i, m, f0 = set.font, z0 = set.zoom;
@@ -326,7 +350,7 @@ static void test_help(void)
                 CK(m < HELP_MAX, "view %u: too many help lines", k);
                 for (i = 0; i < m; i++) fits(l[i]);
                 if (!z && !f) help_order(k, l, m);
-                help_block(help_sel());
+                help_rows0(help_sel());
                 {                               /* (SELECT gets to the last row, and no further) */
                     uint32_t tot = help_total(m);
                     help_on = 1; help_scroll = 0;
@@ -342,31 +366,34 @@ static void test_help(void)
             page = (uint8_t)k; vcur[k] = 0; c3_show[k] = 1; c3_cur = (uint8_t)c;
             m = help_lines(l);
             for (i = 0; i < m; i++) fits(l[i]);
-            help_block(help_sel());
+            help_rows0(help_sel());
             for (i = 0; i < 4u; i++) CK(str_eq(l[1u + i] + 4, help_kname(COL3[k].id[c >> 2][i])), "SHIFT help, page %u: K%u says \"%s\"", k, i + 1u, l[1u + i]);
         }
         set.ui = 0; go(0);
+        help_values();
         for (k = 0; k < NENGO; k++) {           /* (what P1..P4 and the cutoff say goes with the engine and the filter) */
             int8_t e0 = patch[A_ENG];
             patch[A_ENG] = (int8_t)ENG_ORDER[k];
-            help_block(A_P1); help_block(A_P2); help_block(A_P3); help_block(A_P4);
+            help_rows0(A_P1); help_rows0(A_P2); help_rows0(A_P3); help_rows0(A_P4);
             patch[A_ENG] = e0;
         }
-        for (k = 0; k < NFT; k++) { int8_t t0 = patch[F_TYPE]; patch[F_TYPE] = (int8_t)k; help_block(F_CUT); patch[F_TYPE] = t0; }
-        for (k = 0; k < 2u; k++) { int8_t y0 = patch[L1_SYNC]; patch[L1_SYNC] = (int8_t)k; help_block(I_L1RATE); patch[L1_SYNC] = y0; }
+        for (k = 0; k < NFT; k++) { int8_t t0 = patch[F_TYPE]; patch[F_TYPE] = (int8_t)k; help_rows0(F_CUT); patch[F_TYPE] = t0; }
+        for (k = 0; k < 2u; k++) { int8_t y0 = patch[L1_SYNC]; patch[L1_SYNC] = (int8_t)k; help_rows0(I_L1RATE); patch[L1_SYNC] = y0; }
         {                                       /* (all that can move one setting at once: a row each) */
             int8_t keep[NP_MAX], l3[NL3];
-            uint32_t mt, all;
+            uint32_t all, one;
             memcpy(keep, patch, sizeof keep); memcpy(l3, set.l3, sizeof l3);
+            patch[L1_DEP] = patch[L2_DEP] = patch[ME_AMT] = patch[ST_DEP] = set.l3[L3_DEP] = patch[F_ENV] = 0;
+            for (k = 0; k < 4u; k++) patch[M1_AMT + k * 3u] = 0;
+            all = help_sel_rows(F_CUT, 0, 0); one = help_sel_rows(A_SEMI, 0, 0);
             patch[L1_DST] = patch[L2_DST] = patch[ME_DST] = patch[ST_DST] = set.l3[L3_DST] = D_CUT; patch[ST_ON] = 1;
             patch[L1_DEP] = patch[L2_DEP] = patch[ME_AMT] = patch[ST_DEP] = set.l3[L3_DEP] = patch[F_ENV] = -64;
             for (k = 0; k < 4u; k++) { patch[M1_SRC + k * 3u] = SR_VEL; patch[M1_DST + k * 3u] = D_CUT; patch[M1_AMT + k * 3u] = -64; }
-            help_block(F_CUT);
-            all = help_sel_rows(F_CUT, 0, 0, &mt);
-            CK(all - mt == 10u, "help: %u rows on what moves the cutoff, not 10", all - mt);
+            help_rows0(F_CUT);
+            all = help_sel_rows(F_CUT, 0, 0) - all;
+            CK(all == 10u, "help: %u rows on what moves the cutoff, not 10", all);
             patch[L1_DST] = D_PITCH;
-            help_sel_rows(A_SEMI, 0, 0, &mt);
-            CK(help_sel_rows(A_SEMI, 0, 0, &mt) - mt == 1u, "help: PITCH does not show on an oscillator's SEMI");
+            CK(help_sel_rows(A_SEMI, 0, 0) - one == 1u, "help: PITCH does not show on an oscillator's SEMI");
             memcpy(patch, keep, sizeof keep); memcpy(set.l3, l3, sizeof l3);
         }
     }

@@ -3,890 +3,28 @@
  * where it stood. A line must fit the screen: tests/run_knobs.sh checks them all. */
 /* ---- HELP (1.2.14b): GLO held shows what each button, key and knob does on the page shown; SELECT scrolls, any button closes it */
 static uint8_t help_on, help_scroll;
-static uint32_t help_sel(void)                  /* the setting its knob edits once the HELP is closed (I_NONE: a window, a list of sounds) */
+static uint32_t help_sel(void)                  /* the setting its knob edits once the HELP is closed (I_NONE: a list of sounds, a point to move) */
 {
     const view_t *v = view();
-    if (win) return I_NONE;
+    switch (win) {
+    case 0u: break;
+    case 1u: return LV_IT[win_cur % sizeof LV_IT];
+    case 2u: return G_MC_DST;
+    case 3u: return G_EQ_T;
+    case 7u: return win_cur < 4u ? G_MC1 + win_cur : I_NONE;
+    default: return I_NONE;
+    }
     if (C3_ON) return COL3[page].id[c3_cur >> 2][c3_cur & 3u];
     return cursor[vidx()] < v->n ? v->it[cursor[vidx()]] : I_NONE;
-}
-static const char *help_osc_desc(uint32_t e, uint32_t k)   /* an oscillator's P1..P4 (k 0..3): what it is depends on the engine */
-{
-    static const char *const T[NENG][3] = {
-        [E_ANALOG] = {"Blends one wave into the next:\nsine, triangle, saw, square.\nFurther right is brighter.",
-                 "Width of the square, 50 to 95%.\nWider sounds thinner and nasal.\nHeard with WAVE near square.",
-                 "Pushes this oscillator, 1 to 8 times.\nAdds harmonics and weight,\nbefore it meets the other one."},
-        [E_CS] = {"Two channels: saw, both, or pulse.\nPast the middle the pulse narrows\nand sounds thinner.",
-                 "Sets the two channels apart,\n0 to 35 cents.\nA little is wide, a lot is sour.",
-                 "First half: the pulse width moves.\nSecond half: pitch drift and\na breath of noise come in too."},
-        [E_WAVE] = {"Moves through the table's 8 waves,\nblending from one to the next.\nTry an LFO on it.",
-                 "Picks one of 8 wavetables: Basic,\nHarmonic, Growl, Vocal, FM, PWM,\nDigital, Sync.",
-                 "Squeezes the wave to one side.\nAdds bright, buzzy harmonics.\n0% leaves the wave as it is."},
-        [E_FM] = {"How hard the operators bend\neach other. 0% is a plain sine.\nMore is brighter and more metallic.",
-                 "Pitch of the other operators\nagainst the note, 0.5 to 11 times.\nWhole numbers are in tune.",
-                 "The top operator bends itself.\nGoes from smooth to a saw edge,\nthen to noise."},
-        [E_PHASE] = {"How far the wave is bent.\nWorks like opening a filter:\nmore is brighter.",
-                 "Picks one of 6 shapes: Saw, Square,\nPulse, and three resonant ones:\nSaw, Triangle, Trapezoid.",
-                 "Mixes a plain sine back in.\nGives a thin sound its\nlow end back."},
-        [E_SYNC] = {"Pitch of the synced wave,\n1 to 8 times the note.\nSweep it for a tearing sound.",
-                 "Blends from saw to square.\nSaw is brighter,\nsquare is more hollow.",
-                 "Fades each cycle out before\nit restarts. Softens the\nhard edge of the sync."},
-        [E_KICK] = {"How high the note starts before\nit falls, up to 48 semitones.\nMore is a harder thump.",
-                 "How long the fall takes,\n5 to 300 ms. Short is a click,\nlong is a laser drop.",
-                 "Pushes the sine, 1 to 8 times.\nAdds harmonics, so the bass is\nheard on small speakers."},
-        [E_GROWL] = {"How much FM goes into the vowels.\nMore is rougher\nand brighter.",
-                 "Glides through U, O, A, E, I.\nPut an LFO on it to make\nthe bass talk.",
-                 "Sharpens the vowels and drives\nthem harder. More is a\nnastier growl."},
-        [E_ADD] = {"Balance of low and high partials.\nLeft is darker,\nright is brighter.",
-                 "How many harmonics play, 1 to 8.\n1 is close to a sine,\n8 is the full sound.",
-                 "Left half fades the even harmonics:\nhollow. Right half fades the\nodd ones. 0%: all play."},
-    };
-    if (k < 3u) return T[e][k] ? T[e][k] : "Not used by this engine.";
-    switch (e) {
-    case E_CS: return "Multiplies the two channels.\nGives clangy, bell-like tones.\n0% leaves them as they are.";
-    case E_KICK: return "A 3 ms tick at the start of the note.\nHelps the bass cut through\na busy mix.";
-    case E_FM: return "Picks one of 8 ways to wire the four\noperators. 2>1 means 2 bends 1.\nWith + they are simply mixed.";
-    case E_GROWL: return "Picks one of 8 growls: Classic,\nHollow, Sub Growl, Snarl, Metal,\nTalk, Screech, Rip.";
-    case E_ADD: return "Picks one of 8 drawbar settings: Saw,\nJazz, Sub, Full, Gospel, Hollow,\nFlute, Church.";
-    default: return "Folds the wave back on itself,\n1 to 6 times. Adds bright,\nmetallic harmonics.";
-    }
-}
-/* what the selected setting does, in plain English: three lines or so ('\n' between them): what it is and its range, then
- * what it does to the sound. Checked against ksub_dsp.c, not against the names */
-static const char *help_item_desc(uint32_t id)
-{
-    switch (id) {
-    /* Oscillators A & B */
-    case A_ENG: case B_ENG:
-        return "How this oscillator makes its sound.\n"
-               "9 engines: Analog, 808, CS, Wave, FM,\n"
-               "Growl, Additive, Phase, Sync.\n"
-               "The next rows change with it.";
-    case A_LVL: case B_LVL:
-        return "Volume of this oscillator, 0 to 100%.\n"
-               "0% turns it off.\n"
-               "More also drives the filter harder.";
-    case A_P1: case A_P2: case A_P3: return help_osc_desc((uint32_t)patch[A_ENG] % NENG, id - A_P1);
-    case B_P1: case B_P2: case B_P3: return help_osc_desc((uint32_t)patch[B_ENG] % NENG, id - B_P1);
-    case A_P4: return help_osc_desc((uint32_t)patch[A_ENG] % NENG, 3u);
-    case B_P4: return help_osc_desc((uint32_t)patch[B_ENG] % NENG, 3u);
-    case A_OCT: case B_OCT:
-        return "Moves this oscillator by octaves,\n"
-               "-3 to +2.\n"
-               "The other oscillator stays put.";
-    case A_SEMI: case B_SEMI:
-        return "Moves this oscillator by semitones,\n"
-               "-12 to +12.\n"
-               "+7 is a fifth above the other one.";
-    case A_FINE: case B_FINE:
-        return "Fine tuning, -50 to +50 cents.\n"
-               "A few cents apart from the other\n"
-               "oscillator gives a slow beating.";
-    case I_ABMIX:
-        return "Balance between Osc A and Osc B.\n"
-               "Left: only A. Right: only B.\n"
-               "In the middle both are equal.";
-    /* Sub, noise, how A and B meet */
-    case S_LVL:
-        return "Volume of the sub, 0 to 100%.\n"
-               "A simple low wave under the sound.\n"
-               "It adds weight, not brightness.";
-    case S_OCT:
-        return "How low the sub plays: 2 octaves\n"
-               "down, 1 octave down, or on the note.\n"
-               "Too low is lost on small speakers.";
-    case S_WAVE:
-        return "Shape of the sub.\n"
-               "Sine is the cleanest and deepest.\n"
-               "Triangle, square and pulse have\n"
-               "more buzz.";
-    case S_ROUTE:
-        return "FILTER: the sub goes through the\n"
-               "filter with the rest.\n"
-               "DIRECT: it skips the filter,\n"
-               "so the low end stays steady.";
-    case S_LOCK:
-        return "Ties the sub to Osc A's pitch\n"
-               "and phase, so the lows never\n"
-               "cancel out.\n"
-               "Needs Osc A's SEMI at 0.";
-    case N_LVL:
-        return "Volume of the noise, 0 to 100%.\n"
-               "A little adds air and grit.\n"
-               "A lot sounds like wind.";
-    case N_COL:
-        return "Tone of the noise.\n"
-               "0% is a bright hiss.\n"
-               "100% is a dark rumble.";
-    case X_MODE:
-        return "How Osc A and Osc B meet.\n"
-               "ADD mixes them. RING multiplies them.\n"
-               "X-MOD: B bends A.\n"
-               "SYNC: A restarts B.";
-    case X_AMT:
-        return "Its job depends on X-MOD TYPE.\n"
-               "X-MOD: how hard B bends A.\n"
-               "SYNC: raises B, up to 24 semitones.\n"
-               "ADD and RING do not use it.";
-    case X_DRIFT:
-        return "Lets each oscillator's pitch wander\n"
-               "slowly, like an old analog synth.\n"
-               "0% is perfectly steady.";
-    /* Filter and envelopes */
-    case F_TYPE:
-        return "Picks what the filter removes.\n"
-               "LP cuts highs, HIGH cuts lows,\n"
-               "BAND keeps the middle. The others\n"
-               "add a color of their own.";
-    case F_CUT:                                 /* (the filter's own type says what the cutoff does) */
-        switch (patch[F_TYPE]) {
-        case FT_LP24: return "Low-pass cutoff, 20 Hz to 18 kHz.\nRolls off highs above it\nat 24 dB per octave.\nLeft is darker, right is brighter.";
-        case FT_LP12: return "Low-pass cutoff, 20 Hz to 18 kHz.\nRolls off highs above it\nat 12 dB per octave.\nLeft is darker, right is brighter.";
-        case FT_DIODE: return "Low-pass cutoff, 20 Hz to 18 kHz.\nRolls off highs above it\nat 18 dB per octave, acid style.\nLeft is darker, right is brighter.";
-        case FT_HP: return "High-pass cutoff, 20 Hz to 18 kHz.\nRemoves what is below it.\nTurn right for a thinner sound.";
-        case FT_BP: case FT_BP24: return "Band center, 20 Hz to 18 kHz.\nKeeps what is around it and\nremoves the lows and highs.";
-        case FT_NOTCH: return "Notch center, 20 Hz to 18 kHz.\nCuts a slot out of the sound.\nSweep it for a phaser-like move.";
-        case FT_VOWEL: return "Moves through the vowels.\nSweep it, or put an LFO on it,\nto make the sound talk.";
-        default: return "Pitch of the comb, 20 Hz to 18 kHz.\nRings like a tuned pipe.\nSweep it for a flanger-like move.";
-        }
-    case F_RES:
-        return "Boosts the sound at the cutoff,\n"
-               "0 to 100%.\n"
-               "A little adds bite. A lot whistles,\n"
-               "and can thin out the lows.";
-    case F_DRV:
-        return "Pushes the sound into the filter,\n"
-               "0 to 100%.\n"
-               "More is thicker, dirtier\n"
-               "and more even in level.";
-    case F_ENV:
-        return "How far the filter envelope moves\n"
-               "the cutoff, -100 to +100%.\n"
-               "Plus opens it on each note.\n"
-               "Minus closes it.";
-    case F_KEY:
-        return "Makes the cutoff follow the keys.\n"
-               "At 100% it moves with the note, so\n"
-               "high notes are as bright as low ones.";
-    case F_VEL:
-        return "How much key velocity moves the\n"
-               "cutoff. Hard hits open the filter,\n"
-               "soft hits close it.\n"
-               "0%: no effect.";
-    case AE_A:
-        return "Time to reach full volume,\n"
-               "0.5 ms to 12 s.\n"
-               "Short is punchy, long fades in.";
-    case AE_D:
-        return "Time to fall to the sustain level,\n"
-               "0.5 ms to 12 s.\n"
-               "With SUSTAIN at 0 it sets\n"
-               "how long a pluck lasts.";
-    case AE_S:
-        return "Volume while the key is held,\n"
-               "0 to 100%.\n"
-               "0% dies away like a pluck.\n"
-               "100% holds like an organ.";
-    case AE_R:
-        return "Time to fade once the key is up,\n"
-               "0.5 ms to 12 s.\n"
-               "Long notes can overlap\n"
-               "and cloud the bass.";
-    case FE_A:
-        return "Time for the filter envelope to\n"
-               "reach its top, 0.5 ms to 12 s.\n"
-               "Heard when ENV AMOUNT is not 0.";
-    case FE_D:
-        return "Time for the filter envelope to fall\n"
-               "to its sustain, 0.5 ms to 12 s.\n"
-               "Short gives a pluck or an acid blip.";
-    case FE_S:
-        return "Where the filter envelope stays\n"
-               "while the key is held, 0 to 100%.\n"
-               "0% lets the cutoff fall all\n"
-               "the way back.";
-    case FE_R:
-        return "Time for the filter envelope to fall\n"
-               "once the key is up,\n"
-               "0.5 ms to 12 s.";
-    case ME_A:
-        return "Time for the mod envelope to reach\n"
-               "its top, 0.5 ms to 12 s.\n"
-               "It then moves the DEST setting.";
-    case ME_D:
-        return "Time for the mod envelope to fall\n"
-               "back to zero, 0.5 ms to 12 s.\n"
-               "It has no sustain:\n"
-               "good for blips and drops.";
-    case ME_AMT:
-        return "How far the mod envelope moves its\n"
-               "DEST, -100 to +100%.\n"
-               "Minus moves it the other way.\n"
-               "0%: no effect.";
-    case ME_DST:
-        return "The setting the mod envelope moves\n"
-               "on every note.\n"
-               "PITCH gives a drop or a zap.";
-    /* LFOs, STEP FX, matrix */
-    case I_L1RATE: case I_L2RATE: case G_L3_RATE:   /* (in beats or in Hz, as SYNC says) */
-        if (id == I_L1RATE ? patch[L1_SYNC] : id == I_L2RATE ? patch[L2_SYNC] : set.l3[L3_SYNC])
-            return "Speed of the LFO, in beats:\n4 bars to 1/64. T is a triplet,\nD is dotted.\nTurn SYNC off to set it in Hz.";
-        return "Speed of the LFO,\n0.02 to 40 Hz.\nTurn SYNC on to set it in beats.";
-    case L1_RATE: case L2_RATE:
-        return "Speed of the LFO,\n"
-               "0.02 to 40 Hz.\n"
-               "Used when SYNC is off.";
-    case L1_DEP: case L2_DEP: case G_L3_DEP:
-        return "How far the LFO moves its DEST,\n"
-               "-100 to +100%.\n"
-               "Minus moves it the other way.\n"
-               "0% turns the LFO off.";
-    case L1_SHP: case L2_SHP: case G_L3_SHP:
-        return "The shape of the movement.\n"
-               "Sine and tri are smooth, saws ramp,\n"
-               "square jumps, S&H is random,\n"
-               "WUB and STEPS are rhythmic.";
-    case L1_DST: case L2_DST: case G_L3_DST:
-        return "The setting this LFO moves.\n"
-               "CUTOFF gives the classic wobble.\n"
-               "PITCH gives vibrato,\n"
-               "AMP gives tremolo.";
-    case L1_SYNC: case L2_SYNC: case G_L3_SYNC:
-        return "ON: the speed is in beats and\n"
-               "follows the tempo.\n"
-               "OFF: the speed is in Hz\n"
-               "and runs free.";
-    case L1_TRIG: case L2_TRIG:
-        return "NOTE: the LFO starts again on every\n"
-               "note, so each one sounds the same.\n"
-               "FREE: it keeps running\n"
-               "through the notes.";
-    case L1_PH: case L2_PH:
-        return "Where in its cycle the LFO starts,\n"
-               "0 to 100%.\n"
-               "Use it to put the open part\n"
-               "of a wobble on the beat.";
-    case L1_SMO: case L2_SMO:
-        return "Rounds off the LFO's corners,\n"
-               "0 to 100%.\n"
-               "Takes the clicks out of SQUARE,\n"
-               "S&H and STEPS.";
-    case G_WOB_RCP:
-        return "Loads a ready-made wobble:\n"
-               "YOY, WUB, NEURO or TALK.\n"
-               "It sets LFO 1 and the filter,\n"
-               "and uses one matrix slot.";
-    case ST_ON:
-        return "Turns the 16-step effect on or off.\n"
-               "Each step cuts the volume (GATE)\n"
-               "or moves a setting (DEST).";
-    case ST_PAT:
-        return "Picks one of 16 rhythms, such as\n"
-               "OFFBEAT, TRANCE, GALLOP, ACID.\n"
-               "RANDOM is new on every bar.";
-    case ST_RATE:
-        return "Length of one step: 1/4 to 1/32.\n"
-               "1/8T and 1/16T are triplets.\n"
-               "It follows the tempo.";
-    case ST_GATE:
-        return "How far low steps cut the volume.\n"
-               "0%: no cut.\n"
-               "100%: a step at zero is silent.";
-    case ST_DST:
-        return "The setting the steps move,\n"
-               "on top of the volume cut.\n"
-               "OFF: only GATE is heard.";
-    case ST_DEP:
-        return "How far the steps move their DEST,\n"
-               "-100 to +100%.\n"
-               "Minus moves it the other way.";
-    case ST_SMO:
-        return "Glides from one step to the next,\n"
-               "0 to 100%.\n"
-               "0% jumps, more is softer\n"
-               "and takes out clicks.";
-    case M1_AMT: case M2_AMT: case M3_AMT: case M4_AMT:
-        return "How far this slot's source moves\n"
-               "its target, -100 to +100%.\n"
-               "Minus moves it the other way.";
-    case M1_SRC: case M2_SRC: case M3_SRC: case M4_SRC:
-        return "What does the moving in this slot:\n"
-               "an LFO, an envelope, velocity,\n"
-               "mod wheel, pressure, the note,\n"
-               "a random value or the steps.";
-    case M1_DST: case M2_DST: case M3_DST: case M4_DST:
-        return "The setting this slot moves.\n"
-               "Choose a SOURCE and set\n"
-               "an AMOUNT to hear it.";
-    /* Effects */
-    case DR_ON:
-        return "Turns the saturation on or off.\n"
-               "It comes after the filter,\n"
-               "on the whole sound.";
-    case DR_TYPE:
-        return "SOFT is warm and round.\n"
-               "TUBE adds even harmonics.\n"
-               "HARD clips with a sharp edge.\n"
-               "FOLD is metallic.";
-    case DR_AMT:
-        return "How hard the sound is pushed,\n"
-               "0 to 100%.\n"
-               "Adds harmonics and loudness.\n"
-               "Works when DRIVE is on.";
-    case DR_MIX:
-        return "Clean sound against saturated,\n"
-               "0 to 100%.\n"
-               "Lower keeps more of the clean lows.";
-    case CR_ON:
-        return "Turns the bitcrusher on or off.\n"
-               "It gives a harsh, lo-fi,\n"
-               "old sampler sound.";
-    case CR_BITS:
-        return "Takes bits away, from 16 down to 3.\n"
-               "More adds a gritty noise\n"
-               "that follows the sound.";
-    case CR_RATE:
-        return "Holds each sample up to 32 times.\n"
-               "More gives a metallic ring\n"
-               "and a lower sample rate.";
-    case CR_MIX:
-        return "Clean sound against crushed,\n"
-               "0 to 100%.\n"
-               "A little adds bite\n"
-               "without losing the bass.";
-    case RV_ON:
-        return "Turns the reverb on or off.\n"
-               "It places the sound in a space.";
-    case RV_MIX:
-        return "How much reverb is heard,\n"
-               "0 to 100%.\n"
-               "Keep it low on a bass\n"
-               "or the low end gets cloudy.";
-    case RV_SIZE:
-        return "Length of the reverb tail,\n"
-               "0 to 100%.\n"
-               "Small is a room,\n"
-               "large is a long wash.";
-    case RV_TYPE:
-        return "ROOM is short. HALL is long.\n"
-               "PLATE is bright and dense.\n"
-               "SPRING has the narrow twang\n"
-               "of a guitar amp.";
-    case RV_DAMP:
-        return "Darkens the tail as it fades,\n"
-               "0 to 100%.\n"
-               "More sounds like soft walls,\n"
-               "less like tiles.";
-    case DL_ON:
-        return "Turns the delay on or off.\n"
-               "Its echoes follow the tempo.";
-    case DL_MIX:
-        return "How loud the echoes are,\n"
-               "0 to 100%.\n"
-               "The dry sound stays as it is.";
-    case DL_TIME:
-        return "Time between echoes, in beats:\n"
-               "1/2 to 1/32.\n"
-               "D is dotted, T is a triplet.\n"
-               "1/8D gives the classic bounce.";
-    case DL_FB:
-        return "How much each echo feeds the next,\n"
-               "0 to 100%.\n"
-               "0% is a single echo.\n"
-               "More makes them last.";
-    case DL_TYPE:
-        return "PING-PONG jumps left and right.\n"
-               "TAPE is warm and wavers.\n"
-               "DIGITAL is clean.\n"
-               "DUB is darker and lasts longer.";
-    case DL_TONE:
-        return "Brightness of the echoes,\n"
-               "0 to 100%.\n"
-               "Lower gets darker each time.\n"
-               "DIGITAL does not use it.";
-    case CH_ON:
-        return "Turns the chorus on or off.\n"
-               "It widens and thickens the sound.";
-    case CH_MIX:
-        return "How much chorus is heard,\n"
-               "0 to 100%.\n"
-               "More is wider,\n"
-               "but softens the bass.";
-    case CH_RATE:
-        return "Speed of the chorus,\n"
-               "0 to 100%.\n"
-               "Slow is lush, fast warbles.";
-    case CH_DEP:
-        return "How far the chorus bends the pitch,\n"
-               "0 to 100%.\n"
-               "A lot sounds out of tune.";
-    case PH_ON:
-        return "Turns the phaser on or off.\n"
-               "It sweeps notches\n"
-               "through the sound.";
-    case PH_MIX:
-        return "How much phaser is heard,\n"
-               "0 to 100%.\n"
-               "It is strongest\n"
-               "around the middle.";
-    case PH_RATE:
-        return "Speed of the phaser's sweep,\n"
-               "0.02 to 40 Hz.\n"
-               "Slow for movement,\n"
-               "fast for a wobble.";
-    case PH_DEP:
-        return "How far the phaser sweeps,\n"
-               "0 to 100%.\n"
-               "Less stays in one place.";
-    case PH_FB:
-        return "Feeds the phaser into itself,\n"
-               "0 to 100%.\n"
-               "More is sharper\n"
-               "and more vocal.";
-    case CP_ON:
-        return "Turns the compressor on or off.\n"
-               "It evens out loud and soft parts.\n"
-               "PUMP needs it on too.";
-    case CP_AMT:
-        return "How hard the compressor works,\n"
-               "0 to 100%.\n"
-               "More is louder, denser\n"
-               "and more even.";
-    case CP_ATK:
-        return "How fast it clamps down,\n"
-               "up to about 30 ms.\n"
-               "Longer lets the punch through.";
-    case CP_REL:
-        return "How fast it lets go,\n"
-               "10 ms to about 0.8 s.\n"
-               "Short is lively,\n"
-               "long is smooth.";
-    case CP_PUMP:
-        return "Ducks the sound on every beat, as\n"
-               "if a kick were pushing it down.\n"
-               "0% is off, 100% goes silent\n"
-               "for a moment.";
-    case CP_PRATE:
-        return "How often PUMP ducks:\n"
-               "1/4, 1/8, 1/2 or every bar.\n"
-               "1/4 is the house and techno pump.";
-    case OT_AMT:
-        return "Squeezes lows, mids and highs apart:\n"
-               "loud parts down, quiet parts up.\n"
-               "Makes the sound big\n"
-               "and in your face.";
-    case OT_LOW:
-        return "Level of the low band after OTT,\n"
-               "-100 to +100%.\n"
-               "Works when OTT AMOUNT is up.";
-    case OT_HIGH:
-        return "Level of the high band after OTT,\n"
-               "-100 to +100%.\n"
-               "Turn it down if OTT is too sharp.";
-    case MS_VOL:
-        return "Volume of this sound, up to +2 dB.\n"
-               "It is saved with the sound.\n"
-               "MASTER sets the overall volume.";
-    case MS_GLUE:
-        return "A gentle compressor on everything,\n"
-               "0 to 100%.\n"
-               "Holds the parts of the\n"
-               "sound together.";
-    case MS_SUB:
-        return "Lifts the lowest part of the sound,\n"
-               "0 to 100%.\n"
-               "Adds weight on big speakers.";
-    case MB_MONO:
-        return "Makes the bass mono below this\n"
-               "frequency: OFF, or 60 to 200 Hz.\n"
-               "Keeps the lows solid\n"
-               "on club systems.";
-    /* OSC C, the sample */
-    case SM_SEL:
-        return "The sample layered on the sound.\n"
-               "Hits, loops, textures and attacks.\n"
-               "RESAMPLE is the one you recorded\n"
-               "with BOUNCE.";
-    case SM_LVL:
-        return "Volume of the sample, 0 to 100%.\n"
-               "It is added after the filter.";
-    case SM_START:
-        return "Cuts the beginning, 0 to 100%.\n"
-               "Skip the attack, or start\n"
-               "in the middle of a loop.";
-    case SM_END:
-        return "Cuts the end, 0 to 100%.\n"
-               "0% plays to the end.\n"
-               "More makes it shorter.";
-    case SM_SPEED:
-        return "Plays from 10% to 400% speed.\n"
-               "The pitch does not change.\n"
-               "Left is faster, right is slower.";
-    case SM_DIR:
-        return "FORWARD, REVERSE,\n"
-               "or PING-PONG: there and back.";
-    case SM_MODE:
-        return "LOOP repeats while the key is held.\n"
-               "ONCE plays one time.\n"
-               "AUTO picks what suits the sample.";
-    case SM_TUNE:
-        return "Moves the sample by semitones,\n"
-               "-24 to +24.";
-    case SM_KEY:
-        return "KEYS: the sample follows the keys.\n"
-               "FIXED: always the same pitch.\n"
-               "AUTO picks what suits the sample.";
-    case G_RS_GO:
-        return "Records what you hear into Osc C,\n"
-               "so you can play it from the keys.\n"
-               "REC LENGTH sets how long.\n"
-               "It is lost when you switch off.";
-    case G_RS_LEN:
-        return "How long BOUNCE records:\n"
-               "2, 3 or 4 seconds.";
-    /* Voice, macros, mutate */
-    case V_MODE:
-        return "MONO: one note at a time.\n"
-               "LEGATO: one note, no new attack\n"
-               "on tied notes.\n"
-               "POLY: up to 4 notes.";
-    case V_GLIDE:
-        return "Time to slide from note to note,\n"
-               "OFF, or up to 2 s.\n"
-               "Around 60 ms gives a bass slide.";
-    case V_BEND:
-        return "How far a MIDI pitch wheel bends,\n"
-               "0 to 24 semitones.";
-    case V_VEL:
-        return "How much key velocity changes the\n"
-               "volume, 0 to 100%.\n"
-               "0%: every note is as loud.";
-    case G_MC1: case G_MC2:
-        return "One knob that moves up to 4 settings.\n"
-               "This one is saved with the sound.\n"
-               "See or change what it moves\n"
-               "in SEL, MACROS.";
-    case G_MC3: case G_MC4:
-        return "One knob that moves up to 4 settings.\n"
-               "This one is the same\n"
-               "for every sound.";
-    case G_MUTATE:
-        return "Drifts toward a new sound near\n"
-               "this one, 0 to 100%.\n"
-               "Back to 0 brings yours back.\n"
-               "Up again tries another.";
-    case G_MU_LOCK:
-        return "What MUTATE must leave alone:\n"
-               "the engines, the filter,\n"
-               "both, or nothing.";
-    /* SEQ BASS */
-    case G_SQ_PRESET:
-        return "Loads a bassline from the library\n"
-               "over this pattern.\n"
-               "MY PATTERN brings yours back.";
-    case G_SQ_LEN:
-        return "Steps before the pattern repeats,\n"
-               "1 to 64. 16 steps is one bar\n"
-               "when RATE is 1/16.";
-    case G_SQ_STEP:
-        return "The step you are editing.\n"
-               "NOTE, LENGTH, TYPE, PROBABILITY\n"
-               "and CONDITION act on it.";
-    case G_SQ_NOTE:
-        return "Pitch of this step.\n"
-               "Turning it on an empty step\n"
-               "writes a note there.";
-    case G_SQ_GATE:
-        return "How long the note lasts:\n"
-               "1/8 of a step to 64 steps.\n"
-               "HOLD ties it to the next note.";
-    case G_SQ_TYPE:
-        return "REST is silent. NOTE is normal.\n"
-               "ACCENT is louder.\n"
-               "SLIDE glides in with\n"
-               "no new attack.";
-    case G_SQ_PROB:
-        return "Chance that this step plays,\n"
-               "0 to 100%.\n"
-               "Below 100% the line\n"
-               "changes each time round.";
-    case G_SQ_COND: case G_DK_COND:
-        return "Which times round this step plays.\n"
-               "2/4: the 2nd time out of 4.\n"
-               "START: only the first time.\n"
-               "IF BEFORE: if the last step played.";
-    case G_SQ_PAT:
-        return "The bass pattern in use, 1 to 32.\n"
-               "Your changes stay in it.";
-    case G_SQ_SWING: case G_DK_SWING:
-        return "Delays every other step.\n"
-               "OFF is straight,\n"
-               "75% is the most swing.";
-    case G_SQ_RATE:
-        return "Length of one step: 1/4 to 1/32.\n"
-               "1/8T and 1/16T are triplets.\n"
-               "1/32 is twice as fast as 1/16.";
-    case G_SQ_ON:
-        return "KEYS PLAY: you play over the line.\n"
-               "KEYS TRANSPOSE: a key moves the\n"
-               "whole line.\n"
-               "OFF: only the drums run.";
-    case G_SQ_COPY:
-        return "Copies this pattern.\n"
-               "Go to another PATTERN\n"
-               "and paste it there.";
-    case G_SQ_LKP:
-        return "The setting to lock on this step:\n"
-               "cutoff, resonance, envelope, drive...\n"
-               "Then set LOCK VALUE.";
-    case G_SQ_LKV:
-        return "This step's own value for the setting\n"
-               "in P-LOCK.\n"
-               "OFF: it uses the sound's value.";
-    case G_SQ_CHAIN:
-        return "ON: plays up to 16 patterns\n"
-               "one after the other.\n"
-               "OFF: repeats this one.";
-    case G_SQ_CHPOS:
-        return "The place in the chain you are\n"
-               "editing, 1 to 16.";
-    case G_SQ_CHPAT:
-        return "The pattern played at this place.\n"
-               "END: the chain starts again there.";
-    /* DRUMS */
-    case G_DK_LVL:
-        return "Volume of the chosen instrument.\n"
-               "The others stay as they are.";
-    case G_DK_TUNE:
-        return "Pitch of the chosen instrument.\n"
-               "Lower is heavier,\n"
-               "higher is tighter.";
-    case G_DK_DEC:
-        return "How long the instrument rings.\n"
-               "Short is dry and tight.";
-    case G_DK_TONE:
-        return "Color of the chosen instrument.\n"
-               "Its effect depends on the kit.";
-    case G_DK_PAT:
-        return "The drum pattern in use, 1 to 8.\n"
-               "Your changes stay in it.";
-    case G_DK_PRE:
-        return "Loads a rhythm from the library\n"
-               "over this pattern.\n"
-               "MY PATTERN brings yours back.";
-    case G_DK_KIT:
-        return "The set of drum sounds:\n"
-               "808, 909, DUB TECHNO or ACOUSTIC.\n"
-               "The pattern stays the same.";
-    case G_DK_LEN:
-        return "Steps before the drums repeat,\n"
-               "1 to 64. 16 steps is one bar.";
-    case G_DK_TRK:
-        return "The instrument you are editing.\n"
-               "Its steps are the ones\n"
-               "on the white keys.";
-    case G_DK_STEP:
-        return "The step you are editing.\n"
-               "HIT, PROBABILITY and CONDITION\n"
-               "act on it.";
-    case G_DK_HIT:
-        return "OFF: silent. ON: a hit.\n"
-               "ACCENT: a louder hit.";
-    case G_DK_PROB:
-        return "Chance that this hit plays.\n"
-               "Below 100% the beat\n"
-               "changes each time round.";
-    case G_DK_VOL:
-        return "Volume of all the drums together.\n"
-               "The bass stays as it is.";
-    case G_DK_KSAT:
-        return "Pushes the kick: OFF, or 1 to 7.\n"
-               "More is louder, dirtier\n"
-               "and cuts through better.";
-    case G_DK_SNAP:
-        return "The snare's wires: OFF, or 1 to 7.\n"
-               "More is louder\n"
-               "and lasts longer.";
-    case G_DK_ECHO:
-        return "The echo built into the\n"
-               "DUB TECHNO kit, on or off.\n"
-               "The other kits do not use it.";
-    case G_DK_MODE:
-        return "What PLAY starts:\n"
-               "bass and drums, only the drums,\n"
-               "or only the bass.";
-    /* GROOVE */
-    case G_GR_PRE:
-        return "Sets everything in one turn: drums,\n"
-               "kit, bassline, scale, tempo\n"
-               "and a sound to match.\n"
-               "It writes over both patterns.";
-    case G_GR_STYLE:
-        return "The rhythm GROOVE writes, such as\n"
-               "TECHNO, DNB, JUNGLE or TRAP.";
-    case G_GR_DENS:
-        return "How busy the drums are, 0 to 10.\n"
-               "5 is the style as written.\n"
-               "Kick and snare do not change.";
-    case G_GR_VAR:
-        return "Another take on the same settings,\n"
-               "0 to 99. It changes\n"
-               "the drums and the bass.";
-    case G_GR_FILL:
-        return "A drum fill at the end.\n"
-               "LIGHT: 2 steps. MEDIUM: 4 steps.\n"
-               "BIG adds toms and a cymbal.";
-    case G_GR_SCALE:
-        return "The keys and the bassline stay\n"
-               "in this scale: no wrong notes.\n"
-               "OFF allows every note.";
-    case G_GR_ROOT:
-        return "The home note of the scale.\n"
-               "The bassline is built on it.";
-    case G_GR_BDENS:
-        return "How many notes the bassline has,\n"
-               "0 to 10. Low leaves space.";
-    case G_GR_BOCT:
-        return "Chance that a bass note jumps up\n"
-               "an octave, 0 to 10.";
-    case G_GR_BSLIDE:
-        return "Chance that a bass note slides in\n"
-               "from the last one, 0 to 10.";
-    case G_GR_KICK:
-        return "FREE: the bass goes anywhere.\n"
-               "ON THE KICKS: they hit together.\n"
-               "BETWEEN KICKS: it rolls around them.";
-    case G_GR_LEN:
-        return "Length of the drums and the bass:\n"
-               "16, 32 or 64 steps.";
-    case G_CLEAR:
-        return vidx() == V_GROOVE ? "Empties the drum pattern\nand the bassline."
-             : vidx() == V_DRUM ? "Empties this drum pattern,\nevery instrument." : "Empties this bass pattern,\nevery step.";
-    /* Arpeggiator */
-    case G_AR_ON:
-        return "ON: plays the notes you hold\n"
-               "one at a time, on the tempo.\n"
-               "OFF: the keys play as usual.";
-    case G_AR_MODE:
-        return "The order of the notes: UP, DOWN,\n"
-               "UP-DOWN, RANDOM, or ORDER:\n"
-               "the order you pressed them.";
-    case G_AR_RATE:
-        return "Speed of the notes: 1/4 to 1/32.\n"
-               "1/8T and 1/16T are triplets.";
-    case G_AR_OCT:
-        return "Repeats the notes over\n"
-               "1 to 4 octaves.";
-    case G_AR_GATE:
-        return "How long each note lasts,\n"
-               "10 to 100% of its time.\n"
-               "Short is choppy.";
-    /* GLO: the system and MIDI */
-    case G_BPM:
-        return "Speed of the song, 60 to 240 BPM.\n"
-               "The sequencers, the synced LFOs\n"
-               "and the delay follow it.";
-    case G_DEEP:
-        return "Lifts everything under 90 Hz:\n"
-               "+4 dB (DEEP) or +7 dB (MAX).\n"
-               "HARMONICS makes the sub heard\n"
-               "on small speakers.";
-    case G_GRID:
-        return "ALL: the LFO speeds include triplet\n"
-               "and dotted beats.\n"
-               "STRAIGHT: only the even ones,\n"
-               "easier to play live.";
-    case G_THEME:
-        return "The colors of the screen: 6 themes.\n"
-               "The layout does not change.";
-    case G_FONT:
-        return "The lettering on the screen:\n"
-               "SANS, OUTFIT or TEKTUR.";
-    case G_UI:
-        return "CLASSIC: one list, K1 to K4 on it.\n"
-               "SHIFT: three columns.\n"
-               "Hold OCT- or OCT+ for the side ones.";
-    case G_ZOOM:
-        return "ON: bigger names and values,\n"
-               "easier to read from a distance.";
-    case G_BRI:
-        return "Brightness of the screen:\n"
-               "ECO, NORMAL, BRIGHT or MAX.\n"
-               "ECO saves the battery.";
-    case G_QLFO:
-        return "Which LFO you put on a setting by\n"
-               "holding LFO and turning its knob.";
-    case G_ASAVE:
-        return "Keeps the sound you are making,\n"
-               "every minute, once it is silent.\n"
-               "It comes back at the next start.";
-    case G_NORM:
-        return "Brings every sound to a similar\n"
-               "loudness, over a few seconds.\n"
-               "The drums are left alone.";
-    case G_CLICK:
-        return "A tick on every beat, higher on the\n"
-               "first one: OFF, WHILE RECORDING\n"
-               "or WHILE PLAYING.";
-    case G_CPU:
-        return "How busy the processor is.\n"
-               "Near 100% voices may be dropped.\n"
-               "Use fewer effects or notes.";
-    case G_RST:
-        return "Why the FM-1 last restarted.\n"
-               "Useful in a bug report.";
-    case G_ACCEL:
-        return "Turn a knob fast and it moves in\n"
-               "bigger steps.\n"
-               "OFF, ON, FAST or ULTRA.";
-    case G_ASK:
-        return "YES: asks CLASSIC or SHIFT\n"
-               "at every start.";
-    case G_CON:
-        return "Contrast of the screen:\n"
-               "NORMAL, HIGH or MAX.";
-    case G_NEWSONG:
-        return "Starts from nothing: the sound, the\n"
-               "drums, the bassline, the locks\n"
-               "and the EQ.\n"
-               "Your saved sounds stay.";
-    case G_MLEARN:
-        return "Links a MIDI controller to a setting.\n"
-               "Turn it on, turn a knob here,\n"
-               "then move the controller.";
-    case G_MMAP:
-        return "How many controllers are linked.\n"
-               "Turn left to clear them all.";
-    case G_MIDICH:
-        return "The MIDI channel it listens to:\n"
-               "1 to 16, or OMNI for all of them.";
-    case G_CLOCK:
-        return "INTERNAL: uses its own tempo.\n"
-               "MIDI: follows the clock\n"
-               "of your computer or gear.";
-    case G_MSTART:
-        return "What a MIDI start does:\n"
-               "plays the sequencer, or nothing.";
-    case G_MPROG:
-        return "What a MIDI program change does:\n"
-               "loads a sound, or nothing.";
-    case G_MCLK:
-        return "What it sends over USB MIDI:\n"
-               "the clock, the keys, both,\n"
-               "or nothing.";
-    case G_SYNC:
-        return "Sends a pulse on the left output\n"
-               "for a Pocket Operator or a Volca.\n"
-               "The sound is mono on the right.";
-    case G_MIDIMON:
-        return "Shows the MIDI coming in,\n"
-               "to check a cable or a channel.";
-    default: return "Adjusts this setting.";
-    }
 }
 #define HELP_MAX 36u
 #define HELP_VIS 8u                             /* the lines the sheet shows at once */
 static const char *item_name(uint32_t id);
+static void item_text(uint32_t id, char *b);
+static int32_t item_get(uint32_t id);
+static uint32_t rate_id(uint32_t id);
+#include "ksub_helptext.c"
+static const char *dst_name(uint32_t d);
 static void item_range(uint32_t id, int32_t *lo, int32_t *hi);
 static int32_t dest_of(uint32_t id);
 static const char *help_kname(uint32_t id)      /* a setting's name, whole: beside another page's or another effect's */
@@ -926,74 +64,254 @@ static const char *help_kname(uint32_t id)      /* a setting's name, whole: besi
     s = item_name(id);
     return s[0] == '0' && s[1] && s[2] == ' ' ? s + 3 : s;   /* (the envelopes' "01 ATTACK") */
 }
-/* the SELECTED block, a row at a time: what the setting does, LFO and ENV held, then what moves it now, one thing to a row
- * (the title names its knob: a row on turning it only where that is not all there is to it). Row `want` goes to b (0: only count them); *meta: the first of the rows on what moves it */
-typedef struct { uint32_t n, want; char *b; } hrow_t;
-static void help_row(hrow_t *h, const char *a, const char *b)
+/* the SELECTED block: what the setting is, what the value it is on means, why it may not be heard, LFO and ENV held, what
+ * moves it now. Written once, wrapped to the screen: each row is counted, copied (b, when it is row `want`) or drawn */
+enum { HK_IS, HK_VALUE, HK_QUIET, HK_HOLD, HK_MOD };
+typedef struct { uint32_t n, want; char *b; int draw; int32_t top; } hrow_t;
+static void help_draw(int32_t row, const char *t, uint32_t kind);   /* (ksub_draw.c) */
+static void help_put(hrow_t *h, uint32_t kind, const char *t)
 {
-    if (h->b && h->n == h->want) str_cat(str_cat(h->b, a), b);
+    if (h->b && h->n == h->want) str_cat(h->b, t);
+    if (h->draw) help_draw((int32_t)h->n - h->top, t, kind);
     h->n++;
+}
+static void help_para(hrow_t *h, uint32_t kind, const char *a, const char *s)   /* a, then s, cut between words into rows of 196 px */
+{
+    char t[64];
+    uint32_t n = 0, last = 0;                   /* (the row so far, where its last word starts) */
+    int32_t px = 0;                             /* (its width, a letter at a time: the whole row measured at each would cost) */
+    const char *p = *a ? a : s;
+    if (!*p) return;
+    for (;;) {
+        if (!*p && p != s && a) { a = 0; p = s; if (!*p) break; continue; }
+        if (!*p) break;
+        t[n++] = *p++; t[n] = 0;
+        if (n == 1u && t[0] == ' ') { n = 0; continue; }
+        px += g_text_w(T_XS, t + n - 1u);
+        if (t[n - 1u] == ' ') { last = n; continue; }
+        if ((px > 196 || n >= sizeof t - 2u) && last) {
+            char w[64];
+            uint32_t k;
+            for (k = 0; k <= n - last; k++) w[k] = t[last + k];
+            t[last - 1u] = 0;
+            help_put(h, kind, t);
+            for (k = 0; w[k]; k++) t[k] = w[k];
+            t[k] = 0; n = k; last = 0; px = g_text_w(T_XS, t);
+        }
+    }
+    while (n && t[n - 1u] == ' ') t[--n] = 0;
+    if (n) help_put(h, kind, t);
+}
+static uint32_t help_knob(void)                 /* the knob the selected setting is on (0..3) */
+{
+    return win == 1u || win == 7u ? win_cur & 3u : win == 2u ? 0u : win == 3u ? 3u : (C3_ON ? c3_cur : cursor[vidx()]) & 3u;
+}
+static int help_side(void) { return !win && C3_ON && c3_cur >= 4u; }   /* (SHIFT: one of the outer columns, OCT held) */
+static const char *help_kn(char *b)             /* ... as it is turned: K1, OCT- + K1 */
+{
+    char *p = b;
+    if (help_side()) p = str_cat(p, c3_cur < 8u ? "OCT- + " : "OCT+ + ");
+    *p++ = 'K'; *p++ = (char)('1' + help_knob()); *p = 0;
+    return b;
+}
+static void help_dest(hrow_t *h, uint32_t d)    /* a target: its name, then what that setting is (its first sentence) */
+{
+    char n[28], t[200];
+    const char *s = 0;
+    uint32_t i;
+    str_cat(str_cat(n, dst_name(d)), ": ");
+    if (d == D_OFF) s = "nothing is moved. Turn right to pick a setting.";
+    else if (d == D_PITCH) s = "the pitch of the whole sound. Back and forth is vibrato, once per note is a drop or a zap.";
+    else if (d == D_AMP) s = "the volume of each note. Back and forth is a tremolo.";
+    else if (d == D_APIT || d == D_BPIT) s = "how high or low this oscillator alone plays.";
+    else if (d == D_WOB) s = "how far LFO 1 moves its setting. The wobble grows and shrinks.";
+    else if (d == D_L2DEP) s = "how far LFO 2 moves its setting.";
+    else if (d == D_L1RATE || d == D_L2RATE) s = "how fast that LFO goes round.";
+    else if (d == D_OTAMT) s = "how hard OTT squashes the sound, to make it loud and up front.";
+    else if (d == D_STDEP) s = "how far STEP FX moves its own setting.";
+    else if (d == D_MORPHX || d == D_MORPHY) s = "the point that blends four sounds, in SEL, MORPH X/Y.";
+    else if (d == D_MORPH) s = "the blend from one sound to another, in SEL, MORPH A/B.";
+    else if (d >= D_EQ1F && d <= D_EQ4F) s = "the frequency this EQ band works on.";
+    else if (d >= D_EQ1G && d <= D_EQ4G) s = "how far this EQ band is turned up or down.";
+    if (s) { help_para(h, HK_VALUE, n, s); return; }
+    for (i = 0; i <= I_ABMIX && !s; i++) if ((i < NP || i >= I_L1RATE) && dest_of(i) == (int32_t)d) s = help_item_desc(i);
+    if (!s) return;
+    for (i = 0; s[i] && i < sizeof t - 1u; i++) { t[i] = s[i]; if (s[i] == '.' && (!s[i + 1u] || s[i + 1u] == ' ')) { i++; break; } }
+    t[i] = 0;
+    if (t[0] >= 'A' && t[0] <= 'Z' && (t[1] == ' ' || (t[1] >= 'a' && t[1] <= 'z'))) t[0] = (char)(t[0] + 32);
+    help_para(h, HK_VALUE, n, t);
+}
+static char *help_ms(char *p, uint32_t ms)      /* 214 ms, 1.7 s */
+{
+    if (ms < 1000u) return str_cat(fmt_u(p, ms, 0), " ms");
+    p = fmt_u(p, ms / 1000u, 0); *p++ = '.'; return str_cat(fmt_u(p, ms / 100u % 10u, 0), " s");
+}
+static void help_div(hrow_t *h, uint32_t v, const char *what)   /* a division of the beat: how long it is now, and what D and T are */
+{
+    char t[64], *p;
+    if (set.grid && what[0] == 'e') v = DIV_NEAR[v & 15u];   /* (an LFO, on LFO GRID STRAIGHT) */
+    p = str_cat(t, L_DIV[v & 15u]); p = str_cat(p, ": "); p = str_cat(p, what);
+    p = help_ms(p, 6000000u / (uint32_t)clampi((int32_t)ks_bpm10, 100, 9999) * 65536u / DIV_CPB[v & 15u] / 10u); str_cat(p, " at this tempo.");
+    help_para(h, HK_VALUE, t, v == 4u || v == 7u ? " D is dotted: half as long again." : v == 5u || v == 8u || v == 10u || v == 12u || v == 14u ? " T is a triplet: three in the time of two." : "");
+}
+static int has_word(const char *s, const char *w) { for (; *s; s++) { uint32_t i = 0; while (w[i] && s[i] == w[i]) i++; if (!w[i]) return 1; } return 0; }
+static uint32_t fx_on_of(uint32_t id);
+static int help_zero(uint32_t id)               /* this level of the sound is 0, and nothing raises it (an LFO, the matrix, a macro) */
+{
+    int32_t d = dest_of(id);
+    uint32_t i;
+    if (patch[id]) return 0;
+    if (d <= 0) return 1;
+    for (i = 0; i < 4u; i++) if (patch[M1_SRC + i * 3u] && patch[M1_DST + i * 3u] == d && patch[M1_AMT + i * 3u]) return 0;
+    for (i = 0; i < 16u; i++) if (mc_val[i >> 2] && perf.mc_dst[i] == d && perf.mc_amt[i]) return 0;
+    return !((patch[L1_DST] == d && patch[L1_DEP]) || (patch[L2_DST] == d && patch[L2_DEP]) || (patch[ME_DST] == d && patch[ME_AMT])
+             || (set.l3[L3_DST] == d && set.l3[L3_DEP]) || (patch[ST_ON] && patch[ST_DST] == d && patch[ST_DEP]));
+}
+static const char *help_quiet(uint32_t id)      /* why turning it changes nothing just now (0: it does) */
+{
+    uint32_t i, m1 = 0, m2 = 0, m3 = 0, mf = 0, on = id < NP ? fx_on_of(id) : 0u;
+    for (i = 0; i < 4u; i++) if (patch[M1_DST + i * 3u] && patch[M1_AMT + i * 3u]) {
+        int32_t s = patch[M1_SRC + i * 3u];
+        m1 |= s == SR_LFO1; m2 |= s == SR_LFO2; m3 |= s == SR_LFO3; mf |= s == SR_FENV;
+    }
+    if (on && !patch[on]) return on == DR_ON ? "Not heard yet: DRIVE is off." : on == CR_ON ? "Not heard yet: CRUSH is off." : on == CH_ON ? "Not heard yet: CHORUS is off." : on == DL_ON ? "Not heard yet: DELAY is off."
+                               : on == RV_ON ? "Not heard yet: REVERB is off." : on == CP_ON ? "Not heard yet: the COMPRESSOR is off." : on == PH_ON ? "Not heard yet: PHASER is off." : "Not heard yet: STEP FX is off.";
+    if (((id >= A_P1 && id <= A_FINE) || id == A_P4 || id == A_ENG) && help_zero(A_LVL) && (!patch[X_MODE] || patch[X_MODE] == 2)) return "Not heard yet: Osc A's LEVEL is 0.";
+    if (((id >= B_P1 && id <= B_FINE) || id == B_P4 || id == B_ENG) && help_zero(B_LVL) && patch[X_MODE] != 2) return "Not heard yet: Osc B's LEVEL is 0.";
+    if ((id == S_WAVE || id == S_OCT || id == S_ROUTE || id == S_LOCK) && help_zero(S_LVL)) return "Not heard yet: SUB LEVEL is 0.";
+    if (id == N_COL && help_zero(N_LVL)) return "Not heard yet: NOISE LEVEL is 0.";
+    if (id == X_AMT && patch[X_MODE] < 2) return "Does nothing now: X-MOD TYPE must be X-MOD or SYNC.";
+    if (id >= FE_A && id <= FE_R && help_zero(F_ENV) && !mf) return "Not heard yet: ENV AMOUNT is 0.";
+    if (((id >= SM_LVL && id <= SM_SPEED) || (id >= SM_START && id <= SM_DIR)) && !patch[SM_SEL]) return "Not heard yet: no SAMPLE is chosen.";
+    if (((id >= SM_SEL && id <= SM_SPEED && id != SM_LVL) || (id >= SM_START && id <= SM_DIR)) && patch[SM_SEL] && help_zero(SM_LVL)) return "Not heard yet: the sample's LEVEL is 0.";
+    if ((id == OT_LOW || id == OT_HIGH) && help_zero(OT_AMT)) return "Not heard yet: OTT AMOUNT is 0.";
+    if (id == DL_TONE && patch[DL_TYPE] == 2) return "Does nothing now: the DIGITAL delay is always bright.";
+    if (id == CP_PRATE && help_zero(CP_PUMP)) return "Not heard yet: PUMP is 0.";
+    if ((id == ST_DEP || id == ST_SMO) && !patch[ST_DST] && (id == ST_DEP || !patch[ST_GATE])) return "Does nothing yet: STEP FX's DEST is OFF.";
+    if ((id == ME_A || id == ME_D || id == ME_AMT) && !patch[ME_DST]) return "Does nothing yet: its DEST is OFF.";
+    if ((id == ME_A || id == ME_D || id == ME_DST) && help_zero(ME_AMT)) return "Does nothing yet: its AMOUNT is 0.";
+    if (((id >= L1_SHP && id <= L1_SMO) || id == I_L1RATE) && !m1) { if (!patch[L1_DST]) return "Does nothing yet: LFO 1's DEST is OFF."; if (help_zero(L1_DEP) && id != L1_DEP) return "Does nothing yet: LFO 1's DEPTH is 0."; }
+    if (((id >= L2_SHP && id <= L2_SMO) || id == I_L2RATE) && !m2) { if (!patch[L2_DST]) return "Does nothing yet: LFO 2's DEST is OFF."; if (help_zero(L2_DEP) && id != L2_DEP) return "Does nothing yet: LFO 2's DEPTH is 0."; }
+    if (id >= G_L3_RATE && id <= G_L3_SYNC && !m3) { if (!set.l3[L3_DST]) return "Does nothing yet: LFO 3's DEST is OFF."; if (!set.l3[L3_DEP] && id != G_L3_DEP) return "Does nothing yet: LFO 3's DEPTH is 0."; }
+    if (id >= M1_SRC && id <= M4_AMT) {
+        const int8_t *s = patch + M1_SRC + (id - M1_SRC) / 3u * 3u;
+        uint32_t w = (id - M1_SRC) % 3u;
+        if (w && !s[0]) return "Does nothing yet: this slot's SOURCE is OFF.";
+        if (w != 1u && !s[1]) return "Does nothing yet: this slot's DEST is OFF.";
+        if (w != 2u && !s[2]) return "Does nothing yet: this slot's AMOUNT is 0.";
+        if (s[0] == SR_STEP && !patch[ST_ON]) return "STEP FX is off: this slot stays at full and does not move.";
+    }
+    if (id == G_DK_ECHO && dk.kit % DK_NKIT != DK_DUB) return "Not heard now: the kit is not DUB TECHNO.";
+    if (id >= G_AR_MODE && id <= G_AR_GATE && !perf.ar_on) return "Not heard yet: ARP is off.";
+    if (id == G_BPM && set.clock) return "The tempo comes from MIDI now (GLO, CLOCK).";
+    if (id == G_LV_PRATE && !lfx_pump) return "Not heard yet: PUMP is 0.";
+    if (id == G_LV_FRES && !lfx_flt) return "Not heard yet: DJ FILTER is off.";
+    return 0;
+}
+static void help_value(hrow_t *h, uint32_t id)  /* what the value it is on means: in words, or worked out from the rest */
+{
+    int32_t v = item_get(id);
+    char val[48], t[64], *p;
+    const char *w;
+    uint32_t i, n;
+    if ((id < NP && PD[id].fmt == FM_DEST) || id == G_L3_DST || id == G_MC_DST) { help_dest(h, (uint32_t)v); return; }
+    switch (id) {
+    case I_L1RATE: case I_L2RATE: id = rate_id(id); break;
+    case G_L3_RATE: id = set.l3[L3_SYNC] ? L1_DIV : L1_RATE; break;
+    }
+    if (id == L1_DIV || id == L2_DIV) { help_div(h, (uint32_t)v, "each round takes "); return; }
+    if (id == DL_TIME) { help_div(h, (uint32_t)v, "an echo every "); return; }
+    switch (id) {
+    case G_BPM:
+        p = str_cat(t, "One beat lasts "); p = help_ms(p, 600000u / (uint32_t)(v | !v)); p = str_cat(p, ", one bar "); p = help_ms(p, 2400000u / (uint32_t)(v | !v)); str_cat(p, ".");
+        help_para(h, HK_VALUE, t, ""); return;
+    case G_SQ_PAT: case G_DK_PAT:               /* (what is in it) */
+        for (n = i = 0; i < (id == G_SQ_PAT ? sq_len() : dk_len()); i++) n += id == G_SQ_PAT ? *sq_fp(perf.cur, i) & SF_ON : dk_pp()->on[i] != 0;
+        if (!n) { help_para(h, HK_VALUE, "This one is empty.", ""); return; }
+        p = fmt_u(str_cat(t, "This one has "), n, 0); str_cat(p, id == G_SQ_PAT ? n == 1u ? " note." : " notes." : n == 1u ? " step with a drum on it." : " steps with a drum on them.");
+        help_para(h, HK_VALUE, t, ""); return;
+    case G_GR_PRE:
+        if (!v) { help_para(h, HK_VALUE, "Turn right to pick one.", ""); return; }
+        {
+            const grp_t *g = &GRP[(uint32_t)(v - 1) % NGRP];
+            p = str_cat(t, g->style); p = str_cat(p, " drums, "); p = fmt_u(p, g->bpm10 / 10u, 0); str_cat(p, " BPM, with the sound ");
+            str_cat(str_cat(val, g->sound), ".");
+            help_para(h, HK_VALUE, t, val);
+        }
+        return;
+    case G_SQ_CHPAT: help_para(h, HK_VALUE, v < 0 ? "The chain ends here and starts again from the top." : "Turn left past the first one for END.", ""); return;
+    case G_RST:
+        w = has_word(rst_why, "CRASH") || (set.cr[15] && !rst_bad) ? "a fault in the firmware. Please report it, with this number." : has_word(rst_why, "WATCHDOG") ? "it had too much to do. Use fewer notes or effects."
+          : has_word(rst_why, "LOW") ? "the power dipped. Try another cable, port or a full battery." : "a normal start.";
+        help_para(h, HK_VALUE, "Now: ", w); return;
+    case G_MC1: case G_MC2: case G_MC3: case G_MC4:   /* (what it turns, a row each) */
+        for (i = 0; i < 4u; i++) {
+            uint32_t q = (id - G_MC1) * 4u + i;
+            if (!perf.mc_dst[q] || !perf.mc_amt[q] || perf.mc_dst[q] >= ND) continue;
+            p = str_cat(t, "It turns "); p = str_cat(p, dst_name(perf.mc_dst[q])); str_cat(p, perf.mc_amt[q] < 0 ? " down." : " up.");
+            help_para(h, HK_VALUE, t, "");
+        }
+        break;
+    }
+    w = help_val(id, v);
+    if (!w && (id == A_SEMI || id == B_SEMI || id == SM_TUNE)) { w = HV_SEMI[clampi((v < 0 ? -v : v) - 1, 0, 11)]; str_cat(str_cat(t, w), v < 0 ? " lower." : " higher."); w = t; }
+    if (!w) return;
+    item_text(id, val);
+    for (n = 0; val[n]; n++) {}
+    if (id == G_MLEARN || n > 14u) str_cat(val, "Now: "); else str_cat(val + n, ": ");
+    help_para(h, HK_VALUE, val, w);
 }
 static void help_mod(hrow_t *h, const char *src, int32_t dst, int32_t d, int32_t amt)
 {
-    char t[8];
+    char t[40], *p;
     if (!amt || (dst != d && !(dst == D_PITCH && IS_PITCH(d)))) return;   /* (PITCH moves both oscillators) */
-    if (h->b && h->n == h->want) { str_cat(fmt_s(t, amt * 100 / 64), "%"); str_cat(str_cat(str_cat(h->b, src), " moves it: "), t); }
-    h->n++;
+    p = str_cat(str_cat(t, src), " moves it now: "); str_cat(fmt_s(p, amt * 100 / 64), "%");
+    help_para(h, HK_MOD, t, "");
 }
-static const char *help_kn(char *b)             /* the knob the selected setting is on, as it is turned: K1, OCT- + K1 */
+static void help_block(hrow_t *h, uint32_t id)
 {
-    char *p = b;
-    if (C3_ON && c3_cur >= 4u) p = str_cat(p, c3_cur < 8u ? "OCT- + " : "OCT+ + ");
-    *p++ = 'K'; *p++ = (char)('1' + ((C3_ON ? c3_cur : cursor[vidx()]) & 3u)); *p = 0;
-    return b;
-}
-static uint32_t help_sel_rows(uint32_t id, uint32_t want, char *b, uint32_t *meta)
-{
-    static const char *const LN[3] = {"LFO 1", "LFO 2", "LFO 3"};
-    hrow_t h = {0, want, b};
-    const char *s = help_item_desc(id);
-    char kn[12], t[40];
-    int32_t d = dest_of(id), lo = 0, hi = 0;
+    static const char *const LN[3] = {"LFO 1", "LFO 2", "LFO 3"}, *const MN[4] = {"Matrix 1", "Matrix 2", "Matrix 3", "Matrix 4"};
+    const char *q;
+    char kn[12], t[48];
+    int32_t d = dest_of(id);
     uint32_t k;
-    while (*s) {
-        for (k = 0; s[k] && s[k] != '\n' && k < sizeof t - 1u; k++) t[k] = s[k];
-        t[k] = 0;
-        help_row(&h, t, "");
-        s += k; if (*s) s++;
-    }
-    item_range(id, &lo, &hi);
+    help_para(h, HK_IS, help_item_desc(id), "");
     help_kn(kn);
     if (row_ask(id)) {
         str_cat(str_cat(t, kn), id == G_SQ_COPY ? " right: copy." : ": turn, stop, then turn again.");
-        help_row(&h, t, "");
-        if (id == G_SQ_COPY) { str_cat(str_cat(t, kn), " left, twice: paste."); help_row(&h, t, ""); }
-    } else if (lo == hi) help_row(&h, "To read only: no knob changes it.", "");
-    if (meta) *meta = h.n;
-    if (d < 0) return h.n;
-    if (!(C3_ON && c3_cur >= 4u)) {             /* (OCT held picks another LFO: not from a side column) */
-        str_cat(str_cat(str_cat(t, "Hold LFO + turn "), kn), set.qlfo ? ": LFO 2 on it." : ": LFO 1 on it."); help_row(&h, t, "");
-        str_cat(str_cat(str_cat(t, "Hold ENV + turn "), kn), ": mod env on it."); help_row(&h, t, "");
+        help_para(h, HK_VALUE, t, "");
+        if (id == G_SQ_COPY) { str_cat(str_cat(t, kn), " left, twice: paste."); help_para(h, HK_VALUE, t, ""); }
+        return;
     }
-    if (meta) *meta = h.n;
-    k = h.n;
-    help_mod(&h, LN[0], patch[L1_DST], d, patch[L1_DEP]);
-    help_mod(&h, LN[1], patch[L2_DST], d, patch[L2_DEP]);
-    help_mod(&h, LN[2], set.l3[L3_DST], d, set.l3[L3_DEP]);
-    help_mod(&h, "Mod env", patch[ME_DST], d, patch[ME_AMT]);
-    if (d == D_CUT) help_mod(&h, "Filter env", D_CUT, d, patch[F_ENV]);
-    if (patch[ST_ON]) help_mod(&h, "Step FX", patch[ST_DST], d, patch[ST_DEP]);
-    for (lo = 0; lo < 4; lo++) if (patch[M1_SRC + lo * 3]) {
-        static const char *const MN[4] = {"Matrix 1", "Matrix 2", "Matrix 3", "Matrix 4"};
-        help_mod(&h, MN[lo], patch[M1_DST + lo * 3], d, patch[M1_AMT + lo * 3]);
+    help_value(h, id);
+    if (id >= M1_SRC && id <= M4_AMT) {         /* (the slot, read out as a sentence) */
+        const int8_t *s = patch + M1_SRC + (id - M1_SRC) / 3u * 3u;
+        if (s[0] && s[1] && s[2]) {
+            char u[72], *p = str_cat(u, "This slot: ");
+            p = str_cat(p, L_SRC[clampi(s[0], 0, NSRC - 1)]); p = str_cat(p, " moves "); p = str_cat(p, dst_name((uint32_t)s[1])); str_cat(p, ".");
+            help_para(h, HK_MOD, u, "");
+        }
     }
-    if (h.n == k) help_row(&h, "Nothing moves it now.", "");
-    return h.n;
+    q = help_quiet(id);
+    if (q) help_para(h, HK_QUIET, q, "");
+    if (d < 0) return;
+    if (!help_side()) {                         /* (OCT held picks another LFO: not from a side column) */
+        str_cat(str_cat(str_cat(t, "Hold LFO + turn "), kn), set.qlfo ? ": LFO 2 " : ": LFO 1 "); help_para(h, HK_HOLD, t, "turns it up and down for you.");
+        str_cat(str_cat(str_cat(t, "Hold ENV + turn "), kn), ": "); help_para(h, HK_HOLD, t, "it moves once on every note.");
+    }
+    help_mod(h, LN[0], patch[L1_DST], d, patch[L1_DEP]);
+    help_mod(h, LN[1], patch[L2_DST], d, patch[L2_DEP]);
+    help_mod(h, LN[2], set.l3[L3_DST], d, set.l3[L3_DEP]);
+    help_mod(h, "Mod env", patch[ME_DST], d, patch[ME_AMT]);
+    if (d == D_CUT) help_mod(h, "Filter env", D_CUT, d, patch[F_ENV]);
+    if (patch[ST_ON]) help_mod(h, "Step FX", patch[ST_DST], d, patch[ST_DEP]);
+    for (k = 0; k < 4u; k++) if (patch[M1_SRC + k * 3u]) help_mod(h, MN[k], patch[M1_DST + k * 3u], d, patch[M1_AMT + k * 3u]);
 }
+static uint32_t help_sel_rows(uint32_t id, uint32_t want, char *b) { hrow_t h = {0, want, b, 0, 0}; help_block(&h, id); return h.n; }
 static uint32_t help_total(uint32_t n)          /* the sheet's rows: the SELECTED block and its title, "Page controls", the page's lines */
 {
     uint32_t sel = help_sel();
-    return (sel != I_NONE ? 1u + help_sel_rows(sel, 0, 0, 0) : 0u) + (n > 1u ? n - 1u : 0u) + 1u;
+    return (sel != I_NONE ? 1u + help_sel_rows(sel, 0, 0) : 0u) + (n > 1u ? n - 1u : 0u) + 1u;
 }
 /* the lines for where we are; returns how many (the title first). One control to a line, always in this order: K1 to K4
  * (the settings they are on now), SELECT, PRESETS, ALGO, the page's button, then what is held, the keys and the notes.

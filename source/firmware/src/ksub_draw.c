@@ -1871,6 +1871,15 @@ static void draw_visual_scr(void)
     }
 }
 
+static void help_draw(int32_t row, const char *t, uint32_t kind)   /* a row of the HELP's SELECTED block: the value's are marked at the left */
+{
+    int32_t y = 58 + row * 16;
+    if (row < 0 || row >= (int32_t)HELP_VIS || !g_vis(y - 2, 16)) return;
+    g_clip(16, y - 2, 218, y + 14);
+    if (kind == HK_VALUE || kind == HK_QUIET) g_rect(16, y - 2, 2, 16, K_LIME);
+    g_text(T_XS, 22, y + 1, t, kind == HK_MOD || kind == HK_HOLD ? K_GREY : kind == HK_QUIET ? K_LIME : K_WHITE);
+    g_clip(0, 0, 240, 240);
+}
 static void draw_all(void)
 {
     const view_t *v = view();
@@ -2020,8 +2029,8 @@ static void draw_all(void)
         uint32_t n = help_lines(l), total, vis = HELP_VIS, s, i;
         char hdr[32], pos[16], sel_sec[96], sel_val[40], *p;
         uint32_t sel = help_sel();
-        uint32_t ns, meta = 0;                  /* (the SELECTED block's rows, its title too; 0: nothing selected) */
-        ns = sel != I_NONE ? 1u + help_sel_rows(sel, 0, 0, &meta) : 0u;
+        uint32_t ns;                            /* (the SELECTED block's rows, its title too; 0: nothing selected) */
+        ns = sel != I_NONE ? 1u + help_sel_rows(sel, 0, 0) : 0u;
         total = help_total(n);
         s = total > vis && help_scroll > total - vis ? total - vis : (total <= vis ? 0u : help_scroll);
         str_cat(str_cat(hdr, "Help \xB7 "), l[0]);
@@ -2034,7 +2043,7 @@ static void draw_all(void)
         }
         if (ns) {                               /* (as the design: "Selected \xB7 K1 CUTOFF (3.2 kHz)"; too long: without the word) */
             item_text(sel, sel_val);
-            p = str_cat(sel_sec, "Selected \xB7 "); p = help_kn(p); while (*p) p++;
+            p = str_cat(sel_sec, "Selected \xB7 "); help_kn(p); while (*p) p++;
             *p++ = ' '; p = str_cat(p, help_kname(sel));
             p = str_cat(p, " ("); p = str_cat(p, sel_val); str_cat(p, ")");
             p = g_text_w(g_fit(T_XS, sel_sec, 194), sel_sec) > 194 ? sel_sec + 11 : sel_sec;
@@ -2047,12 +2056,7 @@ static void draw_all(void)
             if (ns && idx == 0u) {
                 g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
                 g_text(g_fit(T_XS, p, 194), 22, y + 1, p, K_LIME);
-            } else if (idx < ns) {
-                char row[48];
-                row[0] = 0;
-                help_sel_rows(sel, idx - 1u, row, 0);
-                g_text(g_fit(T_XS, row, 196), 20, y + 1, row, idx - 1u < meta ? K_WHITE : K_GREY);
-            } else {
+            } else if (idx >= ns) {
                 uint32_t li = idx - ns;
                 if (li == 0u) {
                     g_rect(16, y - 2, 202, 15, K_SURF2); g_rect(16, y - 2, 2, 15, K_LIME);
@@ -2063,6 +2067,7 @@ static void draw_all(void)
             }
             g_clip(0, 0, 240, 240);
         }
+        if (ns > 1u) { hrow_t h = {0, 0, 0, 1, (int32_t)s - 1}; help_block(&h, sel); }   /* (its rows, in one go) */
         if (total > vis && g_vis(58, 128)) {
             int32_t th = (int32_t)(128u * vis / total), ty;
             if (th < 20) th = 20;

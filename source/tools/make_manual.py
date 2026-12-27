@@ -62,7 +62,7 @@ def build():
             ("LFO", "LFO 1 (wobble), LFO 2, STEP, matrix, LFO 3", "+ knob: LFO 2 on it · with OCT−: LFO 1 · with OCT+: LFO 3"),
             ("FX", "DIRT, SPACE, DYNAMICS, EQ, MASTER", "<b>FX PADS</b>"),
             ("ARP", "the ARPEGGIATOR, on its own page", "+ knob: K1–K4 of the page"),
-            ("GLO", "SYSTEM, MIDI", "<b>HELP</b>: what each button, key and knob does on the page shown (any button closes it). CLASSIC / SHIFT: GLO › UI MODE"),
+            ("GLO", "SYSTEM, MIDI", "<b>HELP</b>: what the chosen setting does, what the value it is on means and why you may not hear it, then the page's controls (any button closes it). CLASSIC / SHIFT: GLO › UI MODE"),
             ("SEL", "FILTER (with its envelope) → PERFORM → MORPH X/Y → FX LIVE → MACROS → MORPH A/B", "hear the saved sound (compare)"),
             ("SAVE", "save", "+ OCT− UNDO / OCT+ REDO (16 steps); on presets: favourite"),
             ("PLAY", "SEQ start / stop", "HOLD: the keys stay on"),
