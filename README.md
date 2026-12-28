@@ -11,7 +11,7 @@
 
 > **This is a fork** of [Guizmoh/K-WASUB_Firmware_for_FM1](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1), with a reworked interface. Version **1.2.22b (BETA)**: tested in the emulator and by automatic tests, **not yet on a real FM-1**. For the original firmware, use [Guizmoh's repository](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1) and [site](https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/).
 
-The pages below open in a browser, but GitHub only shows their source: [download the repository](https://github.com/simonseo/fm1-firmware-1/archive/refs/heads/main.zip) first, unzip it, then open them from the folder.
+The pages are online at **[simonseo.github.io/fm1-firmware-1](https://simonseo.github.io/fm1-firmware-1/)**. The links below show their source on GitHub; to use them offline, [download the repository](https://github.com/simonseo/fm1-firmware-1/archive/refs/heads/main.zip), unzip it, then open them.
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ bash web/make_installer.sh                    # installer.html with the newest p
 bash tests/run_stress.sh                      # load tests (UBSan)
 bash tests/run_knobs.sh                       # every knob on every page, the holds, saved patterns never written over
 bash tests/run_loader_tests.sh                # the update loader: damaged packages refused
-python3 tests/manual_shots.py                 # the manual's screenshots (docs/img)
+python3 tests/manual_shots.py                 # the manual's screenshots (docs/screens, docs/img)
 ```
 JieLi toolchain and AC79 SDK: see `source/BUILDING.md` and `source/tools/get_toolchain.sh`.
 

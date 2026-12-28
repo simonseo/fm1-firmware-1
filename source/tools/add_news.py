@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Adds a version to the "Latest updates" of index.html: the newest four in full, the rest folded.
-   python3 source/tools/add_news.py 0.9.36 "a point · another"   (from the repo root)"""
+"""Adds a version to source/web/news.html, the "What's new" of the home page: the newest four in full, the rest folded.
+   python3 source/tools/add_news.py 0.9.36 "a point · another"   (from the repo root; then build the pages: source/web/make_emulator.sh)"""
 import re, sys
 v, txt = sys.argv[1:3]
-p = "index.html"
+p = "source/web/news.html"
 s = open(p).read()
 a = s.index('<ol class="news">') + len('<ol class="news">\n')
 s = s[:a] + '<li><span class="v">%s</span><ul>%s</ul></li>\n' % (v, "".join("<li>%s</li>" % x.strip() for x in txt.split(" · "))) + s[a:]

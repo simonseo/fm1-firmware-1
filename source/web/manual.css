@@ -1,0 +1,23 @@
+/* the manual's own part (tools/make_manual.py puts it after web/site.css): the contents at the left, the text at a reading width */
+.book { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(28px, 5vw, 88px); align-items: start; padding-top: clamp(20px, 3vw, 44px); }
+.side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; display: grid; gap: 14px; } .side input { width: 100%; }
+.side ul { list-style: none; } .side a { position: relative; display: block; padding: 9px 12px 10px 16px; text-decoration: none; font-weight: 700; font-size: var(--small); transition: background-color .16s ease; }
+.side a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); transform: scaleY(0); transition: transform .24s var(--out); }
+.side a.cur { background: var(--tile); } .side a.cur::before { transform: none; } @media (hover: hover) { .side a:hover { background: var(--panel); } } .side .nohit { display: none; }
+.text h1 { font-size: clamp(2.3rem, 5.4vw, 4.8rem); } .text > .lead { margin-top: 22px; max-width: 62ch; }
+.feat { margin-top: 26px; padding-left: 1.1em; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; max-width: 980px; } .text li::marker { color: var(--accent); font-weight: 700; }
+.chap { padding-top: clamp(72px, 8vw, 120px); } .chap.hide { display: none; } .chap h2 { font-size: clamp(1.8rem, 3.6vw, 3.1rem); margin-bottom: 24px; }
+.chap h3 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); margin: 34px 0 12px; } .chap p { margin-block: 14px; max-width: 66ch; } .chap ol, .chap ul { padding-left: 1.25em; display: grid; gap: 14px; max-width: 66ch; margin-block: 14px; }
+.tip { background: var(--panel); padding: clamp(20px, 3vw, 40px); margin-top: 32px; } .tip h3 { margin-top: 0; }
+.chap table { width: 100%; border-collapse: separate; border-spacing: 0 3px; margin-block: 18px; } .chap th { text-align: left; font-size: var(--small); padding: 6px 14px; }
+.chap td { background: var(--panel); padding: 12px 14px 13px; vertical-align: top; } .chap td:first-child { font-weight: 700; min-width: 9em; } .chap td kbd { background: var(--track); }
+.chap kbd { margin-block: 1px; } .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 240px)); gap: 28px 20px; margin-block: 26px; } .pics figcaption { font-size: var(--small); line-height: 1.45; margin-top: 10px; }
+.beside { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px clamp(20px, 3.4vw, 52px); align-items: start; } .beside figcaption { font-size: var(--small); margin-top: 10px; } .beside > div > :first-child { margin-top: 0; }
+#noq { padding-top: 60px; font-size: var(--mid); font-weight: 700; }
+@media (max-width: 1100px) { .beside { grid-template-columns: minmax(0, 1fr); } .beside figure { max-width: 360px; } .feat { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .book { grid-template-columns: minmax(0, 1fr); } .side { position: static; max-height: none; } .side ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .chap td { padding: 10px; } .chap td:first-child { min-width: 0; } .pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) { .chap tr { display: grid; margin-bottom: 8px; } .chap th { display: none; } .chap td + td { padding-top: 0; } }
+@media print { .bar, .side, .end { display: none !important; } .book { display: block; } }

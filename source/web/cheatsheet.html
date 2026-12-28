@@ -1,0 +1,148 @@
+<title>K-WASUB cheat sheet</title>
+<meta name="description" content="K-WASUB for the M-VAVE FM-1: every button, every hold, every shortcut and every menu on one page.">
+<style>
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; padding-block: clamp(28px, 4vw, 60px) clamp(28px, 3vw, 44px); }
+.head h1 { font-size: clamp(2.2rem, 5.4vw, 4.6rem); } .head p { margin-top: 14px; } .tools { display: flex; flex-wrap: wrap; gap: var(--g); }
+.hold { display: inline-block; font: 700 .72em/1 var(--face); background: var(--accent); color: var(--on); padding: .38em .5em .42em; margin-left: 2px; }
+.plus { margin: 0 3px; color: var(--soft); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px clamp(14px, 1.6vw, 26px); font-size: var(--small); line-height: 1.45; }
+.grid h2 { font-size: 1.35rem; letter-spacing: -.02em; margin-bottom: 12px; line-height: 1.2; } .grid h2 small { font-size: var(--small); font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.row { display: grid; grid-template-columns: minmax(0, 44%) 1fr; gap: 10px; align-items: baseline; background: var(--panel); padding: 8px 10px 9px; margin-bottom: 3px; }
+.row kbd, .m kbd { background: var(--track); font-size: .8rem; margin-block: 1px; } .row em, .m em { font-style: normal; color: var(--soft); }
+.menus { grid-column: 1 / -1; }
+.mgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px clamp(14px, 1.6vw, 26px); }
+.m h3 { font-size: var(--body); margin-bottom: 8px; } .m ol { list-style: none; display: grid; gap: 3px; }
+.m li { background: var(--panel); padding: 7px 10px 8px; } .m li:first-child { background: var(--tile); font-weight: 700; } .m li:first-child em { font-weight: 400; }
+.note { margin-top: 22px; max-width: 72ch; }
+@media (max-width: 1240px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .grid { grid-template-columns: minmax(0, 1fr); } .mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; } }
+/* on paper: one A4 page, Daylight's colours on white */
+@media print {
+  @page { size: A4 landscape; margin: 7mm; }
+  :root, :root[data-theme] { color-scheme: light; --bg: #fff; --panel: rgb(243 241 235); --tile: rgb(226 222 211); --track: rgb(217 212 200); --accent: rgb(26 86 219); --on: #fff; --ink: #111; --soft: rgb(70 68 62); }
+  .bar, .end, .tools, .skip { display: none !important; } .wrap { padding: 0; max-width: none; } main { zoom: 1.2; } body { line-height: 1.22; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .js [data-in] { opacity: 1; }
+  .head { padding: 0 0 7px; align-items: baseline; } .head > div { display: flex; align-items: baseline; gap: 14px; } .head h1 { font-size: 19px; } .head p { margin: 0; font-size: 8px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 9px; font-size: 7.4px; line-height: 1.22; } .grid h2 { font-size: 10px; margin-bottom: 3px; } .grid h2 small { font-size: 7.4px; }
+  .row { padding: 1.6px 4px; margin-bottom: 1px; gap: 5px; } .row kbd, .m kbd { font-size: 6.8px; margin: 0; padding: .2em .4em .24em; } .hold { padding: .22em .4em .26em; }
+  .mgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 9px; } .m h3 { font-size: 8px; margin-bottom: 2px; } .m ol { gap: 1px; } .m li { padding: 1.4px 4px; } .note { margin-top: 5px; max-width: none; }
+}
+</style>
+
+<main id="main" class="wrap">
+<div class="head">
+  <div><h1>K-WASUB cheat sheet</h1><p>The M-VAVE FM-1 with firmware __KSUB_VER__. <span class="hold">hold</span> means 2 seconds, a bar fills.</p></div>
+  <div class="tools"><button class="btn go" type="button" onclick="print()">Print</button><a class="btn" href="cheatsheet.pdf">Open the PDF</a></div>
+</div>
+<div class="grid">
+
+<section>
+  <h2>The basics</h2>
+  <div class="row"><div><kbd>SELECT</kbd></div><div class="d">scroll to the other settings</div></div>
+  <div class="row"><div><kbd>ALGO</kbd></div><div class="d">the tabs at the top of the screen</div></div>
+  <div class="row"><div><kbd>K1</kbd>–<kbd>K4</kbd></div><div class="d">the four settings marked K1–K4 <em>(SELECT scrolls)</em></div></div>
+  <div class="row"><div><kbd>PRESETS</kbd></div><div class="d">next sound · <em>on SEQ: next pattern</em></div></div>
+  <div class="row"><div>page button</div><div class="d">first tab · <em>again: next tab</em></div></div>
+  <div class="row"><div><kbd>OCT−</kbd> <kbd>OCT+</kbd></div><div class="d">octave down / up <em>(tap)</em></div></div>
+  <div class="row"><div><kbd>REC</kbd></div><div class="d">tap tempo <em>(off the SEQ pages)</em></div></div>
+  <div class="row"><div>SHIFT mode</div><div class="d">12 settings a page · ALGO: Play, FX, Filter, Env, LFO, Edit · <em>each page button opens its own</em></div></div>
+</section>
+
+<section>
+  <h2>Hold <small>2 seconds, a bar fills</small></h2>
+  <div class="row"><div><kbd>HOME</kbd><span class="hold">hold</span></div><div class="d"><b>SHIFT / CLASSIC</b> mode, on Play</div></div>
+  <div class="row"><div><kbd>GLO</kbd><span class="hold">hold</span></div><div class="d"><b>help</b> for this page <em>(1 second)</em></div></div>
+  <div class="row"><div><kbd>SAVE</kbd><span class="hold">hold</span></div><div class="d">on Save Patch: <b>save</b> · <em>in a preset bank: favorite</em></div></div>
+  <div class="row"><div><kbd>FX</kbd><span class="hold">hold</span></div><div class="d">Effects Pads: keys play effects · <em>again: leave</em></div></div>
+  <div class="row"><div><kbd>SEL</kbd><span class="hold">hold</span></div><div class="d">hear the saved sound, until you let go</div></div>
+  <div class="row"><div><kbd>PLAY</kbd><span class="hold">hold</span></div><div class="d">keys stay on · <em>again: off</em></div></div>
+  <div class="row"><div><kbd>EDIT</kbd><span class="hold">hold</span></div><div class="d">random: the bass sound</div></div>
+  <div class="row"><div><kbd>SEQ</kbd><span class="hold">hold</span></div><div class="d">random: a new pattern <em>(bass, drums, or both on Groove Generator)</em></div></div>
+  <div class="row"><div><kbd>REC</kbd><span class="hold">hold</span></div><div class="d">stopped: Panic · <em>playing: erase automation</em></div></div>
+</section>
+
+<section>
+  <h2>Hold + turn a knob</h2>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">SHIFT mode: the middle column</div></div>
+  <div class="row"><div><kbd>OCT+</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">SHIFT mode: the right column</div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">LFO 2 on that setting <em>(or LFO 1: GLO › LFO Held)</em></div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT−</kbd><span class="plus">+</span><kbd>knob</kbd></div><div class="d">LFO 1 on it</div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT+</kbd><span class="plus">+</span><kbd>knob</kbd></div><div class="d">LFO 3 on it</div></div>
+  <div class="row"><div><kbd>ENV</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">Mod Env on it</div></div>
+  <div class="row"><div><kbd>REC</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">while playing: record automation</div></div>
+  <div class="row"><div>step key<span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">Bass, Drum Sequencer: that step only</div></div>
+</section>
+
+<section>
+  <h2>Hold + press</h2>
+  <div class="row"><div><kbd>SAVE</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT−</kbd></div><div class="d"><b>undo</b></div></div>
+  <div class="row"><div><kbd>SAVE</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT+</kbd></div><div class="d"><b>redo</b></div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="plus">+</span><kbd>OCT+</kbd></div><div class="d">Panic, any time</div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span>white 1–8</div><div class="d">wobble tap <em>1/2 1/4 1/8 1/16 1/32 1/4T 1/8T 1/16T</em></div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span><span class="plus">+</span>black 10</div><div class="d">Bass, Drum Sequencer: clear the pattern</div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span><span class="plus">+</span>black 1–8</div><div class="d">Drum Sequencer: mute that instrument</div></div>
+  <div class="row"><div><kbd>OCT+</kbd><span class="hold">hold</span><span class="plus">+</span>keys</div><div class="d">Perform: the keys are Effects Pads</div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span> at power-on</div><div class="d">USB rescue mode</div></div>
+</section>
+
+<section>
+  <h2>Bass Sequencer <small>SEQ</small></h2>
+  <div class="row"><div><kbd>PLAY</kbd></div><div class="d">start / stop bass + drums</div></div>
+  <div class="row"><div>white keys</div><div class="d">the 16 steps · tap: on / off</div></div>
+  <div class="row"><div>white<span class="hold">hold</span><span class="plus">+</span></div><div class="d"><kbd>K1</kbd> note <kbd>K2</kbd> length <kbd>K3</kbd> condition <kbd>K4</kbd> velocity</div></div>
+  <div class="row"><div><kbd>OCT−</kbd> <kbd>OCT+</kbd></div><div class="d">page of 16 steps</div></div>
+  <div class="row"><div><kbd>REC</kbd></div><div class="d">write notes · <em>playing: record live</em></div></div>
+  <div class="row"><div><kbd>SEQ</kbd> again</div><div class="d">Piano Roll · <kbd>SAVE</kbd> names the pattern</div></div>
+</section>
+
+<section>
+  <h2>Drum Sequencer <small>SEQ, third tab</small></h2>
+  <div class="row"><div>black 1–8</div><div class="d">choose the instrument, play it</div></div>
+  <div class="row"><div>black 9 · 10</div><div class="d">mute the track · clear it</div></div>
+  <div class="row"><div>Metronome</div><div class="d">ticks while recording</div></div>
+  <div class="row"><div>Quick start</div><div class="d">Groove Generator: K1 preset · PLAY · then Bass Sequencer + REC</div></div>
+  <div class="row"><div>white keys</div><div class="d">its steps · <em>held + K1–K4: locks</em></div></div>
+  <div class="row"><div><kbd>OCT−</kbd> <kbd>OCT+</kbd></div><div class="d">page of 16 steps</div></div>
+  <div class="row"><div>kits</div><div class="d">808 · 909 · dub techno · acoustic</div></div>
+</section>
+
+<section>
+  <h2>Effects Pads <small>hold FX</small></h2>
+  <div class="row"><div>white 1–8</div><div class="d">wobble speed</div></div>
+  <div class="row"><div>white 9–16</div><div class="d">wobble depth, shape</div></div>
+  <div class="row"><div>black 1–4</div><div class="d">reverse · stutter 1/8 · 1/16 · pitch dive <em>(held)</em></div></div>
+  <div class="row"><div>black 5–11</div><div class="d">tape stop · DJ low · DJ high · pump · saturate · freeze · crush</div></div>
+  <div class="row"><div><kbd>K1</kbd>–<kbd>K4</kbd></div><div class="d">cutoff · reso · filter type · morph A/B</div></div>
+  <div class="row"><div><kbd>SELECT</kbd> right</div><div class="d">K1 is Quantize <em>(Off to 1/64)</em> · <kbd>OCT+</kbd> latch</div></div>
+</section>
+
+<section>
+  <h2>Sounds &amp; saving</h2>
+  <div class="row"><div><kbd>SAVE</kbd> ×1</div><div class="d">Save Patch · <em>keys type the name</em></div></div>
+  <div class="row"><div><kbd>SAVE</kbd> ×2 · ×3</div><div class="d">Preset Bank A <em>(factory)</em> · B <em>(yours)</em></div></div>
+  <div class="row"><div><kbd>SEL</kbd> on Save Patch</div><div class="d">load the slot chosen</div></div>
+  <div class="row"><div><kbd>K4</kbd> in a bank</div><div class="d">Sub · Reese · Growl · Wobble · Pluck · 808 · Drone · Synth</div></div>
+  <div class="row"><div>New on Save Patch, <kbd>K1</kbd> ×2</div><div class="d">left: New Preset · right: New Song</div></div>
+  <div class="row"><div>MIDI CC</div><div class="d">1 wheel · 74 cutoff · 71 reso · 123 notes off · <em>any CC: MIDI Learn</em></div></div>
+</section>
+
+<section class="menus">
+  <h2>The menus <small>CLASSIC mode · press the button again for the next tab</small></h2>
+  <div class="mgrid">
+    <div class="m"><h3><kbd>HOME</kbd> play</h3><ol><li>Play <em>(sound · live mix)</em></li><li>Visualizer</li></ol></div>
+    <div class="m"><h3><kbd>EDIT</kbd> the bass</h3><ol><li>Bass <em>(A + B · Mutate · Bounce)</em></li><li>Oscillator A</li><li>Oscillator B</li><li>Sub &amp; Noise</li><li>Sampler <em>(Osc C)</em></li></ol></div>
+    <div class="m"><h3><kbd>ENV</kbd> envelopes</h3><ol><li>Amplitude Envelope</li><li>Modulation Envelope</li></ol></div>
+    <div class="m"><h3><kbd>SEL</kbd> filter &amp; live</h3><ol><li>Filter <em>(+ envelope)</em></li><li>Perform</li><li>Morph X/Y</li><li>Live Effects</li><li>Macros</li><li>Morph A/B</li></ol></div>
+    <div class="m"><h3><kbd>SEQ</kbd> sequencers</h3><ol><li>Bass Sequencer</li><li>Piano Roll</li><li>Drum Sequencer</li><li>Groove Generator</li></ol></div>
+    <div class="m"><h3><kbd>LFO</kbd> movement</h3><ol><li>Low Freq Osc 1 <em>(wobble)</em></li><li>Low Freq Osc 2</li><li>Global LFO 3</li><li>Step Effects</li><li>Modulation Matrix</li></ol></div>
+    <div class="m"><h3><kbd>FX</kbd> effects</h3><ol><li>Distortion</li><li>Space Effects</li><li>Dynamics</li><li>4-Band Equalizer</li><li>Master Output</li></ol></div>
+    <div class="m"><h3><kbd>SAVE</kbd> sounds</h3><ol><li>Save Patch</li><li>Preset Bank A</li><li>Preset Bank B</li></ol></div>
+    <div class="m"><h3><kbd>ARP</kbd> arpeggio</h3><ol><li>Arpeggiator</li></ol></div>
+    <div class="m"><h3><kbd>GLO</kbd> system</h3><ol><li>Device Setup</li><li>Advanced</li><li>MIDI</li></ol></div>
+  </div>
+  <p class="note">Each effect's first row is its On / Off · Distortion = saturation + crush · Space Effects = reverb, delay, chorus, phaser · Dynamics = compressor + OTT · Macros 1 and 2 belong to the sound, 3 and 4 are Dirt and Space at first · Deep Bass: GLO › Device Setup.</p>
+</section>
+
+</div>
+</main>
+__END__

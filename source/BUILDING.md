@@ -9,15 +9,14 @@ The build tools and the update loader come from KAWA, Dinghy, Felucca and SLOOP:
 ## In a browser: the emulator
 
 ```sh
-APP_VER=1.2.22b bash web/make_emulator.sh    # -> ../emulator/index.html and ../index.html
+APP_VER=1.2.22b bash web/make_emulator.sh    # -> ../emulator/index.html, then the home, cheat sheet and data pages
 ```
 
 This needs clang with the wasm32 target and wasm-ld (`lld`). No libc and no Emscripten are needed. On macOS, use
 Homebrew's `llvm` and `lld`, with their `bin` folders first in `PATH`.
 
 `web/wasm_host.c` is the FM-1 for the browser and `web/emulator.html` is the page. The wasm module is embedded in
-the page, so `../emulator/index.html` stands alone. The home page is made from the same file, except the news: that
-section is read from the present `../index.html`, so write news there and everything else in `web/emulator.html`.
+the page, so `../emulator/index.html` stands alone.
 
 ## For the FM-1: the package
 
@@ -70,14 +69,17 @@ A push to `main` that changes the `k-wasub-*.fwsc` at the top tags that version 
 
 | File | Made by | From |
 | --- | --- | --- |
-| `../emulator/index.html`, `../index.html` | `web/make_emulator.sh` | `web/emulator.html`, the firmware, the news in `../index.html` |
+| `../emulator/index.html` | `web/make_emulator.sh` | `web/emulator.html`, the firmware |
+| `../index.html`, `../cheatsheet.html`, `../data.html` | `web/make_data.sh` (`web/make_emulator.sh` runs it too) | `web/home.html` with the news in `web/news.html`; `web/cheatsheet.html`; `web/data.html` with `web/kwlink.js` |
 | `../installer.html` | `web/make_installer.sh` | `web/installer.html`, `../install/webinstall.js`, the newest `../install/k-wasub-*.fwsc` |
-| `../data.html` | `web/make_data.sh` | `web/data.html`, `web/kwlink.js` |
-| `../manual.html` | `tools/make_manual.py` (run from the top of the repository) | the text in it, `../docs/img/` |
-| the manual's screens in `../docs/img/` | `tests/manual_shots.py` | the firmware itself |
+| `../manual.html` | `tools/make_manual.py` | the text in it, `web/manual.css` |
+| the pages' screens in `../docs/screens/` (six themes), larger ones in `../docs/img/`, `web/wave.b64` | `tests/manual_shots.py` | the firmware itself |
 | `../design/screen-map.html` and `../design/screens/` | `tools/rerender_screen_map.mjs`, `tools/render_theme_matrix.mjs` | the emulator |
-| `../cheatsheet.html` | by hand | |
 | `../cheatsheet.pdf` | printed from `../cheatsheet.html` with Chrome, on one page | |
+
+Every page gets its top bar, its close, `web/site.css` and `web/site.js` from `tools/sitepage.py`. Never edit the pages
+themselves. The look is described in [`DESIGN.md`](../DESIGN.md). To add a version to the news, run
+`tools/add_news.py`, then `web/make_data.sh`.
 
 ## Generated code
 

@@ -1,0 +1,228 @@
+<title>K-WASUB: wobble bass firmware for the FM-1</title>
+<meta name="description" content="K-WASUB is a free firmware that turns the M-VAVE FM-1 into a bass synth for DnB, dub, dubstep and techno. Try it in the browser, install it over USB.">
+<style>
+/* the first screen is the firmware's Home page, page-wide: the picture panel, then K1-K4; the real screen sits in it,
+   its picture level with the panel, and the wave (the same sound, frame by frame) runs on out of it */
+.home { position: relative; padding-top: clamp(20px, 3.4vw, 48px); overflow: hidden; }
+.home .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 480px; column-gap: clamp(20px, 3vw, 48px); grid-template-rows: auto 270px auto; }
+.home h1 { grid-area: 1 / 1; padding-bottom: 40px; }
+.home .lead { grid-area: 1 / 2; align-self: start; padding-top: .3em; }
+.home .wave { grid-area: 2 / 1 / 3 / 3; margin-inline: calc(50% - 50vw); width: 100vw; max-width: none; height: 270px; background: var(--panel); }
+.home .fm1 { grid-area: 2 / 2 / 4 / 3; position: relative; margin-top: -50px; width: 480px; height: 480px; }
+.home .fm1 > * { position: absolute; inset: 0; }
+.home .fm1 canvas { image-rendering: pixelated; width: 100%; height: 100%; }
+.knobs { grid-area: 3 / 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); padding-top: var(--g); align-content: start; }
+.knobs .tile { min-height: 76px; }
+@media (max-width: 860px) { .knobs .tile > svg:not(.dial) { display: none; } .knobs .tile { white-space: nowrap; padding-inline: 14px; } .knobs .tile b { font-size: 1.1rem; } }
+@media (max-width: 1100px) {
+  .home .wrap { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto 220px auto; }
+  .home h1 { grid-area: 1 / 1 / 2 / 3; padding-bottom: 20px; } .home .lead { grid-area: 2 / 1 / 3 / 3; padding: 0 0 64px; max-width: 38em; }
+  .home .wave { grid-area: 3 / 1 / 4 / 3; height: 220px; } .home .fm1 { grid-area: 3 / 2 / 5 / 3; width: 360px; height: 360px; margin-top: -32px; }
+  .knobs { grid-area: 4 / 1; }
+}
+@media (max-width: 700px) {
+  .home .wrap { display: flex; flex-direction: column; } .home .lead { padding-bottom: 24px; }
+  .home .wave { height: 190px; flex: none; } .home .fm1 { width: min(320px, 100%); height: auto; aspect-ratio: 1; align-self: center; margin-top: -166px; }
+  .knobs { order: 1; padding: 0 0 24px; } .home h1 { order: 0; } .home .lead { order: 0; } .home .wave { order: 2; } .home .fm1 { order: 3; } .knobs .tile { padding: 12px 14px; } .knobs .tile b { font-size: 1.05rem; } .knobs .dial { width: 28px; height: 28px; }
+}
+
+.sec { padding-top: var(--gap); }
+.sec h2 + p { margin-top: 20px; }
+
+/* playing: one large screen with its words beside it, then two on their own steps */
+.play { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2.4vw, 40px); row-gap: clamp(48px, 7vw, 112px); }
+.play h2 { grid-column: 1 / 13; margin-bottom: calc(-1 * clamp(8px, 3vw, 56px)); }
+.play .a { grid-column: 1 / 13; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(24px, 5vw, 80px); }
+.play .a > div { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.play h3 { margin-bottom: 10px; font-size: clamp(1.25rem, 2.1vw, 1.75rem); letter-spacing: -.02em; }
+.play figure { display: grid; gap: 22px; align-content: start; } .play .b { grid-column: 2 / 7; } .play .c { grid-column: 8 / 13; margin-top: clamp(0px, 8vw, 120px); }
+@media (max-width: 860px) { .play .a { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .play .b, .play .c { grid-column: 1 / 13; margin-top: 0; } }
+
+/* the engines: the firmware's own list, the row chosen marked, its screen beside it */
+.eng { margin-top: var(--gap); padding-block: clamp(56px, 7vw, 104px); background: var(--panel); }
+.eng .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 36px clamp(24px, 5vw, 80px); align-items: start; }
+.eng h2 { grid-column: 1 / -1; }
+.list { display: grid; }
+.list button { position: relative; display: grid; grid-template-columns: 6.6em 1fr; align-items: baseline; gap: 4px 16px; width: 100%; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: left;
+  font: 700 clamp(1.2rem, 2vw, 1.75rem)/1.2 var(--face); letter-spacing: -.02em; padding: 11px 16px 12px 18px; transition: background-color .16s ease; }
+.list button::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); transform: scaleY(0); transition: transform .24s var(--out); }
+
+.list span { font: 400 var(--body)/1.45 var(--face); letter-spacing: 0; }
+.list button[aria-pressed=true] { background: var(--tile); } .list button[aria-pressed=true]::before { transform: none; }
+@media (hover: hover) { .list button:hover { background: var(--tile); } }
+.eng .more { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px clamp(24px, 5vw, 80px); }
+@media (max-width: 860px) { .eng .wrap, .eng .more { grid-template-columns: minmax(0, 1fr); } .eng figure { grid-row: 2; } .list button { grid-template-columns: 5.4em 1fr; padding-inline: 14px 8px; } }
+
+/* the beat: a field of the accent */
+.beat { background: var(--accent); color: var(--on); padding-block: clamp(56px, 7vw, 104px); }
+.beat ::selection { background: var(--on); color: var(--accent); } .beat a { text-decoration-color: currentColor; } .beat :focus-visible { outline-color: var(--on); }
+.beat .wrap { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 40px clamp(28px, 6vw, 104px); align-items: start; }
+.beat h2 { grid-column: 1 / -1; } .beat kbd { background: var(--on); color: var(--accent); }
+.beat ol { padding-left: 1.3em; font-size: var(--mid); line-height: 1.5; display: grid; gap: 18px; } .beat li::marker { font-weight: 700; } .beat li { padding-left: .3em; }
+.beat .more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 64px); }
+@media (max-width: 860px) { .beat .wrap, .beat .more { grid-template-columns: minmax(0, 1fr); } }
+
+/* the themes: each screen is a button */
+.hues { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--g); margin-top: 40px; }
+.hues button { border: 0; padding: 0; background: var(--panel); color: var(--ink); font: 700 var(--small)/1.3 var(--face); text-align: left; cursor: pointer; transition: background-color .18s ease, transform .3s var(--out); }
+.hues span { display: block; padding: 12px 12px 14px; }
+.hues button[aria-pressed=true] { background: var(--accent); color: var(--on); transform: translateY(-14px); }
+@media (hover: hover) { .hues button:hover:not([aria-pressed=true]) { background: var(--tile); transform: translateY(-6px); } }
+@media (max-width: 860px) { .hues { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; } } @media (max-width: 480px) { .hues { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.inst .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 36px clamp(24px, 5vw, 80px); }
+.inst .side { position: sticky; top: 104px; align-self: start; display: grid; gap: 26px; justify-items: start; }
+.inst ol { list-style: none; display: grid; gap: var(--g); } .inst li { background: var(--panel); padding: 26px 28px 30px; } .inst li h3 { font-size: clamp(1.3rem, 2.4vw, 2rem); letter-spacing: -.02em; margin-bottom: 8px; }
+.inst .else { grid-column: 2; display: grid; gap: 14px; }
+@media (max-width: 860px) { .inst .wrap { grid-template-columns: minmax(0, 1fr); } .inst .side { position: static; } .inst .else { grid-column: 1; } .inst li { padding: 20px; } }
+
+.news { list-style: none; margin-top: 36px; }
+.news > li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 8px clamp(24px, 5vw, 80px); padding-block: 26px; }
+.news .v { font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.2; letter-spacing: -.02em; }
+.news > li:first-child .v { color: var(--accent); }
+.news ul { padding-left: 1.1em; max-width: 66ch; display: grid; gap: 8px; } .news ul li::marker { color: var(--accent); }
+.news.old { margin: 0; padding: 4px 20px 20px; } .news.old > li { padding-block: 12px; } .news.old .v { font-size: var(--body); } .news.old div { max-width: 68ch; }
+.olds { margin-top: 20px; } .olds + p { margin-top: 20px; }
+@media (max-width: 700px) { .news > li { grid-template-columns: minmax(0, 1fr); } }
+
+.ask .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 48px clamp(24px, 5vw, 80px); align-items: start; }
+.ask h2 { margin-bottom: 32px; } .ask details p { padding: 6px 20px 22px; max-width: 72ch; }
+.give { background: var(--tile); padding: clamp(24px, 3vw, 44px); display: grid; gap: 22px; justify-items: start; } .give h2 { margin: 0; }
+@media (max-width: 860px) { .ask .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<main id="main">
+<section class="home"><div class="wrap">
+  <h1 class="lines"><span><span>Wobble bass</span></span> <span><span style="--i:1">for the FM-1</span></span></h1>
+  <p class="lead" data-in style="--i:3">K-WASUB is a free firmware that turns the <span class="nb">M-VAVE FM-1</span> into a bass synth for DnB, dub, dubstep and techno.</p>
+  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+  <div class="fm1"><img class="scr" data-screen="p-home" src="docs/screens/daylight/p-home.png" width="240" height="240" alt="The Play page of K-WASUB: the sound HOOVER DNB, its wave moving, and the four settings K1 to K4 change"><canvas id="fm1" width="240" height="240" hidden aria-hidden="true"></canvas></div>
+  <div class="knobs">
+    <a class="tile go" href="emulator/index.html" data-in style="--i:2"><span>In your browser <b>Play it now</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <a class="tile" href="#install" data-in style="--i:3"><span>On your FM-1 <b>Install</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <a class="tile" href="manual.html" data-in style="--i:4"><span>Every button <b>Manual</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <button class="tile" type="button" data-theme-next data-in style="--i:5"><span>Theme <b data-theme-name>Daylight</b></span><svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8" transform="rotate(-90 16 16)"/></svg></button>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap play">
+  <h2 data-in>Shape the wobble while you play</h2>
+  <div class="a"><div data-in="wipe">[[w-pads | Effects Pads: the wobble speeds and shapes on the white keys, the effects on the black keys]]</div>
+    <div><p class="lead" data-in>The 27 keys play the bass, <b>K1–K4</b> change the four settings in view. Hold <kbd>LFO</kbd> and turn a knob: LFO 2 now moves what that knob sets. There are three LFOs, and almost every setting can be their target, the EQ included.</p>
+    <div data-in style="--i:1"><h3>Effects on the keys</h3><p>Hold <kbd>FX</kbd> and the keyboard turns into Effects Pads. The white keys set the wobble’s speed (4, 8, 16, 24, 32, 48). The black keys play reverse, stutters, pitch dive, tape stop, DJ filters, pump, saturation, freeze and crush.</p></div></div></div>
+  <figure class="b">[[w-morph-xy | Morph X/Y: four sounds in the corners of a square and the point that blends them]]
+    <figcaption data-in><h3>Morph between sounds</h3><p><b>Morph X/Y</b> puts four sounds in the corners of a square and a point that blends them; an LFO can walk it. <b>Morph A/B</b> fades from one sound to another on the beat.</p></figcaption></figure>
+  <figure class="c">[[s-osc | SHIFT mode: twelve settings of the oscillator on one page, in three columns]]
+    <figcaption data-in><h3>Simple, or twelve at once</h3><p><b>CLASSIC</b> mode shows lists of four. <b>SHIFT</b> mode shows three columns: hold <kbd>OCT−</kbd> for the middle one, <kbd>OCT+</kbd> for the right one, and the four knobs reach twelve settings.</p></figcaption></figure>
+</div></section>
+
+<section class="eng"><div class="wrap">
+  <h2 data-in>Nine engines, two at a time</h2>
+  <div class="list" id="engines">
+    <button type="button" aria-pressed="true" data-e="e-growl">Growl<span>FM into vowel formants: the yoy</span></button>
+    <button type="button" aria-pressed="false" data-e="e-808">808<span>A sine that falls from Punch, over Drop, with Drive and Click</span></button>
+    <button type="button" aria-pressed="false" data-e="e-fm">FM<span>4 operators, 8 algorithms</span></button>
+    <button type="button" aria-pressed="false" data-e="e-wave">Wave<span>Wavetables: 8 tables of 8 frames</span></button>
+    <button type="button" aria-pressed="false" data-e="e-cs">CS<span>The two channels of a CS-80 voice</span></button>
+    <button type="button" aria-pressed="false" data-e="e-analog">Analog<span>The subtractive core, with a wave to sweep</span></button>
+    <button type="button" aria-pressed="false" data-e="e-additive">Additive<span>16 partials, set in drawbar registers</span></button>
+    <button type="button" aria-pressed="false" data-e="e-phase">Phase<span>Phase distortion, the CZ way</span></button>
+    <button type="button" aria-pressed="false" data-e="e-sync">Sync<span>Hard sync, a master and its slave</span></button>
+  </div>
+  <figure data-in="wipe"><img class="scr" id="engine" data-screen="e-growl" src="docs/screens/daylight/e-growl.png" width="240" height="240" alt="The oscillator page with the Growl engine"></figure>
+  <div class="more"><p data-in>Each engine has a fourth setting of its own: <b>Fold</b> for most, <b>Ring</b> on CS, <b>Click</b> on 808, <b>Algo</b> on FM, <b>Type</b> on Growl, <b>Register</b> on Additive. Under them, a sub locked to oscillator A and a third oscillator that plays samples, or records the output and plays it back.</p>
+  <p data-in style="--i:1">After them: 9 filters, multiband <b>OTT</b>, a compressor with pump, a 4-band EQ, bass kept in mono, a limiter that is always on and the same loudness for every sound. 123 factory sounds to start from, 32 places for yours.</p></div>
+</div></section>
+
+<section class="beat"><div class="wrap">
+  <h2 data-in>A beat in one minute</h2>
+  <figure data-in="wipe">[[drums-still/drums-play | The Drum Sequencer playing a DNB pattern, the light column on the step playing]]</figure>
+  <ol>
+    <li data-in>Press <kbd>SEQ</kbd> until <b>Groove Generator</b> shows. Turn K1 for a groove, K2 for a drum style, K3 for more or fewer hats.</li>
+    <li data-in style="--i:1">Press <kbd>PLAY</kbd>. The drums and a bassline start; turn K4 for another take until you like it.</li>
+    <li data-in style="--i:2">Set <b>Scale</b>. The keys and the bassline stay in it, so there is no wrong note.</li>
+    <li data-in style="--i:3">Change the sound with <kbd>PRESETS</kbd>. For your own line, go to <b>Bass Sequencer</b>, press <kbd>REC</kbd> and play.</li>
+  </ol>
+  <div class="more">
+    <p data-in><b>Every step its own.</b> Up to 64 steps, with a chance and a condition on each. Hold a step and turn a knob to give that step its own cutoff, drive, tune, decay, ratchet or dub echo.</p>
+    <p data-in style="--i:1"><b>Knobs that repeat.</b> Hold <kbd>REC</kbd> while it plays and turn any knob: the move is recorded step by step. Hold <kbd>REC</kbd> alone for 2 seconds to erase it.</p>
+    <p data-in style="--i:2"><b>In time with the rest.</b> 808, 909, dub techno and acoustic kits, MIDI clock in and out, and a pulse for Pocket Operators and Volcas on the left output.</p>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2 data-in>Pick a theme, wear it here too</h2>
+  <p data-in style="--i:1">The firmware has six. Choose one and this whole site changes with it, every screen included.</p>
+  <div class="hues">__HUES__</div>
+</div></section>
+
+<section class="sec inst" id="install"><div class="wrap">
+  <div class="side"><h2 data-in>On your FM-1 in three steps</h2><a class="btn go" href="installer.html" data-in style="--i:1">Open the installer</a></div>
+  <ol>
+    <li data-in><h3>Plug it in</h3><p>Connect the FM-1 to the computer over USB, with a <b>data</b> cable (a charge-only one will not do). Close any other MIDI software.</p></li>
+    <li data-in><h3>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>, on <a href="installer.html">the installer page</a>, click “Install K-WASUB” and confirm. Unplug nothing until it is done.</p></li>
+    <li data-in><h3>Play</h3><p>The FM-1 restarts on the Play page. The <a href="manual.html">manual</a> starts with a beat and a bassline in one minute, and the <a href="cheatsheet.html">cheat sheet</a> fits on one printed page.</p></li>
+  </ol>
+  <div class="else" data-in><p>Without Chrome or Edge, run <code>INSTALL-Windows.bat</code>, <code>INSTALL-Mac.command</code> or <code>INSTALL-Linux.sh</code> from the <a href="https://github.com/simonseo/fm1-firmware-1/tree/main/install">install folder</a> (it needs Python 3). The .fwsc files are there too.</p>
+  <p>You can go back to the stock firmware or to KAWA at any time. If something goes wrong, hold <kbd>OCT−</kbd> at power-on for the USB rescue mode.</p></div>
+</div></section>
+
+<section class="sec" id="news"><div class="wrap">
+  <h2 data-in>What’s new</h2>
+__NEWS__
+</div></section>
+
+<section class="sec ask"><div class="wrap">
+  <div><h2 data-in>Before you install</h2>
+    <details open><summary>Is it finished?</summary><p>No. K-WASUB is a <b>beta</b> (version __KSUB_VER__). It is tested in the emulator and by automatic tests, not yet on the FM-1 itself, so something may still misbehave. Tell me about any bug you find or anything you would like to see, <a href="https://github.com/simonseo/fm1-firmware-1/issues">on GitHub</a>.</p></details>
+    <details><summary>Do I lose the stock firmware?</summary><p>No. You can reinstall the stock firmware (M-UPGRADE) whenever you like.</p></details>
+    <details><summary>No sound on the FM-1?</summary><p>Check the volume: the MASTER knob, then FX › Master Output › Output. If the FM-1 switched itself off, read <b>Last Stop</b> in GLO › Advanced and note what it says.</p></details>
+    <details><summary>What does it cost?</summary><p>Nothing. It is free and open source (GPL-3.0), and will stay so.</p></details></div>
+  <div class="give" id="don" data-in><h2>Buy the maker a coffee</h2><p>K-WASUB is free. Donations go to the original project, which this version is built on. Thank you!</p><a class="btn go" href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div>
+</div></section>
+</main>
+__END__
+<script>
+(() => {
+  "use strict";
+  /* one bar of HOOVER DNB held, from the firmware itself: 34 pictures of 50 ms and, for each, 256 points of its wave */
+  const W = Int8Array.from(atob("__WAVE__"), c => c.charCodeAt(0)), N = 34, P = 256;
+  const wave = document.getElementById("wave"), g = wave.getContext("2d"), scr = document.getElementById("fm1"), s = scr.getContext("2d");
+  const frames = new Image(); let k = 0, seen = true, start = 0, ink = {};
+  const colours = () => { const c = getComputedStyle(document.documentElement); ink = { line: c.getPropertyValue("--accent"), old: c.getPropertyValue("--track") }; };
+  const load = () => { colours(); frames.src = KW.src("home-frames"); draw(1); };
+  frames.onload = () => { scr.hidden = false; draw(1); };
+  function draw(grown) {
+    const d = Math.min(2, devicePixelRatio || 1), w = wave.clientWidth, h = wave.clientHeight;
+    if (wave.width !== Math.round(w * d)) { wave.width = Math.round(w * d); wave.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.lineJoin = "round";
+    for (let t = 5; t >= 0; t--) {                       /* the five waves before it stay a moment, behind */
+      const o = ((k - t + N) % N) * P, n = Math.ceil(P * grown);
+      g.beginPath(); g.lineWidth = t ? 1.5 : 4; g.strokeStyle = t ? ink.old : ink.line;
+      for (let i = 0; i < n; i++) g.lineTo(i * w / (P - 1), h / 2 - W[o + i] / 127 * h * .4);
+      g.stroke();
+    }
+    if (!scr.hidden) s.drawImage(frames, 0, k * 240, 240, 240, 0, 0, 240, 240);
+  }
+  load(); KW.on(load); addEventListener("resize", () => draw(1));
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(wave);
+  let last = 0;
+  requestAnimationFrame(function tick(t) {
+    requestAnimationFrame(tick);
+    if (KW.still.matches || !seen) return;
+    start = start || t; const g1 = Math.min(1, (t - start) / 1100), grown = 1 - Math.pow(1 - g1, 3);
+    if (t - last >= 50) { last = t - (t - last) % 50; k = (k + 1) % N; draw(grown); } else if (g1 < 1) draw(grown);
+  });
+
+  /* the engines: the row chosen, its screen */
+  const list = document.getElementById("engines"), pic = document.getElementById("engine");
+  const pick = b => { if (!b || b.getAttribute("aria-pressed") === "true") return;
+    list.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    pic.dataset.screen = b.dataset.e; pic.src = KW.src(b.dataset.e); pic.alt = "The oscillator page with the " + b.firstChild.textContent + " engine";
+    if (!KW.still.matches) pic.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" }); };
+  list.addEventListener("click", e => pick(e.target.closest("button")));
+  list.addEventListener("keydown", e => { const b = e.target.closest("button"), n = e.key === "ArrowDown" ? b.nextElementSibling : e.key === "ArrowUp" ? b.previousElementSibling : null; if (n) { e.preventDefault(); n.focus(); pick(n); } });
+  list.addEventListener("pointerover", e => { if (e.pointerType === "mouse") pick(e.target.closest("button")); });
+})();
+</script>

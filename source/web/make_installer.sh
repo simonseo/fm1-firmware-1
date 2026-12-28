@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")/.."
 python3 - <<'PY'
-import base64, glob, re
+import base64, glob, re, sys
 from pathlib import Path
 pkg = sorted(glob.glob("../install/k-wasub-*.fwsc"), key=lambda p: [int(x) for x in re.findall(r"\d+", p)])[-1]
 raw = Path(pkg).read_bytes()
@@ -14,6 +14,9 @@ name = Path(pkg).name
 ver = re.search(r"k-wasub-([\d.]+)[a-z]?(?:-\w+)?\.fwsc", name).group(1)
 page = (Path("web/installer.html").read_text().replace("__WEBINSTALL_JS__", js).replace("__PKG_B64__", base64.b64encode(raw).decode())
         .replace("__PKG_NAME__", name).replace("__PKG_ID__", "FM-1_1990" if ver.split(".")[0] == "1" else "FM-1_9" + str(7 + int(ver.split(".")[0])) + ver.split(".")[1]))   # (0.Y: 97Y, 1.Y: FM-1_1990, as tools/build.py)
+sys.path.insert(0, "tools")
+import sitepage
+page = sitepage.wrap(page, "installer.html")
 Path("../installer.html").write_text(page)
 print(name, len(page), "B")
 PY
