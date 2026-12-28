@@ -3517,6 +3517,7 @@ static void app_main(void)
 #if defined(KAWA_WASM)
 /* the emulator: what the knobs do on this page (their labels), the page, the user store */
 WASM_EXPORT("ksub_load") void ksub_load(uint32_t bank, uint32_t k) { load_preset(bank, k); }
+WASM_EXPORT("ksub_theme") uint32_t ksub_theme(int32_t t) { if (t >= 0 && t != item_get(G_THEME)) item_set(G_THEME, t); return (uint32_t)item_get(G_THEME); }   /* (-1: only read) */
 WASM_EXPORT("ksub_nfactory") uint32_t ksub_nfactory(void) { return NFACTORY; }
 WASM_EXPORT("ksub_page") uint32_t ksub_page(void) { return page; }
 WASM_EXPORT("ksub_knob_label") const char *ksub_knob_label(uint32_t i)
