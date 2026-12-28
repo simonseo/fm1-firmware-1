@@ -50,7 +50,7 @@ button:focus-visible, .file:focus-within { outline: 2px solid var(--lime); outli
 
   <div class="card">
     <h2>Backup of your sound design</h2>
-    <div class="mute">The 32 user slots, SEQ BASS, ARP, the macros, the MIDI CC map, the EQ and the MORPH choices, in one <b>.kwsub</b> file. Restoring it replaces all of them on the FM-1 (the factory sounds are not touched).</div>
+    <div class="mute">Your 32 sounds, the bass patterns (with their names and the chain), the drum patterns, the parameter locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices, in one <b>.kwsub</b> file. Restoring it replaces all of them on the FM-1 (the factory sounds are not touched).</div>
     <div class="row">
       <button id="save" class="go" type="button">Save a backup</button>
       <label class="file"><input id="load" type="file" accept=".kwsub">Restore a backup…</label>
@@ -59,12 +59,12 @@ button:focus-visible, .file:focus-within { outline: 2px solid var(--lime); outli
 
   <div class="card">
     <h2>Export a recording as WAV</h2>
-    <div class="mute">Record a portion of the sound on the FM-1 with <b>RESAMPLE</b> (EDIT, the OSC C SAMPLE view: 2 to 4 s of the output), then save it here as a <b>.wav</b> file (mono, 16 bit, 11 kHz, the quality the FM-1 keeps it in).</div>
+    <div class="mute">Record a portion of the sound on the FM-1 with <b>Bounce to Osc C</b> (<b>EDIT</b> › Sampler: 2 to 4 s of the output), then save it here as a <b>.wav</b> file (mono, 16 bit, 11 kHz, the quality the FM-1 keeps it in).</div>
     <div class="row"><button id="wav" class="go" type="button">Save the recording as WAV</button><audio id="play" controls hidden></audio></div>
   </div>
   <div class="card">
     <h2>Send a sample to the FM-1</h2>
-    <div class="mute">A sound file of yours (WAV, MP3, OGG…) played by <b>OSC C</b>: made mono, 11 kHz, the silence at the start cut, up to <b>4 s</b>, levelled. It takes the place of the RESAMPLE recording and stays until the FM-1 is switched off (save the sound with it: OSC C is set on it).</div>
+    <div class="mute">A sound file of yours (WAV, MP3, OGG…) played by <b>Osc C</b>: made mono, 11 kHz, the silence at the start cut, up to <b>4 s</b>, levelled. It takes the place of the Bounce to Osc C recording and stays until the FM-1 is switched off (save the sound with it: Osc C is set on it).</div>
     <div class="row">
       <label class="file"><input id="smp" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.aif,.aiff">Choose a sound file…</label>
       <label class="mute">start at <input id="smpAt" type="number" min="0" step="0.1" value="0" style="width:5em"> s</label>
@@ -138,7 +138,7 @@ async function smpPrepare() {
     }
     smpPcm = pcm;
     const pl = $("smpPlay"); pl.src = URL.createObjectURL(new Blob([KWLink.wav16(pcm, RATE)], { type: "audio/wav" })); pl.hidden = false;
-    $("smpInfo").textContent = `${smpFile.name}: ${(pcm.length / RATE).toFixed(2)} s ready (listen: it is what OSC C will play)`;
+    $("smpInfo").textContent = `${smpFile.name}: ${(pcm.length / RATE).toFixed(2)} s ready (listen: it is what Osc C will play)`;
     $("smpGo").disabled = busy;
   } catch (e) {
     $("smpInfo").textContent = "This file cannot be read: " + ((e && e.message) || e);
@@ -149,7 +149,7 @@ $("smpAt").onchange = smpPrepare;
 $("smpGo").onclick = () => withFm1(async s => {
   say("Sending the sample…");
   const n = await s.sendSample(smpPcm, bar);
-  say(`Sent (${(n / 11025).toFixed(2)} s). The FM-1 shows SAMPLE LOADED: OSC C plays it.`, "ok");
+  say(`Sent (${(n / 11025).toFixed(2)} s). The FM-1 shows “Sample loaded”: Osc C plays it.`, "ok");
 });
 $("save").onclick = () => withFm1(async s => {
   say("Reading the FM-1…");

@@ -99,7 +99,7 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
     <a href="../emulator/index.html">Emulator</a><a href="../#install">Install</a>
     <a href="../manual.html">Manual</a><a href="../cheatsheet.html">Cheat sheet</a><a href="../data.html">Data</a>
     <a href="../#news">What's new</a><a href="../#don">Support</a>
-    <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">GitHub</a>
+    <a href="https://github.com/simonseo/fm1-firmware-1">GitHub</a>
   </nav>
   <header>
     <div>
@@ -133,8 +133,8 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
     <details>
       <summary><span class="help-title">PAGES</span></summary>
       <ul>
-        <li><b>HOME</b> 01 PLAY &middot; <b>EDIT</b> 02 BASS &middot; <b>ENV</b> 03 ENVELOPE &middot; <b>SEQ</b> 04 SEQ BASS, PIANO ROLL, DRUMS &middot; <b>LFO</b> 05 &middot; <b>FX</b> 06 &middot; <b>ARP</b> 07 ARPEGGIATOR &middot; <b>SAVE</b> SAVE, PRESETS &middot; <b>GLO</b> 08 SYSTEM</li>
-        <li>A page button opens the <b>first view</b> of its page; press it again for the next view (the dots at the top right show the views)</li>
+        <li><b>HOME</b> Play, Visualizer &middot; <b>EDIT</b> Bass, Oscillator A and B, Sub &amp; Noise, Sampler &middot; <b>ENV</b> the envelopes &middot; <b>SEL</b> Filter, then the live pages &middot; <b>SEQ</b> Bass Sequencer, Piano Roll, Drum Sequencer, Groove Generator &middot; <b>LFO</b> the three LFOs, Step Effects, Modulation Matrix &middot; <b>FX</b> the effects &middot; <b>ARP</b> Arpeggiator &middot; <b>SAVE</b> Save Patch, Preset Banks A and B &middot; <b>GLO</b> Device Setup, Advanced, MIDI</li>
+        <li>A page button opens its <b>first tab</b>; press it again for the next one (the tabs are at the top of the screen)</li>
         <li><b>K1–K4</b> change the settings marked K1–K4, <b>SELECT</b> scrolls to the others, <b>ALGO</b> turns the tabs at the top</li>
         <li><b>PRESETS</b> goes to the next sound, factory then yours; on <b>SEQ</b>, to the next bass pattern, drum pattern or groove</li>
       </ul>
@@ -142,13 +142,13 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
     <details>
       <summary><span class="help-title">PLAYING LIVE</span></summary>
       <ul>
-        <li><b>SEL</b> opens: FILTER &rarr; PERFORM (4 macros, morph, pads) &rarr; MORPH X/Y &rarr; FX LIVE &rarr; MACROS &rarr; MORPH A/B</li>
-        <li>Hold <b>LFO</b> and turn a knob: LFO 2 goes on what that knob sets (LFO 1 or 2: SYSTEM)</li>
-        <li>Hold <b>FX</b>: FX PADS, the keys play effects (white: wobble speed, black: reverse, stutter, pitch dive, tape stop&hellip;)</li>
-        <li><b>PLAY</b> held = HOLD (the note stays, hands free for the wobble); <b>REC</b> = TAP tempo</li>
-        <li>Hold 2 s (mouse): <b>HOME</b> = SHIFT / CLASSIC mode, <b>SEQ</b> = random pattern, <b>EDIT</b> = random sound, <b>REC</b> = PANIC (stopped), <b>SEL</b> = the saved sound, <b>GLO</b> (1 s) = HELP of the page &middot; UNDO: <kbd>⌫</kbd> held, then <kbd>-</kbd> (REDO: <kbd>=</kbd>)</li>
-        <li><b>SEQ</b>: SEQ BASS, PIANO ROLL, DRUMS, then <b>GROOVE</b>: K1 groove preset, K2 drum style, K3 density, K4 variation, then fill, kit, scale, root and the bassline &middot; <b>OCT-</b> held + black key 10 clears the pattern; the METRONOME ticks while recording &middot; not only basses: CAT <b>SYNTH</b> (plucks, dub chords, guitars, keys, DnB leads, pads)</li>
-        <li><b>EDIT</b> opens <b>BASS</b>: the two engines, <b>MUTATE</b> (turn up for a new sound near this one, back to 0 to undo), <b>BOUNCE</b> to OSC C</li>
+        <li><b>SEL</b> opens: Filter &rarr; Perform (4 macros, morph, pads) &rarr; Morph X/Y &rarr; Live Effects &rarr; Macros &rarr; Morph A/B</li>
+        <li>Hold <b>LFO</b> and turn a knob: LFO 2 goes on what that knob sets (or LFO 1: <b>GLO</b> &rsaquo; Device Setup &rsaquo; LFO Held)</li>
+        <li>Hold <b>FX</b>: Effects Pads, the keys play effects (white: wobble speed, black: reverse, stutter, pitch dive, tape stop&hellip;)</li>
+        <li><b>PLAY</b> held = Hold (the note stays, hands free for the wobble); <b>REC</b> = tap tempo</li>
+        <li>Hold 2 s (mouse): <b>HOME</b> = SHIFT / CLASSIC mode, <b>SEQ</b> = random pattern, <b>EDIT</b> = random sound, <b>REC</b> = Panic (stopped) or erase the automation (playing), <b>SEL</b> = the saved sound, <b>GLO</b> (1 s) = help for the page &middot; undo: <kbd>⌫</kbd> held, then <kbd>-</kbd> (redo: <kbd>=</kbd>)</li>
+        <li><b>SEQ</b>: Bass Sequencer, Piano Roll, Drum Sequencer, then <b>Groove Generator</b>: K1 groove preset, K2 drum style, K3 density, K4 variation, then fill, kit, scale, root and the bassline &middot; <b>OCT-</b> held + black key 10 clears the pattern; the Metronome ticks while recording &middot; not only basses: in a preset bank, K4 to <b>Synth</b> (plucks, dub chords, guitars, keys, DnB leads, pads)</li>
+        <li><b>EDIT</b> opens <b>Bass</b>: the two engines, <b>Mutate</b> (turn up for a new sound near this one, back to 0 to undo), <b>Bounce to Osc C</b></li>
         <li><b>OCT-</b> + <b>OCT+</b> together: everything off</li>
       </ul>
     </details>
@@ -216,8 +216,8 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 </style><main>
 
 
-<div class="dbar"><span>K-WASUB is free. If it helps your sounds, a coffee keeps it going.</span><a href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div><section class="hero"><p class="betab"><span class="beta">BETA __KSUB_VER__</span> · a work in progress: tell me what you see on your FM-1</p><img src="../docs/img/promo.png" alt="K-WASUB, a modern bass synth for the FM-1: wobble, X/Y morph, FX PADS, EQ, SHIFT mode">
-<p class="src"><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/">https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/</a></p>
+<div class="dbar"><span>K-WASUB is free. If it helps your sounds, a coffee supports the original project.</span><a href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div><section class="hero"><p class="betab"><span class="beta">BETA __KSUB_VER__</span> · a work in progress: tell me what you see on your FM-1</p><img src="../docs/img/promo.png" alt="K-WASUB, a modern bass synth for the FM-1: wobble, X/Y morph, Effects Pads, EQ, SHIFT mode">
+<p class="src">A fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh's K-WASUB</a>, at <a href="https://github.com/simonseo/fm1-firmware-1">simonseo/fm1-firmware-1</a></p>
 <h1>Turn your FM-1 into a modern <em>bass synth</em></h1>
 <p class="lead">K-WASUB is a free firmware for the M-VAVE FM-1. It is made to build and play <b>DnB, dub, dubstep and techno basses</b>: growling reeses, deep subs, 808s, and above all a <b>wobble you shape live</b> with the knobs and the keys.</p>
 <div class="cta"><a class="btn p" href="../#try">▶ Try it in the browser</a><a class="btn" href="#install">⬇ Install on the FM-1</a><a class="btn" href="../manual.html">📖 Read the manual</a><a class="btn" href="../cheatsheet.html">🧾 Cheat sheet</a></div></section>
@@ -226,10 +226,10 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 <section class="sec"><h2>What is it for?</h2>
 <div class="cards">
 <div class="card"><h3>Play a living bass</h3><p>The 27 keys play the bass, <b>K1–K4</b> set the four settings that matter on each page. Hold LFO and turn a knob: LFO 2 is wired to whatever that knob sets (with OCT−: LFO 1, with OCT+: <b>LFO 3</b>, the global one). <b>Three LFOs</b>, almost every setting a destination, the EQ included.</p></div>
-<div class="card"><h3>Effects on the keys</h3><p><b>FX PADS</b>: white keys set the wobble speed (4, 8, 16, 24, 32, 48), black keys play stutters, tape stop, DJ filter, saturation, phaser…</p></div>
-<div class="card"><h3>A real bass sound</h3><p>2 oscillators with 9 engines (ANALOG, 808, CS, wavetable, 4-operator FM with 8 algorithms, GROWL (FM into vowel formants), ADDITIVE (16 partials, drawbars), phase dist, hard sync), each with a FOLD (CS: a RING) after it, a sub locked on A, a sample layer and <b>resample</b>, 9 filters, <b>multiband OTT</b>, mono bass, compressor with pump, 4-band EQ, limiter and automatic level.</p></div>
-<div class="card"><h3>Morph between sounds</h3><p><b>MORPH X/Y</b>: four sounds in the corners of a square, a dot that blends them (an LFO can walk it). <b>MORPH A/B</b>: a fade on the beat.</p></div>
-<div class="card"><h3>Sequencers with parameter locks</h3><p><b>SEQ BASS</b> and a <b>DRUMS</b> sequencer (808, 909, dub techno, acoustic): up to 64 steps, chance and trig conditions on every step, and <b>parameter locks</b>: hold a step and turn a knob to give that step its own tune, decay, tone, level, ratchet (2–4 hits) or dub echo; on the bass, its own cutoff, resonance, filter envelope, drive, wobble rate, shape or sample start. <b>Automation</b>: hold REC while it plays and turn any knob, it is recorded step by step; hold REC alone to erase it.</p></div>
+<div class="card"><h3>Effects on the keys</h3><p><b>Effects Pads</b> (hold FX): white keys set the wobble speed (4, 8, 16, 24, 32, 48), black keys play reverse, stutters, pitch dive, tape stop, DJ filters, pump, saturation, freeze and crush.</p></div>
+<div class="card"><h3>A real bass sound</h3><p>2 oscillators with 9 engines (Analog, 808, CS, Wave, 4-operator FM with 8 algorithms, Growl (FM into vowel formants), Additive (16 partials, drawbars), Phase, Sync), most with a Fold (CS: a Ring) after it, a sub locked on A, a sample layer and <b>resample</b>, 9 filters, <b>multiband OTT</b>, mono bass, compressor with pump, 4-band EQ, limiter and automatic level.</p></div>
+<div class="card"><h3>Morph between sounds</h3><p><b>Morph X/Y</b>: four sounds in the corners of a square, a dot that blends them (an LFO can walk it). <b>Morph A/B</b>: a fade on the beat.</p></div>
+<div class="card"><h3>Sequencers with parameter locks</h3><p>A <b>Bass Sequencer</b> and a <b>Drum Sequencer</b> (808, 909, dub techno, acoustic): up to 64 steps, chance and trig conditions on every step, and <b>parameter locks</b>: hold a step and turn a knob to give that step its own tune, decay, tone, level, ratchet (2–4 hits) or dub echo; on the bass, its own cutoff, resonance, filter envelope, drive, wobble rate, shape or sample start. <b>Automation</b>: hold REC while it plays and turn any knob, it is recorded step by step; hold REC alone for 2 seconds to erase it. Hold SEQ for a random pattern.</p></div>
 <div class="card"><h3>In sync</h3><p>MIDI clock in and out, and a <b>sync out</b> for Pocket Operators and Volcas (a pulse every eighth on the left output). Live REC of the bass and the drums, OCT− / OCT+ to turn the pages of 16 steps.</p></div>
 <div class="card"><h3>Simple or fast</h3><p><b>CLASSIC</b> mode (lists) or <b>SHIFT</b> mode (3 columns, OCT− and OCT+ as Shift keys). 6 colour themes (Daylight, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape), 3 fonts, 4 brightness levels.</p></div>
 <div class="card"><h3>Safe and open</h3><p>Free, open source (GPL-3.0), can be reinstalled or removed over USB, with a rescue mode. If the FM-1 stops, the screen tells you why.</p></div></div></section>
@@ -244,32 +244,32 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 <div class="cards">
 <div class="card"><h3><span class="n">1</span>Plug in</h3><p>The FM-1 over USB to the computer, with a <b>data</b> cable (not a charge-only one). Close any other MIDI software.</p></div>
 <div class="card"><h3><span class="n">2</span>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>: <a href="../installer.html"><b>installer.html</b></a>. Click “Install K-WASUB” and confirm. Unplug nothing until it is done.</p></div>
-<div class="card"><h3><span class="n">3</span>Play</h3><p>The FM-1 restarts on the HOME page, ready to play. The manual covers the first 3 minutes.</p></div></div>
+<div class="card"><h3><span class="n">3</span>Play</h3><p>The FM-1 restarts on the Play page, ready to play. The manual starts with a beat and a bassline in one minute.</p></div></div>
 <div class="cta"><a class="btn p" href="../installer.html">⬇ Open the installer</a><a class="btn" href="../install/">All files (.fwsc)</a></div>
 <p style="color:var(--mut);font-size:.92rem">Without Chrome or Edge: <code>install/INSTALL-Windows.bat</code>, <code>install/INSTALL-Mac.command</code> or <code>install/INSTALL-Linux.sh</code> (Python 3). You can go back to KAWA or to the stock firmware at any time; holding <code>OCT−</code> at power-on opens the USB rescue mode.</p></section>
 
 <section class="sec"><h2>A quick look</h2><div class="shots">
-<figure><img src="../docs/img/p-home.png" alt=""><figcaption>HOME</figcaption></figure><figure><img src="../docs/img/g-lfo.png" alt=""><figcaption>Wobble</figcaption></figure>
-<figure><img src="../docs/img/d-drums.png" alt=""><figcaption>DRUMS</figcaption></figure><figure><img src="../docs/img/w-morph-xy.png" alt=""><figcaption>MORPH X/Y</figcaption></figure>
-<figure><img src="../docs/img/x-presets.png" alt=""><figcaption>Presets</figcaption></figure><figure><img src="../docs/img/w-pads.png" alt=""><figcaption>FX PADS</figcaption></figure>
+<figure><img src="../docs/img/p-home.png" alt=""><figcaption>Play</figcaption></figure><figure><img src="../docs/img/g-lfo.png" alt=""><figcaption>Wobble</figcaption></figure>
+<figure><img src="../docs/img/d-drums.png" alt=""><figcaption>Drum Sequencer</figcaption></figure><figure><img src="../docs/img/w-morph-xy.png" alt=""><figcaption>Morph X/Y</figcaption></figure>
+<figure><img src="../docs/img/x-presets.png" alt=""><figcaption>Preset Bank</figcaption></figure><figure><img src="../docs/img/w-pads.png" alt=""><figcaption>Effects Pads</figcaption></figure>
 <figure><img src="../docs/img/t-midnight.png" alt=""><figcaption>Midnight</figcaption></figure><figure><img src="../docs/img/t-braun-amber.png" alt=""><figcaption>Braun Amber</figcaption></figure>
 <figure><img src="../docs/img/t-matcha-paper.png" alt=""><figcaption>Matcha Paper</figcaption></figure><figure><img src="../docs/img/t-acid-lab.png" alt=""><figcaption>Acid Lab</figcaption></figure>
 <figure><img src="../docs/img/t-crimson-tape.png" alt=""><figcaption>Crimson Tape</figcaption></figure><figure><img src="../docs/img/s-osc.png" alt=""><figcaption>SHIFT</figcaption></figure></div>
-<p style="margin-top:12px"><a href="../manual.html">See every screen in the manual →</a></p></section>
+<p style="margin-top:12px"><a href="../manual.html">More screens in the manual →</a></p></section>
 
 __KSUB_NEWS__
 
 <section class="sec" id="don"><div class="card donate"><h2>Support K-WASUB</h2>
-<p>K-WASUB is free and will stay free. If it helps your sounds, you can chip in for the time and the test hardware (FM-1, cables…). Thank you!</p>
+<p>K-WASUB is free and will stay free. Donations go to the original project, which this version is built on. Thank you!</p>
 <p><a id="donate" class="btn d p" href="#don" aria-disabled="true">☕ Make a donation</a></p><p id="dnote" style="color:var(--mut);font-size:.88rem">The donation link is coming soon.</p></div></section>
 
 <section class="sec"><h2>FAQ</h2>
 <details><summary>Do I lose the stock firmware?</summary><p>No. You can reinstall the stock firmware (M-UPGRADE) whenever you like.</p></details>
-<details><summary>No sound on the FM-1?</summary><p>Check the volume (the MASTER knob, and FX › MASTER › OUTPUT). If the FM-1 switched off, read <code>LAST STOP</code> in GLO › ADVANCED and note what it says.</p></details>
-<details><summary>Which engines?</summary><p>Nine, on both oscillators: <b>ANALOG</b>, <b>808</b> (a sine falling from PUNCH over DROP, DRIVE, CLICK), <b>CS</b> (a CS-80 voice's two channels), <b>WAVETABLE</b>, <b>FM</b> (4 operators, 8 algorithms), <b>GROWL</b> (FM into vowel formants: the yoy), <b>ADDITIVE</b> (16 partials, drawbar registers), <b>PHASE DIST</b> and <b>HARD SYNC</b>. Each has a 4th setting: <b>FOLD</b> (the wave folded back, west coast style), on CS <b>RING</b>, on 808 <b>CLICK</b>, on FM <b>ALGO</b>, on GROWL <b>TYPE</b>, on ADDITIVE <b>REGISTER</b>.</p></details>
+<details><summary>No sound on the FM-1?</summary><p>Check the volume (the MASTER knob, and FX › Master Output › Output). If the FM-1 switched off, read <code>Last Stop</code> in GLO › Advanced and note what it says.</p></details>
+<details><summary>Which engines?</summary><p>Nine, on both oscillators: <b>Analog</b>, <b>808</b> (a sine falling from Punch over Drop, Drive, Click), <b>CS</b> (a CS-80 voice's two channels), <b>Wave</b> (wavetables), <b>FM</b> (4 operators, 8 algorithms), <b>Growl</b> (FM into vowel formants: the yoy), <b>Additive</b> (16 partials, drawbar registers), <b>Phase</b> (phase distortion) and <b>Sync</b> (hard sync). Each has a 4th setting: <b>Fold</b> (the wave folded back, west coast style), on CS <b>Ring</b>, on 808 <b>Click</b>, on FM <b>Algo</b>, on Growl <b>Type</b>, on Additive <b>Register</b>.</p></details>
 <details><summary>Is it finished?</summary><p>No: K-WASUB is a <b>BETA</b> (version __KSUB_VER__). It is tested in the emulator and by automatic tests, not yet on the FM-1 hardware; as a beta, something may still misbehave. All feedback is welcome: please let me know about any bugs you find or features you would like to see. I am open to every suggestion. You can always reinstall the stock firmware (M-UPGRADE) or KAWA.</p></details></section>
 
-<footer>K-WASUB · GPL-3.0 · born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE. <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Source code</a> · <a href="../LICENSE">License</a></footer>
+<footer>K-WASUB · GPL-3.0 · a fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh's K-WASUB</a>, born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE. <a href="https://github.com/simonseo/fm1-firmware-1">Source code</a> · <a href="../LICENSE">License</a></footer>
 
 </main></template>
 <script>
@@ -279,10 +279,10 @@ const BTN = { OCT_DOWN: 0, OCT_UP: 1, FX: 2, SEL: 3, ENV: 4, LFO: 5, EDIT: 6, GL
 /* the FM-1's own 6x2 button grid, left to right, top row then bottom row (M-VAVE's manual) */
 const BTN_GRID = [["FX", "FX"], ["SEL", "SEL"], ["ENV", "ENV"], ["LFO", "LFO"], ["EDIT", "EDIT"], ["GLO", "GLO"],
                   ["HOME", "HOME"], ["SAVE", "SAVE"], ["ARP", "ARP"], ["SEQ", "SEQ"], ["PLAY", "PLAY<br>STOP"], ["REC", "REC"]];
-const BTN_TITLE = { HOME: "HOME \xB7 PLAY \xB7 held: SHIFT / CLASSIC", EDIT: "EDIT \xB7 BASS \xB7 held: RANDOM", ENV: "ENV \xB7 ENVELOPE", SEQ: "SEQ \xB7 SEQ BASS \xB7 PIANO ROLL \xB7 DRUMS \xB7 held: RANDOM", LFO: "LFO",
-                    FX: "FX \xB7 held: FX PADS", ARP: "ARP \xB7 ARPEGGIATOR", GLO: "GLO \xB7 SYSTEM \xB7 held: HELP",
-                    SEL: "SEL \xB7 FILTER \xB7 PERFORM \xB7 MORPH \xB7 FX LIVE \xB7 held: A/B", SAVE: "SAVE \xB7 SOUNDS A / B \xB7 held: WRITE (on SAVE) \xB7 held + OCT: UNDO / REDO",
-                    PLAY: "PLAY/STOP \xB7 held: HOLD", REC: "REC \xB7 TAP tempo \xB7 held: PANIC" };
+const BTN_TITLE = { HOME: "HOME \xB7 Play, Visualizer \xB7 held: SHIFT / CLASSIC", EDIT: "EDIT \xB7 Bass, oscillators, Sampler \xB7 held: random sound", ENV: "ENV \xB7 Envelopes \xB7 held + knob: Mod Env on it", SEQ: "SEQ \xB7 Bass Sequencer, Piano Roll, Drum Sequencer, Groove Generator \xB7 held: random pattern", LFO: "LFO \xB7 LFO 1, 2, 3, Step Effects, Modulation Matrix \xB7 held + knob: LFO 2 on it",
+                    FX: "FX \xB7 Effects \xB7 held: Effects Pads", ARP: "ARP \xB7 Arpeggiator", GLO: "GLO \xB7 Device Setup, Advanced, MIDI \xB7 held: help",
+                    SEL: "SEL \xB7 Filter, Perform, Morph, Live Effects, Macros \xB7 held: the saved sound", SAVE: "SAVE \xB7 Save Patch, Preset Banks A and B \xB7 held: save (Save Patch), favorite (a bank) \xB7 held + OCT: undo / redo",
+                    PLAY: "PLAY/STOP \xB7 held: Hold (the notes stay)", REC: "REC \xB7 tap tempo, on SEQ: record \xB7 held: Panic, playing: erase the automation" };
 const ENC = { SELECT: 0, ALGO: 1, K1: 2, K2: 3, K3: 4, K4: 5, PRESETS: 6 };
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const $ = id => document.getElementById(id);
