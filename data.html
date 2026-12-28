@@ -57,6 +57,7 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 img, canvas { display: block; max-width: 100%; }
 .lead { font-size: var(--mid); line-height: 1.5; }
 .nb { white-space: nowrap; }
+.hid { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .soft { color: var(--soft); }
 .wrap { padding-inline: var(--m); max-width: 1680px; margin-inline: auto; }
 .scr { image-rendering: pixelated; width: 100%; height: auto; aspect-ratio: 1; background: var(--bg); }
@@ -73,9 +74,9 @@ code { font: .9em/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(
 .tabs a { position: relative; flex: none; font-size: var(--small); font-weight: 700; text-decoration: none; color: var(--soft); padding: 14px 0; transition: color .18s ease; }
 .tabs a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .28s var(--out); }
 .tabs a[aria-current] { color: var(--ink); } .tabs a[aria-current]::after { transform: none; }
-.theme { display: flex; align-items: center; gap: 10px; background: var(--panel); padding-left: 12px; font-size: var(--small); font-weight: 700; }
-.theme select { appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 13px 14px 13px 0; cursor: pointer; }
-.theme option { background: var(--bg); color: var(--ink); }
+.theme { display: flex; align-items: center; gap: 10px; flex: none; border: 0; background: var(--panel); color: inherit; padding: 13px 14px 13px 12px; font: 700 var(--small)/1.2 var(--face); text-align: left; cursor: pointer; transition: background-color .12s ease; }
+.theme [data-theme-name] { min-width: 7.8em; white-space: nowrap; }   /* (the longest name: the bar stays still) */
+@media (hover: hover) { .theme:hover { background: var(--tile); } }
 .dial { width: 22px; height: 22px; flex: none; border-radius: 50%; overflow: visible; }
 .dial circle:first-child { fill: var(--track); }
 .dial circle:last-child { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: calc((var(--t) + 1) * 8.3776px) 50.266px; transition: stroke-dasharray .4s var(--out); }
@@ -163,7 +164,7 @@ details[open] > summary { background: var(--tile); } details[open] > summary::af
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar"><div class="wrap"><a class="brand" href="index.html">K-WASUB</a>
 <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="emulator/index.html">Emulator</a><a href="installer.html">Install</a><a href="manual.html">Manual</a><a href="cheatsheet.html">Cheat sheet</a><a href="data.html" aria-current="page">Data</a></nav>
-<div class="theme"><svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8" transform="rotate(-90 16 16)"/></svg><select id="theme" aria-label="Theme"><option value="0">Daylight</option><option value="1">Midnight</option><option value="2">Braun Amber</option><option value="3">Matcha Paper</option><option value="4">Acid Lab</option><option value="5">Crimson Tape</option></select></div></div></header>
+<button class="theme" type="button" data-theme-next title="Next theme"><svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8" transform="rotate(-90 16 16)"/></svg><span class="hid">Theme </span><span data-theme-name>Daylight</span></button></div></header>
 <main id="main" class="wrap data">
   <h1 class="lines"><span><span>Keep your sounds</span></span></h1>
   <div class="side">
@@ -205,7 +206,6 @@ window.KW = (() => {
     all("img[data-screen]").forEach(i => { const u = src(shown(i)); if (i.getAttribute("src") !== u) i.src = u; });
     all("[data-theme-name]").forEach(e => { e.textContent = LABEL[now]; });
     all("[data-theme-set]").forEach(e => e.setAttribute("aria-pressed", String(+e.dataset.themeSet === now)));
-    const s = document.getElementById("theme"); if (s) s.value = now;
     heard.forEach(f => f(now));
   }
   function theme(t, keep = true) {
@@ -215,8 +215,6 @@ window.KW = (() => {
     if (keep) try { localStorage.setItem("kw-theme", NAMES[t]); } catch (e) {}
     if (document.startViewTransition && !still.matches && !document.hidden) document.startViewTransition(paint); else paint();
   }
-  const sel = document.getElementById("theme");
-  if (sel) sel.addEventListener("change", () => theme(+sel.value));
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-theme-set], [data-theme-next]");
     if (b) theme(b.dataset.themeSet === undefined ? now + 1 : +b.dataset.themeSet);

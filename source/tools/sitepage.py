@@ -36,7 +36,6 @@ def wrap(source, name):
     head += "</style>"
     body = re.sub(r"\[\[(\S+?)(?:/(\S+?))? \| (.+?)\]\]", lambda m: screen(m[1], m[3], play=m[2] or "", base=base), body)
     tabs = "".join(f'<a href="{base}{f}"' + (' aria-current="page"' if f == name else "") + f">{t}</a>" for f, t in TABS)
-    opts = "".join(f'<option value="{i}">{t}</option>' for i, t in enumerate(THEMES))
     css = (WEB / "site.css").read_text().replace("__BASE__", base)
     out = f'''<!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only -- generated (source/tools/sitepage.py): change the files in source/web, not this one -->
@@ -53,7 +52,7 @@ def wrap(source, name):
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar"><div class="wrap"><a class="brand" href="{base}index.html">K-WASUB</a>
 <nav class="tabs" aria-label="Pages">{tabs}</nav>
-<div class="theme">{DIAL}<select id="theme" aria-label="Theme">{opts}</select></div></div></header>
+<button class="theme" type="button" data-theme-next title="Next theme">{DIAL}<span class="hid">Theme </span><span data-theme-name>{THEMES[0]}</span></button></div></header>
 {body.strip()}
 </body>
 </html>

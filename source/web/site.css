@@ -49,6 +49,7 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 img, canvas { display: block; max-width: 100%; }
 .lead { font-size: var(--mid); line-height: 1.5; }
 .nb { white-space: nowrap; }
+.hid { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .soft { color: var(--soft); }
 .wrap { padding-inline: var(--m); max-width: 1680px; margin-inline: auto; }
 .scr { image-rendering: pixelated; width: 100%; height: auto; aspect-ratio: 1; background: var(--bg); }
@@ -65,9 +66,9 @@ code { font: .9em/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(
 .tabs a { position: relative; flex: none; font-size: var(--small); font-weight: 700; text-decoration: none; color: var(--soft); padding: 14px 0; transition: color .18s ease; }
 .tabs a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .28s var(--out); }
 .tabs a[aria-current] { color: var(--ink); } .tabs a[aria-current]::after { transform: none; }
-.theme { display: flex; align-items: center; gap: 10px; background: var(--panel); padding-left: 12px; font-size: var(--small); font-weight: 700; }
-.theme select { appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 13px 14px 13px 0; cursor: pointer; }
-.theme option { background: var(--bg); color: var(--ink); }
+.theme { display: flex; align-items: center; gap: 10px; flex: none; border: 0; background: var(--panel); color: inherit; padding: 13px 14px 13px 12px; font: 700 var(--small)/1.2 var(--face); text-align: left; cursor: pointer; transition: background-color .12s ease; }
+.theme [data-theme-name] { min-width: 7.8em; white-space: nowrap; }   /* (the longest name: the bar stays still) */
+@media (hover: hover) { .theme:hover { background: var(--tile); } }
 .dial { width: 22px; height: 22px; flex: none; border-radius: 50%; overflow: visible; }
 .dial circle:first-child { fill: var(--track); }
 .dial circle:last-child { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: calc((var(--t) + 1) * 8.3776px) 50.266px; transition: stroke-dasharray .4s var(--out); }
