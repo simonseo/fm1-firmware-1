@@ -11,7 +11,7 @@
 
 > **This is a fork** of [Guizmoh/K-WASUB_Firmware_for_FM1](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1), with a reworked interface. Version **1.2.22b (BETA)**: tested in the emulator and by automatic tests, **not yet on a real FM-1**. For the original firmware, use [Guizmoh's repository](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1) and [site](https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/).
 
-The pages below open in a browser, but GitHub only shows their source: [download the repository](https://github.com/simonseo/K-WASUB_Firmware_for_FM1/archive/refs/heads/main.zip) first, unzip it, then open them from the folder.
+The pages below open in a browser, but GitHub only shows their source: [download the repository](https://github.com/simonseo/fm1-firmware-1/archive/refs/heads/main.zip) first, unzip it, then open them from the folder.
 
 | | |
 |---|---|
