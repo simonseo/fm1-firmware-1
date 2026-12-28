@@ -213,13 +213,13 @@ static void link_service(void)                  /* the main loop: a restore aske
 {
     uint32_t st = 0;
     if (lk_smp_done) {                          /* a sample sent: OSC C plays it */
-        rs_desc.name = "MY SAMPLE";
+        rs_desc.name = "My Sample";
         rs_desc.len = lk_smp_want;
         lk_smp_want = 0; lk_smp_done = 0;
         patch[SM_SEL] = SM_RS;
         if (!patch[SM_LVL]) patch[SM_LVL] = 90;
         prev_dirty = 1; g_force = 1;
-        toast("SAMPLE LOADED \xB7 OSC C");
+        toast("Sample loaded \xB7 Osc C");
         lk_status(0x0B, 0);
     }
     if (!lk_commit) return;
@@ -247,7 +247,7 @@ static void link_service(void)                  /* the main loop: a restore aske
         store_fixup();
         if (store_save() || perf_save()) st = 4;
         perf_dirty = 0;
-        toast(st ? "RESTORE FAILED" : "BACKUP RESTORED");
+        toast(st ? "Restore failed" : "Backup restored");
         g_force = 1;
     }
     lk_commit = 0; lk_want = 0; lk_got = 0;

@@ -9,132 +9,74 @@ static int32_t g_y0;
 static uint32_t g_hash[NBAND];
 static uint8_t g_force = 1, g_tx;
 
-/* the colours: six palettes for each theme (ksub_draw.c): its own, another, SYNTHWAVE, MINT, black and white, inverted */
+/* 6 Studio Color Themes (Daylight Studio + 5 pure-palette siblings, identical layout) */
 enum { KC_BG, KC_PANEL, KC_LINE, KC_LIME, KC_LIMED, KC_CYAN, KC_WHITE, KC_GREY, KC_TRACK, KC_ORANGE, KC_WAVE, KC_INK, KC_MOD, KC_N };
 #define C3(r, g, b) RGB(r, g, b)
-static const uint16_t PALS[25][KC_N] = {
-    /* CLASSIC: NEON, AMBER */
-    {C3(11,18,20), C3(17,27,30), C3(40,56,60), C3(200,240,60), C3(30,40,20), C3(80,216,208), C3(236,242,242), C3(130,146,148), C3(36,52,56), C3(240,140,60), C3(200,240,60), C3(11,18,20), C3(170,140,250)},
-    {C3(18,12,6), C3(30,20,10), C3(66,44,20), C3(255,170,40), C3(52,34,10), C3(255,214,140), C3(250,238,220), C3(170,140,110), C3(60,40,20), C3(255,90,60), C3(255,170,40), C3(18,12,6), C3(255,214,140)},
-    /* STUDIO: STUDIO, OCEAN */
-    {C3(10,14,16), C3(22,30,33), C3(44,58,62), C3(200,240,60), C3(30,40,20), C3(80,216,208), C3(240,244,244), C3(140,156,158), C3(44,58,62), C3(240,140,60), C3(200,240,60), C3(10,14,16), C3(170,140,250)},
-    {C3(8,14,30), C3(16,26,50), C3(36,54,90), C3(80,200,255), C3(16,40,70), C3(255,120,200), C3(236,244,255), C3(130,150,180), C3(36,54,90), C3(255,170,60), C3(80,200,255), C3(8,14,30), C3(255,120,200)},
-    /* PURE: PURE, PURE RED */
-    {C3(28,28,32), C3(42,42,47), C3(62,62,70), C3(204,240,58), C3(50,50,58), C3(160,132,248), C3(238,238,242), C3(150,150,162), C3(60,60,68), C3(240,150,70), C3(160,132,248), C3(20,20,22), C3(160,132,248)},
-    {C3(28,26,28), C3(44,40,42), C3(70,62,64), C3(255,90,70), C3(60,36,34), C3(255,190,120), C3(244,238,236), C3(160,150,150), C3(70,62,64), C3(255,200,60), C3(255,190,120), C3(24,20,20), C3(255,190,120)},
-    /* RACK: RACK, MAGMA */
-    {C3(8,10,12), C3(20,24,27), C3(40,46,50), C3(210,245,70), C3(32,42,16), C3(90,220,210), C3(250,250,250), C3(150,160,164), C3(40,46,50), C3(240,140,60), C3(90,220,210), C3(8,10,12), C3(175,145,255)},
-    {C3(10,8,8), C3(26,18,16), C3(56,36,30), C3(255,120,40), C3(50,24,12), C3(255,214,80), C3(255,246,236), C3(170,140,120), C3(56,36,30), C3(255,60,60), C3(255,214,80), C3(10,8,8), C3(255,170,120)},
-    /* for every theme: SYNTHWAVE, MINT */
-    {C3(18,8,30), C3(32,16,52), C3(70,40,100), C3(255,70,200), C3(60,20,70), C3(80,230,255), C3(250,236,255), C3(170,140,200), C3(64,36,90), C3(255,160,60), C3(255,70,200), C3(18,8,30), C3(80,230,255)},
-    {C3(8,20,16), C3(14,34,28), C3(34,70,58), C3(120,255,190), C3(20,60,44), C3(255,230,140), C3(230,255,244), C3(120,170,150), C3(30,64,52), C3(255,140,90), C3(120,255,190), C3(8,20,16), C3(255,230,140)},
-    /* MONO: white on black (classic); INVERT: greys, dark on light, the cards a shade darker (as through a tint) */
-    {C3(0,0,0), C3(16,16,16), C3(70,70,70), C3(255,255,255), C3(48,48,48), C3(200,200,200), C3(255,255,255), C3(140,140,140), C3(50,50,50), C3(255,255,255), C3(255,255,255), C3(0,0,0), C3(200,200,200)},
-    {C3(206,209,212), C3(184,188,192), C3(156,160,165), C3(0,0,0), C3(160,164,170), C3(0,0,0), C3(0,0,0), C3(70,74,80), C3(166,170,175), C3(0,0,0), C3(0,0,0), C3(222,224,226), C3(70,74,90)},
-    /* RED (the STUDIO look in red), ICE */
-    {C3(14,8,9), C3(30,14,16), C3(66,30,34), C3(255,64,72), C3(62,14,18), C3(255,150,120), C3(248,236,236), C3(170,130,132), C3(58,26,30), C3(255,190,60), C3(255,64,72), C3(14,8,9), C3(255,140,170)},
-    {C3(8,14,22), C3(16,26,40), C3(38,56,80), C3(150,220,255), C3(20,44,66), C3(220,240,255), C3(236,246,255), C3(130,156,180), C3(34,52,74), C3(255,180,90), C3(150,220,255), C3(8,14,22), C3(190,170,255)},
-    /* FLUO: one fluorescent green on a deep black-green, the rest quiet (mint for the second, amber for warnings) */
-    {C3(2,7,4), C3(8,18,11), C3(24,48,31), C3(57,255,20), C3(12,46,10), C3(150,255,200), C3(236,255,242), C3(112,150,126), C3(20,40,27), C3(255,214,64), C3(57,255,20), C3(2,7,4), C3(190,255,120)},
-    /* GLOW (its own two): FLUO GREEN, TOXIC (a yellow-green); the panels deep, the accent bright: the gradients go from one to the other */
-    {C3(1,6,3), C3(6,22,12), C3(20,62,34), C3(57,255,20), C3(10,70,16), C3(90,255,190), C3(240,255,244), C3(110,160,128), C3(16,44,26), C3(255,200,60), C3(57,255,20), C3(1,6,3), C3(0,230,180)},
-    {C3(4,6,1), C3(16,22,4), C3(52,66,12), C3(198,255,0), C3(54,78,0), C3(120,240,255), C3(250,255,232), C3(150,165,110), C3(36,46,10), C3(255,150,40), C3(198,255,0), C3(4,6,1), C3(120,240,255)},
-    /* for every theme too: PINK, GOLD */
-    {C3(10,8,34), C3(66,26,62), C3(255,60,170), C3(255,60,170), C3(110,30,84), C3(90,170,255), C3(255,240,250), C3(196,156,200), C3(40,24,62), C3(255,190,60), C3(255,60,170), C3(16,4,12), C3(120,170,255)},   /* (PINK: fluo pink edges, a darker pale pink inside, blue around: synthwave) */
-    {C3(12,9,2), C3(28,22,6), C3(70,56,16), C3(255,196,40), C3(72,52,8), C3(255,240,180), C3(255,250,236), C3(176,160,120), C3(56,44,14), C3(255,110,50), C3(255,196,40), C3(12,9,2), C3(255,140,90)},
-    /* TECH (its own two): VOLT (fluo green, an ice white-cyan beside it), CYBER (electric cyan, magenta beside it) */
-    {C3(2,5,6), C3(8,18,16), C3(22,50,44), C3(57,255,20), C3(8,56,20), C3(120,255,230), C3(240,255,250), C3(104,150,140), C3(16,38,34), C3(255,200,60), C3(57,255,20), C3(2,5,6), C3(120,255,230)},
-    {C3(2,4,10), C3(8,14,30), C3(22,40,80), C3(0,225,255), C3(6,48,76), C3(255,70,200), C3(238,250,255), C3(104,136,170), C3(16,30,60), C3(255,190,60), C3(0,225,255), C3(2,4,10), C3(255,70,200)},
-    /* for every theme: SKY (light: white cards on a pale blue, navy text, a clear blue accent), BLAZE (black, greys, fluo orange, the text white) */
-    {C3(210,222,236), C3(240,244,250), C3(160,182,208), C3(18,108,210), C3(198,216,240), C3(28,62,142), C3(8,22,44), C3(64,84,110), C3(190,206,226), C3(226,104,16), C3(28,62,142), C3(255,255,255), C3(120,76,206)},   /* (SKY: a blue-grey, its second blue navy) */
-    {C3(0,0,0), C3(22,22,24), C3(72,72,76), C3(255,112,0), C3(70,30,0), C3(170,170,176), C3(255,255,255), C3(176,176,182), C3(46,46,50), C3(255,60,40), C3(255,128,0), C3(0,0,0), C3(255,176,64)},
-    /* RIBBON (its own two): EMBER (orange, a cyan beside it, yellow, violet: on a deep navy), ICE NEON (cyan, magenta beside it) */
-    {C3(28,32,46), C3(46,52,72), C3(86,98,126), C3(255,128,48), C3(104,52,26), C3(90,214,255), C3(250,251,255), C3(164,174,194), C3(58,66,88), C3(255,200,64), C3(255,128,48), C3(20,22,32), C3(196,144,255)},   /* (EMBER: a little lighter) */
-    {C3(14,22,38), C3(28,40,60), C3(62,82,112), C3(80,210,255), C3(20,60,82), C3(255,96,180), C3(244,250,255), C3(140,158,182), C3(38,50,70), C3(255,200,60), C3(80,210,255), C3(14,22,38), C3(170,130,255)},   /* (ICE NEON: a little lighter) */
-};
-static const char *const PAL_NAME[7][2] = {{"FLUO GREEN", "TOXIC"}, {"STUDIO", "OCEAN"}, {"PURE", "PURE RED"}, {"RACK", "MAGMA"}, {"VOLT", "CYBER"}, {"EMBER", "ICE NEON"}, {"EMBER", "ICE NEON"}};
 static uint16_t kc[KC_N];
-static uint8_t theme, theme_pal, g_rad;
-static uint16_t kc_acc2;                        /* (1.2.20b) a second, soft accent: the knobs' boxes, the line of the picture */
-static uint8_t g_duo = 1;                       /* (1.2.20b) the touches of colour on (off: one colour, as before) */        /* (g_rad: a RAD palette, the gradient version of theme_pal) */
-#define NPAL_BASE 13u                           /* the palettes: 0..12, then their RAD versions 13..25 */
-#define PAL_SKY 11u
-static uint16_t g_rtop, g_rbot, g_rcell;        /* RAD: the background's top and bottom, the cards' bottom */
-static uint8_t g_wgrad, g_sky, g_rflat;          /* (g_rflat: RAD, the boxes left plain) */                  /* (g_sky: SKY, office-like: square windows in relief, with a shadow) */                         /* 1: the oscillator's line yellow -> orange -> light red (SYNTHWAVE RAD) */
-#define PAL_BW (theme_pal == 4u || theme_pal == 5u)   /* black and white, inverted: no colours of their own */
+static uint8_t theme;
 static uint16_t g_mix(uint16_t a, uint16_t b, uint32_t t);
-static uint8_t g_con, g_bri = 3;                /* BRIGHTNESS: 0 ECO, 1 NORMAL, 2 BRIGHT, 3 MAX */
+static uint8_t g_bri = 3;                /* BRIGHTNESS: 0 ECO, 1 NORMAL, 2 BRIGHT, 3 MAX */
 static uint32_t bri_ch(uint32_t v, uint32_t f, uint32_t max) { v = v * f >> 8; return v > max ? max : v; }
 static uint16_t bri_px(uint16_t c, uint32_t f)  /* every channel x f / 256 (f > 256: brighter, to the channel's top) */
 {
     return (uint16_t)(bri_ch(c >> 11, f, 31u) << 11 | bri_ch((c >> 5) & 63u, f, 63u) << 5 | bri_ch(c & 31u, f, 31u));
 }
-/* CONTRAST: 0 as drawn, 1 HIGH and 2 MAX: the background to black, the text to white */
-static uint32_t con_ch(uint32_t v, uint32_t a, uint32_t b)   /* one channel (8 bits): a -> 0, b -> 255 (a > b: reversed) */
+#define NSTUDIO_THEMES 6u
+static const uint16_t STUDIO_PALS[NSTUDIO_THEMES][KC_N] = {
+    /* 0: DAYLIGHT STUDIO — warm stone #ece9e1 + Cobalt #1a56db */
+    {C3(236,233,225), C3(223,219,208), C3(185,179,164), C3(26,86,219), C3(210,205,192), C3(26,86,219),
+     C3(20,20,20), C3(88,86,80), C3(194,189,176), C3(154,80,0), C3(26,86,219), C3(255,255,255), C3(139,61,255)},
+    /* 1: MIDNIGHT STUDIO — deep graphite #111317 + Sky Cyan #38bdf8 */
+    {C3(17,19,23), C3(27,30,37), C3(59,66,82), C3(56,189,248), C3(37,42,52), C3(56,189,248),
+     C3(240,243,247), C3(142,150,164), C3(49,55,68), C3(245,158,11), C3(56,189,248), C3(9,17,24), C3(167,139,250)},
+    /* 2: BRAUN AMBER — warm charcoal #141413 + Signal Orange #f97316 */
+    {C3(20,20,19), C3(31,30,28), C3(71,67,62), C3(249,115,22), C3(43,41,38), C3(249,115,22),
+     C3(242,239,233), C3(154,148,138), C3(58,55,51), C3(234,179,8), C3(249,115,22), C3(20,16,11), C3(192,132,252)},
+    /* 3: MATCHA PAPER — sage paper #e7ece4 + Deep Pine #0f766e */
+    {C3(231,236,228), C3(217,225,212), C3(169,183,162), C3(15,118,110), C3(202,213,196), C3(15,118,110),
+     C3(21,28,22), C3(77,92,79), C3(184,197,177), C3(154,71,8), C3(15,118,110), C3(255,255,255), C3(124,58,237)},
+    /* 4: ACID LAB — olive-black #0d100d + Acid Lime #a3e635 */
+    {C3(13,16,13), C3(23,28,22), C3(57,68,55), C3(163,230,53), C3(33,40,31), C3(163,230,53),
+     C3(238,245,236), C3(132,148,129), C3(45,54,43), C3(251,191,36), C3(163,230,53), C3(13,16,13), C3(192,132,252)},
+    /* 5: CRIMSON TAPE — warm bone #f0ece6 + Vermilion #c8281e */
+    {C3(240,236,230), C3(227,221,212), C3(184,175,161), C3(200,40,30), C3(214,207,196), C3(200,40,30),
+     C3(25,22,20), C3(99,92,84), C3(197,189,176), C3(154,71,8), C3(200,40,30), C3(255,255,255), C3(124,58,237)},
+};
+static const struct { uint16_t warn, key_w, key_b, key_bi; uint8_t dark; } STUDIO_EX[NSTUDIO_THEMES] = {
+    {C3(217,56,30),  C3(236,233,225), C3(56,54,50),  C3(255,255,255), 0}, /* Daylight */
+    {C3(248,113,113),C3(43,48,59),    C3(12,14,18),  C3(207,214,227), 1}, /* Midnight */
+    {C3(239,68,68),  C3(48,45,41),    C3(13,12,11),  C3(220,214,204), 1}, /* Braun Amber */
+    {C3(220,38,38),  C3(231,236,228), C3(46,58,48),  C3(255,255,255), 0}, /* Matcha Paper */
+    {C3(251,113,133),C3(38,47,36),    C3(8,10,8),    C3(212,227,208), 1}, /* Acid Lab */
+    {C3(153,27,27),  C3(240,236,230), C3(58,52,48),  C3(255,255,255), 0}, /* Crimson Tape */
+};
+static uint16_t kc_warn, kc_keyw, kc_keyb, kc_keybi, kc_wavefill;
+static uint8_t kc_dark;
+
+static void theme_set(uint32_t t)
 {
-    if (a > b) return 255u - con_ch(255u - v, 255u - a, 255u - b);
-    if (b <= a + 8u) return v;
-    return v <= a ? 0u : v >= b ? 255u : (v - a) * 255u / (b - a);
-}
-static uint16_t con_px(uint16_t c, uint16_t bg, uint16_t wh)
-{
-    uint32_t r = con_ch((c >> 11) * 255u / 31u, (bg >> 11) * 255u / 31u, (wh >> 11) * 255u / 31u);
-    uint32_t g = con_ch(((c >> 5) & 63u) * 255u / 63u, ((bg >> 5) & 63u) * 255u / 63u, ((wh >> 5) & 63u) * 255u / 63u);
-    uint32_t b = con_ch((c & 31u) * 255u / 31u, (bg & 31u) * 255u / 31u, (wh & 31u) * 255u / 31u);
-    return RGB(r, g, b);
-}
-static uint32_t lum8(uint16_t c) { return ((c >> 11) * 255u / 31u * 77u + ((c >> 5) & 63u) * 255u / 63u * 150u + (c & 31u) * 255u / 31u * 29u) >> 8; }
-static void lum_gap(uint32_t k, uint32_t min)   /* a text colour too close to the background (in luminance): pushed to white or black, whichever is farther */
-{
-    uint32_t b = lum8(kc[KC_BG]), t = lum8(kc[k]);
-    if ((t > b ? t - b : b - t) < min) kc[k] = b < 128u ? 0xFFFFu : 0x0000u;
-}
-static void theme_set(uint32_t t, uint32_t pal)
-{
-    uint32_t i, k, con;
-    theme = (uint8_t)(t < 8u ? t : 0u);   /* (7: CLASSIC, GLOW's look and colours, flat) */
-    g_rad = (uint8_t)(pal >= NPAL_BASE && pal < 2u * NPAL_BASE);
-    theme_pal = (uint8_t)(pal < NPAL_BASE ? pal : pal < 2u * NPAL_BASE ? pal - NPAL_BASE : 0u);
-    k = theme_pal < 2u ? (theme == 0u || theme == 7u ? 15u : theme < 4u ? theme * 2u : theme == 4u ? 19u : 23u) + theme_pal : theme_pal < 9u ? 6u + theme_pal : theme_pal < 11u ? 8u + theme_pal : 10u + theme_pal;   /* (rows: 4 themes x 2, 7 for all, GLOW's 2, 2 more for all, TECH's 2, SKY and BLAZE) */
-    con = g_con && theme_pal != PAL_SKY && !(theme >= 5u && theme <= 6u && theme_pal < 2u);   /* (SKY, and RIBBON's EMBER and ICE NEON, keep their own lighter grounds) */
-    for (i = 0; i < KC_N; i++) kc[i] = con ? con_px(PALS[k][i], PALS[k][KC_BG], PALS[k][KC_WHITE]) : PALS[k][i];   /* (SKY keeps its pale blue) */
-    g_rtop = g_mix(kc[KC_BG], kc[KC_LIME], 110); g_rbot = g_mix(kc[KC_BG], kc[KC_CYAN], 110); g_rcell = g_mix(kc[KC_BG], kc[KC_CYAN], 60);
-    g_wgrad = 0;
-    g_rflat = 0;
-    g_sky = theme_pal == PAL_SKY;
-    if (g_rad && (theme == 0u || theme == 7u) && theme_pal == 0u) {   /* CLASSIC GLOW, FLUO GREEN RAD: a deeper, bluer green into a night blue, the line yellow */
-        g_rtop = RGB(10, 74, 66); g_rbot = RGB(3, 7, 30); g_rcell = RGB(4, 22, 40);
-        kc[KC_WAVE] = RGB(255, 222, 40);
-    } else if (g_rad && theme >= 5u && theme <= 6u && theme_pal == 1u) {   /* (RIBBON) ICE NEON RAD: a cyan blue into a pale dark blue-green */
-        g_rtop = RGB(40, 150, 196); g_rbot = RGB(20, 58, 58); g_rcell = RGB(24, 64, 72);
-    } else if (g_rad && theme_pal == 4u) {      /* BLACK / WHITE RAD: darker at the top, lighter at the bottom, the boxes a touch lighter */
-        g_rtop = RGB(20, 20, 22); g_rbot = RGB(92, 94, 98); g_rcell = RGB(64, 66, 70);
-    } else if (g_rad && theme_pal == 5u) {      /* INVERTED RAD: the gradient outside (dark at the top, darker toward the bottom), the boxes plain light grey */
-        g_rtop = RGB(96, 98, 104); g_rbot = RGB(24, 25, 28); g_rflat = 1;
-    } else if (g_rad && theme_pal == PAL_SKY) {   /* SKY RAD: turned over, an off-white touched with blue at the top, the blue at the bottom */
-        g_rtop = RGB(238, 243, 250); g_rbot = g_mix(kc[KC_BG], kc[KC_LIME], 110); g_rcell = RGB(214, 228, 246);
-    } else if (g_rad && theme_pal == 2u) {      /* SYNTHWAVE RAD: violet into a very dark blue-violet, the line yellow to orange to light red */
-        g_rtop = RGB(96, 34, 140); g_rbot = RGB(6, 4, 20); g_rcell = RGB(20, 10, 46);
-        kc[KC_WAVE] = RGB(255, 140, 20); g_wgrad = 1;
-    }
-    if (con) {                                  /* (the cards stay apart from the background) */
-        kc[KC_PANEL] = g_mix(kc[KC_PANEL], PALS[k][KC_PANEL], 128u);
-    }
-    lum_gap(KC_WHITE, 120u); lum_gap(KC_GREY, 70u); lum_gap(KC_LIME, 70u);   /* (the text always stands off its background) */
-    {                                           /* (1.2.20b) the second accent: a soft gold beside a cold accent, a pale cyan beside a warm one */
-        uint32_t r = kc[KC_LIME] >> 11, g = (kc[KC_LIME] >> 6) & 31u, b = kc[KC_LIME] & 31u;
-        kc_acc2 = r > b && r * 4u >= g * 3u ? g_mix(kc[KC_CYAN], kc[KC_WHITE], 70) : g_mix(kc[KC_LIME], RGB(255, 206, 84), 225);
-        g_duo = !PAL_BW;
-        if (!g_duo) kc_acc2 = kc[KC_LIME];
-    }
+    uint32_t i;
+    theme = (uint8_t)(t < NSTUDIO_THEMES ? t : 0u);
+    for (i = 0; i < KC_N; i++) kc[i] = STUDIO_PALS[theme][i];
+    kc_warn = STUDIO_EX[theme].warn;
+    kc_keyw = STUDIO_EX[theme].key_w;
+    kc_keyb = STUDIO_EX[theme].key_b;
+    kc_keybi = STUDIO_EX[theme].key_bi;
+    kc_dark = STUDIO_EX[theme].dark;
+    kc_wavefill = g_mix(kc[KC_PANEL], kc[KC_WAVE], kc_dark ? 42u : 36u);
     if (g_bri < 3u) {                           /* ECO, NORMAL, BRIGHT: every channel scaled on its own; MAX: the colours as drawn */
         static const uint16_t F[3] = {104, 168, 218};
         for (i = 0; i < KC_N; i++) kc[i] = bri_px(kc[i], F[g_bri]);
-        kc_acc2 = bri_px(kc_acc2, F[g_bri]);
+        kc_warn = bri_px(kc_warn, F[g_bri]);
+        kc_keyw = bri_px(kc_keyw, F[g_bri]);
+        kc_keyb = bri_px(kc_keyb, F[g_bri]);
+        kc_keybi = bri_px(kc_keybi, F[g_bri]);
+        kc_wavefill = bri_px(kc_wavefill, F[g_bri]);
     }
 }
 #define K_BG kc[KC_BG]
 #define K_PANEL kc[KC_PANEL]
+#define K_SURF2 kc[KC_LIMED]
 #define K_LINE kc[KC_LINE]
 #define K_LIME kc[KC_LIME]
 #define K_LIMED kc[KC_LIMED]
@@ -144,29 +86,30 @@ static void theme_set(uint32_t t, uint32_t pal)
 #define K_TRACK kc[KC_TRACK]
 #define K_ORANGE kc[KC_ORANGE]
 #define K_WAVE kc[KC_WAVE]
+#define K_WAVEFILL kc_wavefill
 #define K_INK kc[KC_INK]
 #define K_MOD kc[KC_MOD]
-#define K_ACC2 kc_acc2
-#define K_WARM g_mix(kc[KC_LIME], 0xFEA7u, 110)   /* (1.2.14b) the accent pulled towards yellow: the windows' rims, the pop-ups */
+#define K_WARN kc_warn
+#define K_KEYW kc_keyw
+#define K_KEYB kc_keyb
+#define K_KEYBI kc_keybi
+#define K_DARK kc_dark
 
 /* the fonts: three families (1.2.0b: SANS DejaVu Sans Bold, OUTFIT, TEKTUR; the six others went, 60 KB of flash for the
- * code), five sizes; OUTFIT and TEKTUR in the three small sizes, the big titles in SANS */
+ * code), five sizes; OUTFIT and TEKTUR in the three small sizes, the big titles and values in SANS */
 #define NFONT 3u
 static const ks_font_t *const FAMS[NFONT][5] = {{&F_XS, &F_S, &F_M, &F_B, &F_L}, {&F_OXS, &F_OS, &F_OM, &F_B, &F_L},
                                            {&F_TXS, &F_TS, &F_TM, &F_B, &F_L}};
 static uint8_t g_bold;                          /* (drawn twice, a pixel apart: none of the three now) */
 static const ks_font_t *tf[5] = {&F_XS, &F_S, &F_M, &F_B, &F_L};
-static const ks_font_t *tf_hint;
-static void font_set(uint32_t f, uint32_t zoom)   /* (SKY: always SANS, the most readable) */
+static void font_set(uint32_t f, uint32_t zoom)
 {
     uint32_t i;
-    if (theme_pal == PAL_SKY) f = 0u;
     f %= NFONT;
     for (i = 0; i < 5u; i++) tf[i] = FAMS[f][i];
     if (zoom && !f) { tf[1] = &F_FZS; tf[2] = &F_FZM; }
     else if (zoom) { tf[1] = FAMS[f][2]; tf[2] = &F_FZM; }   /* (OUTFIT, TEKTUR: S as their M, M as SANS's bigger M) */
     g_bold = 0;
-    tf_hint = zoom ? FAMS[f][1] : FAMS[f][0];   /* (1.2.11b: LOUPE: the hints and subtitles a size up, where they fit) */
 }
 #define T_XS tf[0]
 #define T_S tf[1]
@@ -215,20 +158,89 @@ static void g_pxa(int32_t x, int32_t y, uint16_t c, uint32_t t)   /* a pixel ble
         *p = g_mix(*p, c, t);
     }
 }
+static void g_dim_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, uint32_t alpha)   /* blend existing band pixels toward c (0..256) */
+{
+    int32_t x1 = x + w, y1 = y + h, i;
+    if (x < g_cx0) x = g_cx0;
+    if (x1 > g_cx1) x1 = g_cx1;
+    if (y < g_cy0) y = g_cy0;
+    if (y1 > g_cy1) y1 = g_cy1;
+    if (y < g_y0) y = g_y0;
+    if (y1 > g_y0 + (int32_t)BAND_H) y1 = g_y0 + (int32_t)BAND_H;
+    for (; y < y1; y++) {
+        uint16_t *p = &g_buf[(uint32_t)(y - g_y0) * 240u];
+        for (i = x; i < x1; i++) p[i] = g_mix(p[i], c, alpha);
+    }
+}
+static void g_fade_x(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int dir)   /* dir=0: solid left->clear right; dir=1: clear left->solid right */
+{
+    int32_t y0 = y < g_y0 ? g_y0 : y, y1 = y + h > g_y0 + (int32_t)BAND_H ? g_y0 + (int32_t)BAND_H : y + h, i, j;
+    if (y0 < g_cy0) y0 = g_cy0;
+    if (y1 > g_cy1) y1 = g_cy1;
+    if (w <= 0 || y0 >= y1) return;
+    for (j = y0; j < y1; j++) {
+        uint16_t *p = &g_buf[(uint32_t)(j - g_y0) * 240u];
+        for (i = 0; i < w; i++) {
+            int32_t px = x + i;
+            uint32_t t;
+            if (px < g_cx0 || px >= g_cx1) continue;
+            t = dir ? (uint32_t)((i + 1) * 256 / w) : (uint32_t)((w - i) * 256 / w);
+            if (t > 256u) t = 256u;
+            p[px] = g_mix(p[px], c, t);
+        }
+    }
+}
+/* Integer filled pie-chart sector sweeping clockwise from 12 o'clock (frac 0..256), band-clipped & 1px anti-aliased */
+static void g_pie(int32_t cx, int32_t cy, int32_t r, uint32_t frac, uint16_t track_c, uint16_t acc_c)
+{
+    static const uint8_t ATAN32[33] = {
+        0, 1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18,
+        19, 20, 21, 22, 23, 24, 25, 26, 27, 27, 28, 29, 30, 30, 31, 32, 32
+    };
+    int32_t y0, y1, x0, x1, y, x, r_in2, r_out2, span;
+    if (r <= 0) return;
+    y0 = cy - r - 1; y1 = cy + r + 1; x0 = cx - r - 1; x1 = cx + r + 1;
+    r_in2 = (r - 1) * (r - 1); r_out2 = (r + 1) * (r + 1); span = r_out2 - r_in2;
+    if (!g_vis(y0, y1 - y0 + 1)) return;
+    if (y0 < g_y0) y0 = g_y0;
+    if (y1 >= g_y0 + (int32_t)BAND_H) y1 = g_y0 + (int32_t)BAND_H - 1;
+    if (y0 < g_cy0) y0 = g_cy0;
+    if (y1 >= g_cy1) y1 = g_cy1 - 1;
+    if (x0 < g_cx0) x0 = g_cx0;
+    if (x1 >= g_cx1) x1 = g_cx1 - 1;
+    for (y = y0; y <= y1; y++) {
+        int32_t dy = y - cy;
+        uint16_t *row = &g_buf[(uint32_t)(y - g_y0) * 240u];
+        for (x = x0; x <= x1; x++) {
+            int32_t dx = x - cx, d2 = dx * dx + dy * dy;
+            uint16_t col;
+            if (d2 >= r_out2) continue;
+            if (frac >= 256u) col = acc_c;
+            else if (frac == 0u) col = track_c;
+            else {
+                uint32_t ang;
+                if (dx == 0 && dy == 0) ang = 0u;
+                else if (dx >= 0 && dy <= 0) {
+                    int32_t ay = -dy;
+                    ang = dx <= ay ? ATAN32[(uint32_t)(dx * 32 / ay)] : 64u - ATAN32[(uint32_t)(ay * 32 / dx)];
+                } else if (dx >= 0 && dy > 0) {
+                    ang = dy <= dx ? 64u + ATAN32[(uint32_t)(dy * 32 / dx)] : 128u - ATAN32[(uint32_t)(dx * 32 / dy)];
+                } else if (dx < 0 && dy >= 0) {
+                    int32_t ax = -dx;
+                    ang = ax <= dy ? 128u + ATAN32[(uint32_t)(ax * 32 / dy)] : 192u - ATAN32[(uint32_t)(dy * 32 / ax)];
+                } else {
+                    int32_t ax = -dx, ay = -dy;
+                    ang = ay <= ax ? 192u + ATAN32[(uint32_t)(ay * 32 / ax)] : 256u - ATAN32[(uint32_t)(ax * 32 / ay)];
+                }
+                col = ang < frac ? acc_c : track_c;
+            }
+            if (d2 <= r_in2) row[x] = col;
+            else row[x] = g_mix(row[x], col, (uint32_t)((r_out2 - d2) * 256 / span));
+        }
+    }
+}
 static void g_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t fill, uint16_t edge)   /* rounded, 1 px edge */
 {
-    if (g_sky && w >= 8 && h >= 8) {            /* SKY: square, a shadow below and right, lit from the top (a bevel), a light gradient */
-        int32_t j;
-        uint16_t sh = g_mix(kc[KC_BG], RGB(20, 50, 100), 70), hi = g_mix(fill, 0xFFFFu, 150), lo = g_mix(fill, RGB(40, 80, 140), 40);
-        if (!g_vis(y, h + 2)) return;
-        g_rect(x + 2, y + h, w, 2, sh);
-        g_rect(x + w, y + 2, 2, h - 2, sh);
-        g_rect(x, y, w, h, edge);
-        for (j = 1; j < h - 1; j++) g_rect(x + 1, y + j, w - 2, 1, g_mix(hi, lo, (uint32_t)(j * 256 / h)));
-        g_rect(x + 1, y + 1, w - 2, 1, 0xFFFFu);   /* (the bevel: a white top edge, a darker bottom one) */
-        g_rect(x + 1, y + h - 2, w - 2, 1, g_mix(edge, fill, 90));
-        return;
-    }
     if (!g_vis(y, h)) return;
     g_rect(x + 1, y, w - 2, h, edge);
     g_rect(x, y + 1, w, h - 2, edge);
@@ -237,35 +249,6 @@ static void g_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t fill, uin
     g_px(x + w - 2, y + 1, edge);
     g_px(x + 1, y + h - 2, edge);
     g_px(x + w - 2, y + h - 2, edge);
-}
-/* a setting's bar: the part up to the knob a little softer, the knob's place a sharp line, a light fade on each side */
-static void g_hgrad(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c0, uint16_t c1)   /* left c0 .. right c1 */
-{
-    int32_t i;
-    if (w <= 0 || !g_vis(y, h)) return;
-    if (theme == 7u) { g_rect(x, y, w, h, g_mix(c0, c1, 96)); return; }   /* (CLASSIC: GLOW without the gradients, the colour flat) */
-    for (i = 0; i < w; i++) g_rect(x + i, y, 1, h, g_mix(c0, c1, (uint32_t)(i * 256 / w)));
-}
-static void g_vgrad(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c0, uint16_t c1)   /* top c0 .. bottom c1 (this band only) */
-{
-    int32_t j = y > g_y0 ? y : g_y0, e = y + h < g_y0 + (int32_t)BAND_H ? y + h : g_y0 + (int32_t)BAND_H;
-    if (theme == 7u && j < e) { g_rect(x, j, w, e - j, g_mix(c0, c1, 96)); return; }
-    for (; j < e; j++) g_rect(x, j, w, 1, g_mix(c0, c1, (uint32_t)((j - y) * 256 / h)));
-}
-static void g_vbar(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t frac, uint16_t c)   /* frac 0..256 */
-{
-    int32_t f = (int32_t)((uint32_t)(w - 2) * frac >> 8), i;
-    uint16_t soft = g_mix(K_TRACK, c, 150);
-    if (!g_vis(y, h)) return;
-    g_rect(x, y, w, h, K_TRACK);
-    if (f > 0) g_rect(x, y, f, h, soft);
-    for (i = 1; i <= 6; i++) {
-        uint32_t t = 256u - (uint32_t)i * 34u;
-        if (f - i >= 0) g_rect(x + f - i, y, 1, h, g_mix(soft, c, t));
-        if (f + 1 + i < w) g_rect(x + f + 1 + i, y, 1, h, g_mix(K_TRACK, c, t * 3u / 4u));
-    }
-    g_rect(x + f, y, 2, h, c);
-    if (h > 3) { g_px(x, y, K_BG); g_px(x, y + h - 1, K_BG); g_px(x + w - 1, y, K_BG); g_px(x + w - 1, y + h - 1, K_BG); }
 }
 static void g_bar(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t frac, uint16_t c)   /* frac 0..256 */
 {
@@ -339,8 +322,17 @@ static void g_text_r(const ks_font_t *f, int32_t xr, int32_t y, const char *s, u
 static void g_text_c(const ks_font_t *f, int32_t xc, int32_t y, const char *s, uint16_t c) { g_text(f, xc - g_text_w(f, s) / 2, y, s, c); }
 
 static char *str_cat(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
+static char *str_title(char *p, const char *s)  /* a beat's name as a style: UK Garage, DnB, Four Floor */
+{
+    const char *w = s;
+    for (; *s; s++) {
+        if (s > w && s[-1] == ' ') w = s;
+        *p++ = s == w || *s == ' ' || (w[0] == 'U' && w[1] == 'K') || (w[0] == 'D' && w[1] == 'N' && s == w + 2) ? *s : (char)(*s + 32);
+    }
+    *p = 0;
+    return p;
+}
 static int32_t g_text_w(const ks_font_t *f, const char *s);
-static const ks_font_t *g_hint(const char *t, int32_t w) { return tf_hint && tf_hint != tf[0] && g_text_w(tf_hint, t) <= w ? tf_hint : tf[0]; }   /* (a hint, a subtitle: bigger with the LOUPE when it fits w) */
 static const ks_font_t *g_fit(const ks_font_t *f, const char *t, int32_t w)   /* f, or the next size down that fits w */
 {
     int32_t i;

@@ -1,7 +1,6 @@
 # K-WASUB · Technical notes
 
 For the user guide see the [manual](../manual.html). These notes are for people who build, test or modify the firmware.
-(Version française : [`fr/NOTES-TECHNIQUES.md`](../fr/NOTES-TECHNIQUES.md).)
 
 ## The machine
 
@@ -25,14 +24,14 @@ There is one block of latency (5.8 ms). The start of core 1 follows the JieLi SD
 - if core 1 does not answer, everything runs on core 0 (same sound);
 - if core 1 cannot keep up (6 late or cut blocks out of the last 32, about 0.2 s), core 0 takes the voices back, `CORE 1 TOO SLOW: 1 CORE` shows; for this session only (0.9.52: the next start tries two cores again);
 - if the FM-1 crashes (crash, watchdog, low voltage) within 10 s of a two-core start, the next start uses one core; `SYSTEM › AUDIO CORES` lets you try again (0.9.52: a power off or a restart asked for no longer counts);
-- `SYSTEM › AUDIO CORES` says why two cores do not run: `AT NEXT START`, `CORE 1 SILENT` (it did not answer at the start), `STOPPED: TOO SLOW`, `STOPPED: FLASH` (it did not wait for a flash write), `SAFE (CRASH)`; the start screen too;
+- `SYSTEM › AUDIO CORES` says why two cores do not run: `AT NEXT START`, `CORE 1 SILENT` (it did not answer at the start), `STOPPED: TOO SLOW`, `STOPPED: FLASH` (it did not wait for a flash write), `SAFE (CRASH)`;
 - before an update, UBOOT mode or a crash, core 1 is put back in reset.
 
 ## Load and stability
 
 - **Governor**: a block over 70 % twice in a row (or over 92 % once) thins the sound out one step: 1 reverb and chorus off, 2 two voices and 3 saws per SUPER, 3 one voice and 2 saws. Two seconds under 45 % brings a step back. `CPU LOAD` shows `· -1`, `-2` or `-3`.
 - **Audio budget**: the effects' time is measured every block, and the voices get what is left of 80 % of the block (at least a quarter); core 0's wait for core 1 is capped at half a block. Without this, a heavy effect chain could starve the main loop, the watchdog (about 8 s, fed from the main loop) would fire, and the FM-1 would restart (it looked like switching off).
-- **LAST STOP**: the reset source (`fm1_boot.p3_rst`: power-on, low voltage, watchdog, long press, 1.2 V, soft) and a crash mark kept in `.noinit` (address of the fault) are read at start-up, shown in orange on the start screen and in `SYSTEM`.
+- **LAST STOP**: the reset source (`fm1_boot.p3_rst`: power-on, low voltage, watchdog, long press, 1.2 V, soft) and a crash mark kept in `.noinit` (address of the fault) are read at start-up, shown at the bottom of HOME for 6 s after a stop nobody asked for, and in `SYSTEM`.
 - **Output stage** (core 0, end of `fx_render`): optional multiband (3 bands, one-pole splits at 120 Hz and 2.5 kHz, block-rate gains), mono bass (two one-pole low-passes, 60–200 Hz), DEEP BASS shelf (about 90 Hz), glue gain, DC removal, AUTO LEVEL (block-rate gain toward a mean level of 8000, x0.5 .. x2.5, up in about 3 s, down in about 0.7 s, still below a mean of 600), master volume, limiter (instant attack under a 29000 ceiling, about 50 ms release), soft clip.
 
 ## Patches and storage
@@ -61,14 +60,15 @@ OSC C plays 8-bit mu-law sounds from flash (`KS_SMP`, 10 sounds at 22.05 kHz and
 
 ```sh
 cd source
-./build.sh --release 1.2.20b                 # build/k-wasub-1.2.20b.fwsc   (X.Y, X.Y.Z or X.Y.Z-suffix; identity FM-1_97Y for 0.Y, FM-1_1990 for 1.Y (1.2.20b on))
-APP_VER=1.2.20b bash web/make_emulator.sh    # ../emulator/index.html  
+./build.sh --release 1.2.22b                 # build/k-wasub-1.2.22b.fwsc   (X.Y, X.Y.Z or X.Y.Z-suffix; identity FM-1_97Y for 0.Y, FM-1_1990 for 1.Y (1.2.20b on))
+APP_VER=1.2.22b bash web/make_emulator.sh    # ../emulator/index.html  
 bash web/make_installer.sh                  # ../installer.html with the newest install/k-wasub-*.fwsc
 sh web/make_data.sh                         # ../data.html (backup, WAV export, samples) with web/kwlink.js
 node tests/link.mjs                         # the Data link against the emulator
 bash tests/run_stress.sh                    # 13 000 parameter runs under UBSan
+bash tests/run_knobs.sh                     # every knob on every page, saved patterns never written over
 python3 tests/manual_shots.py               # every screen of the manual -> docs/img
-python3 tools/make_manual.py                # (from the repo root) manual.html and fr/manual.html, short, from one text
+python3 tools/make_manual.py                # (from the repo root) manual.html
 ```
 Toolchain and SDK: see [`source/BUILDING.md`](../source/BUILDING.md). The build checks the memory map, that no register address appears outside `hal/`, and that the package fits the loader's limits.
 

@@ -1,18 +1,28 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* K-WASUB: a bass synthesizer for the M-VAVE FM-1 (drum & bass, dub, dubstep, techno), born from KAWA.
  *
- * Two oscillators with eight engines each (ANALOG, SUPER/REESE, WAVETABLE, FM, PHASE DIST, WAVEFOLDER, HARD
- * SYNC, VOCAL), added, ring-modulated or cross-modulated, a sub and a noise, a filter with seven characters
- * (ladder LP 24 / LP 12 / BP / HP / NOTCH, VOWEL, COMB), three envelopes, two LFOs locked to the tempo for the
- * wobble (rate changes stay on the beat), a 4-slot matrix, and an effect rack (saturation, crush, chorus,
- * dub delay, reverb, glue). Mono, legato or 4 voices.
+ * Two oscillators with nine engines each (ANALOG, 808, CS, WAVETABLE, FM, GROWL, ADDITIVE, PHASE DIST, HARD
+ * SYNC), added, ring-modulated or cross-modulated, a sub, a noise and a sample (OSC C), a filter with seven
+ * characters (ladder LP 24 / LP 12 / BP / HP / NOTCH, VOWEL, COMB), three envelopes, three LFOs locked to the
+ * tempo for the wobble (rate changes stay on the beat), a 4-slot matrix, and an effect rack (saturation, crush,
+ * chorus, phaser, dub delay, reverb, compressor, OTT, EQ, glue). Mono, legato or 4 voices. Two sequencers
+ * (SEQ BASS, DRUMS) and an arpeggiator.
  *
  * Built on KAWA's platform (Dinghy, Felucca, SLOOP): platform.c gives updates, the USB rescue, USB-MIDI
  * and audio, the panel, the screen and flash. One compilation unit:
  *   ksub_data.c   the patch's parameters, lists, factory presets
  *   ksub_dsp.c    the voices (core 1) and the effects (core 0)
  *   ksub_gfx.c    drawing in bands
- *   ksub_ui.c     the eight pages, the panel, MIDI, app_main
+ *   ksub_ui.c     the pages, the panel, MIDI, app_main
+ * and, included by ksub_ui.c where they are needed (the order matters):
+ *   ksub_store.c  what is kept in the flash: the sounds, the settings, the patterns
+ *   ksub_patlib.c the pattern library, as text
+ *   ksub_seq.c    whole patterns: names, the library loaded, GROOVE
+ *   ksub_help.c   the HELP's lines
+ *   ksub_steps.c  steps: the parameter locks, the keys on DRUMS and SEQ BASS
+ *   ksub_draw.c   what each page looks like
+ * then
+ *   ksub_link.c   the backup with the web page, over USB
  * Rules of the chip (docs/RULES.md of Dinghy): integers only, no 64-bit division, the audio interrupt short. */
 #define APP_NAME "K-WASUB"
 #ifndef APP_VER
@@ -38,7 +48,6 @@
 #include "ksub_tables.h"
 #include "ksub_fonts.h"
 #include "ksub_samples.h"
-#include "ksub_logo.h"
 #include "ksub_data.c"
 #include "ksub_dsp.c"
 #include "ksub_gfx.c"

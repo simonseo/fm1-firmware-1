@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* K-WASUB: the sound. Integers only, no 64-bit division (the chip has no FPU).
  *
- *   core 1   the voices: two oscillators (8 engines each), sub, noise, the filter, three envelopes, the
- *            two LFOs and the matrix, at a control rate of KS_CB samples      -> vbus (mono)
+ *   core 1   the voices: two oscillators (9 engines each), sub, noise, the filter, three envelopes, the
+ *            three LFOs and the matrix, at a control rate of KS_CB samples      -> vbus (mono)
  *   core 0   the audio interrupt: drive, crush, chorus, delay, reverb, glue, the limiter -> L R
  *
  * With the second core running (KS_DUAL, fm1_cpu1_start) core 1 renders the next block while core 0 puts the
@@ -160,7 +160,7 @@ static volatile int32_t meter_pk, meter_gr;     /* the output's peak and the glu
 #define RS_RATE 11025u
 #define RS_MAX (4u * RS_RATE)
 static uint8_t rs_buf[RS_MAX] POOL;
-static ks_smp_t rs_desc = {"RESAMPLE", 0u, 0u, 0u, 5523423u, 0};   /* (len 0: nothing yet; k: 11025 Hz, played as it was at C3) */
+static ks_smp_t rs_desc = {"Resample", 0u, 0u, 0u, 5523423u, 0};   /* (len 0: nothing yet; k: 11025 Hz, played as it was at C3) */
 #define SM_RS 16                                /* SAMPLE's value for the RAM one (RESAMPLE); the samples added in 0.9.55 come after it */
 static const ks_smp_t *sm_desc(int32_t sel) { return sel == SM_RS ? &rs_desc : &KS_SMP[(uint32_t)(sel < SM_RS ? sel - 1 : sel - 2) % KS_NSMP]; }
 static volatile uint32_t rs_want, rs_pos;       /* recording: how many samples, how many so far (0: not recording) */
@@ -898,7 +898,7 @@ static void cut_glide(void)                     /* (once per control block, befo
 }
 static inline int32_t q8to15(int32_t q8) { return q8 + (q8 >> 7); }
 
-static const int8_t FT_MIX[5][5] = {{0, 0, 0, 0, 1}, {0, 0, 1, 0, 0}, {0, 2, -2, 0, 0}, {1, -4, 6, -4, 1}, {1, -2, 2, 0, 0}};
+static const int8_t FT_MIX[7][5] = {{0, 0, 0, 0, 1}, {0, 0, 1, 0, 0}, {0, 2, -2, 0, 0}, {1, -4, 6, -4, 1}, {1, -2, 2, 0, 0}, {0, 0, 0, 1, 0}, {0, 0, 4, -8, 4}};   /* (the last two: DIODE out of the third stage, BAND 24) */
 
 /* one voice, one control block, added into acc */
 static void voice_block(voice_t *v, int32_t *acc)
@@ -1042,9 +1042,10 @@ static void voice_block(voice_t *v, int32_t *acc)
     res = pv(LKB(PB_RES, P[F_RES]), m[D_RES]) >> 8;
     drv = pv(LKB(PB_DRV, P[F_DRV]), m[D_DRV]) >> 8;
     gain = 4096 + drv * 160;
-    if (ft <= FT_NOTCH) {
-        const int8_t *c = FT_MIX[ft];
-        int32_t k = res * 125, comp = ft <= FT_LP12 || ft == FT_NOTCH ? 4096 + (k >> 1) : 4096,   /* (NOTCH too: it lost ~7.5 dB at RES 100; 1.0.47) */ x0 = cut >> 7;
+    if (ft <= FT_NOTCH || ft >= FT_DIODE) {
+        const int8_t *c = FT_MIX[ft <= FT_NOTCH ? ft : ft - 2u];
+        const int dio = ft == FT_DIODE;         /* (DIODE: the first stage saturates, the acid box's squelch) */
+        int32_t k = res * 125, comp = ft <= FT_LP12 || ft == FT_NOTCH || dio ? 4096 + (k >> 1) : 4096,   /* (NOTCH too: it lost ~7.5 dB at RES 100; 1.0.47) */ x0 = cut >> 7;
         g_t = KS_CUT_G[x0] + (((KS_CUT_G[x0 + 1] - KS_CUT_G[x0]) * (cut & 127)) >> 7);
         if (res > 56) { int32_t cap = 60493 - (res - 56) * 120; if (g_t > cap) g_t = cap; }   /* (the top of the cutoff with a high RESONANCE: the ladder rang at fs/2, a 22 kHz crackle at a note's filter-envelope peak; 1.0.41) */
         if (!v->g) v->g = g_t;
@@ -1055,6 +1056,7 @@ static void voice_block(voice_t *v, int32_t *acc)
             v->g += dg;
             u = sat15(((x * comp) >> 12) - (int32_t)(((int64_t)v->y4 * k) >> 12));
             v->y1 += (int32_t)(((int64_t)(u - v->y1) * v->g) >> 16);
+            if (dio) v->y1 = sat15(v->y1 + (v->y1 >> 1)) * 2 / 3;
             v->y2 += (int32_t)(((int64_t)(v->y1 - v->y2) * v->g) >> 16);
             v->y3 += (int32_t)(((int64_t)(v->y2 - v->y3) * v->g) >> 16);
             v->y4 += (int32_t)(((int64_t)(v->y3 - v->y4) * v->g) >> 16);
@@ -2174,12 +2176,12 @@ static volatile uint32_t c1_req, c1_done, c1_park_req, c1_parked;
 static volatile uint8_t dual_on;                /* the second core runs (fm1_cpu1_start said yes) */
 static volatile uint8_t c1_failed;              /* core 1 could not keep up: back on one core (this session) */
 enum { DW_NONE, DW_SILENT, DW_SLOW, DW_FLASH, DW_SAFE };
-static volatile uint8_t dual_why;               /* why two cores do not run now (SYSTEM, the start screen) */
+static volatile uint8_t dual_why;               /* why two cores do not run now (SYSTEM) */
 static volatile uint32_t c1_cut;                /* blocks core 1 could not finish (too slow) */
 static volatile uint32_t ks_load[2];            /* % of a block, per core (the SYSTEM page) */
 
 /* the load governor (as KAWA's, after Felucca's shed_check): two blocks in a row over 70 % and the sound thins
- * out a step: 1 the reverb and the chorus, 2 two voices and 3 saws a SUPER, 3 one voice and 2 saws. Two seconds
+ * out a step: 1 the reverb, the chorus, the phaser, 2 two voices, 3 one voice. Two seconds
  * under 45 %: a step back. The sound thins out instead of crackling, and the watchdog never sees a block that
  * does not end (voices_render stops at its budget) */
 static void governor(uint32_t pct, uint32_t bad)   /* bad: a block late or cut short (1.0.33: a step at once, and 10 s before a step back) */

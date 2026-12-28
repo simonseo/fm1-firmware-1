@@ -38,7 +38,7 @@ enum {
 enum { E_ANALOG, E_CS, E_WAVE, E_FM, E_PHASE, E_GONE5, E_SYNC, E_GONE7, E_KICK, E_GROWL, E_ADD };   /* (1.0.26: FOLD and VOCAL gone; the numbers kept, saved sounds move: patch_sanitize) */
 #define NENGO 9u
 static const uint8_t ENG_ORDER[NENGO] = {E_ANALOG, E_KICK, E_CS, E_WAVE, E_FM, E_GROWL, E_ADD, E_PHASE, E_SYNC};   /* the engines the knob walks */
-enum { FT_LP24, FT_LP12, FT_BP, FT_HP, FT_NOTCH, FT_VOWEL, FT_COMB, NFT };
+enum { FT_LP24, FT_LP12, FT_BP, FT_HP, FT_NOTCH, FT_VOWEL, FT_COMB, FT_DIODE, FT_BP24, NFT };   /* (DIODE, BAND 24 at the end: the sounds keep theirs) */
 enum { D_OFF, D_CUT, D_RES, D_PITCH, D_AP1, D_AP2, D_BP1, D_BP2, D_ALVL, D_BLVL, D_XMOD, D_DRV, D_AMP, D_SUB, D_NOISE,
        D_WOB, D_AP3, D_BP3, D_APIT, D_BPIT, D_NCOL, D_FENV, D_L2DEP,
        D_L1RATE, D_L2RATE, D_GATE, D_DRAMT, D_DRMIX, D_CRBITS, D_CRRATE, D_CRMIX, D_CHRATE, D_CHDEP, D_CHMIX,   /* global: */
@@ -77,79 +77,79 @@ enum { VM_MONO, VM_LEGATO, VM_POLY };
 /* formats of the values on the screen */
 enum { FM_PCT, FM_BIP, FM_LIST, FM_INT, FM_SEMI, FM_CENT, FM_TIME, FM_CUT, FM_LFOHZ, FM_DIV, FM_VOL, FM_OSCP, FM_DEST };
 
-static const char *const L_ENG[NENG] = {"ANALOG", "CS", "WAVE", "FM", "PHASE", "-", "SYNC", "-", "808", "GROWL", "ADDITIVE"};
-static const char *const L_SUBW[] = {"SINE", "TRI", "SQUARE", "PULSE"};
-static const char *const L_SUBO[] = {"-2 OCT", "-1 OCT", "0 OCT"};
-static const char *const L_ROUTE[] = {"FILTER", "DIRECT"};
-static const char *const L_XMODE[] = {"ADD", "RING", "X-MOD", "SYNC"};   /* SYNC: B restarts with A */
-static const char *const L_FT[NFT] = {"LP 24", "LP 12", "BAND", "HIGH", "NOTCH", "VOWEL", "COMB"};
-static const char *const L_SHAPE[] = {"SINE", "TRI", "SAW DN", "SAW UP", "SQUARE", "S&H", "WUB", "STEPS", "DRIFT"};
-static const char *const L_DIV[16] = {"4 BAR", "2 BAR", "1 BAR", "1/2", "1/4D", "1/2T", "1/4", "1/8D", "1/4T", "1/8", "1/8T",
+static const char *const L_ENG[NENG] = {"Analog", "CS", "Wave", "FM", "Phase", "-", "Sync", "-", "808", "Growl", "Additive"};
+static const char *const L_SUBW[] = {"Sine", "Tri", "Square", "Pulse"};
+static const char *const L_SUBO[] = {"-2 Oct", "-1 Oct", "0 Oct"};
+static const char *const L_ROUTE[] = {"Filter", "Direct"};
+static const char *const L_XMODE[] = {"Add", "Ring", "X-Mod", "Sync"};   /* SYNC: B restarts with A */
+static const char *const L_FT[NFT] = {"LP 24", "LP 12", "Band", "High", "Notch", "Vowel", "Comb", "Diode", "Band 24"};
+static const char *const L_SHAPE[] = {"Sine", "Tri", "Saw Dn", "Saw Up", "Square", "S&H", "Wub", "Steps", "Drift"};
+static const char *const L_DIV[16] = {"4 Bar", "2 Bar", "1 Bar", "1/2", "1/4D", "1/2T", "1/4", "1/8D", "1/4T", "1/8", "1/8T",
                                       "1/16", "1/16T", "1/32", "1/32T", "1/64"};
 static const uint32_t DIV_CPB[16] = {4096, 8192, 16384, 32768, 43691, 49152, 65536, 87381, 98304, 131072, 196608,
                                      262144, 393216, 524288, 786432, 1048576};   /* cycles per beat, Q16 */
 /* LFO GRID STRAIGHT (for playing live): only the round divisions, a T or D one plays as the nearest round one */
 static const uint8_t DIV_STRAIGHT[9] = {0, 1, 2, 3, 6, 9, 11, 13, 15};
 static const uint8_t DIV_NEAR[16] = {0, 1, 2, 3, 3, 6, 6, 6, 9, 9, 11, 11, 13, 13, 15, 15};
-static const char *const L_DST[ND] = {"OFF", "CUTOFF", "RESO", "PITCH", "A SHAPE", "A COLOR", "B SHAPE", "B COLOR",
-                                      "A LEVEL", "B LEVEL", "X-MOD", "FILT DRIVE", "AMP", "SUB", "NOISE", "WOB DEPTH",
-                                      "A EDGE", "B EDGE", "A PITCH", "B PITCH", "NOISE COLOR", "FILT ENV", "LFO2 DEPTH",
-                                      "WOB RATE", "LFO2 RATE", "STEP GATE", "SAT AMOUNT", "SAT MIX", "CRUSH BITS",
-                                      "CRUSH RATE", "CRUSH MIX", "CHORUS RATE", "CHORUS DEPTH", "CHORUS MIX", "DELAY FDBK",
-                                      "DELAY TONE", "DELAY MIX", "VERB SIZE", "VERB DAMP", "VERB MIX", "GLUE", "SUB BOOST",
-                                      "VOLUME", "COMP AMOUNT", "PHASER RATE", "PHASER DEPTH", "PHASER MIX",
-                                      "MORPH X", "MORPH Y", "MORPH A/B", "A/B MIX",
-                                      "EQ1 FREQ", "EQ2 FREQ", "EQ3 FREQ", "EQ4 FREQ", "EQ1 GAIN", "EQ2 GAIN", "EQ3 GAIN", "EQ4 GAIN",
-                                      "AMP ATTACK", "AMP DECAY", "AMP SUSTAIN", "AMP RELEASE", "FENV ATTACK", "FENV DECAY", "FENV SUSTAIN",
-                                      "FENV RELEASE", "MENV ATTACK", "MENV DECAY", "MENV AMOUNT", "GLIDE", "DRIFT", "KEY TRACK", "FILT VELO",
-                                      "STEP DEPTH", "C LEVEL", "C TUNE", "C SPEED", "C START", "C END", "COMP ATTACK", "COMP RELEASE",
-                                      "COMP PUMP", "PHASER FDBK", "OTT AMOUNT", "OTT LOW", "OTT HIGH", "DELAY TIME", "A FOLD", "B FOLD"};
-static const char *const L_SRC[NSRC] = {"OFF", "LFO 1", "LFO 2", "FILT ENV", "MOD ENV", "VELOCITY", "MOD WHEEL",
-                                        "PRESSURE", "NOTE", "RANDOM", "STEP", "LFO 3"};
+static const char *const L_DST[ND] = {"Off", "Cutoff", "Reso", "Pitch", "A Shape", "A Color", "B Shape", "B Color",
+                                      "A Level", "B Level", "X-Mod", "Filt Drive", "Amp", "Sub", "Noise", "Wob Depth",
+                                      "A Edge", "B Edge", "A Pitch", "B Pitch", "Noise Color", "Filt Env", "LFO2 Depth",
+                                      "Wob Rate", "LFO2 Rate", "Step Gate", "Sat Amount", "Sat Mix", "Crush Bits",
+                                      "Crush Rate", "Crush Mix", "Chorus Rate", "Chorus Depth", "Chorus Mix", "Delay Fdbk",
+                                      "Delay Tone", "Delay Mix", "Verb Size", "Verb Damp", "Verb Mix", "Glue", "Sub Boost",
+                                      "Volume", "Comp Amount", "Phaser Rate", "Phaser Depth", "Phaser Mix",
+                                      "Morph X", "Morph Y", "Morph A/B", "A/B Mix",
+                                      "EQ1 Freq", "EQ2 Freq", "EQ3 Freq", "EQ4 Freq", "EQ1 Gain", "EQ2 Gain", "EQ3 Gain", "EQ4 Gain",
+                                      "Amp Attack", "Amp Decay", "Amp Sustain", "Amp Release", "FEnv Attack", "FEnv Decay", "FEnv Sustain",
+                                      "FEnv Release", "MEnv Attack", "MEnv Decay", "MEnv Amount", "Glide", "Drift", "Key Track", "Filt Velo",
+                                      "Step Depth", "C Level", "C Tune", "C Speed", "C Start", "C End", "Comp Attack", "Comp Release",
+                                      "Comp Pump", "Phaser Fdbk", "OTT Amount", "OTT Low", "OTT High", "Delay Time", "A Fold", "B Fold"};
+static const char *const L_SRC[NSRC] = {"Off", "LFO 1", "LFO 2", "Filt Env", "Mod Env", "Velocity", "Mod Wheel",
+                                        "Pressure", "Note", "Random", "Step", "LFO 3"};
 /* the STEP patterns: 16 steps, a level 0..F each ("RANDOM": a new one every bar) */
-static const char *const L_SPAT[16] = {"OFFBEAT", "PUMP", "DUB CHOP", "TRANCE", "TRIPLET", "BROKEN", "SKANK", "GALLOP",
-                                      "STAIRS UP", "STAIRS DN", "DNB ROLL", "HALFTIME", "STUTTER", "ACID", "SYNCOPE", "RANDOM"};
+static const char *const L_SPAT[16] = {"Offbeat", "Pump", "Dub Chop", "Trance", "Triplet", "Broken", "Skank", "Gallop",
+                                      "Stairs Up", "Stairs Dn", "DnB Roll", "Halftime", "Stutter", "Acid", "Syncope", "Random"};
 static const char *const STEP_PAT[16] = {"0F0F0F0F0F0F0F0F", "37BF37BF37BF37BF", "F0F00F00F0F00F00", "F0FF0FF0F0FF0FF0",
                                         "F00F00F00F00F00F", "F00F00F0F00F0F00", "00F000F000F000F0", "F0FFF0FFF0FFF0FF",
                                         "0123456789ABCDEF", "FEDCBA9876543210", "F0F0FFF0F0F0FF0F", "FFFF0000FFFF0000",
                                         "FFF0F0F0FFFF0000", "F8A3F5C1E07B92D4", "F00F0F00F00F0F00", "0000000000000000"};
 static const char *const L_SRATE[6] = {"1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32"};
 static const uint8_t STEP_PB[6] = {1, 2, 3, 4, 6, 8};   /* steps a beat */
-static const char *const L_TRIG[] = {"FREE", "NOTE"};
-static const char *const L_ONOFF[] = {"OFF", "ON"};
-static const char *const L_DRT[] = {"SOFT", "TUBE", "HARD", "FOLD"};
-static const char *const L_PRATE[] = {"1/4", "1/8", "1/2", "1 BAR"};
-static const char *const L_RVT[] = {"ROOM", "HALL", "PLATE", "SPRING"};
-static const char *const L_DLT[] = {"PING-PONG", "TAPE", "DIGITAL", "DUB"};
-static const char *const L_SMP[29] = {"OFF", "808 BOOM", "KICK", "SNARE", "OI VOX", "REESE LOOP", "GROWL LOOP", "PLUCK", "FM BELL",
-                                      "METAL HIT", "BRASS STAB", "VINYL", "TAPE HISS", "RAIN", "WIND", "DATA", "RESAMPLE",
-                                      "PICK", "MALLET", "CHIFF", "HAMMER", "ZAP", "SLAP", "CLICK", "SCRATCH",
-                                      "SHIMMER", "DARK PAD", "BUBBLES", "MACHINE"};   /* (KS_SMP's; 16: the RAM one, the ones after it from 0.9.55) */
-static const char *const L_SMD[3] = {"FORWARD", "REVERSE", "PING-PONG"};
-static const char *const L_SMK[3] = {"AUTO", "KEYS", "FIXED"};
-static const char *const L_MONO[7] = {"OFF", "60 Hz", "80 Hz", "100 Hz", "120 Hz", "150 Hz", "200 Hz"};
-static const char *const L_SMM[3] = {"AUTO", "LOOP", "ONCE"};
-static const char *const L_VM[] = {"MONO", "LEGATO", "POLY"};
-static const char *const L_STYLE[] = {"DNB", "DUB", "DUBSTEP", "TECHNO", "JUNGLE", "UK GARAGE", "TRAP", "HOUSE", "NEUROFUNK",
-                                      "DUB TECHNO", "BREAKS", "MINIMAL", "SYNTH"};   /* the music a preset is for */
+static const char *const L_TRIG[] = {"Free", "Note"};
+static const char *const L_ONOFF[] = {"Off", "On"};
+static const char *const L_DRT[] = {"Soft", "Tube", "Hard", "Fold"};
+static const char *const L_PRATE[] = {"1/4", "1/8", "1/2", "1 Bar"};
+static const char *const L_RVT[] = {"Room", "Hall", "Plate", "Spring"};
+static const char *const L_DLT[] = {"Ping-Pong", "Tape", "Digital", "Dub"};
+static const char *const L_SMP[29] = {"Off", "808 Boom", "Kick", "Snare", "Oi Vox", "Reese Loop", "Growl Loop", "Pluck", "FM Bell",
+                                      "Metal Hit", "Brass Stab", "Vinyl", "Tape Hiss", "Rain", "Wind", "Data", "Resample",
+                                      "Pick", "Mallet", "Chiff", "Hammer", "Zap", "Slap", "Click", "Scratch",
+                                      "Shimmer", "Dark Pad", "Bubbles", "Machine"};   /* (KS_SMP's; 16: the RAM one, the ones after it from 0.9.55) */
+static const char *const L_SMD[3] = {"Forward", "Reverse", "Ping-Pong"};
+static const char *const L_SMK[3] = {"Auto", "Keys", "Fixed"};
+static const char *const L_MONO[7] = {"Off", "60 Hz", "80 Hz", "100 Hz", "120 Hz", "150 Hz", "200 Hz"};
+static const char *const L_SMM[3] = {"Auto", "Loop", "Once"};
+static const char *const L_VM[] = {"Mono", "Legato", "Poly"};
+static const char *const L_STYLE[] = {"DnB", "Dub", "Dubstep", "Techno", "Jungle", "UK Garage", "Trap", "House", "Neurofunk",
+                                      "Dub Techno", "Breaks", "Minimal", "Synth"};   /* the music a preset is for */
 #define NSTYLE 13
 #define ST_SYNTH 12                             /* (1.2.1b: a sound that is not a bass: DEEP BASS left out, its own tag) */
 
 /* the engines' three timbre controls: names (long, short) and how they read */
 static const char *const ENG_P[NENG][3] = {
-    {"WAVE", "PWIDTH", "DRIVE"}, {"WAVE", "DETUNE", "MOTION"}, {"POSITION", "TABLE", "WARP"},
-    {"INDEX", "RATIO", "FEEDBACK"}, {"AMOUNT", "TYPE", "BODY"}, {"-", "-", "-"},
-    {"SYNC", "WAVE", "SOFT"}, {"-", "-", "-"}, {"PUNCH", "DROP", "DRIVE"},
-    {"GROWL", "VOWEL", "BITE"}, {"TILT", "HARMONICS", "ODD/EVEN"}};
-static const char *const ENG_P4[NENG] = {"FOLD", "RING", "FOLD", "ALGO", "FOLD", "-", "FOLD", "-", "CLICK", "TYPE", "REGISTER"};   /* each engine's 4th setting */
-static const char *const ENG_TITLE[NENG] = {"ANALOG / VA", "CS / DUAL", "WAVETABLE", "FM / 4-OP",
-                                            "PHASE DIST", "-", "HARD SYNC", "-", "808 / KICK", "GROWL", "ADD DRAWBAR"};
-static const char *const ENG_SUB[NENG] = {"SUBTRACTIVE CORE", "2 CHANNELS: SAW + PULSE, PWM, DRIFT", "8 TABLES x 8 FRAMES",
-                                          "4 OPERATORS, 8 ALGORITHMS", "CZ-STYLE PHASE DISTORTION", "-",
-                                          "MASTER / SLAVE SYNC", "-", "SINE, PITCH DROP, DRIVE, CLICK",
-                                          "FM INTO 3 VOWEL FORMANTS", "16 PARTIALS, 8 REGISTERS"};
-static const char *const L_WT[8] = {"BASIC", "HARMONIC", "GROWL", "VOCAL", "FM", "PWM", "DIGITAL", "SYNC"};
-static const char *const L_PDT[6] = {"SAW", "SQUARE", "PULSE", "RESO SAW", "RESO TRI", "RESO TRAP"};
+    {"Wave", "PWidth", "Drive"}, {"Wave", "Detune", "Motion"}, {"Position", "Table", "Warp"},
+    {"Index", "Ratio", "Feedback"}, {"Amount", "Type", "Body"}, {"-", "-", "-"},
+    {"Sync", "Wave", "Soft"}, {"-", "-", "-"}, {"Punch", "Drop", "Drive"},
+    {"Growl", "Vowel", "Bite"}, {"Tilt", "Harmonics", "Odd/Even"}};
+static const char *const ENG_P4[NENG] = {"Fold", "Ring", "Fold", "Algo", "Fold", "-", "Fold", "-", "Click", "Type", "Register"};   /* each engine's 4th setting */
+static const char *const ENG_TITLE[NENG] = {"Analog / VA", "CS / Dual", "Wavetable", "FM / 4-Op",
+                                            "Phase Dist", "-", "Hard Sync", "-", "808 / Kick", "Growl", "Add Drawbar"};
+static const char *const ENG_SUB[NENG] = {"Subtractive core", "2 channels: saw + pulse, PWM, drift", "8 tables x 8 frames",
+                                          "4 operators, 8 algorithms", "CZ-style phase distortion", "-",
+                                          "Master / slave sync", "-", "Sine, pitch drop, drive, click",
+                                          "FM into 3 vowel formants", "16 partials, 8 registers"};
+static const char *const L_WT[8] = {"Basic", "Harmonic", "Growl", "Vocal", "FM", "PWM", "Digital", "Sync"};
+static const char *const L_PDT[6] = {"Saw", "Square", "Pulse", "Reso Saw", "Reso Tri", "Reso Trap"};
 static const char *const L_RATIO[16] = {"0.50", "1.00", "1.50", "2.00", "2.50", "3.00", "3.50", "4.00", "5.00", "6.00",
                                         "7.00", "8.00", "9.00", "11.0", "1.41", "3.14"};
 static const uint16_t RATIO_Q8[16] = {128, 256, 384, 512, 640, 768, 896, 1024, 1280, 1536, 1792, 2048, 2304, 2816, 361, 804};
@@ -159,13 +159,13 @@ static const char *const L_VOX = "AEIOU";
 typedef struct { uint16_t ratio; uint8_t fb, drive, sub, shift; } growl_t;   /* ratio Q8; fb, drive, sub 0..255; shift: the formants, Q7 */
 static const growl_t GR_TYPE[8] = {{256, 40, 40, 0, 128}, {512, 30, 50, 0, 128}, {128, 50, 60, 140, 116}, {256, 160, 150, 0, 128},
                                    {361, 70, 80, 0, 140}, {256, 60, 70, 60, 166}, {768, 90, 110, 0, 190}, {256, 120, 255, 0, 128}};
-static const char *const L_GRT[8] = {"CLASSIC", "HOLLOW", "SUB GROWL", "SNARL", "METAL", "TALK", "SCREECH", "RIP"};
+static const char *const L_GRT[8] = {"Classic", "Hollow", "Sub Growl", "Snarl", "Metal", "Talk", "Screech", "Rip"};
 static const uint16_t GR_VOW[5][3] = {{325, 700, 2530}, {450, 800, 2830}, {800, 1200, 2500}, {400, 2000, 2550}, {270, 2300, 3000}};   /* U O A E I, Hz */
 /* ADDITIVE: 16 partials on half the note (1: the 16' sub, 2: the note, 3: 5 1/3', 4: 4' ...); REGISTER: SAW (every
  * harmonic at 1/h) or a drawbar setting (16' 8' 5 1/3' 4' 2 2/3' 2' 1 3/5' 1 1/3' 1', 0..8); TILT, HARMONICS, ODD/EVEN shape it */
 static const uint8_t ADD_BAR[9] = {1, 2, 3, 4, 6, 8, 10, 12, 16};
 static const char ADD_REG[8][10] = {"", "888000000", "880000000", "888888888", "888800000", "806000000", "008080800", "868446468"};
-static const char *const L_ADR[8] = {"SAW", "JAZZ 888", "SUB 880", "FULL", "GOSPEL", "HOLLOW", "FLUTE", "CHURCH"};
+static const char *const L_ADR[8] = {"Saw", "Jazz 888", "Sub 880", "Full", "Gospel", "Hollow", "Flute", "Church"};
 /* FM's 4 operators: ALGO, who modulates whom (bits: 4>1 4>2 4>3, 3>1 3>2, -, 2>1; an operator that modulates nobody is heard);
  * RATIO's set: operator 2 at L_RATIO, 3 and 4 at these (Q8) */
 static const uint8_t FM_ALG[8] = {0x40, 0x54, 0x52, 0x51, 0x4C, 0x44, 0x07, 0x00};
@@ -181,71 +181,71 @@ typedef struct {
 } pdesc_t;
 
 #define OSC_PD(L) \
-    {L "ENGINE", "ENGINE", 0, NENG - 1, 0, FM_LIST, L_ENG}, {L "LEVEL", "LEVEL", 0, 127, 100, FM_PCT, 0}, \
+    {L "Engine", "Engine", 0, NENG - 1, 0, FM_LIST, L_ENG}, {L "Level", "Level", 0, 127, 100, FM_PCT, 0}, \
     {L "P1", "P1", 0, 127, 85, FM_OSCP, 0}, {L "P2", "P2", 0, 127, 0, FM_OSCP, 0}, {L "P3", "P3", 0, 127, 0, FM_OSCP, 0}, \
-    {L "OCTAVE", "OCT", -3, 2, 0, FM_INT, 0}, {L "SEMI", "SEMI", -12, 12, 0, FM_SEMI, 0}, \
-    {L "FINE", "FINE", -50, 50, 0, FM_CENT, 0}
+    {L "Octave", "Oct", -3, 2, 0, FM_INT, 0}, {L "Semi", "Semi", -12, 12, 0, FM_SEMI, 0}, \
+    {L "Fine", "Fine", -50, 50, 0, FM_CENT, 0}
 #define LFO_PD(L) \
-    {"SHAPE", "SHAPE", 0, 8, 0, FM_LIST, L_SHAPE}, {"SYNC", "SYNC", 0, 1, 1, FM_LIST, L_ONOFF}, \
-    {"RATE", "RATE", 0, 127, 70, FM_LFOHZ, 0}, {"RATE / SYNC", "RATE", 0, 15, 9, FM_DIV, L_DIV}, \
-    {"DEPTH", "DEPTH", -64, 63, 0, FM_BIP, 0}, {"DEST", "DEST", 0, ND - 1, D_CUT, FM_DEST, L_DST}, \
-    {"RETRIG", "TRIG", 0, 1, 0, FM_LIST, L_TRIG}, {"PHASE", "PHASE", 0, 127, 0, FM_PCT, 0}, \
-    {"SMOOTH", "SMOOTH", 0, 127, 0, FM_PCT, 0}
+    {"Shape", "Shape", 0, 8, 0, FM_LIST, L_SHAPE}, {"Sync", "Sync", 0, 1, 1, FM_LIST, L_ONOFF}, \
+    {"Rate", "Rate", 0, 127, 70, FM_LFOHZ, 0}, {"Rate / Sync", "Rate", 0, 15, 9, FM_DIV, L_DIV}, \
+    {"Depth", "Depth", -64, 63, 0, FM_BIP, 0}, {"Dest", "Dest", 0, ND - 1, D_CUT, FM_DEST, L_DST}, \
+    {"Retrig", "Trig", 0, 1, 0, FM_LIST, L_TRIG}, {"Phase", "Phase", 0, 127, 0, FM_PCT, 0}, \
+    {"Smooth", "Smooth", 0, 127, 0, FM_PCT, 0}
 #define MX_PD(N) \
-    {N " SOURCE", "SRC" N, 0, NSRC - 1, 0, FM_LIST, L_SRC}, {N " DEST", "DST" N, 0, ND - 1, 0, FM_DEST, L_DST}, \
-    {N " AMOUNT", "AMT" N, -64, 63, 0, FM_BIP, 0}
+    {N " Source", "Src" N, 0, NSRC - 1, 0, FM_LIST, L_SRC}, {N " Dest", "Dst" N, 0, ND - 1, 0, FM_DEST, L_DST}, \
+    {N " Amount", "Amt" N, -64, 63, 0, FM_BIP, 0}
 
 static const pdesc_t PD[NP] = {
     OSC_PD("A "), OSC_PD("B "),
-    {"SUB WAVE", "WAVE", 0, 3, 0, FM_LIST, L_SUBW}, {"SUB OCTAVE", "OCT", 0, 2, 1, FM_LIST, L_SUBO},
-    {"SUB LEVEL", "SUB", 0, 127, 0, FM_PCT, 0}, {"SUB ROUTE", "ROUTE", 0, 1, 1, FM_LIST, L_ROUTE},
-    {"NOISE LEVEL", "NOISE", 0, 127, 0, FM_PCT, 0}, {"NOISE COLOR", "COLOR", 0, 127, 40, FM_PCT, 0},
-    {"MODE", "MODE", 0, 3, 0, FM_LIST, L_XMODE}, {"X-MOD", "XMOD", 0, 127, 0, FM_PCT, 0},
-    {"DRIFT", "DRIFT", 0, 127, 10, FM_PCT, 0}, {"KEY RESET", "RESET", 0, 1, 1, FM_LIST, L_ONOFF},
-    {"TYPE", "TYPE", 0, NFT - 1, 0, FM_LIST, L_FT}, {"CUTOFF", "FREQ", 0, 127, 90, FM_CUT, 0},
-    {"RESONANCE", "RES", 0, 127, 15, FM_PCT, 0}, {"DRIVE", "DRIVE", 0, 127, 0, FM_PCT, 0},
-    {"ENV AMOUNT", "ENV", -64, 63, 0, FM_BIP, 0}, {"KEY TRACK", "KEY", 0, 127, 64, FM_PCT, 0},
-    {"VELOCITY", "VEL", 0, 127, 0, FM_PCT, 0},
-    {"01 ATTACK", "A", 0, 127, 0, FM_TIME, 0}, {"02 DECAY", "D", 0, 127, 70, FM_TIME, 0},
-    {"03 SUSTAIN", "S", 0, 127, 127, FM_PCT, 0}, {"04 RELEASE", "R", 0, 127, 40, FM_TIME, 0},
-    {"01 ATTACK", "A", 0, 127, 0, FM_TIME, 0}, {"02 DECAY", "D", 0, 127, 70, FM_TIME, 0},
-    {"03 SUSTAIN", "S", 0, 127, 64, FM_PCT, 0}, {"04 RELEASE", "R", 0, 127, 40, FM_TIME, 0},
-    {"01 ATTACK", "A", 0, 127, 0, FM_TIME, 0}, {"02 DECAY", "D", 0, 127, 50, FM_TIME, 0},
-    {"03 AMOUNT", "AMT", -64, 63, 0, FM_BIP, 0}, {"04 DEST", "DEST", 0, ND - 1, D_PITCH, FM_DEST, L_DST},
+    {"Sub Wave", "Wave", 0, 3, 0, FM_LIST, L_SUBW}, {"Sub Octave", "Oct", 0, 2, 1, FM_LIST, L_SUBO},
+    {"Sub Level", "Sub", 0, 127, 0, FM_PCT, 0}, {"Sub Route", "Route", 0, 1, 1, FM_LIST, L_ROUTE},
+    {"Noise Level", "Noise", 0, 127, 0, FM_PCT, 0}, {"Noise Color", "Color", 0, 127, 40, FM_PCT, 0},
+    {"Mode", "Mode", 0, 3, 0, FM_LIST, L_XMODE}, {"X-Mod", "XMod", 0, 127, 0, FM_PCT, 0},
+    {"Drift", "Drift", 0, 127, 10, FM_PCT, 0}, {"Key Reset", "Reset", 0, 1, 1, FM_LIST, L_ONOFF},
+    {"Type", "Type", 0, NFT - 1, 0, FM_LIST, L_FT}, {"Cutoff", "Freq", 0, 127, 90, FM_CUT, 0},
+    {"Resonance", "Res", 0, 127, 15, FM_PCT, 0}, {"Drive", "Drive", 0, 127, 0, FM_PCT, 0},
+    {"Env Amount", "Env", -64, 63, 0, FM_BIP, 0}, {"Key Track", "Key", 0, 127, 64, FM_PCT, 0},
+    {"Velocity", "Vel", 0, 127, 0, FM_PCT, 0},
+    {"01 Attack", "A", 0, 127, 0, FM_TIME, 0}, {"02 Decay", "D", 0, 127, 70, FM_TIME, 0},
+    {"03 Sustain", "S", 0, 127, 127, FM_PCT, 0}, {"04 Release", "R", 0, 127, 40, FM_TIME, 0},
+    {"01 Attack", "A", 0, 127, 0, FM_TIME, 0}, {"02 Decay", "D", 0, 127, 70, FM_TIME, 0},
+    {"03 Sustain", "S", 0, 127, 64, FM_PCT, 0}, {"04 Release", "R", 0, 127, 40, FM_TIME, 0},
+    {"01 Attack", "A", 0, 127, 0, FM_TIME, 0}, {"02 Decay", "D", 0, 127, 50, FM_TIME, 0},
+    {"03 Amount", "Amt", -64, 63, 0, FM_BIP, 0}, {"04 Dest", "Dest", 0, ND - 1, D_PITCH, FM_DEST, L_DST},
     LFO_PD(1), LFO_PD(2), MX_PD("1"), MX_PD("2"), MX_PD("3"), MX_PD("4"),
-    {"EFFECT", "ON", 0, 1, 0, FM_LIST, L_ONOFF}, {"TYPE", "TYPE", 0, 3, 0, FM_LIST, L_DRT},
-    {"AMOUNT", "AMT", 0, 127, 40, FM_PCT, 0}, {"MIX", "MIX", 0, 127, 127, FM_PCT, 0},
-    {"EFFECT", "ON", 0, 1, 0, FM_LIST, L_ONOFF}, {"BITS", "BITS", 0, 127, 40, FM_PCT, 0},
-    {"RATE", "RATE", 0, 127, 20, FM_PCT, 0}, {"MIX", "MIX", 0, 127, 64, FM_PCT, 0},
-    {"CHORUS", "CHORUS", 0, 1, 0, FM_LIST, L_ONOFF}, {"CHORUS RATE", "C.RATE", 0, 127, 30, FM_PCT, 0},
-    {"CHORUS DEPTH", "C.DEPTH", 0, 127, 60, FM_PCT, 0}, {"CHORUS MIX", "C.MIX", 0, 127, 50, FM_PCT, 0},
-    {"EFFECT", "ON", 0, 1, 0, FM_LIST, L_ONOFF}, {"TIME", "TIME", 3, 13, 8, FM_DIV, L_DIV},
-    {"FEEDBACK", "FDBK", 0, 127, 60, FM_PCT, 0}, {"TONE", "TONE", 0, 127, 50, FM_PCT, 0},
-    {"MIX", "MIX", 0, 127, 30, FM_PCT, 0},
-    {"EFFECT", "ON", 0, 1, 0, FM_LIST, L_ONOFF}, {"SIZE", "SIZE", 0, 127, 70, FM_PCT, 0},
-    {"DAMP", "DAMP", 0, 127, 60, FM_PCT, 0}, {"MIX", "MIX", 0, 127, 25, FM_PCT, 0},
-    {"GLUE", "GLUE", 0, 127, 30, FM_PCT, 0}, {"SUB BOOST", "BOOST", 0, 127, 0, FM_PCT, 0},
-    {"OUTPUT", "OUT", 0, 127, 90, FM_VOL, 0},
-    {"VOICE MODE", "VOICE", 0, 2, VM_MONO, FM_LIST, L_VM}, {"GLIDE", "GLIDE", 0, 127, 0, FM_TIME, 0},
-    {"BEND RANGE", "BEND", 0, 24, 2, FM_SEMI, 0}, {"VELOCITY", "VELO", 0, 127, 40, FM_PCT, 0},
-    {"STYLE", "STYLE", 0, NSTYLE - 1, 0, FM_LIST, L_STYLE},
-    {"STEP", "ON", 0, 1, 0, FM_LIST, L_ONOFF}, {"PATTERN", "PATTERN", 0, 15, 0, FM_LIST, L_SPAT},
-    {"RATE", "RATE", 0, 5, 3, FM_LIST, L_SRATE}, {"GATE", "GATE", 0, 127, 100, FM_PCT, 0},
-    {"DEST", "DEST", 0, ND - 1, D_OFF, FM_DEST, L_DST}, {"DEPTH", "DEPTH", -64, 63, 0, FM_BIP, 0},
-    {"SMOOTH", "SMOOTH", 0, 127, 10, FM_PCT, 0},
-    {"COMPRESSOR", "COMP", 0, 1, 0, FM_LIST, L_ONOFF}, {"COMP AMOUNT", "C.AMT", 0, 127, 50, FM_PCT, 0},
-    {"ATTACK", "ATK", 0, 127, 20, FM_PCT, 0}, {"RELEASE", "REL", 0, 127, 50, FM_PCT, 0},
-    {"PUMP", "PUMP", 0, 127, 0, FM_PCT, 0}, {"PUMP RATE", "P.RATE", 0, 3, 0, FM_LIST, L_PRATE},
-    {"TYPE", "TYPE", 0, 3, 1, FM_LIST, L_RVT}, {"TYPE", "TYPE", 0, 3, 0, FM_LIST, L_DLT},
-    {"PHASER", "PHASER", 0, 1, 0, FM_LIST, L_ONOFF}, {"PHASER RATE", "PH.RATE", 0, 127, 40, FM_LFOHZ, 0},
-    {"PHASER DEPTH", "PH.DEPTH", 0, 127, 80, FM_PCT, 0}, {"PHASER FDBK", "PH.FDBK", 0, 127, 50, FM_PCT, 0},
-    {"PHASER MIX", "PH.MIX", 0, 127, 64, FM_PCT, 0},
-    {"SAMPLE", "SAMPLE", 0, 28, 0, FM_LIST, L_SMP}, {"LEVEL", "LEVEL", 0, 127, 90, FM_PCT, 0},
-    {"TUNE", "TUNE", -24, 24, 0, FM_SEMI, 0}, {"PITCH", "PITCH", 0, 2, 0, FM_LIST, L_SMK},
-    {"PLAY", "PLAY", 0, 2, 0, FM_LIST, L_SMM}, {"SPEED", "SPEED", -64, 127, 0, FM_PCT, 0},
-    {"OTT AMOUNT", "OTT", 0, 127, 0, FM_PCT, 0}, {"OTT LOW", "LOW", -64, 63, 0, FM_BIP, 0}, {"OTT HIGH", "HIGH", -64, 63, 0, FM_BIP, 0},
-    {"MONO BASS", "MONO", 0, 6, 4, FM_LIST, L_MONO}, {"SUB LOCK", "LOCK", 0, 1, 1, FM_LIST, L_ONOFF},
-    {"START", "START", 0, 127, 0, FM_PCT, 0}, {"END", "END", 0, 127, 0, FM_PCT, 0}, {"DIRECTION", "DIR", 0, 2, 0, FM_LIST, L_SMD},
+    {"Effect", "On", 0, 1, 0, FM_LIST, L_ONOFF}, {"Type", "Type", 0, 3, 0, FM_LIST, L_DRT},
+    {"Amount", "Amt", 0, 127, 40, FM_PCT, 0}, {"Mix", "Mix", 0, 127, 127, FM_PCT, 0},
+    {"Effect", "On", 0, 1, 0, FM_LIST, L_ONOFF}, {"Bits", "Bits", 0, 127, 40, FM_PCT, 0},
+    {"Rate", "Rate", 0, 127, 20, FM_PCT, 0}, {"Mix", "Mix", 0, 127, 64, FM_PCT, 0},
+    {"Chorus", "Chorus", 0, 1, 0, FM_LIST, L_ONOFF}, {"Chorus Rate", "C.Rate", 0, 127, 30, FM_PCT, 0},
+    {"Chorus Depth", "C.Depth", 0, 127, 60, FM_PCT, 0}, {"Chorus Mix", "C.Mix", 0, 127, 50, FM_PCT, 0},
+    {"Effect", "On", 0, 1, 0, FM_LIST, L_ONOFF}, {"Time", "Time", 3, 13, 8, FM_DIV, L_DIV},
+    {"Feedback", "Fdbk", 0, 127, 60, FM_PCT, 0}, {"Tone", "Tone", 0, 127, 50, FM_PCT, 0},
+    {"Mix", "Mix", 0, 127, 30, FM_PCT, 0},
+    {"Effect", "On", 0, 1, 0, FM_LIST, L_ONOFF}, {"Size", "Size", 0, 127, 70, FM_PCT, 0},
+    {"Damp", "Damp", 0, 127, 60, FM_PCT, 0}, {"Mix", "Mix", 0, 127, 25, FM_PCT, 0},
+    {"Glue", "Glue", 0, 127, 30, FM_PCT, 0}, {"Sub Boost", "Boost", 0, 127, 0, FM_PCT, 0},
+    {"Output", "Out", 0, 127, 90, FM_VOL, 0},
+    {"Voice Mode", "Voice", 0, 2, VM_MONO, FM_LIST, L_VM}, {"Glide", "Glide", 0, 127, 0, FM_TIME, 0},
+    {"Bend Range", "Bend", 0, 24, 2, FM_SEMI, 0}, {"Velocity", "Velo", 0, 127, 40, FM_PCT, 0},
+    {"Style", "Style", 0, NSTYLE - 1, 0, FM_LIST, L_STYLE},
+    {"Step", "On", 0, 1, 0, FM_LIST, L_ONOFF}, {"Pattern", "Pattern", 0, 15, 0, FM_LIST, L_SPAT},
+    {"Rate", "Rate", 0, 5, 3, FM_LIST, L_SRATE}, {"Gate", "Gate", 0, 127, 100, FM_PCT, 0},
+    {"Dest", "Dest", 0, ND - 1, D_OFF, FM_DEST, L_DST}, {"Depth", "Depth", -64, 63, 0, FM_BIP, 0},
+    {"Smooth", "Smooth", 0, 127, 10, FM_PCT, 0},
+    {"Compressor", "Comp", 0, 1, 0, FM_LIST, L_ONOFF}, {"Comp Amount", "C.Amt", 0, 127, 50, FM_PCT, 0},
+    {"Attack", "Atk", 0, 127, 20, FM_PCT, 0}, {"Release", "Rel", 0, 127, 50, FM_PCT, 0},
+    {"Pump", "Pump", 0, 127, 0, FM_PCT, 0}, {"Pump Rate", "P.Rate", 0, 3, 0, FM_LIST, L_PRATE},
+    {"Type", "Type", 0, 3, 1, FM_LIST, L_RVT}, {"Type", "Type", 0, 3, 0, FM_LIST, L_DLT},
+    {"Phaser", "Phaser", 0, 1, 0, FM_LIST, L_ONOFF}, {"Phaser Rate", "Ph.Rate", 0, 127, 40, FM_LFOHZ, 0},
+    {"Phaser Depth", "Ph.Depth", 0, 127, 80, FM_PCT, 0}, {"Phaser Fdbk", "Ph.Fdbk", 0, 127, 50, FM_PCT, 0},
+    {"Phaser Mix", "Ph.Mix", 0, 127, 64, FM_PCT, 0},
+    {"Sample", "Sample", 0, 28, 0, FM_LIST, L_SMP}, {"Level", "Level", 0, 127, 90, FM_PCT, 0},
+    {"Tune", "Tune", -24, 24, 0, FM_SEMI, 0}, {"Pitch", "Pitch", 0, 2, 0, FM_LIST, L_SMK},
+    {"Play", "Play", 0, 2, 0, FM_LIST, L_SMM}, {"Speed", "Speed", -64, 127, 0, FM_PCT, 0},
+    {"OTT Amount", "OTT", 0, 127, 0, FM_PCT, 0}, {"OTT Low", "Low", -64, 63, 0, FM_BIP, 0}, {"OTT High", "High", -64, 63, 0, FM_BIP, 0},
+    {"Mono Bass", "Mono", 0, 6, 4, FM_LIST, L_MONO}, {"Sub Lock", "Lock", 0, 1, 1, FM_LIST, L_ONOFF},
+    {"Start", "Start", 0, 127, 0, FM_PCT, 0}, {"End", "End", 0, 127, 0, FM_PCT, 0}, {"Direction", "Dir", 0, 2, 0, FM_LIST, L_SMD},
     {"A P4", "P4", 0, 127, 0, FM_OSCP, 0}, {"B P4", "P4", 0, 127, 0, FM_OSCP, 0}
 };
 
@@ -538,6 +538,13 @@ static const preset_t FACTORY[] = {
        AE_D, 95, AE_S, 10, AE_R, 85, SM_SEL, 18, SM_LVL, 30, RV_ON, 1, RV_SIZE, 100, RV_MIX, 35),
     PR("INIT SYNTH", SY, V_MODE, VM_POLY, A_OCT, 1, F_CUT, 90, AE_R, 65),
 #undef SY
+    /* after all the others, so that every sound keeps its number: the two new filters */
+    PR("DIODE ACID", MS_VOL, 80, P_STYLE, 3, A_ENG, E_ANALOG, A_P1, 85, S_LVL, 35, F_TYPE, FT_DIODE, F_CUT, 50, F_RES, 105,
+       F_ENV, 62, FE_D, 42, FE_S, 0, AE_D, 50, AE_S, 85, V_MODE, VM_LEGATO, V_GLIDE, 25, DR_ON, 1, DR_TYPE, 1,
+       DR_AMT, 40, DL_ON, 1, DL_TIME, 10, DL_MIX, 18),
+    PR("TIGHT WOBBLE", MS_VOL, 90, P_STYLE, 2, A_ENG, E_CS, A_P1, 14, A_P2, 62, A_P3, 22, B_ENG, E_ANALOG, B_P1, 85, B_LVL, 70, B_FINE, -10,
+       S_LVL, 95, F_TYPE, FT_BP24, F_CUT, 50, F_RES, 60, F_DRV, 40, L1_SHP, 0, L1_DIV, 9, L1_DEP, 55, L1_DST, D_CUT, L1_TRIG, 1,
+       DR_ON, 1, DR_AMT, 45, DR_MIX, 70, M1_SRC, SR_WHEEL, M1_DST, D_WOB, M1_AMT, 40, OT_AMT, 40),
 };
 #define NFACTORY (sizeof FACTORY / sizeof FACTORY[0])
 
