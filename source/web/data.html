@@ -1,78 +1,42 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K-WASUB Data</title>
+<title>K-WASUB data: back up and restore the FM-1</title>
+<meta name="description" content="Back up and restore your K-WASUB sounds and patterns, save a recording as WAV and send a sample to the FM-1, over USB.">
 <style>
-:root { color-scheme: dark; --bg: #0b1214; --card: #141d20; --edge: #2a3a3d; --ink: #ecf2f2; --mute: #8fa0a2; --lime: #c8f03c; --red: #ff6b5a; }
-[hidden] { display: none !important; }
-html, body { background: var(--bg); color: var(--ink); margin: 0; }
-body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px max(16px, env(safe-area-inset-left)); }
-main { max-width: 620px; margin: 0 auto; display: grid; gap: 16px; }
-h1 { font-size: 26px; margin: 0; letter-spacing: .03em; } h1 b { color: var(--lime); }
-h2 { font-size: 18px; margin: 0; } h2 small { color: var(--mute); font-weight: 400; font-size: 13px; }
-.sub, .mute { color: var(--mute); font-size: 13px; } a { color: var(--lime); }
-.card { background: var(--card); border: 1px solid var(--edge); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
-.card.soon { opacity: .55; }
-ol { margin: 0; padding-left: 20px; color: var(--mute); } ol b { color: var(--ink); }
-button, .file { font: 600 15px system-ui, sans-serif; border-radius: 10px; padding: 12px 16px; border: 1px solid var(--edge); background: #1e2a2d; color: var(--ink); cursor: pointer; }
-button.go { background: var(--lime); color: #111a06; border-color: var(--lime); }
-button:disabled { opacity: .45; cursor: default; }
-button:focus-visible, .file:focus-within { outline: 2px solid var(--lime); outline-offset: 2px; }
-.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-#status { font-weight: 600; min-height: 1.5em; } #status.err { color: var(--red); } #status.ok { color: var(--lime); }
-.bar { height: 10px; background: #0d1517; border-radius: 6px; overflow: hidden; border: 1px solid var(--edge); }
-.bar i { display: block; height: 100%; width: 0; background: var(--lime); transition: width .15s; }
-.top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.data { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(24px, 5vw, 80px); padding-top: clamp(28px, 4vw, 64px); align-items: start; }
+.data h1 { grid-column: 1 / -1; font-size: clamp(2.3rem, 6vw, 5.4rem); }
+.side { position: sticky; top: 96px; display: grid; gap: 26px; } .side ul { padding-left: 1.1em; display: grid; gap: 10px; } .side li::marker { color: var(--accent); }
+.state { background: var(--panel); padding: 20px 22px; display: grid; gap: 14px; } #status { font-weight: 700; font-size: var(--mid); line-height: 1.4; } #status.err { color: var(--warn); } #status:empty::before { content: "Ready when the FM-1 is plugged in."; }
+.bar2 { height: 14px; background: var(--track); overflow: hidden; } .bar2 i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .15s ease; }
+.jobs { display: grid; gap: var(--g); } .jobs section { background: var(--panel); padding: clamp(20px, 2.8vw, 40px); display: grid; gap: 16px; } .jobs section > * { min-width: 0; }
+.jobs section:first-child { background: var(--tile); } .jobs section:first-child .btn:not(.go) { background: var(--bg); }
+.jobs section { grid-template-columns: minmax(0, 1fr) 200px; column-gap: 32px; } .jobs section > * { grid-column: 1; } .jobs section > img { grid-column: 2; grid-row: 1 / 4; }
+@media (max-width: 1100px) { .jobs section { grid-template-columns: minmax(0, 1fr); } .jobs section > img { display: none; } }
+.jobs h2 { font-size: clamp(1.4rem, 2.6vw, 2.2rem); } .jobs p { max-width: 68ch; } .row { display: flex; flex-wrap: wrap; gap: var(--g) 12px; align-items: center; margin-top: 6px; }
+.file { position: relative; } .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; } .file:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.at { font-size: var(--small); font-weight: 700; } .at input { width: 5.2em; background: var(--bg); margin-inline: 6px; } audio { max-width: 100%; height: 44px; }
+@media (max-width: 860px) { .data { grid-template-columns: minmax(0, 1fr); } .side { position: static; } }
 </style>
-</head>
-<body>
-<main>
-  <div class="top">
-    <div>
-      <h1>K-WA<b>SUB</b> · data</h1>
-      <div class="sub">Your sounds, your samples, your recordings: to and from the FM-1, over USB.</div>
-    </div>
-    <div class="sub"><a href="index.html">← home</a></div>
-  </div>
 
-  <div class="card">
-    <ol>
-      <li><b>Chrome or Edge</b> on a computer (Web MIDI). Close other MIDI software.</li>
-      <li>K-WASUB <b>0.9.28 or later</b> on the FM-1, switched on, plugged in with a USB <b>data</b> cable.</li>
-      <li>Allow MIDI access (with SysEx) when the browser asks.</li>
-    </ol>
-    <div id="status" role="status" aria-live="polite"></div>
-    <div class="bar" id="bar" hidden><i id="fill"></i></div>
+<main id="main" class="wrap data">
+  <h1 class="lines"><span><span>Keep your sounds</span></span></h1>
+  <div class="side">
+    <p class="lead">Your sounds, samples and recordings, to and from the FM-1 over USB.</p>
+    <div class="state"><div id="status" role="status" aria-live="polite"></div><div class="bar2" id="bar" hidden><i id="fill"></i></div></div>
+    <ul><li><b>Chrome or Edge</b> on a computer. Close other MIDI software.</li><li>The FM-1 switched on, with K-WASUB 0.9.28 or later, on a USB <b>data</b> cable.</li><li>Allow MIDI access (with SysEx) when the browser asks.</li></ul>
   </div>
-
-  <div class="card">
-    <h2>Backup of your sound design</h2>
-    <div class="mute">Your 32 sounds, the bass patterns (with their names and the chain), the drum patterns, the parameter locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices, in one <b>.kwsub</b> file. Restoring it replaces all of them on the FM-1 (the factory sounds are not touched).</div>
-    <div class="row">
-      <button id="save" class="go" type="button">Save a backup</button>
-      <label class="file"><input id="load" type="file" accept=".kwsub">Restore a backup…</label>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Export a recording as WAV</h2>
-    <div class="mute">Record a portion of the sound on the FM-1 with <b>Bounce to Osc C</b> (<b>EDIT</b> › Sampler: 2 to 4 s of the output), then save it here as a <b>.wav</b> file (mono, 16 bit, 11 kHz, the quality the FM-1 keeps it in).</div>
-    <div class="row"><button id="wav" class="go" type="button">Save the recording as WAV</button><audio id="play" controls hidden></audio></div>
-  </div>
-  <div class="card">
-    <h2>Send a sample to the FM-1</h2>
-    <div class="mute">A sound file of yours (WAV, MP3, OGG…) played by <b>Osc C</b>: made mono, 11 kHz, the silence at the start cut, up to <b>4 s</b>, levelled. It takes the place of the Bounce to Osc C recording and stays until the FM-1 is switched off (save the sound with it: Osc C is set on it).</div>
-    <div class="row">
-      <label class="file"><input id="smp" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.aif,.aiff">Choose a sound file…</label>
-      <label class="mute">start at <input id="smpAt" type="number" min="0" step="0.1" value="0" style="width:5em"> s</label>
-      <button id="smpGo" class="go" type="button" disabled>Send to the FM-1</button>
-    </div>
-    <div class="row"><span id="smpInfo" class="mute"></span><audio id="smpPlay" controls hidden></audio></div>
+  <div class="jobs">
+    <section data-in><h2>Back up everything</h2>[[x-save | The Save Patch page]]
+      <p>One <b>.kwsub</b> file holds your 32 sounds, the bass and drum patterns with their locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices. Restoring it replaces all of them on the FM-1; the factory sounds are not touched.</p>
+      <div class="row"><button id="save" class="btn go" type="button">Save a backup</button><label class="btn file"><input id="load" type="file" accept=".kwsub">Restore a backup…</label></div></section>
+    <section data-in><h2>Save a recording as WAV</h2>[[p-home | The Play page]]
+      <p>Record 2 to 4 seconds of the sound on the FM-1 with <b>Bounce to Osc C</b> (<kbd>EDIT</kbd> › Sampler), then save it here: mono, 16 bit, 11 kHz, the quality the FM-1 keeps it in.</p>
+      <div class="row"><button id="wav" class="btn" type="button">Save the recording</button><audio id="play" controls hidden></audio></div></section>
+    <section data-in><h2>Send a sample</h2>[[v-sample-cut | The Sampler page, the start and the end of the sample cut]]
+      <p>A sound file of yours (WAV, MP3, OGG…), played by <b>Osc C</b>. It is made mono at 11 kHz, the silence at its start is cut, it is levelled and kept to 4 seconds. It takes the place of the Bounce to Osc C recording and stays until the FM-1 is switched off.</p>
+      <div class="row"><label class="btn file"><input id="smp" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.aif,.aiff">Choose a sound file…</label><label class="at">Start at <input id="smpAt" type="number" min="0" step="0.1" value="0"> s</label><button id="smpGo" class="btn go" type="button" disabled>Send to the FM-1</button></div>
+      <div class="row"><span id="smpInfo"></span><audio id="smpPlay" controls hidden></audio></div></section>
   </div>
 </main>
+__END__
 <script>
 __KWLINK_JS__
 </script>
@@ -81,7 +45,7 @@ __KWLINK_JS__
 const $ = id => document.getElementById(id);
 let busy = false;
 function say(t, cls) { $("status").textContent = t; $("status").className = cls || ""; }
-function bar(f) { $("bar").hidden = f == null; $("fill").style.width = Math.round((f || 0) * 100) + "%"; }
+function bar(f) { $("bar").hidden = f == null; $("fill").style.setProperty("--p", f || 0); }
 function lock(on) { busy = on; $("save").disabled = on; $("load").disabled = on; $("wav").disabled = on; $("smpGo").disabled = on || !smpPcm; }
 async function withFm1(job) {
   if (busy) return;
@@ -171,5 +135,3 @@ $("load").onchange = e => {
   });
 };
 </script>
-</body>
-</html>

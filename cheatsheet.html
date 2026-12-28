@@ -1,172 +1,249 @@
 <!doctype html>
-<html lang="en">
+<!-- SPDX-License-Identifier: GPL-3.0-only -- generated (source/tools/sitepage.py): change the files in source/web, not this one -->
+<html lang="en" data-base="">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K-WASUB Cheat Sheet</title>
-<meta name="description" content="K-WASUB for the M-VAVE FM-1: every button, every hold, every shortcut and every menu on one page.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(r){r.classList.add("js");try{var t=localStorage.getItem("kw-theme");if(t)r.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <style>
-:root{
-  --bg:#07090a;--bg2:#0c1110;--card:#101615;--card2:#141c1a;--line:#1f2a27;--ink:#eaf2ec;--mut:#8d9b95;
-  --lime:#a6ff00;--lime-d:#2a3d0a;--cyan:#4fd8ff;--orange:#ffae2e;--pink:#ff5fa8;--violet:#a78bff;
-  --key:#1b2321;--key-b:#2c3834;--shadow:0 10px 30px rgba(0,0,0,.35);
+/* the web pages wear the firmware's own look (firmware/src/ksub_gfx.c): its six themes, its typeface, flat tiles,
+   a picture panel, the chosen thing marked with the accent. One file for every page, put in by tools/sitepage.py. */
+@font-face { font-family: "DejaVu Sans"; font-weight: 400; font-display: swap; src: url("docs/fonts/DejaVuSans.woff2") format("woff2"); }
+@font-face { font-family: "DejaVu Sans"; font-weight: 700; font-display: swap; src: url("docs/fonts/DejaVuSans-Bold.woff2") format("woff2"); }
+
+:root { color-scheme: light; --t: 0;
+  --bg: rgb(236 233 225); --panel: rgb(223 219 208); --line: rgb(185 179 164); --accent: rgb(26 86 219); --tile: rgb(210 205 192);
+  --ink: rgb(20 20 20); --soft: rgb(80 78 72); --track: rgb(194 189 176); --warm: rgb(154 80 0); --on: rgb(255 255 255);
+  --warn: rgb(172 34 14); --kw: rgb(236 233 225); --kb: rgb(56 54 50); }
+:root[data-theme="midnight"] { color-scheme: dark; --t: 1;
+  --bg: rgb(17 19 23); --panel: rgb(27 30 37); --line: rgb(59 66 82); --accent: rgb(56 189 248); --tile: rgb(37 42 52);
+  --ink: rgb(240 243 247); --soft: rgb(166 174 188); --track: rgb(49 55 68); --warm: rgb(245 158 11); --on: rgb(9 17 24);
+  --warn: rgb(248 113 113); --kw: rgb(168 176 190); --kb: rgb(12 14 18); }
+:root[data-theme="braun-amber"] { color-scheme: dark; --t: 2;
+  --bg: rgb(20 20 19); --panel: rgb(31 30 28); --line: rgb(71 67 62); --accent: rgb(249 115 22); --tile: rgb(43 41 38);
+  --ink: rgb(242 239 233); --soft: rgb(178 172 162); --track: rgb(58 55 51); --warm: rgb(234 179 8); --on: rgb(20 16 11);
+  --warn: rgb(248 113 113); --kw: rgb(186 180 170); --kb: rgb(13 12 11); }
+:root[data-theme="matcha-paper"] { --t: 3;
+  --bg: rgb(231 236 228); --panel: rgb(217 225 212); --line: rgb(169 183 162); --accent: rgb(15 118 110); --tile: rgb(202 213 196);
+  --ink: rgb(21 28 22); --soft: rgb(66 80 68); --track: rgb(184 197 177); --warm: rgb(154 71 8); --on: rgb(255 255 255);
+  --warn: rgb(180 30 30); --kw: rgb(231 236 228); --kb: rgb(46 58 48); }
+:root[data-theme="acid-lab"] { color-scheme: dark; --t: 4;
+  --bg: rgb(13 16 13); --panel: rgb(23 28 22); --line: rgb(57 68 55); --accent: rgb(163 230 53); --tile: rgb(33 40 31);
+  --ink: rgb(238 245 236); --soft: rgb(160 176 157); --track: rgb(45 54 43); --warm: rgb(251 191 36); --on: rgb(13 16 13);
+  --warn: rgb(251 113 133); --kw: rgb(170 188 166); --kb: rgb(8 10 8); }
+:root[data-theme="crimson-tape"] { --t: 5;
+  --bg: rgb(240 236 230); --panel: rgb(227 221 212); --line: rgb(184 175 161); --accent: rgb(200 40 30); --tile: rgb(214 207 196);
+  --ink: rgb(25 22 20); --soft: rgb(88 81 74); --track: rgb(197 189 176); --warm: rgb(154 71 8); --on: rgb(255 255 255);
+  --warn: rgb(153 27 27); --kw: rgb(240 236 230); --kb: rgb(58 52 48); }
+
+:root { --face: "DejaVu Sans", Verdana, Geneva, sans-serif; --m: clamp(16px, 2.3vw, 40px); --g: 6px; --gap: clamp(96px, 12vw, 176px);
+  --big: clamp(2.5rem, 7.1vw, 6.5rem); --head: clamp(1.9rem, 4.1vw, 3.6rem); --mid: 1.25rem; --body: 1rem; --small: .875rem;
+  --out: cubic-bezier(.22, 1, .36, 1); --io: cubic-bezier(.76, 0, .24, 1);
+  accent-color: var(--accent); scrollbar-color: var(--line) var(--bg); }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body { margin: 0; font: 400 var(--body)/1.6 var(--face); overflow-wrap: break-word; }
+::selection { background: var(--accent); color: var(--on); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+h1 { font-size: var(--big); line-height: 1; letter-spacing: -.035em; }
+h2 { font-size: var(--head); line-height: 1.06; letter-spacing: -.03em; }
+h3 { font-size: var(--mid); line-height: 1.3; letter-spacing: -.01em; }
+p, li, dd { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+img, canvas { display: block; max-width: 100%; }
+.lead { font-size: var(--mid); line-height: 1.5; }
+.nb { white-space: nowrap; }
+.soft { color: var(--soft); }
+.wrap { padding-inline: var(--m); max-width: 1680px; margin-inline: auto; }
+.scr { image-rendering: pixelated; width: 100%; height: auto; aspect-ratio: 1; background: var(--bg); }
+.skip { position: absolute; left: var(--m); top: -100px; z-index: 9; background: var(--accent); color: var(--on); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 8px; }
+kbd { font: 700 .86em/1 var(--face); display: inline-block; padding: .32em .5em .34em; background: var(--tile); color: var(--ink); white-space: nowrap; }
+code { font: .9em/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--tile); padding: .1em .35em; overflow-wrap: anywhere; }
+
+/* the top bar: the page's name in the accent, the tabs, the chosen one underlined, the theme */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.bar .wrap { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); min-height: 64px; }
+.brand { font-weight: 700; font-size: var(--mid); letter-spacing: -.02em; text-decoration: none; color: var(--accent); padding-block: 12px; }
+.tabs { display: flex; gap: clamp(14px, 2vw, 30px); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs a { position: relative; flex: none; font-size: var(--small); font-weight: 700; text-decoration: none; color: var(--soft); padding: 14px 0; transition: color .18s ease; }
+.tabs a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .28s var(--out); }
+.tabs a[aria-current] { color: var(--ink); } .tabs a[aria-current]::after { transform: none; }
+.theme { display: flex; align-items: center; gap: 10px; background: var(--panel); padding-left: 12px; font-size: var(--small); font-weight: 700; }
+.theme select { appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 13px 14px 13px 0; cursor: pointer; }
+.theme option { background: var(--bg); color: var(--ink); }
+.dial { width: 22px; height: 22px; flex: none; border-radius: 50%; overflow: visible; }
+.dial circle:first-child { fill: var(--track); }
+.dial circle:last-child { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: calc((var(--t) + 1) * 8.3776px) 50.266px; transition: stroke-dasharray .4s var(--out); }
+
+/* tiles and buttons */
+.tile { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; background: var(--panel); color: var(--ink); border: 0;
+  font: 700 var(--small)/1.35 var(--face); text-align: left; text-decoration: none; padding: 13px 18px 14px; cursor: pointer; transition: background-color .18s ease, transform .14s var(--out); }
+.tile b { display: block; font-size: clamp(1.15rem, 1.9vw, 1.65rem); line-height: 1.2; letter-spacing: -.02em; }
+.tile > svg:not(.dial) { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; transition: transform .28s var(--out); }
+.tile .dial { width: 38px; height: 38px; }
+.tile.go { background: var(--accent); color: var(--on); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 0; background: var(--tile); color: var(--ink);
+  font: 700 var(--body)/1.2 var(--face); text-decoration: none; cursor: pointer; transition: background-color .18s ease, transform .14s var(--out), opacity .18s ease; }
+.btn.go { background: var(--accent); color: var(--on); }
+.btn:disabled { opacity: .45; cursor: default; }
+.tile:active, .btn:not(:disabled):active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .tabs a:hover { color: var(--ink); } .tabs a:hover::after { transform: none; }
+  .tile:hover { background: var(--tile); } .tile:hover > svg:not(.dial) { transform: translateX(5px); }
+  .tile.go:hover, .btn.go:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+  .btn:hover:not(:disabled):not(.go) { background: var(--track); }
+  a:not([class]):hover { text-decoration-thickness: 4px; }
 }
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
-  --bg:#eef1ea;--bg2:#e6eadf;--card:#fff;--card2:#f7f9f3;--line:#dde2d6;--ink:#131916;--mut:#59645e;
-  --lime:#4a8600;--lime-d:#e3f2c9;--cyan:#00789a;--orange:#b26800;--pink:#b5246a;--violet:#5a3fc0;
-  --key:#f0f3eb;--key-b:#cfd6c8;--shadow:0 8px 24px rgba(30,40,20,.08)}}
-:root[data-theme="light"]{
-  --bg:#eef1ea;--bg2:#e6eadf;--card:#fff;--card2:#f7f9f3;--line:#dde2d6;--ink:#131916;--mut:#59645e;
-  --lime:#4a8600;--lime-d:#e3f2c9;--cyan:#00789a;--orange:#b26800;--pink:#b5246a;--violet:#5a3fc0;
-  --key:#f0f3eb;--key-b:#cfd6c8;--shadow:0 8px 24px rgba(30,40,20,.08)}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:14px/1.5 "Space Grotesk",system-ui,sans-serif;
-  background:radial-gradient(1200px 500px at 15% -10%,color-mix(in srgb,var(--lime) 10%,transparent),transparent 60%),var(--bg)}
-.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 48px}
+input[type=text], input[type=search], input[type=number] { font: inherit; color: var(--ink); caret-color: var(--accent); background: var(--panel); border: 0; padding: 13px 14px; }
+input::placeholder { color: var(--soft); opacity: 1; }
 
-/* header */
-.hero{display:flex;align-items:center;gap:20px;background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line);
-  border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset:auto -60px -80px auto;width:260px;height:260px;border-radius:50%;
-  background:radial-gradient(circle,color-mix(in srgb,var(--lime) 18%,transparent),transparent 70%)}
-.hero img{width:92px;height:92px;border-radius:14px;border:1px solid var(--line);flex:none;object-fit:cover}
-.hero h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:.01em}
-.hero h1 b{color:var(--lime)}
-.hero h1 span{display:block;font-size:13px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);margin-top:6px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--mut);font-size:12.5px}
-.tools{margin-left:auto;display:flex;gap:8px;align-self:flex-start;z-index:1}
-.tools button{font:inherit;font-size:13px;background:var(--key);color:var(--ink);border:1px solid var(--key-b);border-radius:10px;padding:7px 13px;cursor:pointer}
-.tools button:hover{border-color:var(--lime)}
+/* folded text */
+details { background: var(--panel); }
+details + details { margin-top: var(--g); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; list-style: none; cursor: pointer; padding: 16px 20px; font-weight: 700; transition: background-color .18s ease; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 10px; height: 10px; border: solid var(--accent); border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); transition: transform .24s var(--out); }
+details[open] > summary { background: var(--tile); } details[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+@media (hover: hover) { summary:hover { background: var(--tile); } }
 
-/* keys */
-kbd{display:inline-block;font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.03em;color:var(--ink);background:var(--key);
-  border:1px solid var(--key-b);border-bottom-width:3px;border-radius:6px;padding:4px 6px 3px;white-space:nowrap;vertical-align:1px}
-kbd.k{color:var(--lime)}
-.hold{display:inline-block;font:700 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.08em;color:#1a1000;background:var(--orange);
-  border-radius:4px;padding:3px 4px 2px;margin-left:4px;vertical-align:2px}
-.plus{color:var(--mut);margin:0 2px}
+/* the close */
+.end { margin-top: var(--gap); background: var(--panel); overflow: hidden; }
+.end .wrap { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 28px clamp(24px, 5vw, 80px); padding-block: 56px 8px; font-size: var(--small); }
+.end ul { list-style: none; columns: 2; } .end li { padding-block: 3px; }
+.end .name { grid-column: 1 / -1; font-weight: 700; font-size: min(19.4vw, 326px); line-height: .84; letter-spacing: -.045em; color: var(--accent); margin: 24px 0 0 -.05em; white-space: nowrap; }
 
-/* grid of cards: 4, 2 or 1 column, always full rows */
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-@media (max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.grid{grid-template-columns:1fr}.hero{flex-wrap:wrap}.hero img{width:72px;height:72px}.hero h1{font-size:27px}.tools{margin-left:0}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 15px 12px;box-shadow:var(--shadow);
-  border-top:3px solid var(--c);break-inside:avoid}
-.card h2{margin:0 0 10px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:8px}
-.card h2 small{color:var(--mut);letter-spacing:.04em;text-transform:none;font-size:12px;font-weight:500}
-.row{display:grid;grid-template-columns:minmax(0,46%) 1fr;gap:10px;padding:6px 0;border-top:1px dashed var(--line);align-items:baseline}
-.row:first-of-type{border-top:0}
-.row .d{color:var(--ink)}.row .d em{font-style:normal;color:var(--mut)}
-.c-lime{--c:var(--lime)}.c-orange{--c:var(--orange)}.c-cyan{--c:var(--cyan)}.c-pink{--c:var(--pink)}.c-violet{--c:var(--violet)}
+/* arriving: nothing is hidden without the script */
+@keyframes up { from { opacity: 0; transform: translateY(22px); } }
+@keyframes wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes line { from { transform: translateY(108%); } }
+.lines > span { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; } .lines > span > span { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .js .lines > span > span { animation: line .9s var(--out) backwards; animation-delay: calc(var(--i, 0) * 110ms + 60ms); }
+  .js [data-in] { opacity: 0; }
+  .js [data-in].in { opacity: 1; animation: up .8s var(--out) backwards; animation-delay: calc(var(--i, 0) * 75ms); }
+  .js [data-in="wipe"].in { animation: wipe .7s var(--io) backwards; animation-delay: calc(var(--i, 0) * 75ms); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
 
-/* menus */
-.menus{grid-column:1/-1;border-top-color:var(--lime)}
-.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-@media (max-width:1100px){.mgrid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.mgrid{grid-template-columns:1fr}}
-.m{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
-.m h3{margin:0 0 7px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-weight:500}
-.m ol{margin:0;padding:0;list-style:none;counter-reset:v}
-.m li{counter-increment:v;font:500 12px/1.35 "JetBrains Mono",monospace;padding:3px 0 3px 22px;position:relative;color:var(--ink)}
-.m li::before{content:counter(v);position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:5px;background:var(--lime-d);
-  color:var(--lime);font-size:10px;line-height:16px;text-align:center}
-.m li:first-child{color:var(--lime);font-weight:700}
-.note{margin:10px 2px 0;color:var(--mut);font-size:12.5px}
-
-footer{margin-top:18px;color:var(--mut);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
-footer a{color:var(--cyan);text-decoration:none}footer a:hover{text-decoration:underline}
-
-@media print{
-  @page{size:A4 landscape;margin:7mm}
-  :root,:root[data-theme]{--bg:#fff;--bg2:#fff;--card:#fff;--card2:#f6f8f2;--line:#d3d9cc;--ink:#111;--mut:#4a544e;--lime:#3c7000;--lime-d:#e2f0cc;
-    --cyan:#006a87;--orange:#a65f00;--pink:#a01f5d;--violet:#4b33a8;--key:#f1f3ee;--key-b:#c9d0c2;--shadow:none}
-  body{background:#fff;font-size:8px;line-height:1.22}.wrap{max-width:none;padding:0}.tools,.legend{display:none}
-  .hero{padding:6px 10px;margin-bottom:6px;border-radius:10px}.hero img{width:40px;height:40px;border-radius:8px}.hero h1{font-size:17px}.hero h1 span{font-size:8px;margin-top:2px}
-  .grid{gap:6px;grid-template-columns:repeat(4,1fr)}.card{padding:6px 8px 5px;border-radius:9px}.card h2{font-size:9px;margin-bottom:4px}.card h2 small{font-size:7.5px}.row{padding:1.5px 0;gap:5px;grid-template-columns:minmax(0,41%) 1fr}
-  kbd{font-size:7.5px;padding:2px 3px 1px;border-bottom-width:2px}.hold{font-size:6.5px;padding:2px 3px 1px}
-  .mgrid{grid-template-columns:repeat(5,1fr);gap:5px}.m{padding:5px 7px;border-radius:7px}.m h3{font-size:8.5px;margin-bottom:3px}
-  .m li{font-size:7.8px;padding:1px 0 1px 15px}.m li::before{width:11px;height:11px;line-height:11px;font-size:7px;top:1px}
-  .note{font-size:8px;margin-top:4px}footer{margin-top:5px;font-size:8px}
+@media (max-width: 860px) {
+  .bar .wrap { flex-wrap: wrap; gap: 0 16px; padding-top: 6px; } .brand { flex: 1; } .theme { order: 2; }
+  .tabs { order: 3; flex: 0 0 100%; justify-content: space-between; gap: 16px; }
+  .tabs a { padding-block: 12px 14px; }
+  .bar { position: static; } html { scroll-padding-top: 20px; }
+  .end .wrap { grid-template-columns: 1fr; padding-top: 40px; }
+}
+@media (max-width: 560px) { .tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 0 16px; } .tabs a { justify-self: start; } }
+</style>
+<title>K-WASUB cheat sheet</title>
+<meta name="description" content="K-WASUB for the M-VAVE FM-1: every button, every hold, every shortcut and every menu on one page.">
+<style>
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; padding-block: clamp(28px, 4vw, 60px) clamp(28px, 3vw, 44px); }
+.head h1 { font-size: clamp(2.2rem, 5.4vw, 4.6rem); } .head p { margin-top: 14px; } .tools { display: flex; flex-wrap: wrap; gap: var(--g); }
+.hold { display: inline-block; font: 700 .72em/1 var(--face); background: var(--accent); color: var(--on); padding: .38em .5em .42em; margin-left: 2px; }
+.plus { margin: 0 3px; color: var(--soft); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px clamp(14px, 1.6vw, 26px); font-size: var(--small); line-height: 1.45; }
+.grid h2 { font-size: 1.35rem; letter-spacing: -.02em; margin-bottom: 12px; line-height: 1.2; } .grid h2 small { font-size: var(--small); font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.row { display: grid; grid-template-columns: minmax(0, 44%) 1fr; gap: 10px; align-items: baseline; background: var(--panel); padding: 8px 10px 9px; margin-bottom: 3px; }
+.row kbd, .m kbd { background: var(--track); font-size: .8rem; margin-block: 1px; } .row em, .m em { font-style: normal; color: var(--soft); }
+.menus { grid-column: 1 / -1; }
+.mgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px clamp(14px, 1.6vw, 26px); }
+.m h3 { font-size: var(--body); margin-bottom: 8px; } .m ol { list-style: none; display: grid; gap: 3px; }
+.m li { background: var(--panel); padding: 7px 10px 8px; } .m li:first-child { background: var(--tile); font-weight: 700; } .m li:first-child em { font-weight: 400; }
+.note { margin-top: 22px; max-width: 72ch; }
+@media (max-width: 1240px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .grid { grid-template-columns: minmax(0, 1fr); } .mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; } }
+/* on paper: one A4 page, Daylight's colours on white */
+@media print {
+  @page { size: A4 landscape; margin: 7mm; }
+  :root, :root[data-theme] { color-scheme: light; --bg: #fff; --panel: rgb(243 241 235); --tile: rgb(226 222 211); --track: rgb(217 212 200); --accent: rgb(26 86 219); --on: #fff; --ink: #111; --soft: rgb(70 68 62); }
+  .bar, .end, .tools, .skip { display: none !important; } .wrap { padding: 0; max-width: none; } main { zoom: 1.2; } body { line-height: 1.22; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .js [data-in] { opacity: 1; }
+  .head { padding: 0 0 7px; align-items: baseline; } .head > div { display: flex; align-items: baseline; gap: 14px; } .head h1 { font-size: 19px; } .head p { margin: 0; font-size: 8px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 9px; font-size: 7.4px; line-height: 1.22; } .grid h2 { font-size: 10px; margin-bottom: 3px; } .grid h2 small { font-size: 7.4px; }
+  .row { padding: 1.6px 4px; margin-bottom: 1px; gap: 5px; } .row kbd, .m kbd { font-size: 6.8px; margin: 0; padding: .2em .4em .24em; } .hold { padding: .22em .4em .26em; }
+  .mgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 9px; } .m h3 { font-size: 8px; margin-bottom: 2px; } .m ol { gap: 1px; } .m li { padding: 1.4px 4px; } .note { margin-top: 5px; max-width: none; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<header class="hero">
-  <img src="docs/img/card.webp" alt="K-WASUB">
-  <div>
-    <h1>K-<b>WASUB</b> cheat sheet<span>modern bass synth · M-VAVE FM-1 · firmware 1.2.22b</span></h1>
-    <div class="legend"><span><kbd>BUTTON</kbd> press</span><span><kbd>BUTTON</kbd><span class="hold">HOLD</span> keep it pressed</span><span><kbd class="k">K1</kbd> a knob</span></div>
-  </div>
-  <div class="tools"><button onclick="print()">Print / PDF</button><button id="th">Light / dark</button></div>
-</header>
-
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">K-WASUB</a>
+<nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="emulator/index.html">Emulator</a><a href="installer.html">Install</a><a href="manual.html">Manual</a><a href="cheatsheet.html" aria-current="page">Cheat sheet</a><a href="data.html">Data</a></nav>
+<div class="theme"><svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8" transform="rotate(-90 16 16)"/></svg><select id="theme" aria-label="Theme"><option value="0">Daylight</option><option value="1">Midnight</option><option value="2">Braun Amber</option><option value="3">Matcha Paper</option><option value="4">Acid Lab</option><option value="5">Crimson Tape</option></select></div></div></header>
+<main id="main" class="wrap">
+<div class="head">
+  <div><h1>K-WASUB cheat sheet</h1><p>The M-VAVE FM-1 with firmware 1.2.22b. <span class="hold">hold</span> means 2 seconds, a bar fills.</p></div>
+  <div class="tools"><button class="btn go" type="button" onclick="print()">Print</button><a class="btn" href="cheatsheet.pdf">Open the PDF</a></div>
+</div>
 <div class="grid">
 
-<section class="card c-lime">
+<section>
   <h2>The basics</h2>
-  <div class="row"><div><kbd class="k">SELECT</kbd></div><div class="d">scroll to the other settings</div></div>
-  <div class="row"><div><kbd class="k">ALGO</kbd></div><div class="d">the tabs at the top of the screen</div></div>
-  <div class="row"><div><kbd class="k">K1</kbd>–<kbd class="k">K4</kbd></div><div class="d">the four settings marked K1–K4 <em>(SELECT scrolls)</em></div></div>
-  <div class="row"><div><kbd class="k">PRESETS</kbd></div><div class="d">next sound · <em>on SEQ: next pattern</em></div></div>
+  <div class="row"><div><kbd>SELECT</kbd></div><div class="d">scroll to the other settings</div></div>
+  <div class="row"><div><kbd>ALGO</kbd></div><div class="d">the tabs at the top of the screen</div></div>
+  <div class="row"><div><kbd>K1</kbd>–<kbd>K4</kbd></div><div class="d">the four settings marked K1–K4 <em>(SELECT scrolls)</em></div></div>
+  <div class="row"><div><kbd>PRESETS</kbd></div><div class="d">next sound · <em>on SEQ: next pattern</em></div></div>
   <div class="row"><div>page button</div><div class="d">first tab · <em>again: next tab</em></div></div>
   <div class="row"><div><kbd>OCT−</kbd> <kbd>OCT+</kbd></div><div class="d">octave down / up <em>(tap)</em></div></div>
   <div class="row"><div><kbd>REC</kbd></div><div class="d">tap tempo <em>(off the SEQ pages)</em></div></div>
   <div class="row"><div>SHIFT mode</div><div class="d">12 settings a page · ALGO: Play, FX, Filter, Env, LFO, Edit · <em>each page button opens its own</em></div></div>
 </section>
 
-<section class="card c-orange">
+<section>
   <h2>Hold <small>2 seconds, a bar fills</small></h2>
-  <div class="row"><div><kbd>HOME</kbd><span class="hold">HOLD</span></div><div class="d"><b>SHIFT / CLASSIC</b> mode, on Play</div></div>
-  <div class="row"><div><kbd>GLO</kbd><span class="hold">HOLD</span></div><div class="d"><b>help</b> for this page <em>(1 second)</em></div></div>
-  <div class="row"><div><kbd>SAVE</kbd><span class="hold">HOLD</span></div><div class="d">on Save Patch: <b>save</b> · <em>in a preset bank: favorite</em></div></div>
-  <div class="row"><div><kbd>FX</kbd><span class="hold">HOLD</span></div><div class="d">Effects Pads: keys play effects · <em>again: leave</em></div></div>
-  <div class="row"><div><kbd>SEL</kbd><span class="hold">HOLD</span></div><div class="d">hear the saved sound, until you let go</div></div>
-  <div class="row"><div><kbd>PLAY</kbd><span class="hold">HOLD</span></div><div class="d">keys stay on · <em>again: off</em></div></div>
-  <div class="row"><div><kbd>EDIT</kbd><span class="hold">HOLD</span></div><div class="d">random: the bass sound</div></div>
-  <div class="row"><div><kbd>SEQ</kbd><span class="hold">HOLD</span></div><div class="d">random: a new pattern <em>(bass, drums, or both on Groove Generator)</em></div></div>
-  <div class="row"><div><kbd>REC</kbd><span class="hold">HOLD</span></div><div class="d">stopped: Panic · <em>playing: erase automation</em></div></div>
+  <div class="row"><div><kbd>HOME</kbd><span class="hold">hold</span></div><div class="d"><b>SHIFT / CLASSIC</b> mode, on Play</div></div>
+  <div class="row"><div><kbd>GLO</kbd><span class="hold">hold</span></div><div class="d"><b>help</b> for this page <em>(1 second)</em></div></div>
+  <div class="row"><div><kbd>SAVE</kbd><span class="hold">hold</span></div><div class="d">on Save Patch: <b>save</b> · <em>in a preset bank: favorite</em></div></div>
+  <div class="row"><div><kbd>FX</kbd><span class="hold">hold</span></div><div class="d">Effects Pads: keys play effects · <em>again: leave</em></div></div>
+  <div class="row"><div><kbd>SEL</kbd><span class="hold">hold</span></div><div class="d">hear the saved sound, until you let go</div></div>
+  <div class="row"><div><kbd>PLAY</kbd><span class="hold">hold</span></div><div class="d">keys stay on · <em>again: off</em></div></div>
+  <div class="row"><div><kbd>EDIT</kbd><span class="hold">hold</span></div><div class="d">random: the bass sound</div></div>
+  <div class="row"><div><kbd>SEQ</kbd><span class="hold">hold</span></div><div class="d">random: a new pattern <em>(bass, drums, or both on Groove Generator)</em></div></div>
+  <div class="row"><div><kbd>REC</kbd><span class="hold">hold</span></div><div class="d">stopped: Panic · <em>playing: erase automation</em></div></div>
 </section>
 
-<section class="card c-violet">
+<section>
   <h2>Hold + turn a knob</h2>
-  <div class="row"><div><kbd>OCT−</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">SHIFT mode: the middle column</div></div>
-  <div class="row"><div><kbd>OCT+</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">SHIFT mode: the right column</div></div>
-  <div class="row"><div><kbd>LFO</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">LFO 2 on that setting <em>(or LFO 1: GLO › LFO Held)</em></div></div>
-  <div class="row"><div><kbd>LFO</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd>OCT−</kbd><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">LFO 1 on it</div></div>
-  <div class="row"><div><kbd>LFO</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd>OCT+</kbd><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">LFO 3 on it</div></div>
-  <div class="row"><div><kbd>ENV</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">Mod Env on it</div></div>
-  <div class="row"><div><kbd>REC</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">while playing: record automation</div></div>
-  <div class="row"><div>step key<span class="hold">HOLD</span><span class="plus">+</span><kbd class="k">knob</kbd></div><div class="d">Bass, Drum Sequencer: that step only</div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">SHIFT mode: the middle column</div></div>
+  <div class="row"><div><kbd>OCT+</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">SHIFT mode: the right column</div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">LFO 2 on that setting <em>(or LFO 1: GLO › LFO Held)</em></div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT−</kbd><span class="plus">+</span><kbd>knob</kbd></div><div class="d">LFO 1 on it</div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT+</kbd><span class="plus">+</span><kbd>knob</kbd></div><div class="d">LFO 3 on it</div></div>
+  <div class="row"><div><kbd>ENV</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">Mod Env on it</div></div>
+  <div class="row"><div><kbd>REC</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">while playing: record automation</div></div>
+  <div class="row"><div>step key<span class="hold">hold</span><span class="plus">+</span><kbd>knob</kbd></div><div class="d">Bass, Drum Sequencer: that step only</div></div>
 </section>
 
-<section class="card c-cyan">
+<section>
   <h2>Hold + press</h2>
-  <div class="row"><div><kbd>SAVE</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd>OCT−</kbd></div><div class="d"><b>undo</b></div></div>
-  <div class="row"><div><kbd>SAVE</kbd><span class="hold">HOLD</span><span class="plus">+</span><kbd>OCT+</kbd></div><div class="d"><b>redo</b></div></div>
+  <div class="row"><div><kbd>SAVE</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT−</kbd></div><div class="d"><b>undo</b></div></div>
+  <div class="row"><div><kbd>SAVE</kbd><span class="hold">hold</span><span class="plus">+</span><kbd>OCT+</kbd></div><div class="d"><b>redo</b></div></div>
   <div class="row"><div><kbd>OCT−</kbd><span class="plus">+</span><kbd>OCT+</kbd></div><div class="d">Panic, any time</div></div>
-  <div class="row"><div><kbd>LFO</kbd><span class="hold">HOLD</span><span class="plus">+</span>white 1–8</div><div class="d">wobble tap <em>1/2 1/4 1/8 1/16 1/32 1/4T 1/8T 1/16T</em></div></div>
-  <div class="row"><div><kbd>OCT−</kbd><span class="hold">HOLD</span><span class="plus">+</span>black 10</div><div class="d">Bass, Drum Sequencer: clear the pattern</div></div>
-  <div class="row"><div><kbd>OCT−</kbd><span class="hold">HOLD</span><span class="plus">+</span>black 1–8</div><div class="d">Drum Sequencer: mute that instrument</div></div>
-  <div class="row"><div><kbd>OCT+</kbd><span class="hold">HOLD</span><span class="plus">+</span>keys</div><div class="d">Perform: the keys are Effects Pads</div></div>
-  <div class="row"><div><kbd>OCT−</kbd><span class="hold">HOLD</span> at power-on</div><div class="d">USB rescue mode</div></div>
+  <div class="row"><div><kbd>LFO</kbd><span class="hold">hold</span><span class="plus">+</span>white 1–8</div><div class="d">wobble tap <em>1/2 1/4 1/8 1/16 1/32 1/4T 1/8T 1/16T</em></div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span><span class="plus">+</span>black 10</div><div class="d">Bass, Drum Sequencer: clear the pattern</div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span><span class="plus">+</span>black 1–8</div><div class="d">Drum Sequencer: mute that instrument</div></div>
+  <div class="row"><div><kbd>OCT+</kbd><span class="hold">hold</span><span class="plus">+</span>keys</div><div class="d">Perform: the keys are Effects Pads</div></div>
+  <div class="row"><div><kbd>OCT−</kbd><span class="hold">hold</span> at power-on</div><div class="d">USB rescue mode</div></div>
 </section>
 
-<section class="card c-pink">
+<section>
   <h2>Bass Sequencer <small>SEQ</small></h2>
   <div class="row"><div><kbd>PLAY</kbd></div><div class="d">start / stop bass + drums</div></div>
   <div class="row"><div>white keys</div><div class="d">the 16 steps · tap: on / off</div></div>
-  <div class="row"><div>white<span class="hold">HOLD</span><span class="plus">+</span></div><div class="d"><kbd class="k">K1</kbd> note <kbd class="k">K2</kbd> length <kbd class="k">K3</kbd> condition <kbd class="k">K4</kbd> velocity</div></div>
+  <div class="row"><div>white<span class="hold">hold</span><span class="plus">+</span></div><div class="d"><kbd>K1</kbd> note <kbd>K2</kbd> length <kbd>K3</kbd> condition <kbd>K4</kbd> velocity</div></div>
   <div class="row"><div><kbd>OCT−</kbd> <kbd>OCT+</kbd></div><div class="d">page of 16 steps</div></div>
   <div class="row"><div><kbd>REC</kbd></div><div class="d">write notes · <em>playing: record live</em></div></div>
   <div class="row"><div><kbd>SEQ</kbd> again</div><div class="d">Piano Roll · <kbd>SAVE</kbd> names the pattern</div></div>
 </section>
 
-<section class="card c-orange">
+<section>
   <h2>Drum Sequencer <small>SEQ, third tab</small></h2>
   <div class="row"><div>black 1–8</div><div class="d">choose the instrument, play it</div></div>
   <div class="row"><div>black 9 · 10</div><div class="d">mute the track · clear it</div></div>
@@ -177,27 +254,27 @@ footer a{color:var(--cyan);text-decoration:none}footer a:hover{text-decoration:u
   <div class="row"><div>kits</div><div class="d">808 · 909 · dub techno · acoustic</div></div>
 </section>
 
-<section class="card c-cyan">
+<section>
   <h2>Effects Pads <small>hold FX</small></h2>
   <div class="row"><div>white 1–8</div><div class="d">wobble speed</div></div>
   <div class="row"><div>white 9–16</div><div class="d">wobble depth, shape</div></div>
   <div class="row"><div>black 1–4</div><div class="d">reverse · stutter 1/8 · 1/16 · pitch dive <em>(held)</em></div></div>
   <div class="row"><div>black 5–11</div><div class="d">tape stop · DJ low · DJ high · pump · saturate · freeze · crush</div></div>
-  <div class="row"><div><kbd class="k">K1</kbd>–<kbd class="k">K4</kbd></div><div class="d">cutoff · reso · filter type · morph A/B</div></div>
-  <div class="row"><div><kbd class="k">SELECT</kbd> right</div><div class="d">K1 is Quantize <em>(Off to 1/64)</em> · <kbd>OCT+</kbd> latch</div></div>
+  <div class="row"><div><kbd>K1</kbd>–<kbd>K4</kbd></div><div class="d">cutoff · reso · filter type · morph A/B</div></div>
+  <div class="row"><div><kbd>SELECT</kbd> right</div><div class="d">K1 is Quantize <em>(Off to 1/64)</em> · <kbd>OCT+</kbd> latch</div></div>
 </section>
 
-<section class="card c-lime">
+<section>
   <h2>Sounds &amp; saving</h2>
   <div class="row"><div><kbd>SAVE</kbd> ×1</div><div class="d">Save Patch · <em>keys type the name</em></div></div>
   <div class="row"><div><kbd>SAVE</kbd> ×2 · ×3</div><div class="d">Preset Bank A <em>(factory)</em> · B <em>(yours)</em></div></div>
   <div class="row"><div><kbd>SEL</kbd> on Save Patch</div><div class="d">load the slot chosen</div></div>
-  <div class="row"><div><kbd class="k">K4</kbd> in a bank</div><div class="d">Sub · Reese · Growl · Wobble · Pluck · 808 · Drone · Synth</div></div>
-  <div class="row"><div>New on Save Patch, <kbd class="k">K1</kbd> ×2</div><div class="d">left: New Preset · right: New Song</div></div>
+  <div class="row"><div><kbd>K4</kbd> in a bank</div><div class="d">Sub · Reese · Growl · Wobble · Pluck · 808 · Drone · Synth</div></div>
+  <div class="row"><div>New on Save Patch, <kbd>K1</kbd> ×2</div><div class="d">left: New Preset · right: New Song</div></div>
   <div class="row"><div>MIDI CC</div><div class="d">1 wheel · 74 cutoff · 71 reso · 123 notes off · <em>any CC: MIDI Learn</em></div></div>
 </section>
 
-<section class="card menus">
+<section class="menus">
   <h2>The menus <small>CLASSIC mode · press the button again for the next tab</small></h2>
   <div class="mgrid">
     <div class="m"><h3><kbd>HOME</kbd> play</h3><ol><li>Play <em>(sound · live mix)</em></li><li>Visualizer</li></ol></div>
@@ -215,16 +292,57 @@ footer a{color:var(--cyan);text-decoration:none}footer a:hover{text-decoration:u
 </section>
 
 </div>
-
-<footer>
-  <span>K-WASUB · free and open source (GPL-3.0) · a fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh's K-WASUB</a>, born from KAWA · not affiliated with M-VAVE</span>
-  <span><a href="index.html">Home &amp; emulator</a> · <a href="manual.html">Full manual</a> · <a href="installer.html">Install</a> · <a href="cheatsheet.pdf">PDF</a></span>
-</footer>
-</div>
+</main>
+<footer class="end"><div class="wrap">
+<p>A fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh’s K-WASUB</a>, born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE.</p>
+<p>Free software, <a href="LICENSE">GPL-3.0</a>. Version 1.2.22b, a beta. The <a href="https://github.com/simonseo/fm1-firmware-1">source code</a> and the <a href="docs/SPECIFICATIONS.md">specifications</a> are open.</p>
+<ul><li><a href="index.html">Home</a></li><li><a href="emulator/index.html">Emulator</a></li><li><a href="installer.html">Install</a></li><li><a href="manual.html">Manual</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="data.html">Data</a></li><li><a href="index.html#news">What’s new</a></li><li><a href="index.html#don">Support</a></li></ul>
+<p class="name" aria-hidden="true">K-WASUB</p></div></footer>
 <script>
-(function(){var b=document.getElementById('th'),r=document.documentElement,k='kw-cheat-theme';
-try{var s=localStorage.getItem(k);if(s)r.setAttribute('data-theme',s);}catch(e){}
-b.onclick=function(){var d=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var n=d==='light'?'dark':'light';r.setAttribute('data-theme',n);try{localStorage.setItem(k,n);}catch(e){}};})();
+/* every page: the theme chosen (kept for the next visit), the firmware's screens in that theme, things arriving */
+window.KW = (() => {
+  "use strict";
+  const NAMES = ["daylight", "midnight", "braun-amber", "matcha-paper", "acid-lab", "crimson-tape"];
+  const LABEL = ["Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"];
+  const root = document.documentElement, base = root.dataset.base || "", still = matchMedia("(prefers-reduced-motion: reduce)");
+  const all = (s, r = document) => [...r.querySelectorAll(s)], heard = [];
+  let now = Math.max(0, NAMES.indexOf(root.dataset.theme));
+  const src = (name, t = now) => `${base}docs/screens/${NAMES[t]}/${name}.png`;
+  const shown = img => (img.dataset.play && !still.matches ? img.dataset.play : img.dataset.screen);
+  function paint() {
+    root.dataset.theme = NAMES[now];
+    all("img[data-screen]").forEach(i => { const u = src(shown(i)); if (i.getAttribute("src") !== u) i.src = u; });
+    all("[data-theme-name]").forEach(e => { e.textContent = LABEL[now]; });
+    all("[data-theme-set]").forEach(e => e.setAttribute("aria-pressed", String(+e.dataset.themeSet === now)));
+    const s = document.getElementById("theme"); if (s) s.value = now;
+    heard.forEach(f => f(now));
+  }
+  function theme(t, keep = true) {
+    t = ((t % 6) + 6) % 6;
+    if (t === now) return;
+    now = t;
+    if (keep) try { localStorage.setItem("kw-theme", NAMES[t]); } catch (e) {}
+    if (document.startViewTransition && !still.matches && !document.hidden) document.startViewTransition(paint); else paint();
+  }
+  const sel = document.getElementById("theme");
+  if (sel) sel.addEventListener("change", () => theme(+sel.value));
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-theme-set], [data-theme-next]");
+    if (b) theme(b.dataset.themeSet === undefined ? now + 1 : +b.dataset.themeSet);
+  });
+  window.addEventListener("storage", e => { if (e.key === "kw-theme" && NAMES.includes(e.newValue)) theme(NAMES.indexOf(e.newValue), false); });
+  still.addEventListener("change", paint);
+  paint();
+  const cur = document.querySelector(".tabs [aria-current]");
+  if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - 40;
+  const items = all("[data-in]");
+  if (!("IntersectionObserver" in window)) items.forEach(e => e.classList.add("in"));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(e => io.observe(e));
+  }
+  return { theme, src, still, get now() { return now; }, on: f => { heard.push(f); } };
+})();
 </script>
 </body>
 </html>

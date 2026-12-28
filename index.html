@@ -1,209 +1,323 @@
 <!doctype html>
-<html lang="en">
+<!-- SPDX-License-Identifier: GPL-3.0-only -- generated (source/tools/sitepage.py): change the files in source/web, not this one -->
+<html lang="en" data-base="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K-WASUB - FM1 modern Bass firmware</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<script>(function(r){r.classList.add("js");try{var t=localStorage.getItem("kw-theme");if(t)r.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <style>
-/* a hardware emulator: one dark world (the FM-1 and K-WASUB's screen), the device centred, the help below */
-:root {
-  color-scheme: dark;
-  --room: #0a0d0e;          /* behind the device */
-  --body: #1b2124;          /* the FM-1's case */
-  --body-hi: #262e32;
-  --edge: #323c40;
-  --ink: #e8eeee;
-  --mute: #8c9a9c;
-  --lime: #c8f03c;          /* the firmware's accent */
-  --cyan: #50d8d0;
-  --key-w: #dfe5e3;
-  --key-b: #20272a;
-  --f-disp: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-}
-html, body { background: var(--room); color: var(--ink); }
-body { font: 14px/1.5 var(--f-mono); padding-block: 20px 40px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 18px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 20px; }
-h1 { font: 700 26px/1 var(--f-disp); letter-spacing: .04em; margin: 0; text-wrap: balance; }
-h1 span { color: var(--lime); }
-.tag { color: var(--mute); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
-.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-button { font: 600 12px/1 var(--f-mono); letter-spacing: .06em; color: var(--ink); background: var(--body-hi);
-  border: 1px solid var(--edge); border-radius: 6px; padding: 9px 12px; cursor: pointer; }
-button:focus-visible, .knob:focus-visible, .key:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-button.primary { background: var(--lime); color: #11160a; border-color: var(--lime); }
-#status { color: var(--mute); font-size: 12px; min-height: 1.5em; }
+/* the web pages wear the firmware's own look (firmware/src/ksub_gfx.c): its six themes, its typeface, flat tiles,
+   a picture panel, the chosen thing marked with the accent. One file for every page, put in by tools/sitepage.py. */
+@font-face { font-family: "DejaVu Sans"; font-weight: 400; font-display: swap; src: url("docs/fonts/DejaVuSans.woff2") format("woff2"); }
+@font-face { font-family: "DejaVu Sans"; font-weight: 700; font-display: swap; src: url("docs/fonts/DejaVuSans-Bold.woff2") format("woff2"); }
 
-.device { background: linear-gradient(180deg, var(--body-hi), var(--body)); border: 1px solid var(--edge); border-radius: 18px;
-  padding: 22px; display: grid; gap: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
-/* the top: the real FM-1's own layout (M-VAVE's manual) -- left controls, the screen, right controls, each the same
-   three rows tall: (MASTER, SELECT) / (PRESETS, ALGO) / (OCT-, OCT+) beside the screen beside (K1..K4) / (the 6x2 buttons) */
-.top { display: grid; grid-template-columns: minmax(150px, 180px) minmax(0, 460px) minmax(260px, 1fr); gap: 16px 22px; align-items: start; }
-.lcol { display: grid; gap: 14px; align-content: start; }
-.lrow { display: flex; gap: 14px; }
-.screen { background: #000; border: 6px solid #0d1112; border-radius: 10px; width: 100%; aspect-ratio: 1; max-width: 480px; }
-.screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 4px; }
-.rcol { display: grid; gap: 14px; min-width: 0; align-content: start; }
-.encs, .knobs { display: flex; flex-wrap: wrap; gap: 10px; }
-.enc { display: grid; justify-items: center; gap: 6px; width: 64px; }
-.knob { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a565b, #1a2023 70%);
-  border: 1px solid #0c0f10; position: relative; touch-action: none; cursor: ns-resize; }
-.knob::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px;
-  background: var(--ink); transform-origin: 50% 21px; transform: rotate(var(--a, 0deg)); }
-.enc.k .knob::after, .enc.m .knob::after { background: var(--lime); }
-.enc b { font: 700 11px/1.2 var(--f-disp); letter-spacing: .08em; text-align: center; }
-.enc i { font: 400 10px/1.2 var(--f-mono); color: var(--cyan); font-style: normal; min-height: 1.2em; text-align: center; }
-/* the 6x2 button grid, exactly FX SEL ENV LFO EDIT GLO / HOME SAVE ARP SEQ PLAY-STOP REC, and OCT-/OCT+ as their own pair */
-.btns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
-.btn { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; position: relative; min-width: 0; background: var(--body-hi); padding: 2px; }
-.btn strong { font: 700 9.5px/1.15 var(--f-disp); letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
-.btn.l1 { background: #3c4420; } .btn.l2 { background: #566b1e; box-shadow: 0 0 10px rgba(200,240,60,.45); }
-.btn.l1 strong, .btn.l2 strong { color: var(--lime); }
-.btn.down { background: #39444a; }
-.octs { display: flex; gap: 10px; }
-.oct { flex: 1; border-radius: 8px; padding: 10px 4px; font: 700 11px/1 var(--f-disp); letter-spacing: .04em; background: var(--body-hi); }
-.oct.down { background: #39444a; }
-.keys-scroll { overflow-x: auto; padding-bottom: 4px; }
-.keys { position: relative; height: 130px; min-width: 760px; user-select: none; touch-action: none; }
-.key { position: absolute; top: 0; border-radius: 0 0 6px 6px; cursor: pointer; }
-.key.w { height: 128px; background: var(--key-w); border: 1px solid #9aa4a2; }
-.key.b { height: 80px; background: var(--key-b); border: 1px solid #000; z-index: 2; }
-.key.on.w { background: var(--lime); } .key.on.b { background: #7a9a20; }
-.key span { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 10px; color: #56605e; }
-.help { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-.help details { background: var(--body); border: 1px solid var(--edge); border-radius: 12px; min-width: 0; overflow: hidden; }
-.help summary { cursor: pointer; list-style: none; padding: 14px 16px; font: 700 14px/1.2 var(--f-disp); letter-spacing: .08em; color: var(--lime); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.help summary::-webkit-details-marker { display: none; }
-.help summary::after { content: "+"; font: 600 18px/1 var(--f-mono); color: var(--mute); }
-.help details[open] summary { border-bottom: 1px solid var(--edge); }
-.help details[open] summary::after { content: "−"; }
-.help ul { margin: 0; padding: 0 16px 14px 34px; color: var(--mute); }
-.help li { margin: 3px 0; } .help kbd { font: 600 11px var(--f-mono); color: var(--ink); background: var(--body-hi);
-  border: 1px solid var(--edge); border-radius: 4px; padding: 0 4px; }
-.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 6px 0 12px; border-bottom: 1px solid var(--edge); }
-.site-nav a { color: var(--mute); text-decoration: none; font: 500 13px/1.4 var(--f-disp); }
-.site-nav a:hover, .site-nav .brand { color: var(--lime); }
-.site-nav .brand { font-weight: 700; font-size: 17px; letter-spacing: .02em; margin-right: auto; }
-.site-nav .brand span { color: var(--ink); }
-@media (max-width: 760px) {
-  .top { grid-template-columns: 1fr; }
-  .screen { margin: 0 auto; order: -1; }   /* on a phone: the screen first, the controls under it */
-  .lrow, .encs, .knobs { justify-content: center; }
-  .btns { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 420px; margin: 0 auto; }
+:root { color-scheme: light; --t: 0;
+  --bg: rgb(236 233 225); --panel: rgb(223 219 208); --line: rgb(185 179 164); --accent: rgb(26 86 219); --tile: rgb(210 205 192);
+  --ink: rgb(20 20 20); --soft: rgb(80 78 72); --track: rgb(194 189 176); --warm: rgb(154 80 0); --on: rgb(255 255 255);
+  --warn: rgb(172 34 14); --kw: rgb(236 233 225); --kb: rgb(56 54 50); }
+:root[data-theme="midnight"] { color-scheme: dark; --t: 1;
+  --bg: rgb(17 19 23); --panel: rgb(27 30 37); --line: rgb(59 66 82); --accent: rgb(56 189 248); --tile: rgb(37 42 52);
+  --ink: rgb(240 243 247); --soft: rgb(166 174 188); --track: rgb(49 55 68); --warm: rgb(245 158 11); --on: rgb(9 17 24);
+  --warn: rgb(248 113 113); --kw: rgb(168 176 190); --kb: rgb(12 14 18); }
+:root[data-theme="braun-amber"] { color-scheme: dark; --t: 2;
+  --bg: rgb(20 20 19); --panel: rgb(31 30 28); --line: rgb(71 67 62); --accent: rgb(249 115 22); --tile: rgb(43 41 38);
+  --ink: rgb(242 239 233); --soft: rgb(178 172 162); --track: rgb(58 55 51); --warm: rgb(234 179 8); --on: rgb(20 16 11);
+  --warn: rgb(248 113 113); --kw: rgb(186 180 170); --kb: rgb(13 12 11); }
+:root[data-theme="matcha-paper"] { --t: 3;
+  --bg: rgb(231 236 228); --panel: rgb(217 225 212); --line: rgb(169 183 162); --accent: rgb(15 118 110); --tile: rgb(202 213 196);
+  --ink: rgb(21 28 22); --soft: rgb(66 80 68); --track: rgb(184 197 177); --warm: rgb(154 71 8); --on: rgb(255 255 255);
+  --warn: rgb(180 30 30); --kw: rgb(231 236 228); --kb: rgb(46 58 48); }
+:root[data-theme="acid-lab"] { color-scheme: dark; --t: 4;
+  --bg: rgb(13 16 13); --panel: rgb(23 28 22); --line: rgb(57 68 55); --accent: rgb(163 230 53); --tile: rgb(33 40 31);
+  --ink: rgb(238 245 236); --soft: rgb(160 176 157); --track: rgb(45 54 43); --warm: rgb(251 191 36); --on: rgb(13 16 13);
+  --warn: rgb(251 113 133); --kw: rgb(170 188 166); --kb: rgb(8 10 8); }
+:root[data-theme="crimson-tape"] { --t: 5;
+  --bg: rgb(240 236 230); --panel: rgb(227 221 212); --line: rgb(184 175 161); --accent: rgb(200 40 30); --tile: rgb(214 207 196);
+  --ink: rgb(25 22 20); --soft: rgb(88 81 74); --track: rgb(197 189 176); --warm: rgb(154 71 8); --on: rgb(255 255 255);
+  --warn: rgb(153 27 27); --kw: rgb(240 236 230); --kb: rgb(58 52 48); }
+
+:root { --face: "DejaVu Sans", Verdana, Geneva, sans-serif; --m: clamp(16px, 2.3vw, 40px); --g: 6px; --gap: clamp(96px, 12vw, 176px);
+  --big: clamp(2.5rem, 7.1vw, 6.5rem); --head: clamp(1.9rem, 4.1vw, 3.6rem); --mid: 1.25rem; --body: 1rem; --small: .875rem;
+  --out: cubic-bezier(.22, 1, .36, 1); --io: cubic-bezier(.76, 0, .24, 1);
+  accent-color: var(--accent); scrollbar-color: var(--line) var(--bg); }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body { margin: 0; font: 400 var(--body)/1.6 var(--face); overflow-wrap: break-word; }
+::selection { background: var(--accent); color: var(--on); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+h1 { font-size: var(--big); line-height: 1; letter-spacing: -.035em; }
+h2 { font-size: var(--head); line-height: 1.06; letter-spacing: -.03em; }
+h3 { font-size: var(--mid); line-height: 1.3; letter-spacing: -.01em; }
+p, li, dd { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+img, canvas { display: block; max-width: 100%; }
+.lead { font-size: var(--mid); line-height: 1.5; }
+.nb { white-space: nowrap; }
+.soft { color: var(--soft); }
+.wrap { padding-inline: var(--m); max-width: 1680px; margin-inline: auto; }
+.scr { image-rendering: pixelated; width: 100%; height: auto; aspect-ratio: 1; background: var(--bg); }
+.skip { position: absolute; left: var(--m); top: -100px; z-index: 9; background: var(--accent); color: var(--on); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 8px; }
+kbd { font: 700 .86em/1 var(--face); display: inline-block; padding: .32em .5em .34em; background: var(--tile); color: var(--ink); white-space: nowrap; }
+code { font: .9em/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--tile); padding: .1em .35em; overflow-wrap: anywhere; }
+
+/* the top bar: the page's name in the accent, the tabs, the chosen one underlined, the theme */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.bar .wrap { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); min-height: 64px; }
+.brand { font-weight: 700; font-size: var(--mid); letter-spacing: -.02em; text-decoration: none; color: var(--accent); padding-block: 12px; }
+.tabs { display: flex; gap: clamp(14px, 2vw, 30px); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs a { position: relative; flex: none; font-size: var(--small); font-weight: 700; text-decoration: none; color: var(--soft); padding: 14px 0; transition: color .18s ease; }
+.tabs a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .28s var(--out); }
+.tabs a[aria-current] { color: var(--ink); } .tabs a[aria-current]::after { transform: none; }
+.theme { display: flex; align-items: center; gap: 10px; background: var(--panel); padding-left: 12px; font-size: var(--small); font-weight: 700; }
+.theme select { appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 13px 14px 13px 0; cursor: pointer; }
+.theme option { background: var(--bg); color: var(--ink); }
+.dial { width: 22px; height: 22px; flex: none; border-radius: 50%; overflow: visible; }
+.dial circle:first-child { fill: var(--track); }
+.dial circle:last-child { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: calc((var(--t) + 1) * 8.3776px) 50.266px; transition: stroke-dasharray .4s var(--out); }
+
+/* tiles and buttons */
+.tile { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; background: var(--panel); color: var(--ink); border: 0;
+  font: 700 var(--small)/1.35 var(--face); text-align: left; text-decoration: none; padding: 13px 18px 14px; cursor: pointer; transition: background-color .18s ease, transform .14s var(--out); }
+.tile b { display: block; font-size: clamp(1.15rem, 1.9vw, 1.65rem); line-height: 1.2; letter-spacing: -.02em; }
+.tile > svg:not(.dial) { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; transition: transform .28s var(--out); }
+.tile .dial { width: 38px; height: 38px; }
+.tile.go { background: var(--accent); color: var(--on); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 0; background: var(--tile); color: var(--ink);
+  font: 700 var(--body)/1.2 var(--face); text-decoration: none; cursor: pointer; transition: background-color .18s ease, transform .14s var(--out), opacity .18s ease; }
+.btn.go { background: var(--accent); color: var(--on); }
+.btn:disabled { opacity: .45; cursor: default; }
+.tile:active, .btn:not(:disabled):active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .tabs a:hover { color: var(--ink); } .tabs a:hover::after { transform: none; }
+  .tile:hover { background: var(--tile); } .tile:hover > svg:not(.dial) { transform: translateX(5px); }
+  .tile.go:hover, .btn.go:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+  .btn:hover:not(:disabled):not(.go) { background: var(--track); }
+  a:not([class]):hover { text-decoration-thickness: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+input[type=text], input[type=search], input[type=number] { font: inherit; color: var(--ink); caret-color: var(--accent); background: var(--panel); border: 0; padding: 13px 14px; }
+input::placeholder { color: var(--soft); opacity: 1; }
+
+/* folded text */
+details { background: var(--panel); }
+details + details { margin-top: var(--g); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; list-style: none; cursor: pointer; padding: 16px 20px; font-weight: 700; transition: background-color .18s ease; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 10px; height: 10px; border: solid var(--accent); border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); transition: transform .24s var(--out); }
+details[open] > summary { background: var(--tile); } details[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+@media (hover: hover) { summary:hover { background: var(--tile); } }
+
+/* the close */
+.end { margin-top: var(--gap); background: var(--panel); overflow: hidden; }
+.end .wrap { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 28px clamp(24px, 5vw, 80px); padding-block: 56px 8px; font-size: var(--small); }
+.end ul { list-style: none; columns: 2; } .end li { padding-block: 3px; }
+.end .name { grid-column: 1 / -1; font-weight: 700; font-size: min(19.4vw, 326px); line-height: .84; letter-spacing: -.045em; color: var(--accent); margin: 24px 0 0 -.05em; white-space: nowrap; }
+
+/* arriving: nothing is hidden without the script */
+@keyframes up { from { opacity: 0; transform: translateY(22px); } }
+@keyframes wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes line { from { transform: translateY(108%); } }
+.lines > span { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; } .lines > span > span { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .js .lines > span > span { animation: line .9s var(--out) backwards; animation-delay: calc(var(--i, 0) * 110ms + 60ms); }
+  .js [data-in] { opacity: 0; }
+  .js [data-in].in { opacity: 1; animation: up .8s var(--out) backwards; animation-delay: calc(var(--i, 0) * 75ms); }
+  .js [data-in="wipe"].in { animation: wipe .7s var(--io) backwards; animation-delay: calc(var(--i, 0) * 75ms); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+
+@media (max-width: 860px) {
+  .bar .wrap { flex-wrap: wrap; gap: 0 16px; padding-top: 6px; } .brand { flex: 1; } .theme { order: 2; }
+  .tabs { order: 3; flex: 0 0 100%; justify-content: space-between; gap: 16px; }
+  .tabs a { padding-block: 12px 14px; }
+  .bar { position: static; } html { scroll-padding-top: 20px; }
+  .end .wrap { grid-template-columns: 1fr; padding-top: 40px; }
+}
+@media (max-width: 560px) { .tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 0 16px; } .tabs a { justify-self: start; } }
+</style>
+<title>K-WASUB: wobble bass firmware for the FM-1</title>
+<meta name="description" content="K-WASUB is a free firmware that turns the M-VAVE FM-1 into a bass synth for DnB, dub, dubstep and techno. Try it in the browser, install it over USB.">
+<style>
+/* the first screen is the firmware's Home page, page-wide: the picture panel, then K1-K4; the real screen sits in it,
+   its picture level with the panel, and the wave (the same sound, frame by frame) runs on out of it */
+.home { position: relative; padding-top: clamp(20px, 3.4vw, 48px); overflow: hidden; }
+.home .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 480px; column-gap: clamp(20px, 3vw, 48px); grid-template-rows: auto 270px auto; }
+.home h1 { grid-area: 1 / 1; padding-bottom: 40px; }
+.home .lead { grid-area: 1 / 2; align-self: start; padding-top: .3em; }
+.home .wave { grid-area: 2 / 1 / 3 / 3; margin-inline: calc(50% - 50vw); width: 100vw; max-width: none; height: 270px; background: var(--panel); }
+.home .fm1 { grid-area: 2 / 2 / 4 / 3; position: relative; margin-top: -50px; width: 480px; height: 480px; }
+.home .fm1 > * { position: absolute; inset: 0; }
+.home .fm1 canvas { image-rendering: pixelated; width: 100%; height: 100%; }
+.knobs { grid-area: 3 / 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); padding-top: var(--g); align-content: start; }
+.knobs .tile { min-height: 76px; }
+@media (max-width: 860px) { .knobs .tile > svg:not(.dial) { display: none; } .knobs .tile { white-space: nowrap; padding-inline: 14px; } .knobs .tile b { font-size: 1.1rem; } }
+@media (max-width: 1100px) {
+  .home .wrap { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto 220px auto; }
+  .home h1 { grid-area: 1 / 1 / 2 / 3; padding-bottom: 20px; } .home .lead { grid-area: 2 / 1 / 3 / 3; padding: 0 0 64px; max-width: 38em; }
+  .home .wave { grid-area: 3 / 1 / 4 / 3; height: 220px; } .home .fm1 { grid-area: 3 / 2 / 5 / 3; width: 360px; height: 360px; margin-top: -32px; }
+  .knobs { grid-area: 4 / 1; }
+}
+@media (max-width: 700px) {
+  .home .wrap { display: flex; flex-direction: column; } .home .lead { padding-bottom: 24px; }
+  .home .wave { height: 190px; flex: none; } .home .fm1 { width: min(320px, 100%); height: auto; aspect-ratio: 1; align-self: center; margin-top: -166px; }
+  .knobs { order: 1; padding: 0 0 24px; } .home h1 { order: 0; } .home .lead { order: 0; } .home .wave { order: 2; } .home .fm1 { order: 3; } .knobs .tile { padding: 12px 14px; } .knobs .tile b { font-size: 1.05rem; } .knobs .dial { width: 28px; height: 28px; }
+}
+
+.sec { padding-top: var(--gap); }
+.sec h2 + p { margin-top: 20px; }
+
+/* playing: one large screen with its words beside it, then two on their own steps */
+.play { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2.4vw, 40px); row-gap: clamp(48px, 7vw, 112px); }
+.play h2 { grid-column: 1 / 13; margin-bottom: calc(-1 * clamp(8px, 3vw, 56px)); }
+.play .a { grid-column: 1 / 13; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(24px, 5vw, 80px); }
+.play .a > div { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.play h3 { margin-bottom: 10px; font-size: clamp(1.25rem, 2.1vw, 1.75rem); letter-spacing: -.02em; }
+.play figure { display: grid; gap: 22px; align-content: start; } .play .b { grid-column: 2 / 7; } .play .c { grid-column: 8 / 13; margin-top: clamp(0px, 8vw, 120px); }
+@media (max-width: 860px) { .play .a { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .play .b, .play .c { grid-column: 1 / 13; margin-top: 0; } }
+
+/* the engines: the firmware's own list, the row chosen marked, its screen beside it */
+.eng { margin-top: var(--gap); padding-block: clamp(56px, 7vw, 104px); background: var(--panel); }
+.eng .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 36px clamp(24px, 5vw, 80px); align-items: start; }
+.eng h2 { grid-column: 1 / -1; }
+.list { display: grid; }
+.list button { position: relative; display: grid; grid-template-columns: 6.6em 1fr; align-items: baseline; gap: 4px 16px; width: 100%; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: left;
+  font: 700 clamp(1.2rem, 2vw, 1.75rem)/1.2 var(--face); letter-spacing: -.02em; padding: 11px 16px 12px 18px; transition: background-color .16s ease; }
+.list button::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); transform: scaleY(0); transition: transform .24s var(--out); }
+
+.list span { font: 400 var(--body)/1.45 var(--face); letter-spacing: 0; }
+.list button[aria-pressed=true] { background: var(--tile); } .list button[aria-pressed=true]::before { transform: none; }
+@media (hover: hover) { .list button:hover { background: var(--tile); } }
+.eng .more { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px clamp(24px, 5vw, 80px); }
+@media (max-width: 860px) { .eng .wrap, .eng .more { grid-template-columns: minmax(0, 1fr); } .eng figure { grid-row: 2; } .list button { grid-template-columns: 5.4em 1fr; padding-inline: 14px 8px; } }
+
+/* the beat: a field of the accent */
+.beat { background: var(--accent); color: var(--on); padding-block: clamp(56px, 7vw, 104px); }
+.beat ::selection { background: var(--on); color: var(--accent); } .beat a { text-decoration-color: currentColor; } .beat :focus-visible { outline-color: var(--on); }
+.beat .wrap { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 40px clamp(28px, 6vw, 104px); align-items: start; }
+.beat h2 { grid-column: 1 / -1; } .beat kbd { background: var(--on); color: var(--accent); }
+.beat ol { padding-left: 1.3em; font-size: var(--mid); line-height: 1.5; display: grid; gap: 18px; } .beat li::marker { font-weight: 700; } .beat li { padding-left: .3em; }
+.beat .more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 64px); }
+@media (max-width: 860px) { .beat .wrap, .beat .more { grid-template-columns: minmax(0, 1fr); } }
+
+/* the themes: each screen is a button */
+.hues { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--g); margin-top: 40px; }
+.hues button { border: 0; padding: 0; background: var(--panel); color: var(--ink); font: 700 var(--small)/1.3 var(--face); text-align: left; cursor: pointer; transition: background-color .18s ease, transform .3s var(--out); }
+.hues span { display: block; padding: 12px 12px 14px; }
+.hues button[aria-pressed=true] { background: var(--accent); color: var(--on); transform: translateY(-14px); }
+@media (hover: hover) { .hues button:hover:not([aria-pressed=true]) { background: var(--tile); transform: translateY(-6px); } }
+@media (max-width: 860px) { .hues { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; } } @media (max-width: 480px) { .hues { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.inst .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 36px clamp(24px, 5vw, 80px); }
+.inst .side { position: sticky; top: 104px; align-self: start; display: grid; gap: 26px; justify-items: start; }
+.inst ol { list-style: none; display: grid; gap: var(--g); } .inst li { background: var(--panel); padding: 26px 28px 30px; } .inst li h3 { font-size: clamp(1.3rem, 2.4vw, 2rem); letter-spacing: -.02em; margin-bottom: 8px; }
+.inst .else { grid-column: 2; display: grid; gap: 14px; }
+@media (max-width: 860px) { .inst .wrap { grid-template-columns: minmax(0, 1fr); } .inst .side { position: static; } .inst .else { grid-column: 1; } .inst li { padding: 20px; } }
+
+.news { list-style: none; margin-top: 36px; }
+.news > li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 8px clamp(24px, 5vw, 80px); padding-block: 26px; }
+.news .v { font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.2; letter-spacing: -.02em; }
+.news > li:first-child .v { color: var(--accent); }
+.news ul { padding-left: 1.1em; max-width: 66ch; display: grid; gap: 8px; } .news ul li::marker { color: var(--accent); }
+.news.old { margin: 0; padding: 4px 20px 20px; } .news.old > li { padding-block: 12px; } .news.old .v { font-size: var(--body); } .news.old div { max-width: 68ch; }
+.olds { margin-top: 20px; } .olds + p { margin-top: 20px; }
+@media (max-width: 700px) { .news > li { grid-template-columns: minmax(0, 1fr); } }
+
+.ask .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 48px clamp(24px, 5vw, 80px); align-items: start; }
+.ask h2 { margin-bottom: 32px; } .ask details p { padding: 6px 20px 22px; max-width: 72ch; }
+.give { background: var(--tile); padding: clamp(24px, 3vw, 44px); display: grid; gap: 22px; justify-items: start; } .give h2 { margin: 0; }
+@media (max-width: 860px) { .ask .wrap { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">K-WASUB</a>
+<nav class="tabs" aria-label="Pages"><a href="index.html" aria-current="page">Home</a><a href="emulator/index.html">Emulator</a><a href="installer.html">Install</a><a href="manual.html">Manual</a><a href="cheatsheet.html">Cheat sheet</a><a href="data.html">Data</a></nav>
+<div class="theme"><svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8" transform="rotate(-90 16 16)"/></svg><select id="theme" aria-label="Theme"><option value="0">Daylight</option><option value="1">Midnight</option><option value="2">Braun Amber</option><option value="3">Matcha Paper</option><option value="4">Acid Lab</option><option value="5">Crimson Tape</option></select></div></div></header>
+<main id="main">
+<section class="home"><div class="wrap">
+  <h1 class="lines"><span><span>Wobble bass</span></span> <span><span style="--i:1">for the FM-1</span></span></h1>
+  <p class="lead" data-in style="--i:3">K-WASUB is a free firmware that turns the <span class="nb">M-VAVE FM-1</span> into a bass synth for DnB, dub, dubstep and techno.</p>
+  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+  <div class="fm1"><img class="scr" data-screen="p-home" src="docs/screens/daylight/p-home.png" width="240" height="240" alt="The Play page of K-WASUB: the sound HOOVER DNB, its wave moving, and the four settings K1 to K4 change"><canvas id="fm1" width="240" height="240" hidden aria-hidden="true"></canvas></div>
+  <div class="knobs">
+    <a class="tile go" href="emulator/index.html" data-in style="--i:2"><span>In your browser <b>Play it now</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <a class="tile" href="#install" data-in style="--i:3"><span>On your FM-1 <b>Install</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <a class="tile" href="manual.html" data-in style="--i:4"><span>Every button <b>Manual</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <button class="tile" type="button" data-theme-next data-in style="--i:5"><span>Theme <b data-theme-name>Daylight</b></span><svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8" transform="rotate(-90 16 16)"/></svg></button>
+  </div>
+</div></section>
 
-<div class="wrap">
-  <nav class="site-nav" aria-label="K-WASUB site navigation">
-    <a class="brand" href="index.html">K-WA<span>SUB</span></a>
-    <a href="emulator/index.html">Emulator</a><a href="#install">Install</a>
-    <a href="manual.html">Manual</a><a href="cheatsheet.html">Cheat sheet</a><a href="data.html">Data</a>
-    <a href="#news">What's new</a><a href="#don">Support</a>
-    <a href="https://github.com/simonseo/fm1-firmware-1">GitHub</a>
-  </nav>
-</div>
+<section class="sec"><div class="wrap play">
+  <h2 data-in>Shape the wobble while you play</h2>
+  <div class="a"><div data-in="wipe"><img class="scr" data-screen="w-pads" src="docs/screens/daylight/w-pads.png" width="240" height="240" alt="Effects Pads: the wobble speeds and shapes on the white keys, the effects on the black keys" loading="lazy"></div>
+    <div><p class="lead" data-in>The 27 keys play the bass, <b>K1–K4</b> change the four settings in view. Hold <kbd>LFO</kbd> and turn a knob: LFO 2 now moves what that knob sets. There are three LFOs, and almost every setting can be their target, the EQ included.</p>
+    <div data-in style="--i:1"><h3>Effects on the keys</h3><p>Hold <kbd>FX</kbd> and the keyboard turns into Effects Pads. The white keys set the wobble’s speed (4, 8, 16, 24, 32, 48). The black keys play reverse, stutters, pitch dive, tape stop, DJ filters, pump, saturation, freeze and crush.</p></div></div></div>
+  <figure class="b"><img class="scr" data-screen="w-morph-xy" src="docs/screens/daylight/w-morph-xy.png" width="240" height="240" alt="Morph X/Y: four sounds in the corners of a square and the point that blends them" loading="lazy">
+    <figcaption data-in><h3>Morph between sounds</h3><p><b>Morph X/Y</b> puts four sounds in the corners of a square and a point that blends them; an LFO can walk it. <b>Morph A/B</b> fades from one sound to another on the beat.</p></figcaption></figure>
+  <figure class="c"><img class="scr" data-screen="s-osc" src="docs/screens/daylight/s-osc.png" width="240" height="240" alt="SHIFT mode: twelve settings of the oscillator on one page, in three columns" loading="lazy">
+    <figcaption data-in><h3>Simple, or twelve at once</h3><p><b>CLASSIC</b> mode shows lists of four. <b>SHIFT</b> mode shows three columns: hold <kbd>OCT−</kbd> for the middle one, <kbd>OCT+</kbd> for the right one, and the four knobs reach twelve settings.</p></figcaption></figure>
+</div></section>
 
+<section class="eng"><div class="wrap">
+  <h2 data-in>Nine engines, two at a time</h2>
+  <div class="list" id="engines">
+    <button type="button" aria-pressed="true" data-e="e-growl">Growl<span>FM into vowel formants: the yoy</span></button>
+    <button type="button" aria-pressed="false" data-e="e-808">808<span>A sine that falls from Punch, over Drop, with Drive and Click</span></button>
+    <button type="button" aria-pressed="false" data-e="e-fm">FM<span>4 operators, 8 algorithms</span></button>
+    <button type="button" aria-pressed="false" data-e="e-wave">Wave<span>Wavetables: 8 tables of 8 frames</span></button>
+    <button type="button" aria-pressed="false" data-e="e-cs">CS<span>The two channels of a CS-80 voice</span></button>
+    <button type="button" aria-pressed="false" data-e="e-analog">Analog<span>The subtractive core, with a wave to sweep</span></button>
+    <button type="button" aria-pressed="false" data-e="e-additive">Additive<span>16 partials, set in drawbar registers</span></button>
+    <button type="button" aria-pressed="false" data-e="e-phase">Phase<span>Phase distortion, the CZ way</span></button>
+    <button type="button" aria-pressed="false" data-e="e-sync">Sync<span>Hard sync, a master and its slave</span></button>
+  </div>
+  <figure data-in="wipe"><img class="scr" id="engine" data-screen="e-growl" src="docs/screens/daylight/e-growl.png" width="240" height="240" alt="The oscillator page with the Growl engine"></figure>
+  <div class="more"><p data-in>Each engine has a fourth setting of its own: <b>Fold</b> for most, <b>Ring</b> on CS, <b>Click</b> on 808, <b>Algo</b> on FM, <b>Type</b> on Growl, <b>Register</b> on Additive. Under them, a sub locked to oscillator A and a third oscillator that plays samples, or records the output and plays it back.</p>
+  <p data-in style="--i:1">After them: 9 filters, multiband <b>OTT</b>, a compressor with pump, a 4-band EQ, bass kept in mono, a limiter that is always on and the same loudness for every sound. 123 factory sounds to start from, 32 places for yours.</p></div>
+</div></section>
 
-<template id="site-content-template"><style>
+<section class="beat"><div class="wrap">
+  <h2 data-in>A beat in one minute</h2>
+  <figure data-in="wipe"><img class="scr" data-screen="drums-still" data-play="drums-play" src="docs/screens/daylight/drums-still.png" width="240" height="240" alt="The Drum Sequencer playing a DNB pattern, the light column on the step playing" loading="lazy"></figure>
+  <ol>
+    <li data-in>Press <kbd>SEQ</kbd> until <b>Groove Generator</b> shows. Turn K1 for a groove, K2 for a drum style, K3 for more or fewer hats.</li>
+    <li data-in style="--i:1">Press <kbd>PLAY</kbd>. The drums and a bassline start; turn K4 for another take until you like it.</li>
+    <li data-in style="--i:2">Set <b>Scale</b>. The keys and the bassline stay in it, so there is no wrong note.</li>
+    <li data-in style="--i:3">Change the sound with <kbd>PRESETS</kbd>. For your own line, go to <b>Bass Sequencer</b>, press <kbd>REC</kbd> and play.</li>
+  </ol>
+  <div class="more">
+    <p data-in><b>Every step its own.</b> Up to 64 steps, with a chance and a condition on each. Hold a step and turn a knob to give that step its own cutoff, drive, tune, decay, ratchet or dub echo.</p>
+    <p data-in style="--i:1"><b>Knobs that repeat.</b> Hold <kbd>REC</kbd> while it plays and turn any knob: the move is recorded step by step. Hold <kbd>REC</kbd> alone for 2 seconds to erase it.</p>
+    <p data-in style="--i:2"><b>In time with the rest.</b> 808, 909, dub techno and acoustic kits, MIDI clock in and out, and a pulse for Pocket Operators and Volcas on the left output.</p>
+  </div>
+</div></section>
 
-:host{--bg:#0b0f10;--panel:#131a1c;--panel2:#1a2326;--rule:#2a3639;--ink:#f1f6f6;--mut:#9db0b2;--lime:#c8f03c;--cyan:#50d8d0;--vio:#aa8cfa;--or:#f08c3c;color-scheme:dark;
---sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-:host{display:block;margin-top:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--sans);background-image:radial-gradient(900px 420px at 50% -120px,#1c2a12,transparent 70%);background-repeat:no-repeat}
-a{color:var(--cyan)}a:hover{color:var(--lime)}
-main{max-width:1000px;margin:0 auto;padding:18px 16px 70px}
-nav.bar{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding:6px 0 14px}nav.bar a{color:var(--mut);text-decoration:none;font-size:.92rem}nav.bar a:hover{color:var(--lime)}
-.logo{font:800 1.3rem var(--sans);letter-spacing:-.02em;color:var(--lime)!important}.logo b{color:var(--ink)}nav.bar .sp{flex:1}nav.bar .lang{color:var(--mut);font-size:.9rem}nav.bar .lang b{color:var(--lime)}
-.hero img{width:100%;display:block;border-radius:18px;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}
-.betab{margin:0 0 .7rem;text-align:center;color:var(--mut);font-size:.9rem}.beta{display:inline-block;background:var(--lime);color:#10150a;font-weight:800;border-radius:8px;padding:2px 10px;letter-spacing:.04em}
-.src{margin:.5rem 0 0;font-size:.85rem;text-align:center}.src a{color:var(--mut);text-decoration:none;word-break:break-all}.src a:hover{color:var(--lime);text-decoration:underline}
-h1{font-size:clamp(1.6rem,4.6vw,2.4rem);line-height:1.15;margin:1.2rem 0 .4rem;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--lime)}
-h2{font-size:1.5rem;margin:0 0 .5rem;letter-spacing:-.01em}.sec{margin-top:52px}
-.lead{color:var(--mut);font-size:1.12rem;max-width:46rem;margin:.2rem 0}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}
-.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 20px;font:700 1rem var(--sans);text-decoration:none;border:2px solid var(--lime);color:var(--lime);background:transparent;cursor:pointer}
-.btn.p{background:var(--lime);color:#10150a}.btn:hover{filter:brightness(1.12);color:inherit}.btn.p:hover{color:#10150a}
-.btn.d{border-color:var(--or);color:var(--or)}.btn.d.p{background:var(--or);color:#1b0e02}
-.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
-.card{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
-.card h3{margin:0 0 .3rem;font-size:1.05rem;color:var(--lime)}.card p{margin:.3rem 0;color:#cfdadb;font-size:.96rem}
-.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#10150a;font-weight:800;margin-right:8px}
-.shots{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:14px}
-.shots figure{margin:0}.shots img{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--rule);display:block;background:#000}
-.shots figcaption{font-size:.8rem;color:var(--mut);text-align:center;margin-top:4px}
-.emu{margin-top:14px;background:var(--panel);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
-.tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--rule);flex-wrap:wrap;align-items:center}
-.tabs button{font:600 .9rem var(--sans);background:var(--panel2);color:var(--ink);border:1px solid var(--rule);border-radius:9px;padding:6px 12px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--lime);color:#10150a;border-color:var(--lime)}.tabs span{color:var(--mut);font-size:.85rem;margin-left:auto}
-.frame{position:relative;height:min(86vh,820px);background:#06090a}.frame iframe{width:100%;height:100%;border:0;display:none}
-.frame .go{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
-table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden;font-size:.95rem;margin-top:12px}th,td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{background:var(--panel2);color:var(--lime);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border:0}
-code{font-family:var(--mono);font-size:.9em;background:var(--panel2);border:1px solid var(--rule);border-radius:6px;padding:0 .35em;white-space:nowrap}
-.donate{border-color:#7a4a18;background:linear-gradient(180deg,#241a0e,#151a1c);text-align:center;padding:26px 20px}
-.donate p{max-width:38rem;margin:.4rem auto}
-details{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:10px 16px;margin:8px 0}summary{cursor:pointer;font-weight:700}
-footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:var(--mut);font-size:.9rem}
+<section class="sec"><div class="wrap">
+  <h2 data-in>Pick a theme, wear it here too</h2>
+  <p data-in style="--i:1">The firmware has six. Choose one and this whole site changes with it, every screen included.</p>
+  <div class="hues"><button type="button" data-theme-set="0" aria-pressed="true" data-in style="--i:0"><img class="scr" src="docs/screens/daylight/osc.png" width="240" height="240" alt="" loading="lazy"><span>Daylight</span></button><button type="button" data-theme-set="1" aria-pressed="false" data-in style="--i:1"><img class="scr" src="docs/screens/midnight/osc.png" width="240" height="240" alt="" loading="lazy"><span>Midnight</span></button><button type="button" data-theme-set="2" aria-pressed="false" data-in style="--i:2"><img class="scr" src="docs/screens/braun-amber/osc.png" width="240" height="240" alt="" loading="lazy"><span>Braun Amber</span></button><button type="button" data-theme-set="3" aria-pressed="false" data-in style="--i:3"><img class="scr" src="docs/screens/matcha-paper/osc.png" width="240" height="240" alt="" loading="lazy"><span>Matcha Paper</span></button><button type="button" data-theme-set="4" aria-pressed="false" data-in style="--i:4"><img class="scr" src="docs/screens/acid-lab/osc.png" width="240" height="240" alt="" loading="lazy"><span>Acid Lab</span></button><button type="button" data-theme-set="5" aria-pressed="false" data-in style="--i:5"><img class="scr" src="docs/screens/crimson-tape/osc.png" width="240" height="240" alt="" loading="lazy"><span>Crimson Tape</span></button></div>
+</div></section>
 
-.fab{position:fixed;right:14px;bottom:14px;z-index:20;display:inline-flex;align-items:center;gap:8px;background:#f08c3c;color:#1b0e02;font:800 .95rem system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:11px 18px;box-shadow:0 8px 26px #000a,0 0 0 2px #1b0e02}
-.fab:hover{filter:brightness(1.1);color:#1b0e02}
-.dbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;margin:14px 0;color:var(--mut);font-size:.98rem;text-align:center}
-.dbar a{background:var(--lime);color:#10150a;font-weight:800;text-decoration:none;border-radius:10px;padding:8px 16px}
-.news{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}.news li{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;align-items:start;padding:8px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;font-size:.92rem;line-height:1.45}.news .v{font:700 .85rem var(--mono);color:var(--lime);padding-top:1px}.news ul{margin:0;padding-left:16px}.news ul li{display:list-item;padding:0;border:0;background:none;font-size:inherit}.news.old li{padding:5px 12px;font-size:.86rem;color:var(--mut)}.news.old .v{color:var(--mut)}details.olds{margin-top:8px}details.olds summary{cursor:pointer;color:var(--cyan);font-size:.92rem;padding:6px 2px}@media(max-width:520px){.news li{grid-template-columns:1fr}}
+<section class="sec inst" id="install"><div class="wrap">
+  <div class="side"><h2 data-in>On your FM-1 in three steps</h2><a class="btn go" href="installer.html" data-in style="--i:1">Open the installer</a></div>
+  <ol>
+    <li data-in><h3>Plug it in</h3><p>Connect the FM-1 to the computer over USB, with a <b>data</b> cable (a charge-only one will not do). Close any other MIDI software.</p></li>
+    <li data-in><h3>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>, on <a href="installer.html">the installer page</a>, click “Install K-WASUB” and confirm. Unplug nothing until it is done.</p></li>
+    <li data-in><h3>Play</h3><p>The FM-1 restarts on the Play page. The <a href="manual.html">manual</a> starts with a beat and a bassline in one minute, and the <a href="cheatsheet.html">cheat sheet</a> fits on one printed page.</p></li>
+  </ol>
+  <div class="else" data-in><p>Without Chrome or Edge, run <code>INSTALL-Windows.bat</code>, <code>INSTALL-Mac.command</code> or <code>INSTALL-Linux.sh</code> from the <a href="https://github.com/simonseo/fm1-firmware-1/tree/main/install">install folder</a> (it needs Python 3). The .fwsc files are there too.</p>
+  <p>You can go back to the stock firmware or to KAWA at any time. If something goes wrong, hold <kbd>OCT−</kbd> at power-on for the USB rescue mode.</p></div>
+</div></section>
 
-.emuimg{display:block;position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}.emuimg img{width:100%;display:block}.emuimg .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);box-shadow:0 8px 30px #000c}
-</style><main>
-
-
-<div class="dbar"><span>K-WASUB is free. If it helps your sounds, a coffee supports the original project.</span><a href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div><section class="hero"><p class="betab"><span class="beta">BETA 1.2.22b</span> · a work in progress: tell me what you see on your FM-1</p><img src="docs/img/promo.png" alt="K-WASUB, a modern bass synth for the FM-1: wobble, X/Y morph, Effects Pads, EQ, SHIFT mode">
-<p class="src">A fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh's K-WASUB</a>, at <a href="https://github.com/simonseo/fm1-firmware-1">simonseo/fm1-firmware-1</a></p>
-<h1>Turn your FM-1 into a modern <em>bass synth</em></h1>
-<p class="lead">K-WASUB is a free firmware for the M-VAVE FM-1. It is made to build and play <b>DnB, dub, dubstep and techno basses</b>: growling reeses, deep subs, 808s, and above all a <b>wobble you shape live</b> with the knobs and the keys.</p>
-<div class="cta"><a class="btn p" href="#try">▶ Try it in the browser</a><a class="btn" href="#install">⬇ Install on the FM-1</a><a class="btn" href="manual.html">📖 Read the manual</a><a class="btn" href="cheatsheet.html">🧾 Cheat sheet</a></div></section>
-
-
-<section class="sec"><h2>What is it for?</h2>
-<div class="cards">
-<div class="card"><h3>Play a living bass</h3><p>The 27 keys play the bass, <b>K1–K4</b> set the four settings that matter on each page. Hold LFO and turn a knob: LFO 2 is wired to whatever that knob sets (with OCT−: LFO 1, with OCT+: <b>LFO 3</b>, the global one). <b>Three LFOs</b>, almost every setting a destination, the EQ included.</p></div>
-<div class="card"><h3>Effects on the keys</h3><p><b>Effects Pads</b> (hold FX): white keys set the wobble speed (4, 8, 16, 24, 32, 48), black keys play reverse, stutters, pitch dive, tape stop, DJ filters, pump, saturation, freeze and crush.</p></div>
-<div class="card"><h3>A real bass sound</h3><p>2 oscillators with 9 engines (Analog, 808, CS, Wave, 4-operator FM with 8 algorithms, Growl (FM into vowel formants), Additive (16 partials, drawbars), Phase, Sync), most with a Fold (CS: a Ring) after it, a sub locked on A, a sample layer and <b>resample</b>, 9 filters, <b>multiband OTT</b>, mono bass, compressor with pump, 4-band EQ, limiter and automatic level.</p></div>
-<div class="card"><h3>Morph between sounds</h3><p><b>Morph X/Y</b>: four sounds in the corners of a square, a dot that blends them (an LFO can walk it). <b>Morph A/B</b>: a fade on the beat.</p></div>
-<div class="card"><h3>Sequencers with parameter locks</h3><p>A <b>Bass Sequencer</b> and a <b>Drum Sequencer</b> (808, 909, dub techno, acoustic): up to 64 steps, chance and trig conditions on every step, and <b>parameter locks</b>: hold a step and turn a knob to give that step its own tune, decay, tone, level, ratchet (2–4 hits) or dub echo; on the bass, its own cutoff, resonance, filter envelope, drive, wobble rate, shape or sample start. <b>Automation</b>: hold REC while it plays and turn any knob, it is recorded step by step; hold REC alone for 2 seconds to erase it. Hold SEQ for a random pattern.</p></div>
-<div class="card"><h3>In sync</h3><p>MIDI clock in and out, and a <b>sync out</b> for Pocket Operators and Volcas (a pulse every eighth on the left output). Live REC of the bass and the drums, OCT− / OCT+ to turn the pages of 16 steps.</p></div>
-<div class="card"><h3>Simple or fast</h3><p><b>CLASSIC</b> mode (lists) or <b>SHIFT</b> mode (3 columns, OCT− and OCT+ as Shift keys). 6 colour themes (Daylight, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape), 3 fonts, 4 brightness levels.</p></div>
-<div class="card"><h3>Safe and open</h3><p>Free, open source (GPL-3.0), can be reinstalled or removed over USB, with a rescue mode. If the FM-1 stops, the screen tells you why.</p></div></div></section>
-
-
-
-<section class="sec" id="try"><h2>Try it in the browser</h2>
-<p class="lead">The same firmware, compiled for your browser: no FM-1 needed. Click the screen, then play with the computer keyboard, the mouse on the buttons, the wheel on the knobs. Sound starts at the first press.</p>
-<a class="emuimg" href="emulator/index.html"><img src="docs/img/emulator.webp" alt="The K-WASUB emulator: the FM-1 in your browser" loading="lazy"><span class="btn p">▶ Open the emulator</span></a></section>
-
-<section class="sec" id="install"><h2>Install on the FM-1</h2>
-<div class="cards">
-<div class="card"><h3><span class="n">1</span>Plug in</h3><p>The FM-1 over USB to the computer, with a <b>data</b> cable (not a charge-only one). Close any other MIDI software.</p></div>
-<div class="card"><h3><span class="n">2</span>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>: <a href="installer.html"><b>installer.html</b></a>. Click “Install K-WASUB” and confirm. Unplug nothing until it is done.</p></div>
-<div class="card"><h3><span class="n">3</span>Play</h3><p>The FM-1 restarts on the Play page, ready to play. The manual starts with a beat and a bassline in one minute.</p></div></div>
-<div class="cta"><a class="btn p" href="installer.html">⬇ Open the installer</a><a class="btn" href="install/">All files (.fwsc)</a></div>
-<p style="color:var(--mut);font-size:.92rem">Without Chrome or Edge: <code>install/INSTALL-Windows.bat</code>, <code>install/INSTALL-Mac.command</code> or <code>install/INSTALL-Linux.sh</code> (Python 3). You can go back to KAWA or to the stock firmware at any time; holding <code>OCT−</code> at power-on opens the USB rescue mode.</p></section>
-
-<section class="sec"><h2>A quick look</h2><div class="shots">
-<figure><img src="docs/img/p-home.png" alt=""><figcaption>Play</figcaption></figure><figure><img src="docs/img/g-lfo.png" alt=""><figcaption>Wobble</figcaption></figure>
-<figure><img src="docs/img/d-drums.png" alt=""><figcaption>Drum Sequencer</figcaption></figure><figure><img src="docs/img/w-morph-xy.png" alt=""><figcaption>Morph X/Y</figcaption></figure>
-<figure><img src="docs/img/x-presets.png" alt=""><figcaption>Preset Bank</figcaption></figure><figure><img src="docs/img/w-pads.png" alt=""><figcaption>Effects Pads</figcaption></figure>
-<figure><img src="docs/img/t-midnight.png" alt=""><figcaption>Midnight</figcaption></figure><figure><img src="docs/img/t-braun-amber.png" alt=""><figcaption>Braun Amber</figcaption></figure>
-<figure><img src="docs/img/t-matcha-paper.png" alt=""><figcaption>Matcha Paper</figcaption></figure><figure><img src="docs/img/t-acid-lab.png" alt=""><figcaption>Acid Lab</figcaption></figure>
-<figure><img src="docs/img/t-crimson-tape.png" alt=""><figcaption>Crimson Tape</figcaption></figure><figure><img src="docs/img/s-osc.png" alt=""><figcaption>SHIFT</figcaption></figure></div>
-<p style="margin-top:12px"><a href="manual.html">More screens in the manual →</a></p></section>
-
-<section class="sec" id="news"><h2>Latest updates</h2>
+<section class="sec" id="news"><div class="wrap">
+  <h2 data-in>What’s new</h2>
 <!-- news: newest first; the first four in full -->
 <ol class="news">
 <li><span class="v">1.2.22b</span><ul><li><b>Each knob has one job</b>: K1–K4 change the settings in view, SELECT scrolls to the others, ALGO turns the tabs, PRESETS steps through the sounds.</li><li>In SHIFT mode, ALGO goes along the tabs (Play, FX, Filter, Env, LFO, Edit) and each page button opens its own; SEQ, ARP, SAVE, GLO, PLAY and REC work as in CLASSIC.</li><li><b>Holds</b>: 2 seconds everywhere, 1 for the help. Hold HOME to go between SHIFT and CLASSIC. Undo and redo are SAVE held + OCT− / OCT+, and nowhere else.</li><li>Hold SEQ for a random pattern made in the scale: bass, drums, or both on Groove Generator. It goes into an empty pattern, never over yours.</li><li>On SEQ, PRESETS steps through the patterns: yours, then the library. A library pattern goes into an empty one, never over yours.</li><li>HOME: Play and Live Mix are one page of eight settings. SAVE opens Save Patch first, then the two preset banks.</li><li>Two new filters, <b>DIODE</b> (acid, 18 dB, it saturates) and <b>BAND 24</b> (a narrow band), and two sounds that use them, <b>DIODE ACID</b> and <b>TIGHT WOBBLE</b>, at the end of the list. Your favourites and MORPH sounds follow.</li><li>No more start picture: the FM-1 opens straight on HOME. If it stopped by itself, the reason shows there for a few seconds.</li><li><b>Help that explains</b> (hold GLO): what the chosen setting does, what its value means and why you may not hear it, then the page's buttons.</li><li>Settings and values are written in Title Case, easier to read; units too (Hz, kHz). Buttons, sounds and patterns stay in capitals.</li><li>Six new themes. The screens are in English only.</li></ul></li>
@@ -345,48 +459,112 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 <li><span class="v">0.9.10</span><div><b>FX PADS</b> · long presses everywhere (OCT− UNDO, OCT+ REDO, HOME PANIC, GLO CLASSIC/SHIFT) · EQ in the FX page · deeper bass, limiter, auto level · start screen with the FM-1 seen from the front · the software is called K-WASUB</div></li>
 <li><span class="v">0.9.9-9 → -7</span><div>MORPH X/Y (with gradient) and A/B · CONTRAST HIGH/MAX · LAST STOP (why it stopped) · audio budget for the effects (stability)</div></li>
 </ol></details>
-<p><a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1/blob/main/docs/SPECIFICATIONS.md">Specifications: what is done, what is left, ideas →</a> · <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1/commits/main">Full history</a></p></section>
+<p><a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1/blob/main/docs/SPECIFICATIONS.md">Specifications: what is done, what is left, ideas →</a> · <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1/commits/main">Full history</a></p>
 
-<section class="sec" id="don"><div class="card donate"><h2>Support K-WASUB</h2>
-<p>K-WASUB is free and will stay free. Donations go to the original project, which this version is built on. Thank you!</p>
-<p><a id="donate" class="btn d p" href="#don" aria-disabled="true">☕ Make a donation</a></p><p id="dnote" style="color:var(--mut);font-size:.88rem">The donation link is coming soon.</p></div></section>
+</div></section>
 
-<section class="sec"><h2>FAQ</h2>
-<details><summary>Do I lose the stock firmware?</summary><p>No. You can reinstall the stock firmware (M-UPGRADE) whenever you like.</p></details>
-<details><summary>No sound on the FM-1?</summary><p>Check the volume (the MASTER knob, and FX › Master Output › Output). If the FM-1 switched off, read <code>Last Stop</code> in GLO › Advanced and note what it says.</p></details>
-<details><summary>Which engines?</summary><p>Nine, on both oscillators: <b>Analog</b>, <b>808</b> (a sine falling from Punch over Drop, Drive, Click), <b>CS</b> (a CS-80 voice's two channels), <b>Wave</b> (wavetables), <b>FM</b> (4 operators, 8 algorithms), <b>Growl</b> (FM into vowel formants: the yoy), <b>Additive</b> (16 partials, drawbar registers), <b>Phase</b> (phase distortion) and <b>Sync</b> (hard sync). Each has a 4th setting: <b>Fold</b> (the wave folded back, west coast style), on CS <b>Ring</b>, on 808 <b>Click</b>, on FM <b>Algo</b>, on Growl <b>Type</b>, on Additive <b>Register</b>.</p></details>
-<details><summary>Is it finished?</summary><p>No: K-WASUB is a <b>BETA</b> (version 1.2.22b). It is tested in the emulator and by automatic tests, not yet on the FM-1 hardware; as a beta, something may still misbehave. All feedback is welcome: please let me know about any bugs you find or features you would like to see. I am open to every suggestion. You can always reinstall the stock firmware (M-UPGRADE) or KAWA.</p></details></section>
-
-<footer>K-WASUB · GPL-3.0 · a fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh's K-WASUB</a>, born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE. <a href="https://github.com/simonseo/fm1-firmware-1">Source code</a> · <a href="LICENSE">License</a></footer>
-
-</main></template>
+<section class="sec ask"><div class="wrap">
+  <div><h2 data-in>Before you install</h2>
+    <details open><summary>Is it finished?</summary><p>No. K-WASUB is a <b>beta</b> (version 1.2.22b). It is tested in the emulator and by automatic tests, not yet on the FM-1 itself, so something may still misbehave. Tell me about any bug you find or anything you would like to see, <a href="https://github.com/simonseo/fm1-firmware-1/issues">on GitHub</a>.</p></details>
+    <details><summary>Do I lose the stock firmware?</summary><p>No. You can reinstall the stock firmware (M-UPGRADE) whenever you like.</p></details>
+    <details><summary>No sound on the FM-1?</summary><p>Check the volume: the MASTER knob, then FX › Master Output › Output. If the FM-1 switched itself off, read <b>Last Stop</b> in GLO › Advanced and note what it says.</p></details>
+    <details><summary>What does it cost?</summary><p>Nothing. It is free and open source (GPL-3.0), and will stay so.</p></details></div>
+  <div class="give" id="don" data-in><h2>Buy the maker a coffee</h2><p>K-WASUB is free. Donations go to the original project, which this version is built on. Thank you!</p><a class="btn go" href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div>
+</div></section>
+</main>
+<footer class="end"><div class="wrap">
+<p>A fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh’s K-WASUB</a>, born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE.</p>
+<p>Free software, <a href="LICENSE">GPL-3.0</a>. Version 1.2.22b, a beta. The <a href="https://github.com/simonseo/fm1-firmware-1">source code</a> and the <a href="docs/SPECIFICATIONS.md">specifications</a> are open.</p>
+<ul><li><a href="index.html">Home</a></li><li><a href="emulator/index.html">Emulator</a></li><li><a href="installer.html">Install</a></li><li><a href="manual.html">Manual</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="data.html">Data</a></li><li><a href="index.html#news">What’s new</a></li><li><a href="index.html#don">Support</a></li></ul>
+<p class="name" aria-hidden="true">K-WASUB</p></div></footer>
+<script>
+/* every page: the theme chosen (kept for the next visit), the firmware's screens in that theme, things arriving */
+window.KW = (() => {
+  "use strict";
+  const NAMES = ["daylight", "midnight", "braun-amber", "matcha-paper", "acid-lab", "crimson-tape"];
+  const LABEL = ["Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"];
+  const root = document.documentElement, base = root.dataset.base || "", still = matchMedia("(prefers-reduced-motion: reduce)");
+  const all = (s, r = document) => [...r.querySelectorAll(s)], heard = [];
+  let now = Math.max(0, NAMES.indexOf(root.dataset.theme));
+  const src = (name, t = now) => `${base}docs/screens/${NAMES[t]}/${name}.png`;
+  const shown = img => (img.dataset.play && !still.matches ? img.dataset.play : img.dataset.screen);
+  function paint() {
+    root.dataset.theme = NAMES[now];
+    all("img[data-screen]").forEach(i => { const u = src(shown(i)); if (i.getAttribute("src") !== u) i.src = u; });
+    all("[data-theme-name]").forEach(e => { e.textContent = LABEL[now]; });
+    all("[data-theme-set]").forEach(e => e.setAttribute("aria-pressed", String(+e.dataset.themeSet === now)));
+    const s = document.getElementById("theme"); if (s) s.value = now;
+    heard.forEach(f => f(now));
+  }
+  function theme(t, keep = true) {
+    t = ((t % 6) + 6) % 6;
+    if (t === now) return;
+    now = t;
+    if (keep) try { localStorage.setItem("kw-theme", NAMES[t]); } catch (e) {}
+    if (document.startViewTransition && !still.matches && !document.hidden) document.startViewTransition(paint); else paint();
+  }
+  const sel = document.getElementById("theme");
+  if (sel) sel.addEventListener("change", () => theme(+sel.value));
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-theme-set], [data-theme-next]");
+    if (b) theme(b.dataset.themeSet === undefined ? now + 1 : +b.dataset.themeSet);
+  });
+  window.addEventListener("storage", e => { if (e.key === "kw-theme" && NAMES.includes(e.newValue)) theme(NAMES.indexOf(e.newValue), false); });
+  still.addEventListener("change", paint);
+  paint();
+  const cur = document.querySelector(".tabs [aria-current]");
+  if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - 40;
+  const items = all("[data-in]");
+  if (!("IntersectionObserver" in window)) items.forEach(e => e.classList.add("in"));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(e => io.observe(e));
+  }
+  return { theme, src, still, get now() { return now; }, on: f => { heard.push(f); } };
+})();
+</script>
 <script>
 (() => {
-  const host = document.createElement('div');
-  host.className = 'site-content';
-  host.setAttribute('aria-label', 'K-WASUB website content');
-  const template = document.getElementById('site-content-template');
-  const shadow = host.attachShadow({ mode: 'open' });
-  shadow.append(template.content.cloneNode(true));
-  const donate = shadow.getElementById('donate');
-  const note = shadow.getElementById('dnote');
-  if (donate) { donate.href = 'https://ko-fi.com/omnipotard'; donate.target = '_blank'; donate.rel = 'noopener'; donate.removeAttribute('aria-disabled'); }
-  if (note) note.hidden = true;
-  if (document.getElementById('lcd')) { const t = shadow.getElementById('try'); if (t) t.remove(); }   /* on the emulator page itself */
-  template.replaceWith(host);
-  document.querySelector('.wrap').append(host);
-  /* the anchors (#install, #news, #don…) live in the shadow root: the page's own links cannot reach them, so they are followed here */
-  const go = (h, smooth) => { const id = decodeURIComponent((h || '').slice(1)); if (!id) return false;
-    const t = document.getElementById(id) || shadow.getElementById(id); if (!t) return false;
-    t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); return true; };
-  const onClick = ev => { const a = ev.composedPath().find(n => n.tagName === 'A'); if (!a) return;
-    const h = a.getAttribute('href') || ''; const i = h.indexOf('#'); if (i < 0) return;
-    const base = h.slice(0, i); if (base && base !== 'index.html' && base !== '../' && base !== './') return;
-    if (base === '../' && !/\/emulator\/?(index\.html)?$/.test(location.pathname)) { /* from the home page: the same page */ } else if (base === '../') return;
-    if (go(h.slice(i), true)) { ev.preventDefault(); history.replaceState(null, '', h.slice(i)); } };
-  document.addEventListener('click', onClick); shadow.addEventListener('click', onClick);
-  window.addEventListener('hashchange', () => go(location.hash, true));
-  if (location.hash) setTimeout(() => go(location.hash, false), 50);
+  "use strict";
+  /* one bar of HOOVER DNB held, from the firmware itself: 34 pictures of 50 ms and, for each, 256 points of its wave */
+  const W = Int8Array.from(atob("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"), c => c.charCodeAt(0)), N = 34, P = 256;
+  const wave = document.getElementById("wave"), g = wave.getContext("2d"), scr = document.getElementById("fm1"), s = scr.getContext("2d");
+  const frames = new Image(); let k = 0, seen = true, start = 0, ink = {};
+  const colours = () => { const c = getComputedStyle(document.documentElement); ink = { line: c.getPropertyValue("--accent"), old: c.getPropertyValue("--track") }; };
+  const load = () => { colours(); frames.src = KW.src("home-frames"); draw(1); };
+  frames.onload = () => { scr.hidden = false; draw(1); };
+  function draw(grown) {
+    const d = Math.min(2, devicePixelRatio || 1), w = wave.clientWidth, h = wave.clientHeight;
+    if (wave.width !== Math.round(w * d)) { wave.width = Math.round(w * d); wave.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.lineJoin = "round";
+    for (let t = 5; t >= 0; t--) {                       /* the five waves before it stay a moment, behind */
+      const o = ((k - t + N) % N) * P, n = Math.ceil(P * grown);
+      g.beginPath(); g.lineWidth = t ? 1.5 : 4; g.strokeStyle = t ? ink.old : ink.line;
+      for (let i = 0; i < n; i++) g.lineTo(i * w / (P - 1), h / 2 - W[o + i] / 127 * h * .4);
+      g.stroke();
+    }
+    if (!scr.hidden) s.drawImage(frames, 0, k * 240, 240, 240, 0, 0, 240, 240);
+  }
+  load(); KW.on(load); addEventListener("resize", () => draw(1));
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(wave);
+  let last = 0;
+  requestAnimationFrame(function tick(t) {
+    requestAnimationFrame(tick);
+    if (KW.still.matches || !seen) return;
+    start = start || t; const g1 = Math.min(1, (t - start) / 1100), grown = 1 - Math.pow(1 - g1, 3);
+    if (t - last >= 50) { last = t - (t - last) % 50; k = (k + 1) % N; draw(grown); } else if (g1 < 1) draw(grown);
+  });
+
+  /* the engines: the row chosen, its screen */
+  const list = document.getElementById("engines"), pic = document.getElementById("engine");
+  const pick = b => { if (!b || b.getAttribute("aria-pressed") === "true") return;
+    list.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    pic.dataset.screen = b.dataset.e; pic.src = KW.src(b.dataset.e); pic.alt = "The oscillator page with the " + b.firstChild.textContent + " engine";
+    if (!KW.still.matches) pic.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" }); };
+  list.addEventListener("click", e => pick(e.target.closest("button")));
+  list.addEventListener("keydown", e => { const b = e.target.closest("button"), n = e.key === "ArrowDown" ? b.nextElementSibling : e.key === "ArrowUp" ? b.previousElementSibling : null; if (n) { e.preventDefault(); n.focus(); pick(n); } });
+  list.addEventListener("pointerover", e => { if (e.pointerType === "mouse") pick(e.target.closest("button")); });
 })();
-</script></body>
+</script>
+</body>
 </html>
