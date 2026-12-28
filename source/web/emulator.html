@@ -40,7 +40,7 @@
 
 <main id="main" class="wrap">
 <div class="head"><h1>Play K-WASUB right here</h1>
-  <div><p id="status" role="status"></p><button class="btn" id="midi" type="button">Connect a MIDI keyboard</button></div></div>
+  <div><p id="status" role="status"></p><button class="btn" id="midi" type="button">Connect an FM-1 or MIDI keyboard</button></div></div>
 
 <div class="device" id="try">
   <div class="top">
@@ -66,6 +66,10 @@
     <li>Hold for 2 seconds: <b>HOME</b> goes between SHIFT and CLASSIC, <b>SEQ</b> makes a random pattern, <b>EDIT</b> a random sound, <b>SEL</b> plays the saved sound, <b>REC</b> silences everything (or, while playing, erases the automation).</li>
     <li>On <b>SEQ</b>, the last tab is <b>Groove Generator</b>: K1 the groove, K2 the drum style, K3 the density, K4 another take, then <b>PLAY</b>.</li>
     <li><b>OCT−</b> and <b>OCT+</b> together: everything off.</li></ul></section>
+  <section><h2>Play it from an FM-1</h2><ul>
+    <li>An FM-1 with its factory firmware works as it is: plug it in by USB, use Chrome or Edge, press <b>Connect an FM-1 or MIDI keyboard</b>.</li>
+    <li>Its 27 keys are the 27 keys here: notes, Effects Pads, drums and bass steps. Its buttons and knobs send nothing over USB: use the ones on this page.</li>
+    <li>Turn its <b>MASTER</b> down (it plays its own sound too), its ARP and SEQ off. Keep it at octave 0 (press its <b>OCT−</b> and <b>OCT+</b> together) and change octave with <b>OCT−</b> and <b>OCT+</b> on this page: the FM-1 does not say when its own are pressed. In another octave its notes still play, but the keys, pads and steps here no longer line up.</li></ul></section>
   </div>
   <section><h2>On your computer’s keys</h2><dl>
     <dt><kbd>Z</kbd> <kbd>S</kbd> <kbd>X</kbd> …</dt><dd>the low notes</dd>
@@ -124,6 +128,7 @@ class Engine {
     const x = this.x;
     if (d.t === "keys") x.ksub_keys(d.mask >>> 0);
     else if (d.t === "btn") x.ksub_button(d.id, d.down ? 1 : 0);
+    else if (d.t === "note") x.ksub_note(d.n, d.on ? 1 : 0);
     else if (d.t === "turn") x.ksub_turn(d.enc, d.steps | 0);
     else if (d.t === "theme") { this.th = d.v; x.ksub_theme(d.v); }
     else if (d.t === "master") x.ksub_master(d.v | 0);
@@ -348,15 +353,47 @@ window.addEventListener("keyup", e => { const k = keyOf(e.code); if (k >= 0) set
   if (e.code === "Minus") press(BTN.OCT_DOWN, false); if (e.code === "Equal") press(BTN.OCT_UP, false); });
 window.addEventListener("blur", () => { for (let k = 0; k < 27; k++) setKey(k, false); });
 
-/* ---- MIDI in (a controller, a DAW's clock) */
-$("midi").addEventListener("click", async () => {
-  if (!navigator.requestMIDIAccess) { $("status").textContent = "This browser has no Web MIDI. Use Chrome or Edge to play from a keyboard."; return; }
+/* ---- an FM-1 on USB with M-VAVE's own firmware: it sends its keys as notes (53 + key + 12 x its octave, velocity 90) and
+   nothing for its buttons, OCT-/OCT+ included. Its octave cannot be known, so it is not guessed: note 53 is always the first
+   key here, and the octave set here is added to the FM-1's. The notes of the 27 keys press them (FX PADS, DRUMS and SEQ BASS
+   take them too); the others only play. */
+const FM1_RE = /fm-?1\b/i;
+const fmHeld = new Set();
+function fmNote(n, on) {
+  const k = n - 53;
+  if (on) fmHeld.add(n); else fmHeld.delete(n);
+  if (k >= 0 && k < 27) { setKey(k, on); return; }
+  send({ t: "note", n, on });
+  if (on) $("status").textContent = "The FM-1 is in another octave: its notes play, but not all light a key. Press its OCT\u2212 and OCT+ together, then use OCT here.";
+}
+function fmRelease() { [...fmHeld].forEach(n => fmNote(n, false)); }
+
+/* ---- MIDI in: the FM-1, a controller, a DAW's clock */
+function onMidi(data, fm1) {
+  const [st, d1 = 0, d2 = 0] = data, ty = st & 0xF0;
+  if (st === undefined || st === 0xFE) return;
+  if (fm1 && (ty === 0x90 || ty === 0x80)) fmNote(d1, ty === 0x90 && d2 > 0);
+  else send({ t: "midi", st, d1, d2 });
+}
+let midiAcc = null;
+function hookMidi() {
+  const ins = [...midiAcc.inputs.values()].filter(i => i.state === "connected"), fm1 = ins.filter(i => FM1_RE.test(i.name || ""));
+  ins.forEach(i => { const f = fm1.includes(i); i.onmidimessage = m => onMidi(m.data, f); });
+  if (!fm1.length) fmRelease();                     /* unplugged with a key down */
+  $("midi").textContent = fm1.length ? "FM-1 connected" : ins.length ? "MIDI in: " + ins.length : "Connect an FM-1 or MIDI keyboard";
+  $("midi").title = ins.map(i => i.name).join(", ");
+  $("status").textContent = (fm1.length ? "FM-1 connected: play its keys. Turn its MASTER down to hear only K-WASUB." : ins.length ? "MIDI in: " + ins.map(i => i.name).join(", ") + "." : "No FM-1 or MIDI input found. Plug one in, it connects by itself.")
+    + (ac ? "" : " Click anywhere to turn the sound on.");
+}
+async function connectMidi() {
+  if (!navigator.requestMIDIAccess) { $("status").textContent = "This browser has no Web MIDI. Use Chrome or Edge to play from an FM-1 or a keyboard."; return; }
   try {
-    const acc = await navigator.requestMIDIAccess();
-    const hook = () => { let n = 0; acc.inputs.forEach(i => { n++; i.onmidimessage = m => { const d = m.data; if (d.length && d[0] !== 0xFE) send({ t: "midi", st: d[0], d1: d[1] || 0, d2: d[2] || 0 }); }; }); $("status").textContent = n ? "MIDI in: " + n + (n > 1 ? " inputs" : " input") + " connected." : "No MIDI input found. Plug one in, it connects by itself."; };
-    acc.onstatechange = hook; hook();
+    midiAcc = midiAcc || await navigator.requestMIDIAccess();
+    midiAcc.onstatechange = hookMidi; hookMidi();
   } catch (err) { $("status").textContent = "MIDI access was refused. Allow it in the browser's site settings, then try again."; }
-});
+}
+$("midi").addEventListener("click", connectMidi);
+if (navigator.permissions) navigator.permissions.query({ name: "midi" }).then(p => { if (p.state === "granted") connectMidi(); }, () => {});   /* allowed before: no click needed */
 
 startIdle();
 KW.on(v => send({ t: "theme", v }));               /* the page and the FM-1 on it: one theme, whichever is changed */
