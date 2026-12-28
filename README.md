@@ -31,7 +31,7 @@ Compared with the original 1.2.21b:
 - **SHIFT mode**: the tabs are Play, FX, Filter, Env, LFO and Edit, and each page button opens its own. Hold `HOME` to switch between SHIFT and CLASSIC.
 - **Help that explains**: hold `GLO` for 1 second. It says what the selected setting does and what its current value means.
 - **Simpler holds**: the other timed holds all take 2 seconds. Undo and redo are `SAVE` held + `OCT−` / `OCT+` only. The [cheat sheet](cheatsheet.html) lists them all.
-- **Random patterns**: hold `SEQ` for a new bass line (on Drums a beat, on Groove both). It goes in an empty pattern, never over one of yours.
+- **Random patterns**: hold `SEQ` for a new bass line (on Drum Sequencer a beat, on Groove Generator both). It goes in an empty pattern, never over one of yours.
 - **New look**: one layout in six colour themes, with names in Title Case. No start screen: it opens on Play.
 - **English only**.
 
@@ -39,15 +39,15 @@ The DIODE and BAND 24 filters and the DIODE ACID and TIGHT WOBBLE sounds of the 
 
 ## Key features
 
-1. **9 engines** per oscillator (ANALOG, **808**, CS, WAVETABLE, **FM 4 operators**, **GROWL**, **ADDITIVE**, PHASE DIST, HARD SYNC), each with a 4th setting: **FOLD** (CS: **RING**, 808: **CLICK**, FM: **ALGO**, 8 ways to wire the operators).
-2. **Drum sequencer with conditions & parameter locks** (on the bass too: hold a step, turn a knob) and **automation** (hold REC while it plays and turn any knob; hold REC alone to erase): 8 coloured tracks (808, 909, dub techno, acoustic kits), chance and trig conditions on every step, black keys choose the instrument, white keys (pads) place its steps, OCT−/OCT+ turn the pages; live REC; sync out for Pocket Operators and Volcas.
+1. **9 engines** per oscillator (Analog, **808**, CS, Wave, **FM 4 operators**, **Growl**, **Additive**, Phase, Sync), each with a 4th setting: **Fold** (CS: **Ring**, 808: **Click**, FM: **Algo**, 8 ways to wire the operators).
+2. **Drum sequencer with conditions & parameter locks** (on the bass too: hold a step, turn a knob) and **automation** (hold REC while it plays and turn any knob; hold REC alone for 2 seconds to erase): 8 tracks (808, 909, dub techno, acoustic kits), chance and trig conditions on every step, black keys choose the instrument, white keys (pads) place its steps, OCT−/OCT+ turn the pages; live REC; sync out for Pocket Operators and Volcas.
 3. **LFO learn**: hold `LFO` and turn any knob, LFO 2 is assigned to that setting in one gesture (`OCT−` too: LFO 1, `OCT+` too: LFO 3).
 4. **CLASSIC** or **SHIFT** mode (`OCT−` / `OCT+`) for a faster workflow: hold `HOME` to go from one to the other.
-5. **Not only basses** (1.2.1b): 24 **SYNTH** presets (plucks, dub chords and echoes, guitars, piano, e-piano, organ, DnB leads and pads, super saw) and INIT SYNTH. **GROOVE** (1.2.0b): a beat and a bassline in a few turns: drum style, density, variation, fill, scale lock and root, bass density, octaves, slides, on or between the kicks. **SEL windows**: PERFORM, MORPH, FX LIVE, MACROS (ready: GROWL, WOBBLE, DIRT, SPACE).
+5. **Not only basses** (1.2.1b): 24 **Synth** presets (plucks, dub chords and echoes, guitars, piano, e-piano, organ, DnB leads and pads, super saw) and INIT SYNTH. **Groove Generator** (1.2.0b): a beat and a bassline in a few turns: drum style, density, variation, fill, scale lock and root, bass density, octaves, slides, on or between the kicks. **SEL windows**: Perform, Morph, Live Effects, Macros (ready: Growl, Wobble, Dirt, Space).
 6. **A/B morph**: blend two sounds live.
 7. **Three LFOs** (the third one global: it stays when you change sound) and a live **LFO page** to reshape your wobble basses while you play.
-8. **SEQ BASS** (up to 64 steps, probability, trig conditions and note length per step, 30 presets, live REC), **OSC C** samples (attacks, textures; start / end cut, faster or slower, reverse, ping-pong), **DRUMS** (808 / 909 / dub techno / acoustic kits, 8 coloured tracks, rhythm presets: techno, dub, dnb…), **ARP**, **MIDI**.
-9. **Sound design** (1.2.0b): **MUTATE** (a new sound near yours, back to 0 to undo; lock the engines or the filter), **WOBBLE RECIPES** (YOY, WUB, NEURO, TALK), **BOUNCE** to OSC C, **FX PADS** with REVERSE and PITCH DIVE. Fewer, clearer pages: BASS, FILTER, DIRT, SPACE.
+8. **Bass Sequencer** (up to 64 steps, probability, trig conditions and note length per step, 35 presets, live REC), **Osc C** samples (attacks, textures; start / end cut, faster or slower, reverse, ping-pong), **Drum Sequencer** (808 / 909 / dub techno / acoustic kits, 8 tracks, rhythm presets: techno, dub, dnb…), **ARP**, **MIDI**.
+9. **Sound design** (1.2.0b): **Mutate** (a new sound near yours, back to 0 to undo; lock the engines or the filter), **Wobble Recipes** (Yoy, Wub, Neuro, Talk), **Bounce** to Osc C, **Effects Pads** with Reverse and Pitch Dive. Fewer, clearer pages: Bass, Filter, Distortion, Space Effects.
 10. Animated oscillator visuals, live.
 11. **9 filter types** (low pass 24 and 12 dB, band, band 24, high, notch, vowel, comb, diode) and a visual **EQ**.
 12. Six colour **themes** (Daylight, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape): one layout, your colours.
@@ -59,7 +59,7 @@ The DIODE and BAND 24 filters and the DIODE ACID and TIGHT WOBBLE sounds of the 
 2. Open [`installer.html`](installer.html) in Chrome or Edge → “Install K-WASUB”.
 3. The packages are in [`install/`](install/) (`k-wasub-X.fwsc`, older ones in `install/older/`, checksums in `SHA256SUMS`).
 
-You can go back to KAWA (`install/kawa-0.5.fwsc`) or to the stock firmware (M-UPGRADE) at any time; holding `OCT−` at power-on = USB rescue.
+You can go back to KAWA (from [its own repository](https://github.com/Guizmoh/Kawa-Tracker-Fm1)) or to the stock firmware (M-UPGRADE) at any time; holding `OCT−` at power-on = USB rescue.
 
 ## Build
 
