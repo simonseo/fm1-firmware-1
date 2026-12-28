@@ -558,6 +558,7 @@ static uint32_t vrow(const view_t *v, uint32_t i)   /* the row knob i is on */
 static uint32_t vknob(const view_t *v, uint32_t i) { uint32_t id = vrow(v, i); return id == I_NONE || row_ask(id) ? I_NONE : id; }   /* ... the setting it turns (none: a row that asks first) */
 #include "ksub_help.c"
 static uint32_t ui_rng = 0x2545F491u;
+static void ui_stir(void) { ui_rng = (ui_rng + fm1_ms) * 1664525u | 1u; }   /* (a press: its moment goes in, so the RANDOMs differ after each power-on; never 0) */
 static uint32_t ui_rnd(void) { ui_rng ^= ui_rng << 13; ui_rng ^= ui_rng >> 17; ui_rng ^= ui_rng << 5; return ui_rng; }
 
 /* a macro's name: what its first target moves (MACROS sets them) */
@@ -2976,7 +2977,7 @@ static void ui_input(void)
         else if (fm1_ms - ask_ms > 20000u) ask_done(ask_sel);   /* (no answer: the one shown) */
         pr = 0;
     }
-    if (pr || ne) { idle_ms = fm1_ms; if (dimmed) { dim_set(0); pr = 0; } }   /* (the touch that wakes the screen does nothing else) */
+    if (pr || ne) { ui_stir(); idle_ms = fm1_ms; if (dimmed) { dim_set(0); pr = 0; } }   /* (the touch that wakes the screen does nothing else) */
     for (b = 0; b < 14u; b++) {
         if (!(pr & (1u << b))) continue;
         if (hb.b == BTN_SAVE && !PRE_BROWSING && b <= BTN_OCT_UP) {   /* SAVE held: OCT- UNDO, OCT+ REDO */

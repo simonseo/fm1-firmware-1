@@ -353,6 +353,11 @@ static void test_holds(void)
         tap(BTN_HOME); h = song(); press(BTN_SEQ, 2100); let(BTN_SEQ); CK(song() == h && has(toast_txt, "No empty"), "SEQ held, no empty pattern: %s", toast_txt);
         for (k = 1; k < SQ_NPAT; k++) bass_wipe(k);
     }
+    for (i = 0; i < 8u; i++) {                  /* (the dice as at power-on, SEQ held at another moment: another bass line) */
+        static uint32_t seen[8];
+        ui_rng = 0x2545F491u; ms(50u + 13u * i); press(BTN_SEQ, 2100); let(BTN_SEQ); seen[i] = slot(0, perf.cur);
+        for (k = 0; k < i; k++) CK(seen[k] != seen[i], "SEQ held after power-on: line %u is line %u again", i, k);
+    }
     set.ui = 0; tap(BTN_EDIT); tap(BTN_HOME);
 }
 
