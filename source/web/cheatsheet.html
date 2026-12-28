@@ -16,11 +16,11 @@
 .note { margin-top: 22px; max-width: 72ch; }
 @media (max-width: 1240px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .grid { grid-template-columns: minmax(0, 1fr); } .mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; } }
-/* on paper: one A4 page, Daylight's colours on white */
+/* on paper: one A4 page in the theme chosen, its background to the edges (the margin is the body's: a page margin stays white) */
 @media print {
-  @page { size: A4 landscape; margin: 7mm; }
-  :root, :root[data-theme] { color-scheme: light; --bg: #fff; --panel: rgb(243 241 235); --tile: rgb(226 222 211); --track: rgb(217 212 200); --accent: rgb(26 86 219); --on: #fff; --ink: #111; --soft: rgb(70 68 62); }
-  .bar, .end, .tools, .skip { display: none !important; } .wrap { padding: 0; max-width: none; } main { zoom: 1.2; } body { line-height: 1.22; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { size: A4 landscape; margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bar, .end, .tools, .skip { display: none !important; } .wrap { padding: 0; max-width: none; } main { zoom: 1.2; } body { padding: 7mm; line-height: 1.22; }
   .js [data-in] { opacity: 1; }
   .head { padding: 0 0 7px; align-items: baseline; } .head > div { display: flex; align-items: baseline; gap: 14px; } .head h1 { font-size: 19px; } .head p { margin: 0; font-size: 8px; }
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 9px; font-size: 7.4px; line-height: 1.22; } .grid h2 { font-size: 10px; margin-bottom: 3px; } .grid h2 small { font-size: 7.4px; }

@@ -75,7 +75,7 @@ A push to `main` that changes the `k-wasub-*.fwsc` at the top tags that version 
 | `../manual.html` | `tools/make_manual.py` | the text in it, `web/manual.css` |
 | the pages' screens in `../docs/screens/` (six themes), larger ones in `../docs/img/`, `web/wave.b64` | `tests/manual_shots.py` | the firmware itself |
 | `../design/screen-map.html` and `../design/screens/` | `tools/rerender_screen_map.mjs`, `tools/render_theme_matrix.mjs` | the emulator |
-| `../cheatsheet.pdf` | printed from `../cheatsheet.html` with Chrome, on one page | |
+| `../cheatsheet.pdf` | printed from `../cheatsheet.html` with Chrome, on one page (this one is Daylight on white, from before the page printed in the theme chosen) | |
 
 Every page gets its top bar, its close, `web/site.css` and `web/site.js` from `tools/sitepage.py`. Never edit the pages
 themselves. The look is described in [`DESIGN.md`](../DESIGN.md). To add a version to the news, run
