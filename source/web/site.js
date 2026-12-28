@@ -13,7 +13,6 @@ window.KW = (() => {
     all("img[data-screen]").forEach(i => { const u = src(shown(i)); if (i.getAttribute("src") !== u) i.src = u; });
     all("[data-theme-name]").forEach(e => { e.textContent = LABEL[now]; });
     all("[data-theme-set]").forEach(e => e.setAttribute("aria-pressed", String(+e.dataset.themeSet === now)));
-    const s = document.getElementById("theme"); if (s) s.value = now;
     heard.forEach(f => f(now));
   }
   function theme(t, keep = true) {
@@ -23,8 +22,6 @@ window.KW = (() => {
     if (keep) try { localStorage.setItem("kw-theme", NAMES[t]); } catch (e) {}
     if (document.startViewTransition && !still.matches && !document.hidden) document.startViewTransition(paint); else paint();
   }
-  const sel = document.getElementById("theme");
-  if (sel) sel.addEventListener("change", () => theme(+sel.value));
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-theme-set], [data-theme-next]");
     if (b) theme(b.dataset.themeSet === undefined ? now + 1 : +b.dataset.themeSet);

@@ -3518,6 +3518,21 @@ static void app_main(void)
 /* the emulator: what the knobs do on this page (their labels), the page, the user store */
 WASM_EXPORT("ksub_load") void ksub_load(uint32_t bank, uint32_t k) { load_preset(bank, k); }
 WASM_EXPORT("ksub_theme") uint32_t ksub_theme(int32_t t) { if (t >= 0 && t != item_get(G_THEME)) item_set(G_THEME, t); return (uint32_t)item_get(G_THEME); }   /* (-1: only read) */
+/* a note from an FM-1 on USB outside the panel's 27 keys (its own octave is not 0): played as a panel key would be, with the octave and the scale set here */
+WASM_EXPORT("ksub_note") void ksub_note(uint32_t n, uint32_t on)
+{
+    static uint8_t snd[128];                    /* the note it started, + 1 (the octave can move before it is let go) */
+    n &= 127u;
+    if (snd[n]) { key_up(snd[n] - 1u); snd[n] = 0; }
+    if (on) {
+        int32_t m = clampi((int32_t)n + 12 * OCT, 0, 127);
+        if (set.scale) m = clampi(scale_snap(m), 0, 127);
+        idle_ms = fm1_ms;
+        if (dimmed) dim_set(0);
+        key_down((uint32_t)m, 100);
+        snd[n] = (uint8_t)(m + 1);
+    }
+}
 WASM_EXPORT("ksub_nfactory") uint32_t ksub_nfactory(void) { return NFACTORY; }
 WASM_EXPORT("ksub_page") uint32_t ksub_page(void) { return page; }
 WASM_EXPORT("ksub_knob_label") const char *ksub_knob_label(uint32_t i)
