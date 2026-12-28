@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
-"""Build K-WASUB (KAWA's build, on Dinghy / Felucca / SLOOP's platform): the app, the update loader and an installable .fwsc package.
+"""Build Buoyage (on the Felucca FM-1 platform): the app, the update loader and an installable .fwsc package.
 
   tools/build.py [--release X.Y[-suffix]]
 
-Outputs in build/: ksub.bin (app), loader/ota.bin (update loader),
-k-wasub.fwsc (package). See BUILDING.md for the toolchain and the SDK.
+Outputs in build/: buoyage.bin (app), loader/ota.bin (update loader),
+buoyage.fwsc (package). See BUILDING.md for the toolchain and the SDK.
 
 The JieLi toolchain is Linux x86-64 only. JIELI_TOOLCHAIN points at it; on
 macOS (or with JIELI_DOCKER=1) each tool runs in a linux/amd64 container.
@@ -42,9 +42,9 @@ LOADER_RAM = 0x14000                # loader.ld: the RAM the SPL loads the loade
 # through it. Checked on the whole ota.bin (its dlen is 32 B less). Not padded to 512 B: Felucca's is not either
 # (the 512 B rule was seen only when forcing a replacement of the stock loader).
 OTA_STOCK_MAX = 0x4C00
-# The flash map (KAWA, on Felucca's): head [0, 0x4000) never written by an update; the app area up to 0x93000
-# (all the loader writes); KAWA's store 0x97000..0xE0000 (4 project slots of 0x9000, 4 user samples of 0x9400
-# from 0xBB000; the loader never erases there); the update staging 0xE0000..0xE5000 (ota.c); settings 0xFC000.
+# The flash map (on Felucca's): head [0, 0x4000) never written by an update; the app area up to 0x93000
+# (all the loader writes); the user store 0x97000..0xE0000 (patches, patterns, locks; the loader never erases
+# there); the update staging 0xE0000..0xE5000 (ota.c); settings 0xFC000.
 FL_HEAD = (0, 0x4000)
 FL_STAGING = (0xE0000, 0xE5000)
 FL_SETTINGS = (0xFC000, 0xFD000)
@@ -59,13 +59,9 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-# Package identity (the .fwsc marker, the handshake answer); K-WASUB's installers take any FM-1_<digits>. K-WASUB takes 97Y for
-# 0.Y and, from 1.0.21, FM-1_1990 for every 1.Y (the owner's choice; KAWA: 95Y / 96Y):
-#   no --release   FM-1_950 (firmware/src/kawa.c's default too, for a build outside build.py)
-#   --release X.Y  FM-1_9(5+X)Y: 0.Y -> 95Y (0.2 -> FM-1_952), 1.Y -> 96Y (1.0 -> FM-1_960): majors 0 and 1
-#                  never share one. X.Y.Z and X.Y-suffix keep X.Y's (the full version is in the text).
-# Taken by others: Felucca 900 and 9XY for its X.Y (v1.5.1: 915), Dinghy 99N. A major 2 (97N) is refused:
-# it needs a new scheme first.
+# Package identity (the .fwsc marker, the handshake answer); installers take any FM-1_<digits>. Buoyage uses 97Y
+# for 0.Y and FM-1_1990 for 1.Y (Felucca uses 900 and 9XY for its X.Y). A major 2 is refused until there is a new
+# scheme.
 PRODUCT = "FM-1_970"
 VERSION = None                      # APP_VER for release builds
 
@@ -172,16 +168,16 @@ def build_loader():
 
 def build_app():
     flags = [*CFLAGS, "-Ifirmware/hal", "-Ifirmware/src", "-Ifirmware/gen", f'-DFELUCCA_ID="{PRODUCT}"', f'-DAPP_VER="{VERSION or "0.0"}"',
-             *os.environ.get("KSUB_DEFS", "").split()]
+             *os.environ.get("BUOYAGE_DEFS", "").split()]
     cmds = [("cc", "-c", FW / "crt0.S", "-o", OUT / "crt0.o"),
             ("cc", "-c", FW / "hal" / "fm1_vec.S", "-o", OUT / "fm1_vec.o"),
             ("cc", "-c", FW / "hal" / "fm1_isr.S", "-o", OUT / "fm1_isr.o"),
-            ("cc", *flags, "-c", FW / "src" / "ksub.c", "-o", OUT / "ksub.o"),
-            ("cc", *flags, "-E", "-dM", FW / "src" / "ksub.c")]
+            ("cc", *flags, "-c", FW / "src" / "buoyage.c", "-o", OUT / "buoyage.o"),
+            ("cc", *flags, "-E", "-dM", FW / "src" / "buoyage.c")]
     dm = tc_all(*cmds)[-1]
-    elf = OUT / "ksub.elf"
+    elf = OUT / "buoyage.elf"
     tc("pi32v2/bin/ld", "--gc-sections", "-e", "_start", "-T", FW / "app.ld", OUT / "crt0.o", OUT / "fm1_vec.o",
-       OUT / "fm1_isr.o", OUT / "ksub.o", "-o", elf)
+       OUT / "fm1_isr.o", OUT / "buoyage.o", "-o", elf)
     for sect in ("text.bin", "data.bin", "ramtext.bin"):
         (OUT / sect).unlink(missing_ok=True)
     *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),
@@ -190,7 +186,7 @@ def build_app():
                                ("common/bin/objdump", "-t", elf),
                                ("common/bin/objdump", "-d", elf),
                                ("common/bin/objdump", "-d", "-j", ".ram_text", elf))
-    (OUT / "ksub.dis").write_text(dis)
+    (OUT / "buoyage.dis").write_text(dis)
 
     def symv(name):
         return int(re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M).group(1), 16)
@@ -207,7 +203,7 @@ def build_app():
             img += b"\xff" * (load - APP_XIP - len(img))
             img += blob
     img += b"\xff" * (-len(img) % 4)
-    (OUT / "ksub.bin").write_bytes(img)
+    (OUT / "buoyage.bin").write_bytes(img)
     return bytes(img), syms, dis, rt, dm
 
 
@@ -387,17 +383,17 @@ def main():
                     "version string X.Y")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
-    name = "k-wasub.fwsc"
+    name = "buoyage.fwsc"
     if a.release:                   # one digit each: the identity has room for two (X.Y; a .Z only in the text)
-        m = re.fullmatch(r"(\d)\.(\d)(\.\d+)?([a-z])?(-[A-Za-z0-9]+)?", a.release)   # (1.2.0b: a letter after it, shown too)
+        m = re.fullmatch(r"(\d)\.(\d)(\.\d+)?([a-z])?(-[A-Za-z0-9]+)?", a.release)
         if not m:
             raise SystemExit(f"--release {a.release}: use X.Y, X.Y.Z, X.Y.Zb or X.Y-suffix, one digit each")
         if int(m[1]) > 1:
-            raise SystemExit(f"--release {a.release}: K-WASUB's identities cover majors 0 (FM-1_97Y) and 1 (FM-1_1990); "
+            raise SystemExit(f"--release {a.release}: Buoyage's identities cover majors 0 (FM-1_97Y) and 1 (FM-1_1990); "
                              "a major 2 needs a new scheme first (tools/build.py, PRODUCT)")
         PRODUCT = "FM-1_1990" if int(m[1]) == 1 else f"FM-1_9{7 + int(m[1])}{m[2]}"   # (1.Y: one identity, FM-1_1990)
         VERSION = m[1] + "." + m[2] + (m[3] or "") + (m[4] or "")
-        name = f"k-wasub-{a.release}.fwsc"
+        name = f"buoyage-{a.release}.fwsc"
     fm1pkg_make.SDK = a.sdk
     for rel, sha in SDK_SHA256.items():          # fail early without the SDK, or with another one
         if hashlib.sha256(fm1pkg_make.sdk_file(rel)).hexdigest() != sha:
@@ -424,7 +420,7 @@ def main():
         raise SystemExit("build: checks failed")
     pkg = fm1pkg_make.ufw(flash, ota, PRODUCT)
     (OUT / name).write_bytes(pkg)
-    print(f"app      {OUT / 'ksub.bin'}  {len(img)} B")
+    print(f"app      {OUT / 'buoyage.bin'}  {len(img)} B")
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")
     print(f"package  {OUT / name}  {len(pkg)} B, identity {PRODUCT}")
     return 0

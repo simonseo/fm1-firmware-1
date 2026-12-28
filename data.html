@@ -4,9 +4,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>(function(r){r.classList.add("js");try{var t=localStorage.getItem("kw-theme");if(t)r.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<script>(function(r){r.classList.add("js");try{var t=localStorage.getItem("buoyage-theme");if(t)r.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <style>
-/* the web pages wear the firmware's own look (firmware/src/ksub_gfx.c): its six themes, its typeface, flat tiles,
+/* the web pages wear the firmware's own look (firmware/src/buoyage_gfx.c): its six themes, its typeface, flat tiles,
    a picture panel, the chosen thing marked with the accent. One file for every page, put in by tools/sitepage.py. */
 @font-face { font-family: "DejaVu Sans"; font-weight: 400; font-display: swap; src: url("docs/fonts/DejaVuSans.woff2") format("woff2"); }
 @font-face { font-family: "DejaVu Sans"; font-weight: 700; font-display: swap; src: url("docs/fonts/DejaVuSans-Bold.woff2") format("woff2"); }
@@ -142,8 +142,8 @@ details[open] > summary { background: var(--tile); } details[open] > summary::af
 }
 @media (max-width: 560px) { .tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 0 16px; } .tabs a { justify-self: start; } }
 </style>
-<title>K-WASUB data: back up and restore the FM-1</title>
-<meta name="description" content="Back up and restore your K-WASUB sounds and patterns, save a recording as WAV and send a sample to the FM-1, over USB.">
+<title>Buoyage data: back up and restore the FM-1</title>
+<meta name="description" content="Back up and restore your Buoyage sounds and patterns, save a recording as WAV and send a sample to the FM-1, over USB.">
 <style>
 .data { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(24px, 5vw, 80px); padding-top: clamp(28px, 4vw, 64px); align-items: start; }
 .data h1 { grid-column: 1 / -1; font-size: clamp(2.3rem, 6vw, 5.4rem); }
@@ -162,7 +162,7 @@ details[open] > summary { background: var(--tile); } details[open] > summary::af
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="bar"><div class="wrap"><a class="brand" href="index.html">K-WASUB</a>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">Buoyage</a>
 <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="emulator/index.html">Emulator</a><a href="installer.html">Install</a><a href="manual.html">Manual</a><a href="cheatsheet.html">Cheat sheet</a><a href="data.html" aria-current="page">Data</a></nav>
 <button class="theme" type="button" data-theme-next title="Next theme"><svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8" transform="rotate(-90 16 16)"/></svg><span class="hid">Theme </span><span data-theme-name>Daylight</span></button></div></header>
 <main id="main" class="wrap data">
@@ -170,12 +170,12 @@ details[open] > summary { background: var(--tile); } details[open] > summary::af
   <div class="side">
     <p class="lead">Your sounds, samples and recordings, to and from the FM-1 over USB.</p>
     <div class="state"><div id="status" role="status" aria-live="polite"></div><div class="bar2" id="bar" hidden><i id="fill"></i></div></div>
-    <ul><li><b>Chrome or Edge</b> on a computer. Close other MIDI software.</li><li>The FM-1 switched on, with K-WASUB 0.9.28 or later, on a USB <b>data</b> cable.</li><li>Allow MIDI access (with SysEx) when the browser asks.</li></ul>
+    <ul><li><b>Chrome or Edge</b> on a computer. Close other MIDI software.</li><li>The FM-1 switched on, with Buoyage installed, on a USB <b>data</b> cable.</li><li>Allow MIDI access (with SysEx) when the browser asks.</li></ul>
   </div>
   <div class="jobs">
     <section data-in><h2>Back up everything</h2><img class="scr" data-screen="x-save" src="docs/screens/daylight/x-save.png" width="240" height="240" alt="The Save Patch page" loading="lazy">
-      <p>One <b>.kwsub</b> file holds your 32 sounds, the bass and drum patterns with their locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices. Restoring it replaces all of them on the FM-1; the factory sounds are not touched.</p>
-      <div class="row"><button id="save" class="btn go" type="button">Save a backup</button><label class="btn file"><input id="load" type="file" accept=".kwsub">Restore a backup…</label></div></section>
+      <p>One <b>.buoyage</b> file holds your 32 sounds, the bass and drum patterns with their locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices. Restoring it replaces all of them on the FM-1; the factory sounds are not touched.</p>
+      <div class="row"><button id="save" class="btn go" type="button">Save a backup</button><label class="btn file"><input id="load" type="file" accept=".buoyage">Restore a backup…</label></div></section>
     <section data-in><h2>Save a recording as WAV</h2><img class="scr" data-screen="p-home" src="docs/screens/daylight/p-home.png" width="240" height="240" alt="The Play page" loading="lazy">
       <p>Record 2 to 4 seconds of the sound on the FM-1 with <b>Bounce to Osc C</b> (<kbd>EDIT</kbd> › Sampler), then save it here: mono, 16 bit, 11 kHz, the quality the FM-1 keeps it in.</p>
       <div class="row"><button id="wav" class="btn" type="button">Save the recording</button><audio id="play" controls hidden></audio></div></section>
@@ -186,13 +186,13 @@ details[open] > summary { background: var(--tile); } details[open] > summary::af
   </div>
 </main>
 <footer class="end"><div class="wrap">
-<p>A fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh’s K-WASUB</a>, born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE.</p>
+<p>Built on the <a href="https://github.com/hugelton/Felucca">Felucca</a> FM-1 platform (Leo Kuroshita, Hügelton Instruments). Not affiliated with M-VAVE.</p>
 <p>Free software, <a href="LICENSE">GPL-3.0</a>. Version 1.2.22b, a beta. The <a href="https://github.com/simonseo/fm1-firmware-1">source code</a> and the <a href="docs/SPECIFICATIONS.md">specifications</a> are open.</p>
-<ul><li><a href="index.html">Home</a></li><li><a href="emulator/index.html">Emulator</a></li><li><a href="installer.html">Install</a></li><li><a href="manual.html">Manual</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="data.html">Data</a></li><li><a href="index.html#news">What’s new</a></li><li><a href="index.html#don">Support</a></li></ul>
-<p class="name" aria-hidden="true">K-WASUB</p></div></footer>
+<ul><li><a href="index.html">Home</a></li><li><a href="emulator/index.html">Emulator</a></li><li><a href="installer.html">Install</a></li><li><a href="manual.html">Manual</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="data.html">Data</a></li><li><a href="index.html#news">What’s new</a></li></ul>
+<p class="name" aria-hidden="true">Buoyage</p></div></footer>
 <script>
 /* every page: the theme chosen (kept for the next visit), the firmware's screens in that theme, things arriving */
-window.KW = (() => {
+window.Buoyage = (() => {
   "use strict";
   const NAMES = ["daylight", "midnight", "braun-amber", "matcha-paper", "acid-lab", "crimson-tape"];
   const LABEL = ["Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"];
@@ -212,14 +212,14 @@ window.KW = (() => {
     t = ((t % 6) + 6) % 6;
     if (t === now) return;
     now = t;
-    if (keep) try { localStorage.setItem("kw-theme", NAMES[t]); } catch (e) {}
+    if (keep) try { localStorage.setItem("buoyage-theme", NAMES[t]); } catch (e) {}
     if (document.startViewTransition && !still.matches && !document.hidden) document.startViewTransition(paint); else paint();
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-theme-set], [data-theme-next]");
     if (b) theme(b.dataset.themeSet === undefined ? now + 1 : +b.dataset.themeSet);
   });
-  window.addEventListener("storage", e => { if (e.key === "kw-theme" && NAMES.includes(e.newValue)) theme(NAMES.indexOf(e.newValue), false); });
+  window.addEventListener("storage", e => { if (e.key === "buoyage-theme" && NAMES.includes(e.newValue)) theme(NAMES.indexOf(e.newValue), false); });
   still.addEventListener("change", paint);
   paint();
   const cur = document.querySelector(".tabs [aria-current]");
@@ -235,17 +235,17 @@ window.KW = (() => {
 </script>
 <script>
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* K-WASUB DATA: the link with the FM-1 (firmware: firmware/src/ksub_link.c), over Web MIDI SysEx, or with the
- * emulator (its WebAssembly). Frames: F0 7D 4B 57 cmd pack7(body) F7; the answer has cmd | 0x40.
- *   KWLink.connectMidi()        -> a transport on the FM-1 (asks for MIDI with SysEx)
- *   KWLink.emuTransport(x)      -> a transport on the emulator (x: the instance's exports)
- *   new KWLink.Session(t).hello() / .backup(onProgress) / .restore(blob, onProgress) */
+/* Buoyage DATA: the link with the FM-1 (firmware: firmware/src/buoyage_link.c), over Web MIDI SysEx, or with the
+ * emulator (its WebAssembly). Frames: F0 7D 42 59 cmd pack7(body) F7; the answer has cmd | 0x40.
+ *   BuoyageLink.connectMidi()        -> a transport on the FM-1 (asks for MIDI with SysEx)
+ *   BuoyageLink.emuTransport(x)      -> a transport on the emulator (x: the instance's exports)
+ *   new BuoyageLink.Session(t).hello() / .backup(onProgress) / .restore(blob, onProgress) */
 (function (root) {
   "use strict";
-  const HEAD = [0x7D, 0x4B, 0x57];
-  const PORT_RE = /fm-1|felucca|ota|composite|sinco|usb-midi|k-wasub/i;
+  const HEAD = [0x7D, 0x42, 0x59];
+  const PORT_RE = /fm-1|felucca|ota|composite|sinco|usb-midi|buoyage/i;
   const STATUS = () => ["ok", "wrong size or place", "the data arrived damaged (CRC)",
-    "not a K-WASUB backup, or one from another firmware layout",
+    "not a Buoyage backup, or one from another firmware layout",
     "the FM-1 could not write its flash", "the FM-1 is busy, try again"];
 
   function pack7(b) {
@@ -289,7 +289,7 @@ window.KW = (() => {
           if (this.poll) this.poll();
         }
       }
-      throw new LinkError("the FM-1 does not answer (is K-WASUB 0.9.26 or later installed, the USB cable plugged in, no other program using its MIDI port?)");
+      throw new LinkError("the FM-1 does not answer (is Buoyage installed, the USB cable plugged in, no other program using its MIDI port?)");
     }
     close() {}
   }
@@ -316,14 +316,14 @@ window.KW = (() => {
     t.name = "emulator";
     t.send = async f => {
       const body = f.subarray(1, f.length - 1);
-      new Uint8Array(x.memory.buffer, x.ksub_link_in(), body.length).set(body);
-      x.ksub_link_frame(body.length);
+      new Uint8Array(x.memory.buffer, x.buoyage_link_in(), body.length).set(body);
+      x.buoyage_link_frame(body.length);
       t.poll();
     };
     t.poll = () => {
-      const n = x.ksub_link_take();
+      const n = x.buoyage_link_take();
       if (!n) return;
-      const b = new Uint8Array(x.memory.buffer, x.ksub_link_out(), n).slice();
+      const b = new Uint8Array(x.memory.buffer, x.buoyage_link_out(), n).slice();
       for (let s = 0; s < n;) { const e = b.indexOf(0xF7, s); if (e < 0) break; t._rx(b.subarray(s, e + 1)); s = e + 1; }
     };
     return t;
@@ -345,14 +345,13 @@ window.KW = (() => {
         off += n;
         if (progress) progress(off / h.size);
       }
-      if (String.fromCharCode(...blob.subarray(0, 4)) !== "KSB1") throw new LinkError("the FM-1 sent something that is not a backup");
+      if (String.fromCharCode(...blob.subarray(0, 4)) !== "BYG1") throw new LinkError("the FM-1 sent something that is not a backup");
       return { blob, version: h.version };
     }
     async restore(blob, progress) {
-      if (String.fromCharCode(...blob.subarray(0, 4)) !== "KSB1") throw new LinkError("this file is not a K-WASUB backup (.kwsub)");
+      if (String.fromCharCode(...blob.subarray(0, 4)) !== "BYG1") throw new LinkError("this file is not a Buoyage backup (.buoyage)");
       const h = await this.hello();
-      // (a backup from 0.9.53..0.9.56 has no parameter locks: 2052 bytes fewer, still taken)
-      if (h.size !== blob.length && h.size - 2052 !== blob.length) throw new LinkError(`this backup (${blob.length} bytes) does not fit this firmware (${h.size}): install the version it was made with, restore, then update`);
+      if (h.size !== blob.length) throw new LinkError(`this backup (${blob.length} bytes) does not fit this firmware (${h.size}): install the version it was made with, restore, then update`);
       let st = (await this.t.ask(0x03, [blob.length & 0xFF, blob.length >> 8]))[0];
       if (st) throw new LinkError(STATUS()[st] || "refused");
       for (let off = 0; off < blob.length;) {
@@ -428,7 +427,7 @@ window.KW = (() => {
     return b;
   }
   const api = { muEncode, wav16, pack7, unpack7, crc16, frame, parse, Session, connectMidi, emuTransport, LinkError };
-  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KWLink = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BuoyageLink = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -445,8 +444,8 @@ async function withFm1(job) {
   let t = null;
   try {
     say("Looking for the FM-1…");
-    t = await KWLink.connectMidi();
-    await job(new KWLink.Session(t));
+    t = await BuoyageLink.connectMidi();
+    await job(new BuoyageLink.Session(t));
   } catch (e) {
     say((e && e.message) || String(e), "err");
   } finally {
@@ -463,7 +462,7 @@ function download(bytes, name, type) {
 }
 $("wav").onclick = () => withFm1(async s => {
   say("Reading the recording…");
-  const r = await s.recording(bar), name = `k-wasub-resample-${stamp()}.wav`;
+  const r = await s.recording(bar), name = `buoyage-resample-${stamp()}.wav`;
   download(r.wav, name, "audio/wav");
   const pl = $("play"); pl.src = URL.createObjectURL(new Blob([r.wav], { type: "audio/wav" })); pl.hidden = false;
   say(`Saved: ${name} (${r.seconds.toFixed(1)} s)`, "ok");
@@ -493,7 +492,7 @@ async function smpPrepare() {
       pcm[k] = Math.max(-32767, Math.min(32767, Math.round(part[k] * g * f * 32767)));
     }
     smpPcm = pcm;
-    const pl = $("smpPlay"); pl.src = URL.createObjectURL(new Blob([KWLink.wav16(pcm, RATE)], { type: "audio/wav" })); pl.hidden = false;
+    const pl = $("smpPlay"); pl.src = URL.createObjectURL(new Blob([BuoyageLink.wav16(pcm, RATE)], { type: "audio/wav" })); pl.hidden = false;
     $("smpInfo").textContent = `${smpFile.name}: ${(pcm.length / RATE).toFixed(2)} s ready (listen: it is what Osc C will play)`;
     $("smpGo").disabled = busy;
   } catch (e) {
@@ -510,9 +509,9 @@ $("smpGo").onclick = () => withFm1(async s => {
 $("save").onclick = () => withFm1(async s => {
   say("Reading the FM-1…");
   const { blob, version } = await s.backup(bar);
-  const name = `k-wasub-backup-${stamp()}.kwsub`;
+  const name = `buoyage-backup-${stamp()}.buoyage`;
   download(blob, name, "application/octet-stream");
-  say(`Saved: ${name} (K-WASUB ${version})`, "ok");
+  say(`Saved: ${name} (Buoyage ${version})`, "ok");
 });
 $("load").onchange = e => {
   const f = e.target.files[0];

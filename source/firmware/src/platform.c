@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Dinghy's platform (as KAWA carries it: + the store range, the browser build): everything an FM-1 firmware needs before it can be fun, taken unchanged from
- * SLOOP / Felucca / sloopDX and wired up here. You should not need to touch this file.
+/* FM-1 platform wiring, built directly on Felucca: boot guard, USB rescue, updater, USB-MIDI, USB audio,
+ * panel input, screen, flash storage, and crash screen.
  *
  *   boot + boot guard   a firmware that crashes at boot falls back to the USB rescue, then to the ROM
  *   USB rescue          OCT- held at power-on: no audio, only the updater (the web installer still works)
- *   updater             the M-UPGRADE SysEx path: the web installer / the hub can always reach the FM-1
+ *   updater             the M-UPGRADE SysEx path: the web installer can always reach the FM-1
  *   USB-MIDI            in and out (midi_get, midi_send)
  *   USB audio           the output as a class-compliant 16-bit stereo input, 44.1 or 48 kHz
  *   keys, knobs, LEDs   fm1_in.notes / buttons, fm1_input_edges, fm1_enc_take, fm1_led_key (hal/fm1_input.h)
@@ -12,7 +12,7 @@
  *   settings            one 4 KiB flash sector with a CRC (settings_load / settings_save)
  *   crash screen        the PC of a fault, then a reboot
  *
- * The app (dinghy.c) includes this file first and supplies:
+ * buoyage.c includes this file first and supplies:
  *   static void app_audio(int32_t *out, uint32_t n)   audio ISR: n stereo frames, L R L R, Q15 (+-32767), out is zero
  *   static void app_main(void)                        never returns; calls platform_poll() often (every few ms)
  */
@@ -25,10 +25,8 @@ enum { ENC_SELECT = 0, ENC_ALGORITHM = 1, ENC_KNOB1 = 2, ENC_KNOB2 = 3, ENC_KNOB
 
 static volatile int batt_pct = 100;         /* the battery, 0..100 (the screen's icon); the emulator stays full */
 
-#if defined(KAWA_WASM)
+#if defined(BUOYAGE_WASM)
 #include "../../web/wasm_host.c"               /* in a browser: the FM-1 as WebAssembly (web/wasm_host.c) */
-#elif defined(DINGHY_HOST)
-#include "../../tests/host.c"                  /* on a computer: a fake FM-1 (tests/host.c) */
 #else
 #include <stdint.h>
 #include "fm1_time.h"
@@ -44,10 +42,10 @@ static volatile int batt_pct = 100;         /* the battery, 0..100 (the screen's
 #include "bootguard.h"
 
 #ifndef APP_NAME
-#define APP_NAME "DINGHY"
+#define APP_NAME "BUOYAGE"
 #endif
 #ifndef FELUCCA_ID
-#define FELUCCA_ID "FM-1_950"                   /* package identity: KAWA's 95N / 96N (tools/build.py; Dinghy is 99N) */
+#define FELUCCA_ID "FM-1_970"                   /* package identity (tools/build.py) */
 #endif
 #ifndef APP_VER
 #define APP_VER "0.0"
@@ -63,7 +61,7 @@ static volatile uint32_t fm1_ms;                /* milliseconds since power-on (
 #include "gfx.c"
 
 #define FS 44100u                               /* the sample rate */
-#define HALF_FRAMES 256u                        /* I2S half buffer: 5.8 ms (as sloopDX: the USB audio band is set for it) */
+#define HALF_FRAMES 256u                        /* I2S half buffer: 5.8 ms */
 #define HALF_WORDS (HALF_FRAMES * 2u)
 #define FELUCCA_OTA 1
 #define FELUCCA_CDC 0
@@ -73,7 +71,7 @@ static volatile uint32_t fm1_ms;                /* milliseconds since power-on (
 
 /* ---- flash: read anywhere; erase / program only the update's staging area and the settings sector */
 #define SETTINGS_AT 0x000FC000u                 /* one 4 KiB sector of Felucca's globals area */
-#ifndef STORE_LO                                /* the app's own store (KAWA: 4 project slots, then 4 user samples) */
+#ifndef STORE_LO                                /* the app's own store */
 #define STORE_LO 0x00097000u
 #define STORE_HI 0x000E0000u
 #endif
@@ -104,7 +102,6 @@ static int st_read(uint32_t off, void *dst, uint32_t n)
 }
 
 static uint8_t recovery_active;
-static void app_flash_busy(void);              /* K-WASUB: core 1 off the flash (and into reset) before an update */
 #define OTA_IDENTITY (recovery_active ? "FM-1_000" : FELUCCA_ID)
 #include "ota.c"
 static void recovery_poll(void);
@@ -118,24 +115,20 @@ static int ota_in_area(uint32_t off, uint32_t n) { return FL_IN(off, n, OTA_AREA
 static int ota_erase(uint32_t off)
 {
     uint32_t took;
-    app_flash_busy();
     if (!ota_in_area(off, 0x1000u) || (off & 0xFFFu))
         return -8;
     return fl_erase4k(off, &took);
 }
 static int ota_prog(uint32_t off, const void *p, uint32_t n)
 {
-    app_flash_busy();
     if (!ota_in_area(off, n))
         return -8;
     return fl_write(off, p, n);
 }
-static int ota_fread(uint32_t off, void *p, uint32_t n) { app_flash_busy(); return st_read(off, p, n); }
-/* ota_show (the update screen) is defined in ksub_draw.c, near draw_all: it reuses the start screen's picture and
- * ksub_draw.c's g_buf/rb_rrect drawing, not available yet this early in the file */
+static int ota_fread(uint32_t off, void *p, uint32_t n) { return st_read(off, p, n); }
+/* ota_show (the update screen) is defined in buoyage_draw.c, near draw_all */
 static void ota_commit(const uint8_t *parm)
 {
-    app_flash_busy();
     bootguard_clear(&bootguard);
     usb_detach();
     fm1_delay_ms(30);
@@ -145,7 +138,7 @@ static void ota_commit(const uint8_t *parm)
 
 /* ---- settings: [magic][length][crc32] then the bytes; settings_save erases the sector (~50 ms with
  * the interrupts off: the sound drops out), so save when nothing plays, not on every knob step */
-#define SETTINGS_MAGIC 0x59474E44u              /* "DNGY" */
+#define SETTINGS_MAGIC 0x47595542u              /* "BUYG" */
 static uint32_t crc32(const uint8_t *p, uint32_t n)
 {
     uint32_t c = 0xFFFFFFFFu, k;
@@ -190,7 +183,7 @@ static uint32_t ut_w, ut_r;
 static uint8_t ut_st, ut_d[2], ut_n, ut_sx;
 static int uart_midi_get(uint8_t *st, uint8_t *d1, uint8_t *d2)
 {
-#if FELUCCA_UART && !defined(KAWA_WASM)
+#if FELUCCA_UART && !defined(BUOYAGE_WASM)
     ut_w += fm1_uart1_rx_take();
     if (ut_w - ut_r > UT_N) ut_r = ut_w - UT_N;   /* (fallen behind: the oldest are gone) */
     while (ut_r != ut_w) {
@@ -232,7 +225,7 @@ static void midi_send(uint32_t st, uint32_t d1, uint32_t d2)   /* from the main 
 }
 
 /* ---- the timer: 10 kHz key scan, milliseconds, USB at 2 kHz. It outranks the audio ISR; nested in a
- * render it only scans, counts and feeds the USB audio stream (as sloopDX main.c) */
+ * render it only scans, counts and feeds the USB audio stream */
 static volatile uint8_t in_audio;
 void fm1_timer5_irq(void)
 {
@@ -267,7 +260,7 @@ static volatile int32_t master_q12 = 2048;
 static void app_audio(int32_t *out, uint32_t n);
 static void app_main(void);
 static int app_sysex(const uint8_t *p, uint32_t n);   /* a SysEx frame for the app (1: taken) */
-static void app_poll(void);                      /* the app's own duties, as often as the poll (KAWA: the MIDI clock) */
+static void app_poll(void);                      /* the app's own duties, as often as the poll (MIDI clock) */
 
 void fm1_alnk0_irq(void)                       /* via isr_alnk0 (hal/fm1_isr.S) */
 {
@@ -303,7 +296,7 @@ static void platform_poll(void)
     int32_t a;
     fm1_wdt_feed();
     usb_retry(fm1_ms);
-    {                                           /* the app's own SysEx first (KAWA: the user's samples), */
+    {                                           /* the app's own SysEx first (backup / samples), */
         const uint8_t *f;                       /* then the updater's */
         uint32_t fn;
         if (ota_frame_get(&f, &fn) && app_sysex(f, fn))
@@ -313,12 +306,10 @@ static void platform_poll(void)
     app_poll();
     if (usb.ota_req) {
         usb.ota_req = 0;
-        app_flash_busy();
         if (flash_ok)
             ota_session();                      /* returns only if nothing was committed */
     }
     if (usb.uboot_req) {
-        app_flash_busy();
         fm1_audio_stop();
         lcd_fill(0, 0, 240, 240, C_BLACK);
         draw_text_box(0, 110, 240, &FONT_S, "UBOOT (USB)", C_WHITE, 1);
@@ -356,7 +347,6 @@ static void fm1_fault(const fm1_crash_t *c)
     static const char *const LB[6] = {"VEC ", "PC  ", "RET ", "BR1 ", "BR2 ", "MS  "};   /* (1.2.3b: the last branches and the time too; PC RET BR1: also on the next start) */
     fm1_crash_mark[0] = 0xC4A54ED0u;
     fm1_crash_mark[1] = c->pc;
-    app_flash_busy();
     fm1_audio_stop();
     lcd_fill(0, 0, 240, 240, RGB(160, 0, 0));
     draw_text_box(0, 20, 240, &FONT_S, APP_NAME " CRASH", C_WHITE, 1);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Captures REAL K-WASUB FM-1 firmware 240x240 PNG screenshots from ksub.wasm
+// Captures REAL Buoyage FM-1 firmware 240x240 PNG screenshots from buoyage.wasm
 // for all 23 pages across all 6 Studio themes (138 PNGs total) into design/screens/matrix/.
 // Usage: node source/tools/render_theme_matrix.mjs
 import fs from "fs";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
-const WASM_PATH = path.join(ROOT, "source/build/web/ksub.wasm");
+const WASM_PATH = path.join(ROOT, "source/build/web/buoyage.wasm");
 const MATRIX_DIR = path.join(ROOT, "design/screens/matrix");
 
 fs.mkdirSync(MATRIX_DIR, { recursive: true });
@@ -75,38 +75,38 @@ const wasmBytes = fs.readFileSync(WASM_PATH);
 async function makeThemeSim(themePos) {
   const { instance } = await WebAssembly.instantiate(wasmBytes, {});
   const x = instance.exports;
-  x.ksub_init();
+  x.buoyage_init();
   let ms = 0;
   let keys = 0;
   function step(deltaMs) {
     const target = ms + deltaMs;
     while (ms < target) {
-      x.ksub_audio();
-      x.ksub_step();
-      x.ksub_step();
+      x.buoyage_audio();
+      x.buoyage_step();
+      x.buoyage_step();
       ms += 256 / 44.1;
     }
   }
   function tap(btn, waitAfter = 120) {
-    x.ksub_button(btn, 1);
+    x.buoyage_button(btn, 1);
     step(30);
-    x.ksub_button(btn, 0);
+    x.buoyage_button(btn, 0);
     step(waitAfter);
   }
   function hold(btn, holdMs, waitAfter = 120) {
-    x.ksub_button(btn, 1);
+    x.buoyage_button(btn, 1);
     step(holdMs);
-    x.ksub_button(btn, 0);
+    x.buoyage_button(btn, 0);
     step(waitAfter);
   }
   function turn(enc, delta, waitAfter = 90) {
-    x.ksub_turn(enc, delta);
+    x.buoyage_turn(enc, delta);
     step(waitAfter);
   }
-  function keyOn(k) { keys |= (1 << k); x.ksub_keys(keys); step(60); }
+  function keyOn(k) { keys |= (1 << k); x.buoyage_keys(keys); step(60); }
   function capture(fileBase) {
     step(100);
-    const raw = Buffer.from(new Uint8Array(x.memory.buffer, x.ksub_screen(), 115200));
+    const raw = Buffer.from(new Uint8Array(x.memory.buffer, x.buoyage_screen(), 115200));
     const png = rgb565ToPng(raw);
     fs.writeFileSync(path.join(MATRIX_DIR, `${fileBase}.png`), png);
   }

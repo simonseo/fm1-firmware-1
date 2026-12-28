@@ -1,5 +1,5 @@
 /* every page: the theme chosen (kept for the next visit), the firmware's screens in that theme, things arriving */
-window.KW = (() => {
+window.Buoyage = (() => {
   "use strict";
   const NAMES = ["daylight", "midnight", "braun-amber", "matcha-paper", "acid-lab", "crimson-tape"];
   const LABEL = ["Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"];
@@ -19,14 +19,14 @@ window.KW = (() => {
     t = ((t % 6) + 6) % 6;
     if (t === now) return;
     now = t;
-    if (keep) try { localStorage.setItem("kw-theme", NAMES[t]); } catch (e) {}
+    if (keep) try { localStorage.setItem("buoyage-theme", NAMES[t]); } catch (e) {}
     if (document.startViewTransition && !still.matches && !document.hidden) document.startViewTransition(paint); else paint();
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-theme-set], [data-theme-next]");
     if (b) theme(b.dataset.themeSet === undefined ? now + 1 : +b.dataset.themeSet);
   });
-  window.addEventListener("storage", e => { if (e.key === "kw-theme" && NAMES.includes(e.newValue)) theme(NAMES.indexOf(e.newValue), false); });
+  window.addEventListener("storage", e => { if (e.key === "buoyage-theme" && NAMES.includes(e.newValue)) theme(NAMES.indexOf(e.newValue), false); });
   still.addEventListener("change", paint);
   paint();
   const cur = document.querySelector(".tabs [aria-current]");

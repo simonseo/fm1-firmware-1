@@ -1,6 +1,6 @@
-# K-WASUB · Specifications
+# Buoyage · Specifications
 
-A modern bass synth for the M-VAVE FM-1 (JieLi AC79, two cores, no FPU). Last update: **1.2.22b (BETA)**, tested in the emulator and by automatic tests, not yet on a real FM-1.
+A modern bass synth for the M-VAVE FM-1 (JieLi AC79, no FPU), built on the Felucca platform. Last update: **1.2.22b (BETA)**, tested in the emulator and by automatic tests, not yet on a real FM-1.
 This document says where the project stands: what is done, what has to be checked, what is left, and ideas to go further.
 
 ## 1. Vision
@@ -22,7 +22,7 @@ This document says where the project stands: what is done, what has to be checke
 | Master | **Deep Bass** (shelf +4 / +7 dB under 90 Hz), **always-on limiter**, **Auto Level** (normaliser) | 0.9.10 |
 | Voices | Mono, legato, poly 4, glide with time | ≤ 0.9 |
 | Presets | 123 factory sounds with tags, 32 user slots, favourites, Undo / Redo (16 steps) | ≤ 0.9 |
-| SEQ / ARP / MIDI | Bass Sequencer (32 patterns of up to 64 steps, a chain of up to 16 (1.0.53), names, copy / paste, Piano Roll, probability, trig conditions and note length per step, 35 presets in 16/32/64, live REC; 0.9.53), **Drum Sequencer** (808 / 909 / Dub Techno with its echo / Acoustic (0.9.54), 8 patterns, 8 tracks, black keys = instrument, white keys = steps, OCT−/OCT+ = page, chance and conditions per step, 18 rhythm presets in 16/32/64, live REC; 0.9.53), **parameter locks** on the drums (Level, Tune, Decay, Tone, Ratchet, Echo: a step held + a knob) and Bass Sequencer (Cutoff, Reso, Filt Env, Drive, Wob Rate, A Shape, Smp Start), recorded live with REC (0.9.57); **automation**: REC held while it plays records any sound setting turned, step by step; REC held alone for 2 s erases it (0.9.59), Groove Generator (12 presets: a beat, a bassline, a scale and a tempo in a few turns), ARP (5 modes), MIDI: learn, clock in/out, start/stop, program change; **Sync Out** for Pocket Operators / Volcas (a pulse every eighth on the left, 0.9.56); **USB audio** to a computer, a larger buffer for K-WASUB's long renders (0.9.56) | ≤ 0.9.8 |
+| SEQ / ARP / MIDI | Bass Sequencer (32 patterns of up to 64 steps, a chain of up to 16, names, copy / paste, Piano Roll, probability, trig conditions and note length per step, 35 presets in 16/32/64, live REC), **Drum Sequencer** (808 / 909 / Dub Techno with its echo / Acoustic, 8 patterns, 8 tracks, black keys = instrument, white keys = steps, OCT−/OCT+ = page, chance and conditions per step, 18 rhythm presets in 16/32/64, live REC), **parameter locks** on the drums (Level, Tune, Decay, Tone, Ratchet, Echo: a step held + a knob) and Bass Sequencer (Cutoff, Reso, Filt Env, Drive, Wob Rate, A Shape, Smp Start), recorded live with REC; **automation**: REC held while it plays records any sound setting turned, step by step; REC held alone for 2 s erases it, Groove Generator (12 presets: a beat, a bassline, a scale and a tempo in a few turns), ARP (5 modes), MIDI: learn, clock in/out, start/stop, program change; **Sync Out** for Pocket Operators / Volcas (a pulse every eighth on the left); **USB audio** to a computer, a larger buffer for Buoyage's long renders | ≤ 0.9.8 |
 
 ### Playing and workflow
 | Area | Detail | Version |
@@ -127,7 +127,7 @@ This version has not been tried on the device. To look at first:
 
 ## 7. Decisions to take together
 
-1. Names: K-WASUB everywhere (done in the firmware, the pages and the packages); this version is [simonseo/fm1-firmware-1](https://github.com/simonseo/fm1-firmware-1), a fork of [Guizmoh's K-WASUB](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1).
+1. Names: Buoyage everywhere (firmware, web pages, packages) at [simonseo/fm1-firmware-1](https://github.com/simonseo/fm1-firmware-1), built on the Felucca FM-1 platform.
 2. Next priority: **animated LFO shapes (drawn)**, **custom PADS**, **scenes**.
 
 ## 8. What Pure SUB and Serum do that would be worth adding here
@@ -176,5 +176,4 @@ Ranked by **value for a bass** and **cost on the FM-1** (CPU, RAM, a screen with
 
 ## 10. Versions
 
-- **0.9.19**: one firmware. The separate versions A (4 engines) and B (8 engines) are merged: `SYSTEM › ENGINES` picked four engines or all eight. The setting is gone since: the nine engines are always there.
-- **1.2.22b**: this fork's version. What changed is in the [README](../README.md) and in What's new on the home page.
+- **1.2.22b**: current beta release. See the [README](../README.md) and What's new on the home page.

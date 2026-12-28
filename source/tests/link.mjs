@@ -1,13 +1,13 @@
 // The DATA link against the emulator: backup, change, restore, compare; and the refusals.
 import fs from "fs";
 import { createRequire } from "module";
-const KW = createRequire(import.meta.url)("../web/kwlink.js");
-const wasm = fs.readFileSync(new URL("../build/web/ksub.wasm", import.meta.url));
+const BL = createRequire(import.meta.url)("../web/link.js");
+const wasm = fs.readFileSync(new URL("../build/web/buoyage.wasm", import.meta.url));
 const { instance } = await WebAssembly.instantiate(wasm, {});
 const x = instance.exports;
-x.ksub_init();
-for (let i = 0; i < 50; i++) x.ksub_step();
-const s = new KW.Session(KW.emuTransport(x));
+x.buoyage_init();
+for (let i = 0; i < 50; i++) x.buoyage_step();
+const s = new BL.Session(BL.emuTransport(x));
 const h = await s.hello();
 console.log("hello", h);
 const a = await s.backup();
@@ -31,12 +31,12 @@ if (st === 2) bad++;
 // the RESAMPLE recording: none yet, then one made as the manual's picture does (EDIT x5: the sample view, a key held, RESAMPLE on)
 try { await s.recording(); } catch (e) { bad++; console.log("no recording yet:", e.message.slice(0, 50)); }
 let ms = 0;
-const run = until => { while (ms < until) { x.ksub_audio(); x.ksub_step(); x.ksub_step(); ms += 256 / 44.1; } };
-const btn = id => { x.ksub_button(id, 1); x.ksub_step(); x.ksub_button(id, 0); };
+const run = until => { while (ms < until) { x.buoyage_audio(); x.buoyage_step(); x.buoyage_step(); ms += 256 / 44.1; } };
+const btn = id => { x.buoyage_button(id, 1); x.buoyage_step(); x.buoyage_button(id, 0); };
 run(3000);
 for (let i = 0; i < 5; i++) { btn(6); run(ms + 150); }
-x.ksub_keys(1 << 12); run(ms + 200); x.ksub_turn(0, 4); run(ms + 150); x.ksub_turn(2, 1); run(ms + 600); x.ksub_turn(2, 1); run(ms + 5000);   // (K1, twice: it asks first)
-x.ksub_keys(0); run(ms + 300);
+x.buoyage_keys(1 << 12); run(ms + 200); x.buoyage_turn(0, 4); run(ms + 150); x.buoyage_turn(2, 1); run(ms + 600); x.buoyage_turn(2, 1); run(ms + 5000);   // (K1, twice: it asks first)
+x.buoyage_keys(0); run(ms + 300);
 const r = await s.recording();
 const pcm = new Int16Array(r.wav.buffer.slice(44));
 let peak = 0; for (const v of pcm) peak = Math.max(peak, Math.abs(v));

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: k-wasub-test
+          name: buoyage-test
           path: |
-            source/build/k-wasub-*.fwsc
+            source/build/buoyage-*.fwsc
             source/build/log.txt

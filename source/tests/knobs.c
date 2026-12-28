@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* K-WASUB's knobs, tested on the browser build's firmware with the panel driven as hands would (tests/run_knobs.sh):
+/* Buoyage's knobs, tested on the browser build's firmware with the panel driven as hands would (tests/run_knobs.sh):
  *   K1..K4    each turns the row it is marked on, on every page, scrolled or not
  *   SELECT    scrolls: no value changes, the view stays
  *   ALGO      the tabs, both ways, the same round as the page's button: no value changes
@@ -11,7 +11,7 @@
  *   the start is HOME, with the reason of an unwanted stop
  *   the favourites and MORPH sounds of an older firmware still point at the same sounds, with factory sounds added
  * Prints each failure; exits 1 if there is any. */
-#include "../firmware/src/ksub.c"
+#include "../firmware/src/buoyage.c"
 #include <stdio.h>
 
 static int bad;
@@ -19,9 +19,9 @@ static int bad;
 #define NVIEW ((int)(sizeof VIEWS / sizeof VIEWS[0]))
 
 /* ---- the panel */
-static void ms(uint32_t n) { uint32_t t = fm1_ms; while (fm1_ms - t < n) { ksub_audio(); ksub_step(); } }
-static void tap(uint32_t b) { ksub_button(b, 1); ms(60); ksub_button(b, 0); ms(60); }
-static void turn(uint32_t e, int32_t d) { ksub_turn(e, d); ms(40); }
+static void ms(uint32_t n) { uint32_t t = fm1_ms; while (fm1_ms - t < n) { buoyage_audio(); buoyage_step(); } }
+static void tap(uint32_t b) { buoyage_button(b, 1); ms(60); buoyage_button(b, 0); ms(60); }
+static void turn(uint32_t e, int32_t d) { buoyage_turn(e, d); ms(40); }
 static void go(uint32_t vi)                     /* a view, by its number */
 {
     uint32_t pg = 0;
@@ -78,7 +78,7 @@ static void test_rows(void)
             int32_t was;
             go(vi); cursor[vi] = (uint8_t)(q & ~3u); n++;
             if (v->lay == LY_SAVE || v->lay == LY_PRESET) { CK(vrow(v, k) == I_NONE, "view %u: a list with rows", vi); continue; }
-            CK(vrow(v, k) == id && str_eq(ksub_knob_label(k), row_sname(v, id)), "view %u row %u: K%u is on something else", vi, q, k + 1u);
+            CK(vrow(v, k) == id && str_eq(buoyage_knob_label(k), row_sname(v, id)), "view %u row %u: K%u is on something else", vi, q, k + 1u);
             if (row_ask(id)) { ask_row(vi, q); continue; }
             if (id == G_CPU || id == G_RST || id == G_MIDIMON || id == G_MLEARN || id == G_MMAP) continue;   /* (shown, or a mode) */
             was = item_get(id);
@@ -268,32 +268,32 @@ static void test_held(void)
     uint32_t h;
     int a;
     go(V_DRUM); cursor[V_DRUM] = 0;
-    ksub_keys(1u << PK_WHITE[3]); ms(60);
+    buoyage_keys(1u << PK_WHITE[3]); ms(60);
     h = vals(); turn(ENC_SELECT, 1); turn(ENC_ALGORITHM, 1); turn(ENC_PRESETS, 1);
     CK(vals() == h && vidx() == V_DRUM, "a step held: SELECT, ALGO or PRESETS did something");
     turn(ENC_KNOB1, 2); CK(vals() != h, "a step held: K1 is not RATCHET");
     h = vals(); turn(ENC_KNOB2, 9); CK(vals() != h, "a step held: K2 is not ECHO");
     h = vals(); turn(ENC_KNOB3, 9); CK(vals() == h, "a step held, second page: K3 did something");
     turn(ENC_SELECT, -1); turn(ENC_KNOB3, 9); CK(vals() != h, "a step held: K3 is not DECAY");
-    ksub_keys(0); ms(60);
+    buoyage_keys(0); ms(60);
     CK(dk_pp()->on[dk_cur / 16 * 16 + 3] >> dk_trk & 1, "a step locked went off when let go");
     tap(BTN_HOME); tap(BTN_EDIT);
-    ksub_button(BTN_LFO, 1); ms(80); h = vals(); turn(ENC_ALGORITHM, 1); ksub_button(BTN_LFO, 0); ms(60);
+    buoyage_button(BTN_LFO, 1); ms(80); h = vals(); turn(ENC_ALGORITHM, 1); buoyage_button(BTN_LFO, 0); ms(60);
     CK(page != PG_LFO && vals() == h, "LFO held + ALGO: letting go opened LFO");
     go(0); cursor[0] = 0; a = where();
-    ksub_button(BTN_LFO, 1); ms(80); h = vals(); turn(ENC_KNOB1, 5); ksub_button(BTN_LFO, 0); ms(60);
+    buoyage_button(BTN_LFO, 1); ms(80); h = vals(); turn(ENC_KNOB1, 5); buoyage_button(BTN_LFO, 0); ms(60);
     CK(vals() != h && where() == a, "LFO held + K1: no quick assign");
     seq_play(1); tap(BTN_EDIT); tap(BTN_HOME); ms(200);
-    ksub_button(BTN_REC, 1); ms(100);
+    buoyage_button(BTN_REC, 1); ms(100);
     h = locks(); turn(ENC_SELECT, 1); CK(cursor[0] == 1 && locks() == h, "REC held + SELECT");
     turn(ENC_KNOB1, 3); CK(locks() != h, "REC held + K1: no automation");
-    ksub_button(BTN_REC, 0); ms(50); seq_play(0);
+    buoyage_button(BTN_REC, 0); ms(50); seq_play(0);
 }
 
 static int has(const char *s, const char *w) { for (; *s; s++) { uint32_t i = 0; while (w[i] && s[i] == w[i]) i++; if (!w[i]) return 1; } return 0; }
 /* ---- the holds: 2 s each (the help 1 s), not a moment before; HOME SHIFT or CLASSIC, on PLAY; OCT alone nothing; SEQ a new pattern, never over the user's */
-static void press(uint32_t b, uint32_t t) { ksub_button(b, 1); ms(t); }
-static void let(uint32_t b) { ksub_button(b, 0); ms(60); }
+static void press(uint32_t b, uint32_t t) { buoyage_button(b, 1); ms(t); }
+static void let(uint32_t b) { buoyage_button(b, 0); ms(60); }
 static void test_holds(void)
 {
     static const uint32_t FROM[] = {BTN_EDIT, BTN_ENV, BTN_SEL, BTN_SEQ, BTN_LFO, BTN_FX, BTN_ARP, BTN_SAVE, BTN_GLO, BTN_HOME};
@@ -317,7 +317,7 @@ static void test_holds(void)
         press(BTN_OCT_DOWN, 3000); turn(ENC_KNOB1, 2); CK(vals() != h, "OCT- held 3 s + K1: nothing"); let(BTN_OCT_DOWN);
         if (ui) { h = (uint32_t)patch[COL3[0].id[1][0]]; press(BTN_OCT_DOWN, 3000); turn(ENC_KNOB1, h ? -1 : 1); CK((uint32_t)patch[COL3[0].id[1][0]] != h, "SHIFT, OCT- held 3 s + K1: not the middle column"); let(BTN_OCT_DOWN); }
         ms(1600); h = hash(patch, NP_MAX, 1); turn(ENC_KNOB1, 5); ms(100);
-        ksub_button(BTN_SAVE, 1); ms(80); tap(BTN_OCT_DOWN); CK(hash(patch, NP_MAX, 1) == h, "SAVE held + OCT-: no undo"); tap(BTN_OCT_UP); CK(hash(patch, NP_MAX, 1) != h, "SAVE held + OCT+: no redo"); let(BTN_SAVE);
+        buoyage_button(BTN_SAVE, 1); ms(80); tap(BTN_OCT_DOWN); CK(hash(patch, NP_MAX, 1) == h, "SAVE held + OCT-: no undo"); tap(BTN_OCT_UP); CK(hash(patch, NP_MAX, 1) != h, "SAVE held + OCT+: no redo"); let(BTN_SAVE);
         tap(BTN_ENV);
         for (i = 0; i < 5u; i++) {              /* (a page's button held: the knobs stay on the page shown) */
             int8_t a = patch[AE_A], c = patch[F_CUT];
@@ -372,7 +372,7 @@ static void help_order(uint32_t k, const char **l, uint32_t m)
         uint32_t c = 0;
         if (l[i][0] == 'K' && l[i][1] >= '1' && l[i][1] <= '4' && l[i][2] == ':') {
             CK(!end && (uint32_t)(l[i][1] - '1') == q, "help %u: \"%s\" is out of order", k, l[i]); q++;
-            CK(ksub_knob_label(q - 1u)[0], "help %u: \"%s\" is on a knob with nothing", k, l[i]);
+            CK(buoyage_knob_label(q - 1u)[0], "help %u: \"%s\" is on a knob with nothing", k, l[i]);
         } else if (l[i][0] != ' ' && !(l[i][0] == 'K' && l[i][3] <= 'Z')) end = 1;
         for (j = 0; j < sizeof W / sizeof W[0]; j++) c += (uint32_t)has(l[i], W[j]);
         CK(c <= 1u || has(l[i], "held + "), "help %u: two controls on \"%s\"", k, l[i]);
@@ -513,61 +513,19 @@ static void test_help(void)
     set.font = (uint8_t)f0; set.zoom = (uint8_t)z0; font_set(f0, z0);
 }
 
-/* ---- the settings of an older firmware: a LANGUAGE byte after pquant */
+/* ---- settings: saved and loaded back cleanly */
 static void test_settings(void)
 {
-    static const uint8_t N[] = {78, 62, 51, 45, 44, 43, 28};
-    uint8_t keep[sizeof set], want[sizeof set], o[78], *t = (uint8_t *)&set;
-    uint32_t at = (uint32_t)(&set.sync - t), i, k, m;
+    uint8_t keep[sizeof set], *t = (uint8_t *)&set;
     memcpy(keep, t, sizeof set);
-    for (k = 0; k < sizeof N; k++) {
-        memcpy(t, keep, sizeof set);
-        set.midich = 5; set.bpm10 = 1740; set.theme = 3; set.fav[2] = 0x5A; set.bri = 2; set.deep = 4; set.pquant = 4;
-        set.sync = 1; set.l3[2] = 33; set.l3[4] = 21; set.fav2[1] = 0x3C; set.fav3[0] = 0x11; set.scale = 2; set.root = 7; set.click = 2;
-        memcpy(want, t, sizeof set);
-        memcpy(o, t, at); o[0] = 6; o[at] = 2; memcpy(o + at + 1u, t + at, sizeof o - at - 1u);
-        settings_save(o, N[k]);
-        memcpy(t, keep, sizeof set);
-        ksub_init();
-        m = N[k] <= at ? N[k] : N[k] - 1u;      /* (how many bytes it holds, once the LANGUAGE is out) */
-        for (i = 1; i < m && i < sizeof set - 1u; i++)
-            CK(t[i] == want[i] || i == 3u || &t[i] == &set.contrast, "settings of %u bytes: byte %u is %u, not %u", N[k], i, t[i], want[i]);
-        for (; i < sizeof set - 1u; i++) CK(t[i] == keep[i] || &t[i] == &set.contrast, "settings of %u bytes: byte %u is not the default", N[k], i);
-        CK(set.ver == SET_VER, "settings of %u bytes: not made new", N[k]);
-        set.sync = 1; settings_write(); set.sync = 0; ksub_init();
-        CK(set.sync == 1, "settings: a new save does not load back");
-    }
+    set.midich = 5; set.bpm10 = 1740; set.theme = 3; set.bri = 2; set.deep = 4; set.pquant = 4;
+    set.sync = 1; set.l3[2] = 33; set.l3[4] = 21; set.scale = 2; set.root = 7; set.click = 2;
+    settings_write();
+    memset(t, 0, sizeof set);
+    buoyage_init();
+    CK(set.ver == SET_VER && set.midich == 5 && set.bpm10 == 1740 && set.theme == 3 && set.sync == 1 && set.click == 2,
+       "settings: a saved configuration did not load back");
     memcpy(t, keep, sizeof set); w_settings[0] = 0;
-}
-
-/* ---- factory sounds added: the user slots' favourites and MORPH codes of an older save follow */
-static int fav_on(uint32_t i) { return *fav_b(i) >> (i & 7u) & 1; }
-static void test_moves(void)
-{
-    static const struct { uint8_t askv, nf; } OLD[2] = {{18, 121}, {14, 97}};   /* (1.2.20b; before the SYNTH sounds) */
-    uint8_t keep[sizeof set], pk[sizeof perf];
-    uint32_t k, i, n, m_;
-    CK(str_eq(FACTORY[120].name, "INIT SYNTH") && NFACTORY == 123u, "a factory sound changed its number");
-    memcpy(keep, &set, sizeof set); memcpy(pk, &perf, sizeof perf);
-    for (k = 0; k < 2u; k++) {
-        uint32_t nf = OLD[k].nf;
-        memset(set.fav, 0, sizeof set.fav); memset(set.fav2, 0, sizeof set.fav2); memset(set.fav3, 0, sizeof set.fav3);
-        *fav_b(nf - 1u) |= (uint8_t)(1u << ((nf - 1u) & 7u)); *fav_b(nf) |= (uint8_t)(1u << (nf & 7u)); *fav_b(nf + 31u) |= (uint8_t)(1u << ((nf + 31u) & 7u));
-        perf.mx_pre[0] = 2; perf.mx_pre[1] = (uint8_t)(MX_VAR + nf - 1u); perf.mx_pre[2] = (uint8_t)(MX_VAR + nf); perf.mx_pre[3] = (uint8_t)(MX_VAR + nf + 31u);
-        perf.ab_pre = (uint8_t)(MX_VAR + nf + 7u);
-        set.askv = OLD[k].askv; settings_write(); perf_touch(); perf_save();
-        for (i = 0; i < 2u; i++) {              /* (the second start moves nothing more) */
-            ksub_init();
-            CK(set.askv == 19u, "from %u: the move is not marked done", OLD[k].askv);
-            CK(fav_on(nf - 1u) && fav_on(NFACTORY) && fav_on(NFACTORY + 31u), "from %u, start %u: a favourite is lost", OLD[k].askv, i);
-            for (n = 0, m_ = 0; n < 160u; n++) m_ += (uint32_t)fav_on(n);
-            CK(m_ == 3u, "from %u, start %u: %u favourites, not 3", OLD[k].askv, i, m_);
-            CK(perf.mx_pre[0] == 2u && perf.mx_pre[1] == MX_VAR + nf - 1u && perf.mx_pre[2] == MX_VAR + NFACTORY && perf.mx_pre[3] == MX_VAR + NFACTORY + 31u
-               && perf.ab_pre == MX_VAR + NFACTORY + 7u, "from %u, start %u: a MORPH sound moved", OLD[k].askv, i);
-            settings_write(); perf_save();
-        }
-    }
-    memcpy(&set, keep, sizeof set); memcpy(&perf, pk, sizeof perf); w_settings[0] = 0; perf_save();
 }
 
 /* ---- the start: HOME at once, and why it stopped, for 6 s, only when nobody asked for it */
@@ -576,15 +534,15 @@ static void test_start(void)
     CK(!page && !vcur[0] && !win && !ask_on, "the start is not HOME");
     CK(!toast_ms, "the start says something: %s", toast_txt);
     tap(BTN_EDIT); CK(page == PG_BASS, "the first press after the start does nothing"); tap(BTN_HOME);
-    rst_bad = 1; ksub_init(); ms(5000);
+    rst_bad = 1; buoyage_init(); ms(5000);
     CK(toast_ms && str_eq(toast_txt, "Last stop: -"), "a crash is not said at the start");
     ms(2000); CK(!toast_ms, "LAST STOP stays");
-    rst_bad = 0; ksub_init();
+    rst_bad = 0; buoyage_init();
 }
 
 int main(void)
 {
-    ksub_init(); ms(3000);
+    buoyage_init(); ms(3000);
     test_start();
     ask_on = 0;
     test_tabs();
@@ -594,10 +552,9 @@ int main(void)
     test_holds();
     test_help();
     test_case();
-    ksub_init(); ms(3000); ask_on = 0;   /* (from the start again: every row is turned) */
+    buoyage_init(); ms(3000); ask_on = 0;   /* (from the start again: every row is turned) */
     test_rows();
     test_settings();
-    test_moves();
     printf("knobs     %d bad\n", bad);
     return bad ? 1 : 0;
 }

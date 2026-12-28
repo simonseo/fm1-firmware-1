@@ -1,4 +1,4 @@
-/* the web pages wear the firmware's own look (firmware/src/ksub_gfx.c): its six themes, its typeface, flat tiles,
+/* the web pages wear the firmware's own look (firmware/src/buoyage_gfx.c): its six themes, its typeface, flat tiles,
    a picture panel, the chosen thing marked with the accent. One file for every page, put in by tools/sitepage.py. */
 @font-face { font-family: "DejaVu Sans"; font-weight: 400; font-display: swap; src: url("__BASE__docs/fonts/DejaVuSans.woff2") format("woff2"); }
 @font-face { font-family: "DejaVu Sans"; font-weight: 700; font-display: swap; src: url("__BASE__docs/fonts/DejaVuSans-Bold.woff2") format("woff2"); }

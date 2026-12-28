@@ -16,8 +16,8 @@
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
 #include "fm1_time.h"
 #include "fm1_sys.h"
-/* the loader may write the app area and erase update records; never the head [0, 0x4000), nor KAWA's store
- * [0x97000, 0xE0000) (projects, user samples: never a record, ldr_core.c), nor the settings (0xFC000) */
+/* the loader may write the app area and erase update records; never the head [0, 0x4000), nor the user store
+ * [0x97000, 0xE0000) (patches, patterns: never a record, ldr_core.c), nor the settings (0xFC000) */
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, 0x4000u, 0x97000u) || FL_IN(off, n, 0xE0000u, 0xFC000u))
 #include "fm1_flash.h"
 #include "../src/libc.c"

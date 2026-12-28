@@ -1,36 +1,36 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* K-WA SUB under UBSan (tests/run_stress.sh): every factory preset, every parameter at both ends of its range,
+/* Buoyage under UBSan (tests/run_stress.sh): every factory preset, every parameter at both ends of its range,
  * low, middle and high notes, poly chords, the wheel, bend and pressure at their ends, every effect on: the first
  * signed integer that wraps stops it (on the FM-1 a wrap is a full-scale click). Also: no NaN, no stuck voice. */
-#include "../firmware/src/ksub.c"
+#include "../firmware/src/buoyage.c"
 int printf(const char *, ...);
 static float peak;
 static void blocks(int n)
 {
     int b, i;
     for (b = 0; b < n; b++) {
-        float *f = ksub_audio();
+        float *f = buoyage_audio();
         for (i = 0; i < 512; i++) {
             float a = f[i] < 0 ? -f[i] : f[i];
             if (!(a <= 1.0f)) { printf("bad sample %f\n", (double)f[i]); __builtin_trap(); }
             if (a > peak) peak = a;
         }
-        ksub_step();
+        buoyage_step();
     }
 }
 static void play(const int *notes, int n, int hold)
 {
     int i;
-    for (i = 0; i < n; i++) ksub_midi(0x90, (uint32_t)notes[i], 127);
+    for (i = 0; i < n; i++) buoyage_midi(0x90, (uint32_t)notes[i], 127);
     blocks(hold);
-    for (i = 0; i < n; i++) ksub_midi(0x80, (uint32_t)notes[i], 0);
+    for (i = 0; i < n; i++) buoyage_midi(0x80, (uint32_t)notes[i], 0);
     blocks(6);
 }
 int main(void)
 {
     static const int low[] = {12}, mid[] = {36}, high[] = {96}, chord[] = {24, 31, 36, 43};
     uint32_t k, p, e, runs = 0;
-    ksub_init();
+    buoyage_init();
     for (k = 0; k < NFACTORY; k++) {
         for (p = 0; p < NP; p++) {
             for (e = 0; e < 2u; e++) {
@@ -44,12 +44,12 @@ int main(void)
         patch[DR_ON] = patch[CR_ON] = patch[CH_ON] = patch[DL_ON] = patch[RV_ON] = 1;
         patch[DR_AMT] = patch[F_DRV] = patch[F_RES] = patch[MS_VOL] = patch[MS_SUB] = patch[DL_FB] = patch[RV_SIZE] = 127;
         patch[V_MODE] = VM_POLY;
-        ksub_midi(0xB0, 1, 127); ksub_midi(0xE0, 127, 127); ksub_midi(0xD0, 127, 0);
+        buoyage_midi(0xB0, 1, 127); buoyage_midi(0xE0, 127, 127); buoyage_midi(0xD0, 127, 0);
         play(chord, 4, 40);
-        ksub_midi(0xE0, 0, 0);
+        buoyage_midi(0xE0, 0, 0);
         play(mid, 1, 20);
-        ksub_midi(0xB0, 1, 0); ksub_midi(0xE0, 0, 64); ksub_midi(0xD0, 0, 0);
-        ksub_midi(0xB0, 123, 0);
+        buoyage_midi(0xB0, 1, 0); buoyage_midi(0xE0, 0, 64); buoyage_midi(0xD0, 0, 0);
+        buoyage_midi(0xB0, 123, 0);
         blocks(400);                            /* the tails end */
         for (e = 0; e < NVOICE; e++) if (vo[e].on) { printf("%s: a voice still on\n", FACTORY[k].name); return 1; }
     }

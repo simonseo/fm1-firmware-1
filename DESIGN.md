@@ -1,6 +1,6 @@
 # Design of the web pages
 
-The pages wear the firmware's own look. `source/firmware/src/ksub_gfx.c` is the authority: when a colour or a shape changes
+The pages wear the firmware's own look. `source/firmware/src/buoyage_gfx.c` is the authority: when a colour or a shape changes
 there, it changes in `source/web/site.css` too.
 
 ## Colour
@@ -8,7 +8,7 @@ there, it changes in `source/web/site.css` too.
 Six themes, the firmware's: Daylight (default), Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape. Each sets the
 same names: `--bg`, `--panel`, `--tile` (chosen), `--track`, `--line`, `--accent`, `--on` (ink on the accent), `--ink`,
 `--soft` (secondary text; a little stronger than the firmware's grey, for 4.5:1), `--warm`, `--warn`, `--kw` and `--kb` (the keys).
-The theme is chosen in the top bar and kept in `localStorage` (`kw-theme`); in the emulator it is the FM-1's own setting too.
+The theme is chosen in the top bar and kept in `localStorage` (`buoyage-theme`); in the emulator it is the FM-1's own setting too.
 
 ## Type
 

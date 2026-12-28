@@ -19,7 +19,7 @@ or rtmidi2 (Python 3.10 .. 3.14, pip install rtmidi2): both are RtMidi.
 Exit codes: 0 done, 1 cancelled or other error, 2 bad arguments or package,
 3 FM-1 not found, 4 connection lost or the device stopped, 5 timeout (no
 loader / no restart), 6 wrong model, another identity after the install, or the
-FM-1 is in the update mode of another firmware (only SLOOP's own loader,
+FM-1 is in the update mode of another firmware (only Felucca's update loader,
 ota-FM-1_9XX, is resumed).
 """
 import argparse
@@ -214,7 +214,7 @@ class MidoBackend:
 
 
 class Rtmidi2Link:
-    """the same over rtmidi2 (KAWA): RtMidi too, with ready wheels up to Python 3.14 (python-rtmidi stops at 3.12)"""
+    """the same over rtmidi2: RtMidi too, with ready wheels up to Python 3.14 (python-rtmidi stops at 3.12)"""
 
     def __init__(self, backend, in_name, out_name):
         import rtmidi2

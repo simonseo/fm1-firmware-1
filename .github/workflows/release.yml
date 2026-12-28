@@ -1,17 +1,31 @@
-# A release for each version tag (made by hand, or by auto-tag.yml when a new k-wasub-X.fwsc reaches main) (git tag v1.1.02 && git push origin v1.1.02): The Firmware Hub's shared workflow builds
-# K-WASUB from this commit, signs the package ("Built from source on GitHub") and attaches it to the release.
+# A release for each version tag (made by hand, or by auto-tag.yml when a new buoyage-X.fwsc reaches main).
+# Builds Buoyage from this commit and attaches the package to the GitHub release.
 name: release
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:          # (run on a tag by auto-tag.yml: a tag made by the workflow token starts nothing by itself)
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
-    uses: zvenson/fm1-build/.github/workflows/build.yml@v1
-    permissions:
-      contents: write         # the release
-      id-token: write         # the signing certificate
-      attestations: write     # the attestation
-    with:
-      build: source/build.sh --release "${GITHUB_REF_NAME#v}"
-      packages: source/build/k-wasub-*.fwsc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil xz-utils
+      - name: JieLi toolchain
+        run: source/tools/get_toolchain.sh "$HOME/.jieli"
+      - name: JieLi AC79 SDK
+        run: git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+      - name: Build
+        working-directory: source
+        run: |
+          JIELI_TOOLCHAIN="$HOME/.jieli/toolchain" AC79_SDK="$HOME/fw-AC79_AIoT_SDK" ./build.sh --release "${GITHUB_REF_NAME#v}"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" source/build/buoyage-*.fwsc --generate-notes

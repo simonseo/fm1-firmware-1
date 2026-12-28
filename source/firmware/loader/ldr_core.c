@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* Felucca update loader, the portable part (step 2 of the M-UPGRADE update
- * protocol), as KAWA carries it.
+ * protocol).
  *
  * The host serves the package ("logical image") with cmd 0x30 reads (ota.c).
  * The loader:
@@ -21,7 +21,7 @@
  *      the flash head (SPL, isd_config) is never written;
  *   4. asks 0xF0000000 ("success"), then invalidates the update records (RAM,
  *      and flash: 4K boundary - 256 between 0x93000 and 0xFC000, outside
- *      KAWA's store 0x97000..0xE0000, where only user data lives) so the SPL
+ *      the user store 0x97000..0xE0000, where only user data lives) so the SPL
  *      boots the new app, and resets. No "success" leaves the record: the
  *      loader stays (also after a power cycle) and the host can resume.
  * Power loss during 3: the record is still there, the SPL runs the loader
@@ -30,7 +30,7 @@
  * Hooks from the platform (loader.c, tests/ldr_test.c):
  *   ldr_fread(off, p, n)  ldr_erase(off)  ldr_prog(off, p, n)   flash, 0 = ok
  *   ldr_record_clear()    forget the RAM update record
- *   ldr_flash_known()     the flash chip is the 1 MiB part SLOOP's storage expects (else nothing is
+ *   ldr_flash_known()     the flash chip is a supported 1 MiB part (else nothing is
  *                         written: the update records go and the old firmware starts again)
  *   ldr_progress(done, total)
  * plus the ota.c hooks (frames, time, idle). */
@@ -38,8 +38,8 @@
 #define LDR_APP_HI 0x93000u
 #define LDR_REC_LO 0x93000u                     /* update records live above the app ... */
 #define LDR_REC_HI 0xFC000u                     /* ... and below Felucca's globals (Felucca's records: 0xE4F00, */
-#define LDR_DATA_LO 0x97000u                    /* the stock firmware's: 0xE8F00), never in KAWA's store (projects, */
-#define LDR_DATA_HI 0xE0000u                    /* user samples: bytes the user writes) */
+#define LDR_DATA_LO 0x97000u                    /* the stock firmware's: 0xE8F00), never in the user store */
+#define LDR_DATA_HI 0xE0000u                    /* (patches, patterns: bytes the user writes) */
 #define LDR_NSEC ((LDR_APP_HI - LDR_APP_LO) >> 12)
 #define LDR_FL_MAX 0x100000u                    /* flash.bin: at most the 1 MiB part */
 
@@ -107,7 +107,7 @@ static void ldr_records_drop(void)
     for (s = LDR_REC_HI; s > LDR_REC_LO; s -= 0x1000u) {
         uint8_t r[80];
         if (s - 0x1000u >= LDR_DATA_LO && s - 0x1000u < LDR_DATA_HI)
-            continue;                                    /* KAWA's store: user data that may look like one */
+            continue;                                    /* user store: user data that may look like one */
         if (ldr_fread(s - 0x100u, r, 80))
             break;
         if (ota_rd16(r + 6) == 0x5441u && ota_rd16(r) && ota_rd16(r) == ota_crc16(r + 2, 78, 0))
@@ -165,7 +165,7 @@ static int ldr_session(void)
     ldr_sfc(sec, 32, 0, key);
     if (ota_crc16(sec + 2, 30, 0) != ota_rd16(sec))
         return -6;                                       /* package for another chip key */
-    if (!ldr_flash_known()) {                            /* SLOOP would run without its storage and could not */
+    if (!ldr_flash_known()) {                            /* unknown flash chip: keep the firmware there is */
         ldr_records_drop();                              /* be updated again: keep the firmware there is */
         return LDR_EFLASH;
     }

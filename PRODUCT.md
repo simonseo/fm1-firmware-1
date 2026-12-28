@@ -1,7 +1,7 @@
 # Product
 
-K-WASUB is a free, open-source (GPL-3.0) firmware that turns the M-VAVE FM-1 into a bass synth for DnB, dub, dubstep and
-techno. It is a fork of Guizmoh's K-WASUB, born from KAWA, and is not affiliated with M-VAVE. It is a beta: tested in the
+Buoyage is a free, open-source (GPL-3.0) firmware built on the Felucca FM-1 platform that turns the M-VAVE FM-1
+into a bass synth for DnB, dub, dubstep and techno. It is not affiliated with M-VAVE. It is a beta: tested in the
 emulator and by automatic tests, not yet on the FM-1 itself. No page may say otherwise.
 
 ## Who it is for
@@ -22,4 +22,4 @@ platform: web
 ## Voice
 
 Plain words and short sentences. Buttons and settings are called what the FM-1 calls them (SELECT, K1–K4, Groove
-Generator). Donations go to the original project, and the page says so.
+Generator).

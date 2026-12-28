@@ -12,7 +12,7 @@ from pathlib import Path
 OUT = Path("../docs/img"); OUT.mkdir(parents=True, exist_ok=True)
 RAW = Path("build/shots"); RAW.mkdir(parents=True, exist_ok=True)
 EXE = Path("build/host/shots"); EXE.parent.mkdir(parents=True, exist_ok=True)
-subprocess.run(["cc", "-O1", "-DKAWA_WASM", '-DAPP_VER="1.1"', "-Dsection(x)=unused", "-Ifirmware/src", "-Ifirmware/gen", "-Iweb",
+subprocess.run(["cc", "-O1", "-DBUOYAGE_WASM", '-DAPP_VER="1.1"', "-Dsection(x)=unused", "-Ifirmware/src", "-Ifirmware/gen", "-Iweb",
                 "-w", "tests/manual_shots.c", "-o", str(EXE), "-lm"], check=True)
 for f in RAW.glob("*.raw"):
     f.unlink()

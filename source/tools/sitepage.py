@@ -10,7 +10,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "source/web"
 REPO = "https://github.com/simonseo/fm1-firmware-1"
-KOFI = "https://ko-fi.com/omnipotard"
 TABS = [("index.html", "Home"), ("emulator/index.html", "Emulator"), ("installer.html", "Install"), ("manual.html", "Manual"),
         ("cheatsheet.html", "Cheat sheet"), ("data.html", "Data")]
 THEMES = ["Daylight", "Midnight", "Braun Amber", "Matcha Paper", "Acid Lab", "Crimson Tape"]
@@ -19,8 +18,8 @@ DIAL = '<svg class="dial" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16"
 
 def version():
     """the newest package's: 1.2.22b"""
-    names = [p.name for p in (ROOT / "install").glob("k-wasub-*.fwsc")]
-    return re.search(r"k-wasub-([\d.]+[a-z]?)", sorted(names, key=lambda n: [int(x) for x in re.findall(r"\d+", n)])[-1]).group(1)
+    names = [p.name for p in (ROOT / "install").glob("buoyage-*.fwsc")]
+    return re.search(r"buoyage-([\d.]+[a-z]?)", sorted(names, key=lambda n: [int(x) for x in re.findall(r"\d+", n)])[-1]).group(1)
 
 
 def screen(name, alt, cls="scr", play="", base="", eager=False):
@@ -43,14 +42,14 @@ def wrap(source, name):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>(function(r){{r.classList.add("js");try{{var t=localStorage.getItem("kw-theme");if(t)r.dataset.theme=t}}catch(e){{}}}})(document.documentElement)</script>
+<script>(function(r){{r.classList.add("js");try{{var t=localStorage.getItem("buoyage-theme");if(t)r.dataset.theme=t}}catch(e){{}}}})(document.documentElement)</script>
 <style>
 {css}</style>
 {head.strip()}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="bar"><div class="wrap"><a class="brand" href="{base}index.html">K-WASUB</a>
+<header class="bar"><div class="wrap"><a class="brand" href="{base}index.html">Buoyage</a>
 <nav class="tabs" aria-label="Pages">{tabs}</nav>
 <button class="theme" type="button" data-theme-next title="Next theme">{DIAL}<span class="hid">Theme </span><span data-theme-name>{THEMES[0]}</span></button></div></header>
 {body.strip()}
@@ -58,14 +57,14 @@ def wrap(source, name):
 </html>
 '''
     foot = f'''<footer class="end"><div class="wrap">
-<p>A fork of <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">Guizmoh’s K-WASUB</a>, born from <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses. Not affiliated with M-VAVE.</p>
+<p>Built on the <a href="https://github.com/hugelton/Felucca">Felucca</a> FM-1 platform (Leo Kuroshita, Hügelton Instruments). Not affiliated with M-VAVE.</p>
 <p>Free software, <a href="{base}LICENSE">GPL-3.0</a>. Version {version()}, a beta. The <a href="{REPO}">source code</a> and the <a href="{base}docs/SPECIFICATIONS.md">specifications</a> are open.</p>
-<ul>{"".join(f'<li><a href="{base}{f}">{t}</a></li>' for f, t in TABS)}<li><a href="{base}index.html#news">What’s new</a></li><li><a href="{base}index.html#don">Support</a></li></ul>
-<p class="name" aria-hidden="true">K-WASUB</p></div></footer>
+<ul>{"".join(f'<li><a href="{base}{f}">{t}</a></li>' for f, t in TABS)}<li><a href="{base}index.html#news">What’s new</a></li></ul>
+<p class="name" aria-hidden="true">Buoyage</p></div></footer>
 <script>
 {(WEB / "site.js").read_text()}</script>'''
     assert out.count("__END__") == 1, name
-    return out.replace("__END__", foot).replace("__KSUB_VER__", version())
+    return out.replace("__END__", foot).replace("__BUOYAGE_VER__", version())
 
 
 def build():
@@ -73,7 +72,7 @@ def build():
         f'<button type="button" data-theme-set="{i}" aria-pressed="{str(not i).lower()}" data-in style="--i:{i}"><img class="scr" src="docs/screens/{t.lower().replace(" ", "-")}/osc.png" '
         f'width="240" height="240" alt="" loading="lazy"><span>{t}</span></button>' for i, t in enumerate(THEMES))).replace("__WAVE__", (WEB / "wave.b64").read_text().strip())
     pages = {"index.html": home, "cheatsheet.html": (WEB / "cheatsheet.html").read_text(),
-             "data.html": (WEB / "data.html").read_text().replace("__KWLINK_JS__", (WEB / "kwlink.js").read_text())}
+             "data.html": (WEB / "data.html").read_text().replace("__LINK_JS__", (WEB / "link.js").read_text())}
     for name, source in pages.items():
         page = wrap(source, name)
         (ROOT / name).write_text(page)

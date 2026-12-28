@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The FM-1 in a browser: K-WASUB (as KAWA) compiled to WebAssembly (clang --target=wasm32, no libc). platform.c
- * includes this file instead of the hardware when KAWA_WASM is set. The page's audio worklet runs it:
- * ksub_audio() renders 256 frames (the audio interrupt) and moves the clock, ksub_step() is one pass of
- * the main loop; the keys, buttons and knobs come in through ksub_keys / ksub_button / ksub_turn, the
- * screen (240 x 240 RGB565) and the LEDs go out through ksub_screen / ksub_leds. */
+/* The FM-1 in a browser: Buoyage compiled to WebAssembly (clang --target=wasm32, no libc). platform.c
+ * includes this file instead of the hardware when BUOYAGE_WASM is set. The page's audio worklet runs it:
+ * buoyage_audio() renders 256 frames (the audio interrupt) and moves the clock, buoyage_step() is one pass of
+ * the main loop; the keys, buttons and knobs come in through buoyage_keys / buoyage_button / buoyage_turn, the
+ * screen (240 x 240 RGB565) and the LEDs go out through buoyage_screen / buoyage_leds. */
 #include <stdint.h>
 #define WASM_EXPORT(name) __attribute__((export_name(name)))
 
 #ifndef APP_NAME
-#define APP_NAME "K-WASUB"
+#define APP_NAME "BUOYAGE"
 #endif
 #ifndef APP_VER
 #define APP_VER "0.0"
@@ -87,9 +87,9 @@ static void app_step(void);
 static int32_t w_blk[2u * HALF_FRAMES];
 static float w_out[2u * HALF_FRAMES];
 
-WASM_EXPORT("ksub_init") void ksub_init(void) { app_init(); }
-WASM_EXPORT("ksub_step") void ksub_step(void) { app_step(); }
-WASM_EXPORT("ksub_audio") float *ksub_audio(void)   /* 256 frames, L R L R, -1..1 */
+WASM_EXPORT("buoyage_init") void buoyage_init(void) { app_init(); }
+WASM_EXPORT("buoyage_step") void buoyage_step(void) { app_step(); }
+WASM_EXPORT("buoyage_audio") float *buoyage_audio(void)   /* 256 frames, L R L R, -1..1 */
 {
     uint32_t i;
     for (i = 0; i < 2u * HALF_FRAMES; i++)
@@ -104,26 +104,26 @@ WASM_EXPORT("ksub_audio") float *ksub_audio(void)   /* 256 frames, L R L R, -1..
     fm1_ms = (uint32_t)(wasm_frames * 1000u / FS);
     return w_out;
 }
-WASM_EXPORT("ksub_keys") void ksub_keys(uint32_t mask)
+WASM_EXPORT("buoyage_keys") void buoyage_keys(uint32_t mask)
 {
     w_note_edges |= mask & ~fm1_in.notes;
     fm1_in.notes = mask & 0x7FFFFFFu;
 }
-WASM_EXPORT("ksub_button") void ksub_button(uint32_t id, uint32_t down)
+WASM_EXPORT("buoyage_button") void buoyage_button(uint32_t id, uint32_t down)
 {
     if (id > 13u) return;
     if (down) { w_pressed |= 1u << id; fm1_in.buttons |= 1u << id; }
     else { w_released |= 1u << id; fm1_in.buttons &= ~(1u << id); }
 }
-WASM_EXPORT("ksub_turn") void ksub_turn(uint32_t enc, int32_t steps) { if (enc < 7u) w_enc[enc] += steps; }
-WASM_EXPORT("ksub_master") void ksub_master(int32_t q12) { w_master = q12; }
-WASM_EXPORT("ksub_midi") void ksub_midi(uint32_t st, uint32_t d1, uint32_t d2)
+WASM_EXPORT("buoyage_turn") void buoyage_turn(uint32_t enc, int32_t steps) { if (enc < 7u) w_enc[enc] += steps; }
+WASM_EXPORT("buoyage_master") void buoyage_master(int32_t q12) { w_master = q12; }
+WASM_EXPORT("buoyage_midi") void buoyage_midi(uint32_t st, uint32_t d1, uint32_t d2)
 {
     mq[mq_w % 64u][0] = (uint8_t)st; mq[mq_w % 64u][1] = (uint8_t)d1; mq[mq_w % 64u][2] = (uint8_t)d2;
     mq_w++;
 }
-WASM_EXPORT("ksub_settings") uint8_t *ksub_settings(void) { return w_settings; }   /* (the page keeps them) */
-WASM_EXPORT("ksub_settings_gen") uint32_t ksub_settings_gen(void) { return w_settings_gen; }
-WASM_EXPORT("ksub_screen") uint16_t *ksub_screen(void) { return fb; }
-WASM_EXPORT("ksub_screen_gen") uint32_t ksub_screen_gen(void) { return w_screen_gen; }
-WASM_EXPORT("ksub_leds") uint8_t *ksub_leds(void) { return w_leds; }
+WASM_EXPORT("buoyage_settings") uint8_t *buoyage_settings(void) { return w_settings; }   /* (the page keeps them) */
+WASM_EXPORT("buoyage_settings_gen") uint32_t buoyage_settings_gen(void) { return w_settings_gen; }
+WASM_EXPORT("buoyage_screen") uint16_t *buoyage_screen(void) { return fb; }
+WASM_EXPORT("buoyage_screen_gen") uint32_t buoyage_screen_gen(void) { return w_screen_gen; }
+WASM_EXPORT("buoyage_leds") uint8_t *buoyage_leds(void) { return w_leds; }

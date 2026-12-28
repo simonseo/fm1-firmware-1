@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Repeatable "rerender all" generator for K-WASUB FM-1 firmware screens.
-// Loads source/build/web/ksub.wasm, simulates real button/encoder inputs across
+// Repeatable "rerender all" generator for Buoyage FM-1 firmware screens.
+// Loads source/build/web/buoyage.wasm, simulates real button/encoder inputs across
 // every page, view, window, engine variation, theme, and workflow mode,
 // writes crisp 240x240 PNGs into design/screens/, and builds design/screen-map.html.
 //
@@ -13,7 +13,7 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
-const WASM_PATH = path.join(ROOT, "source/build/web/ksub.wasm");
+const WASM_PATH = path.join(ROOT, "source/build/web/buoyage.wasm");
 const OUT_DIR = path.join(ROOT, "design");
 const IMG_DIR = path.join(OUT_DIR, "screens");
 
@@ -91,39 +91,39 @@ const dataUriById = new Map();
 async function makeSim() {
   const { instance } = await WebAssembly.instantiate(wasmBytes, {});
   const x = instance.exports;
-  x.ksub_init();
+  x.buoyage_init();
   let ms = 0;
   let keys = 0;
   function step(deltaMs) {
     const target = ms + deltaMs;
     while (ms < target) {
-      x.ksub_audio();
-      x.ksub_step();
-      x.ksub_step();
+      x.buoyage_audio();
+      x.buoyage_step();
+      x.buoyage_step();
       ms += 256 / 44.1;
     }
   }
   function tap(btn, waitAfter = 120) {
-    x.ksub_button(btn, 1);
+    x.buoyage_button(btn, 1);
     step(30);
-    x.ksub_button(btn, 0);
+    x.buoyage_button(btn, 0);
     step(waitAfter);
   }
   function hold(btn, holdMs, waitAfter = 120) {
-    x.ksub_button(btn, 1);
+    x.buoyage_button(btn, 1);
     step(holdMs);
-    x.ksub_button(btn, 0);
+    x.buoyage_button(btn, 0);
     step(waitAfter);
   }
   function turn(enc, delta, waitAfter = 90) {
-    x.ksub_turn(enc, delta);
+    x.buoyage_turn(enc, delta);
     step(waitAfter);
   }
-  function keyOn(k) { keys |= (1 << k); x.ksub_keys(keys); step(60); }
-  function keyOff(k) { keys &= ~(1 << k); x.ksub_keys(keys); step(30); }
+  function keyOn(k) { keys |= (1 << k); x.buoyage_keys(keys); step(60); }
+  function keyOff(k) { keys &= ~(1 << k); x.buoyage_keys(keys); step(30); }
   function capture(id) {
     step(90);
-    const raw = Buffer.from(new Uint8Array(x.memory.buffer, x.ksub_screen(), 115200));
+    const raw = Buffer.from(new Uint8Array(x.memory.buffer, x.buoyage_screen(), 115200));
     const png = rgb565ToPng(raw);
     const file = `${id}.png`;
     fs.writeFileSync(path.join(IMG_DIR, file), png);
@@ -366,7 +366,7 @@ const transientCards = [];
 }
 {
   const sim = await makeSim();
-  sim.x.ksub_button(BTN.LFO, 1);
+  sim.x.buoyage_button(BTN.LFO, 1);
   sim.step(350);
   sim.turn(ENC.K1, 3, 60);
   transientCards.push({
@@ -375,7 +375,7 @@ const transientCards = [];
     desc: "Assigns LFO 2 to any knob in one gesture (with OCT− = LFO 1, OCT+ = LFO 3).",
     img: sim.capture("tr-lfoqa"),
   });
-  sim.x.ksub_button(BTN.LFO, 0);
+  sim.x.buoyage_button(BTN.LFO, 0);
 }
 
 // ---------- 3. All 6 Studio Themes (side by side on HOME and OSC A) ----------
@@ -474,7 +474,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>K-WASUB FM-1 · Screen Atlas</title>
+<title>Buoyage FM-1 · Screen Atlas</title>
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
@@ -1124,7 +1124,7 @@ const html = `<!doctype html>
 <body>
 <nav class="site-nav" aria-label="Chapters">
   <div class="wrap nav-inner">
-    <a class="wordmark" href="#top">K-WASUB FM-1</a>
+    <a class="wordmark" href="#top">Buoyage FM-1</a>
     <div class="nav-links">
       <a href="#terms">Terms</a>
       <a href="#atlas">Button atlas</a>
@@ -1144,7 +1144,7 @@ const html = `<!doctype html>
           <span class="line-mask"><span class="line-inner">All ${totalScreens} FM-1</span></span>
           <span class="line-mask"><span class="line-inner">screens.</span></span>
         </h1>
-        <p class="hero-sub">Every page, engine, theme, and Shift view of K-WASUB 1.2.22b, rendered live from WebAssembly.</p>
+        <p class="hero-sub">Every page, engine, theme, and Shift view of Buoyage 1.2.22b, rendered live from WebAssembly.</p>
         <div class="hero-actions">
           <a class="btn-primary" href="#atlas">Open button deck</a>
           <span class="hero-stat">10 panel buttons · 39 core screens · 9 engines · 6 themes</span>
@@ -1152,7 +1152,7 @@ const html = `<!doctype html>
       </div>
       <div class="hero-mosaic">
         <div class="hero-main-shot">
-          <img id="hero-live-img" src="${dataUriById.get("nav-home-1")}" alt="Live captured K-WASUB FM-1 screen" width="240" height="240">
+          <img id="hero-live-img" src="${dataUriById.get("nav-home-1")}" alt="Live captured Buoyage FM-1 screen" width="240" height="240">
           <div class="hero-main-cap">
             <span id="hero-live-name">CURRENT PATCH · HOME ×1</span>
             <span id="hero-live-idx">1 / 6</span>
@@ -1170,7 +1170,7 @@ const html = `<!doctype html>
   <section class="chapter ch-sand" id="terms">
     <div class="wrap">
       <h2 class="sec-head reveal">Classic, Shift, and themes</h2>
-      <p class="heavy-statement reveal">K-WASUB separates workflow mode (how buttons map to controls) from visual theme (how the panel draws them).</p>
+      <p class="heavy-statement reveal">Buoyage separates workflow mode (how buttons map to controls) from visual theme (how the panel draws them).</p>
       <div class="term-columns">
         <article class="term-block reveal">
           <h3>Classic mode</h3>

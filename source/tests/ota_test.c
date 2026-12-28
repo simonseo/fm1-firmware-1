@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
-/* Host test of firmware/src/ota.c (step 1 of an update), Felucca's ported to KAWA: a fake M-UPGRADE serves a
+/* Host test of firmware/src/ota.c (step 1 of an update), from Felucca: a fake M-UPGRADE serves a
  * real .fwsc over the SysEx protocol (pack7, cmd 0x30 reads, 0xE0000000 -> "success") and a simulated NOR
  * plays the flash. The handshake answers the package's own identity (OTA_IDENTITY, as the app does).
  *   ota_test FILE.fwsc   (tests/run_loader_tests.sh) */
@@ -187,7 +187,7 @@ int main(int argc, char **argv)
     logical_len = n - 20;
     free(raw);
     printf("  package identity %s\n", pkg_id);
-    bad += check("package identity is K-WASUB's (FM-1_97N, or FM-1_1990 from 1.0.21)",
+    bad += check("package identity is Buoyage's (FM-1_97N, or FM-1_1990)",
                  (strlen(pkg_id) == 8 && !strncmp(pkg_id, "FM-1_97", 7) && pkg_id[7] >= '0' && pkg_id[7] <= '9') ||
                  !strcmp(pkg_id, "FM-1_1990"));
 

@@ -1,10 +1,10 @@
-# Building K-WASUB
+# Building Buoyage
 
-This is for changing the firmware itself. To put K-WASUB on an FM-1, see the [README](../README.md): the ready
+This is for changing the firmware itself. To put Buoyage on an FM-1, see the [README](../README.md): the ready
 package is in [`../install/`](../install/). How the firmware works inside is in the
 [technical notes](../docs/TECHNICAL-NOTES.md). Run every command below from this `source/` folder.
 
-The build tools and the update loader come from KAWA, Dinghy, Felucca and SLOOP: see [`LICENSING.md`](../LICENSING.md).
+The build tools, HAL, and update loader are built on [Felucca](https://github.com/hugelton/Felucca): see [`LICENSING.md`](../LICENSING.md).
 
 ## In a browser: the emulator
 
@@ -34,13 +34,13 @@ the page, so `../emulator/index.html` stands alone.
   SHA-256 values and stops if one differs.
 
 ```sh
-./build.sh --release 1.2.22b    # -> build/k-wasub-1.2.22b.fwsc
+./build.sh --release 1.2.22b    # -> build/buoyage-1.2.22b.fwsc
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations. The package's identity is `FM-1_97Y` for a version
 0.Y and `FM-1_1990` for every 1.Y; a major 2 is refused until there is a new scheme.
 
-The whole firmware is one C file for the compiler: `firmware/src/ksub.c` includes the others.
+The whole firmware is one C file for the compiler: `firmware/src/buoyage.c` includes the others.
 
 ### What the build checks
 
@@ -59,10 +59,10 @@ The chip has no FPU: the code uses integers only, and no 64-bit division.
 
 1. Build the package, then copy it to `../install/` and to the top of the repository (the file people download). The two
    copies must be the same.
-2. Write its SHA-256 in `../install/SHA256SUMS`: `cd ../install && shasum -a 256 k-wasub-1.2.22b.fwsc > SHA256SUMS`.
+2. Write its SHA-256 in `../install/SHA256SUMS`: `cd ../install && shasum -a 256 buoyage-1.2.22b.fwsc > SHA256SUMS`.
 3. Make the pages again (next section).
 
-A push to `main` that changes the `k-wasub-*.fwsc` at the top tags that version and publishes a GitHub release
+A push to `main` that changes the `buoyage-*.fwsc` at the top tags that version and publishes a GitHub release
 (`.github/workflows/auto-tag.yml`, then `release.yml`). Put `[skip ci]` in the commit message to push without one.
 
 ## The pages and pictures
@@ -70,12 +70,12 @@ A push to `main` that changes the `k-wasub-*.fwsc` at the top tags that version 
 | File | Made by | From |
 | --- | --- | --- |
 | `../emulator/index.html` | `web/make_emulator.sh` | `web/emulator.html`, the firmware |
-| `../index.html`, `../cheatsheet.html`, `../data.html` | `web/make_data.sh` (`web/make_emulator.sh` runs it too) | `web/home.html` with the news in `web/news.html`; `web/cheatsheet.html`; `web/data.html` with `web/kwlink.js` |
-| `../installer.html` | `web/make_installer.sh` | `web/installer.html`, `../install/webinstall.js`, the newest `../install/k-wasub-*.fwsc` |
+| `../index.html`, `../cheatsheet.html`, `../data.html` | `web/make_data.sh` (`web/make_emulator.sh` runs it too) | `web/home.html` with the news in `web/news.html`; `web/cheatsheet.html`; `web/data.html` with `web/link.js` |
+| `../installer.html` | `web/make_installer.sh` | `web/installer.html`, `../install/webinstall.js`, the newest `../install/buoyage-*.fwsc` |
 | `../manual.html` | `tools/make_manual.py` | the text in it, `web/manual.css` |
 | the pages' screens in `../docs/screens/` (six themes), larger ones in `../docs/img/`, `web/wave.b64` | `tests/manual_shots.py` | the firmware itself |
 | `../design/screen-map.html` and `../design/screens/` | `tools/rerender_screen_map.mjs`, `tools/render_theme_matrix.mjs` | the emulator |
-| `../cheatsheet.pdf` | printed from `../cheatsheet.html` with Chrome, on one page (this one is Daylight on white, from before the page printed in the theme chosen) | |
+| `../cheatsheet.pdf` | printed from `../cheatsheet.html` with Chrome, on one page | |
 
 Every page gets its top bar, its close, `web/site.css` and `web/site.js` from `tools/sitepage.py`. Never edit the pages
 themselves. The look is described in [`DESIGN.md`](../DESIGN.md). To add a version to the news, run
@@ -85,10 +85,10 @@ themselves. The look is described in [`DESIGN.md`](../DESIGN.md). To add a versi
 
 | File | Made by | |
 | --- | --- | --- |
-| `firmware/gen/ksub_tables.h` | `tools/gen_ksub.py` | fixed-point tables: pitch, envelopes, filters, waves |
-| `firmware/gen/ksub_fonts.h` | `tools/gen_ksub.py` | the screen fonts, from `assets/fonts/` (needs Pillow) |
-| `firmware/gen/ksub_samples.h` | `tools/gen_ksub.py` | Osc C's 27 samples, synthesised: nothing is recorded |
-| `firmware/gen/felucca_font.h` | Dinghy | Terminus 8 x 16 (SIL OFL 1.1) |
+| `firmware/gen/buoyage_tables.h` | `tools/gen_buoyage.py` | fixed-point tables: pitch, envelopes, filters, waves |
+| `firmware/gen/buoyage_fonts.h` | `tools/gen_buoyage.py` | the screen fonts, from `assets/fonts/` (needs Pillow) |
+| `firmware/gen/buoyage_samples.h` | `tools/gen_buoyage.py` | Osc C's 27 samples, synthesised: nothing is recorded |
+| `firmware/gen/felucca_font.h` | Felucca | Terminus 8 x 16 (SIL OFL 1.1) |
 
 ## Tests
 
@@ -104,7 +104,7 @@ They run on a computer, with no FM-1.
 
 ## The update loader
 
-The loader (`firmware/loader/`, Felucca's) reads the package's whole `flash.bin` once and checks it against the
+The loader (`firmware/loader/`, from Felucca) reads the package's whole `flash.bin` once and checks it against the
 package's CRC16 before it erases anything, so a damaged or cut package leaves the old firmware as it is. On that pass
 it keeps two CRC16s of every app sector. Then it writes the app area `0x4000..0x93000` only, sector by sector: a sector
 that comes in different from the checked pass is read again, never written, and every written sector is read back and
@@ -115,12 +115,12 @@ again and the host can resume. On an unknown flash chip it writes nothing and th
 
 ## Safety: rescue, and back to the official firmware
 
-- **Rescue.** Hold `OCT−` while switching on: the screen shows `K-WASUB USB RESCUE`. A firmware that fails to start
+- **Rescue.** Hold `OCT−` while switching on: the screen shows `BUOYAGE USB RESCUE`. A firmware that fails to start
   twice in a row goes there by itself. There is no sound; only USB and the same checked updater run, so a package can be
   installed from there (`../installer.html`, `../install/fm1_install.py`, or M-UPGRADE for the official firmware).
 - **A cut install.** Switched on again, the FM-1 starts in the loader and `../install/fm1_install.py` finishes the write.
-- **Back to the official firmware.** Use M-UPGRADE with M-VAVE's official package. K-WASUB hands over to the official
+- **Back to the official firmware.** Use M-UPGRADE with M-VAVE's official package. Buoyage hands over to the official
   updater only if it is M-VAVE's own loader (its CRCs are known, `firmware/src/ota.c`) and only if the package's flash
-  head `0..0x4000` is byte for byte the one already on this FM-1. If either check fails, nothing is written and K-WASUB
+  head `0..0x4000` is byte for byte the one already on this FM-1. If either check fails, nothing is written and Buoyage
   keeps running. This step is the riskiest one, because the official loader is not ours: use a stable power supply and a
   data cable, and do not unplug it while it runs. Back up your sounds first, on the [Data page](../data.html).

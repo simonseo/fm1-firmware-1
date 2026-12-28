@@ -147,7 +147,7 @@ RAMINL int fl_wait_ready(uint32_t max_us, uint32_t *took_us)
  * since autumn 2026 (same size, same command set: thefirmwarehub.com/kb/#newchip, tested on real units).
  * This driver only uses the generic SPI NOR commands (9F, 06, 20, 02, 0B, 05, 35), so it is not tied to
  * either chip beyond this check. Stay conservative: a chip neither flash_ok nor the loader recognise is
- * simply not written to. (As KAWA 0.8.) */
+ * simply not written to. */
 #define FL_CHIP_OK(id) ((id) == 0x856014u || (id) == 0xB36014u)
 
 static RAMFN uint32_t fl_jedec_ram(void)                 /* expect 0x856014 or 0xB36014 (FL_CHIP_OK) */

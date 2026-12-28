@@ -1,0 +1,377 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Buoyage: drawing: the screen is drawn in six bands of 240 x 40, each hashed and sent only if
+ * it changed, two send buffers taking turns. Text: DejaVu Sans Bold in five sizes, 16 grey levels. */
+#define BAND_H 40u
+#define NBAND 6u
+static uint16_t g_buf[240u * BAND_H] POOL;
+static uint16_t g_txb[240u * BAND_H] POOL;
+static int32_t g_y0;
+static uint32_t g_hash[NBAND];
+static uint8_t g_force = 1, g_tx;
+
+/* 6 Studio Color Themes (Daylight Studio + 5 pure-palette siblings, identical layout) */
+enum { KC_BG, KC_PANEL, KC_LINE, KC_LIME, KC_LIMED, KC_CYAN, KC_WHITE, KC_GREY, KC_TRACK, KC_ORANGE, KC_WAVE, KC_INK, KC_MOD, KC_N };
+#define C3(r, g, b) RGB(r, g, b)
+static uint16_t kc[KC_N];
+static uint8_t theme;
+static uint16_t g_mix(uint16_t a, uint16_t b, uint32_t t);
+static uint8_t g_bri = 3;                /* BRIGHTNESS: 0 ECO, 1 NORMAL, 2 BRIGHT, 3 MAX */
+static uint32_t bri_ch(uint32_t v, uint32_t f, uint32_t max) { v = v * f >> 8; return v > max ? max : v; }
+static uint16_t bri_px(uint16_t c, uint32_t f)  /* every channel x f / 256 (f > 256: brighter, to the channel's top) */
+{
+    return (uint16_t)(bri_ch(c >> 11, f, 31u) << 11 | bri_ch((c >> 5) & 63u, f, 63u) << 5 | bri_ch(c & 31u, f, 31u));
+}
+#define NSTUDIO_THEMES 6u
+static const uint16_t STUDIO_PALS[NSTUDIO_THEMES][KC_N] = {
+    /* 0: DAYLIGHT STUDIO — warm stone #ece9e1 + Cobalt #1a56db */
+    {C3(236,233,225), C3(223,219,208), C3(185,179,164), C3(26,86,219), C3(210,205,192), C3(26,86,219),
+     C3(20,20,20), C3(88,86,80), C3(194,189,176), C3(154,80,0), C3(26,86,219), C3(255,255,255), C3(139,61,255)},
+    /* 1: MIDNIGHT STUDIO — deep graphite #111317 + Sky Cyan #38bdf8 */
+    {C3(17,19,23), C3(27,30,37), C3(59,66,82), C3(56,189,248), C3(37,42,52), C3(56,189,248),
+     C3(240,243,247), C3(142,150,164), C3(49,55,68), C3(245,158,11), C3(56,189,248), C3(9,17,24), C3(167,139,250)},
+    /* 2: BRAUN AMBER — warm charcoal #141413 + Signal Orange #f97316 */
+    {C3(20,20,19), C3(31,30,28), C3(71,67,62), C3(249,115,22), C3(43,41,38), C3(249,115,22),
+     C3(242,239,233), C3(154,148,138), C3(58,55,51), C3(234,179,8), C3(249,115,22), C3(20,16,11), C3(192,132,252)},
+    /* 3: MATCHA PAPER — sage paper #e7ece4 + Deep Pine #0f766e */
+    {C3(231,236,228), C3(217,225,212), C3(169,183,162), C3(15,118,110), C3(202,213,196), C3(15,118,110),
+     C3(21,28,22), C3(77,92,79), C3(184,197,177), C3(154,71,8), C3(15,118,110), C3(255,255,255), C3(124,58,237)},
+    /* 4: ACID LAB — olive-black #0d100d + Acid Lime #a3e635 */
+    {C3(13,16,13), C3(23,28,22), C3(57,68,55), C3(163,230,53), C3(33,40,31), C3(163,230,53),
+     C3(238,245,236), C3(132,148,129), C3(45,54,43), C3(251,191,36), C3(163,230,53), C3(13,16,13), C3(192,132,252)},
+    /* 5: CRIMSON TAPE — warm bone #f0ece6 + Vermilion #c8281e */
+    {C3(240,236,230), C3(227,221,212), C3(184,175,161), C3(200,40,30), C3(214,207,196), C3(200,40,30),
+     C3(25,22,20), C3(99,92,84), C3(197,189,176), C3(154,71,8), C3(200,40,30), C3(255,255,255), C3(124,58,237)},
+};
+static const struct { uint16_t warn, key_w, key_b, key_bi; uint8_t dark; } STUDIO_EX[NSTUDIO_THEMES] = {
+    {C3(217,56,30),  C3(236,233,225), C3(56,54,50),  C3(255,255,255), 0}, /* Daylight */
+    {C3(248,113,113),C3(43,48,59),    C3(12,14,18),  C3(207,214,227), 1}, /* Midnight */
+    {C3(239,68,68),  C3(48,45,41),    C3(13,12,11),  C3(220,214,204), 1}, /* Braun Amber */
+    {C3(220,38,38),  C3(231,236,228), C3(46,58,48),  C3(255,255,255), 0}, /* Matcha Paper */
+    {C3(251,113,133),C3(38,47,36),    C3(8,10,8),    C3(212,227,208), 1}, /* Acid Lab */
+    {C3(153,27,27),  C3(240,236,230), C3(58,52,48),  C3(255,255,255), 0}, /* Crimson Tape */
+};
+static uint16_t kc_warn, kc_keyw, kc_keyb, kc_keybi, kc_wavefill;
+static uint8_t kc_dark;
+
+static void theme_set(uint32_t t)
+{
+    uint32_t i;
+    theme = (uint8_t)(t < NSTUDIO_THEMES ? t : 0u);
+    for (i = 0; i < KC_N; i++) kc[i] = STUDIO_PALS[theme][i];
+    kc_warn = STUDIO_EX[theme].warn;
+    kc_keyw = STUDIO_EX[theme].key_w;
+    kc_keyb = STUDIO_EX[theme].key_b;
+    kc_keybi = STUDIO_EX[theme].key_bi;
+    kc_dark = STUDIO_EX[theme].dark;
+    kc_wavefill = g_mix(kc[KC_PANEL], kc[KC_WAVE], kc_dark ? 42u : 36u);
+    if (g_bri < 3u) {                           /* ECO, NORMAL, BRIGHT: every channel scaled on its own; MAX: the colours as drawn */
+        static const uint16_t F[3] = {104, 168, 218};
+        for (i = 0; i < KC_N; i++) kc[i] = bri_px(kc[i], F[g_bri]);
+        kc_warn = bri_px(kc_warn, F[g_bri]);
+        kc_keyw = bri_px(kc_keyw, F[g_bri]);
+        kc_keyb = bri_px(kc_keyb, F[g_bri]);
+        kc_keybi = bri_px(kc_keybi, F[g_bri]);
+        kc_wavefill = bri_px(kc_wavefill, F[g_bri]);
+    }
+}
+#define K_BG kc[KC_BG]
+#define K_PANEL kc[KC_PANEL]
+#define K_SURF2 kc[KC_LIMED]
+#define K_LINE kc[KC_LINE]
+#define K_LIME kc[KC_LIME]
+#define K_LIMED kc[KC_LIMED]
+#define K_CYAN kc[KC_CYAN]
+#define K_WHITE kc[KC_WHITE]
+#define K_GREY kc[KC_GREY]
+#define K_TRACK kc[KC_TRACK]
+#define K_ORANGE kc[KC_ORANGE]
+#define K_WAVE kc[KC_WAVE]
+#define K_WAVEFILL kc_wavefill
+#define K_INK kc[KC_INK]
+#define K_MOD kc[KC_MOD]
+#define K_WARN kc_warn
+#define K_KEYW kc_keyw
+#define K_KEYB kc_keyb
+#define K_KEYBI kc_keybi
+#define K_DARK kc_dark
+
+/* the fonts: three families (1.2.0b: SANS DejaVu Sans Bold, OUTFIT, TEKTUR; the six others went, 60 KB of flash for the
+ * code), five sizes; OUTFIT and TEKTUR in the three small sizes, the big titles and values in SANS */
+#define NFONT 3u
+static const ks_font_t *const FAMS[NFONT][5] = {{&F_XS, &F_S, &F_M, &F_B, &F_L}, {&F_OXS, &F_OS, &F_OM, &F_B, &F_L},
+                                           {&F_TXS, &F_TS, &F_TM, &F_B, &F_L}};
+static uint8_t g_bold;                          /* (drawn twice, a pixel apart: none of the three now) */
+static const ks_font_t *tf[5] = {&F_XS, &F_S, &F_M, &F_B, &F_L};
+static void font_set(uint32_t f, uint32_t zoom)
+{
+    uint32_t i;
+    f %= NFONT;
+    for (i = 0; i < 5u; i++) tf[i] = FAMS[f][i];
+    if (zoom && !f) { tf[1] = &F_FZS; tf[2] = &F_FZM; }
+    else if (zoom) { tf[1] = FAMS[f][2]; tf[2] = &F_FZM; }   /* (OUTFIT, TEKTUR: S as their M, M as SANS's bigger M) */
+    g_bold = 0;
+}
+#define T_XS tf[0]
+#define T_S tf[1]
+#define T_M tf[2]
+#define T_B tf[3]
+#define T_L tf[4]
+
+static int g_vis(int32_t y, int32_t h) { return y < g_y0 + (int32_t)BAND_H && y + h > g_y0; }
+static uint16_t g_mix(uint16_t a, uint16_t b, uint32_t t)   /* a .. b, t = 0..256 */
+{
+    uint32_t ar = a >> 11, ag = (a >> 5) & 63u, ab = a & 31u, br = b >> 11, bg = (b >> 5) & 63u, bb = b & 31u;
+    ar = (ar * (256u - t) + br * t) >> 8;
+    ag = (ag * (256u - t) + bg * t) >> 8;
+    ab = (ab * (256u - t) + bb * t) >> 8;
+    return (uint16_t)(ar << 11 | ag << 5 | ab);
+}
+static int32_t g_cx0, g_cy0, g_cx1 = 240, g_cy1 = 240;   /* the clip (RIBBON: a window's inside) */
+static void g_clip(int32_t x0, int32_t y0, int32_t x1, int32_t y1)   /* (kept on the screen: a window sliding past its edge drew outside the frame) */
+{ g_cx0 = x0 < 0 ? 0 : x0; g_cy0 = y0; g_cx1 = x1 > 240 ? 240 : x1; g_cy1 = y1; }
+static void g_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
+{
+    int32_t x1 = x + w, y1 = y + h, i;
+    if (x < g_cx0) x = g_cx0;
+    if (x1 > g_cx1) x1 = g_cx1;
+    if (y < g_cy0) y = g_cy0;
+    if (y1 > g_cy1) y1 = g_cy1;
+    if (y < g_y0) y = g_y0;
+    if (y1 > g_y0 + (int32_t)BAND_H) y1 = g_y0 + (int32_t)BAND_H;
+    for (; y < y1; y++) {
+        uint16_t *p = &g_buf[(uint32_t)(y - g_y0) * 240u];
+        for (i = x; i < x1; i++) p[i] = c;
+    }
+}
+static void g_px(int32_t x, int32_t y, uint16_t c)
+{
+    if (x < g_cx0 || x >= g_cx1 || y < g_cy0 || y >= g_cy1) return;
+    y -= g_y0;
+    if ((uint32_t)x < 240u && (uint32_t)y < BAND_H) g_buf[(uint32_t)y * 240u + (uint32_t)x] = c;
+}
+static void g_pxa(int32_t x, int32_t y, uint16_t c, uint32_t t)   /* a pixel blended in (t 0..256) */
+{
+    if (x < g_cx0 || x >= g_cx1 || y < g_cy0 || y >= g_cy1) return;
+    y -= g_y0;
+    if ((uint32_t)x < 240u && (uint32_t)y < BAND_H) {
+        uint16_t *p = &g_buf[(uint32_t)y * 240u + (uint32_t)x];
+        *p = g_mix(*p, c, t);
+    }
+}
+static void g_dim_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, uint32_t alpha)   /* blend existing band pixels toward c (0..256) */
+{
+    int32_t x1 = x + w, y1 = y + h, i;
+    if (x < g_cx0) x = g_cx0;
+    if (x1 > g_cx1) x1 = g_cx1;
+    if (y < g_cy0) y = g_cy0;
+    if (y1 > g_cy1) y1 = g_cy1;
+    if (y < g_y0) y = g_y0;
+    if (y1 > g_y0 + (int32_t)BAND_H) y1 = g_y0 + (int32_t)BAND_H;
+    for (; y < y1; y++) {
+        uint16_t *p = &g_buf[(uint32_t)(y - g_y0) * 240u];
+        for (i = x; i < x1; i++) p[i] = g_mix(p[i], c, alpha);
+    }
+}
+static void g_fade_x(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int dir)   /* dir=0: solid left->clear right; dir=1: clear left->solid right */
+{
+    int32_t y0 = y < g_y0 ? g_y0 : y, y1 = y + h > g_y0 + (int32_t)BAND_H ? g_y0 + (int32_t)BAND_H : y + h, i, j;
+    if (y0 < g_cy0) y0 = g_cy0;
+    if (y1 > g_cy1) y1 = g_cy1;
+    if (w <= 0 || y0 >= y1) return;
+    for (j = y0; j < y1; j++) {
+        uint16_t *p = &g_buf[(uint32_t)(j - g_y0) * 240u];
+        for (i = 0; i < w; i++) {
+            int32_t px = x + i;
+            uint32_t t;
+            if (px < g_cx0 || px >= g_cx1) continue;
+            t = dir ? (uint32_t)((i + 1) * 256 / w) : (uint32_t)((w - i) * 256 / w);
+            if (t > 256u) t = 256u;
+            p[px] = g_mix(p[px], c, t);
+        }
+    }
+}
+/* Integer filled pie-chart sector sweeping clockwise from 12 o'clock (frac 0..256), band-clipped & 1px anti-aliased */
+static void g_pie(int32_t cx, int32_t cy, int32_t r, uint32_t frac, uint16_t track_c, uint16_t acc_c)
+{
+    static const uint8_t ATAN32[33] = {
+        0, 1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18,
+        19, 20, 21, 22, 23, 24, 25, 26, 27, 27, 28, 29, 30, 30, 31, 32, 32
+    };
+    int32_t y0, y1, x0, x1, y, x, r_in2, r_out2, span;
+    if (r <= 0) return;
+    y0 = cy - r - 1; y1 = cy + r + 1; x0 = cx - r - 1; x1 = cx + r + 1;
+    r_in2 = (r - 1) * (r - 1); r_out2 = (r + 1) * (r + 1); span = r_out2 - r_in2;
+    if (!g_vis(y0, y1 - y0 + 1)) return;
+    if (y0 < g_y0) y0 = g_y0;
+    if (y1 >= g_y0 + (int32_t)BAND_H) y1 = g_y0 + (int32_t)BAND_H - 1;
+    if (y0 < g_cy0) y0 = g_cy0;
+    if (y1 >= g_cy1) y1 = g_cy1 - 1;
+    if (x0 < g_cx0) x0 = g_cx0;
+    if (x1 >= g_cx1) x1 = g_cx1 - 1;
+    for (y = y0; y <= y1; y++) {
+        int32_t dy = y - cy;
+        uint16_t *row = &g_buf[(uint32_t)(y - g_y0) * 240u];
+        for (x = x0; x <= x1; x++) {
+            int32_t dx = x - cx, d2 = dx * dx + dy * dy;
+            uint16_t col;
+            if (d2 >= r_out2) continue;
+            if (frac >= 256u) col = acc_c;
+            else if (frac == 0u) col = track_c;
+            else {
+                uint32_t ang;
+                if (dx == 0 && dy == 0) ang = 0u;
+                else if (dx >= 0 && dy <= 0) {
+                    int32_t ay = -dy;
+                    ang = dx <= ay ? ATAN32[(uint32_t)(dx * 32 / ay)] : 64u - ATAN32[(uint32_t)(ay * 32 / dx)];
+                } else if (dx >= 0 && dy > 0) {
+                    ang = dy <= dx ? 64u + ATAN32[(uint32_t)(dy * 32 / dx)] : 128u - ATAN32[(uint32_t)(dx * 32 / dy)];
+                } else if (dx < 0 && dy >= 0) {
+                    int32_t ax = -dx;
+                    ang = ax <= dy ? 128u + ATAN32[(uint32_t)(ax * 32 / dy)] : 192u - ATAN32[(uint32_t)(dy * 32 / ax)];
+                } else {
+                    int32_t ax = -dx, ay = -dy;
+                    ang = ay <= ax ? 192u + ATAN32[(uint32_t)(ay * 32 / ax)] : 256u - ATAN32[(uint32_t)(ax * 32 / ay)];
+                }
+                col = ang < frac ? acc_c : track_c;
+            }
+            if (d2 <= r_in2) row[x] = col;
+            else row[x] = g_mix(row[x], col, (uint32_t)((r_out2 - d2) * 256 / span));
+        }
+    }
+}
+static void g_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t fill, uint16_t edge)   /* rounded, 1 px edge */
+{
+    if (!g_vis(y, h)) return;
+    g_rect(x + 1, y, w - 2, h, edge);
+    g_rect(x, y + 1, w, h - 2, edge);
+    g_rect(x + 1, y + 1, w - 2, h - 2, fill);
+    g_px(x + 1, y + 1, edge);
+    g_px(x + w - 2, y + 1, edge);
+    g_px(x + 1, y + h - 2, edge);
+    g_px(x + w - 2, y + h - 2, edge);
+}
+static void g_bar(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t frac, uint16_t c)   /* frac 0..256 */
+{
+    int32_t f = (int32_t)((uint32_t)w * frac >> 8);
+    if (!g_vis(y, h)) return;
+    g_rect(x, y, w, h, K_TRACK);
+    if (f > 0) g_rect(x, y, f, h, c);
+    if (h > 3) {                                /* rounded ends */
+        g_px(x, y, K_BG); g_px(x, y + h - 1, K_BG); g_px(x + w - 1, y, K_BG); g_px(x + w - 1, y + h - 1, K_BG);
+    }
+}
+static void g_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)   /* (anti-aliased in y) */
+{
+    int32_t dx = x1 - x0, dy = y1 - y0, n = (dx < 0 ? -dx : dx) > (dy < 0 ? -dy : dy) ? (dx < 0 ? -dx : dx) : (dy < 0 ? -dy : dy), i;
+    if (!n) { g_px(x0, y0, c); return; }
+    if ((y0 < g_y0 - 1 && y1 < g_y0 - 1) || (y0 > g_y0 + (int32_t)BAND_H && y1 > g_y0 + (int32_t)BAND_H)) return;
+    for (i = 0; i <= n; i++) {
+        int32_t x = x0 + dx * i / n, y8 = y0 * 256 + dy * 256 * i / n, fy = y8 & 255;
+        g_pxa(x, y8 >> 8, c, 256u - (uint32_t)fy);
+        g_pxa(x, (y8 >> 8) + 1, c, (uint32_t)fy);
+    }
+}
+
+static int32_t g_text(const ks_font_t *f, int32_t x, int32_t y, const char *s, uint16_t c)
+{
+    int vis = g_vis(y, f->h);
+    for (; *s; s++) {
+        uint32_t ch = (uint8_t)*s, w, bpr, gy;
+        const uint8_t *d;
+        if (ch == 0xB7) ch = f->last;           /* the middle dot */
+        if (ch >= 'a' && ch <= 'z' && f->last < 'a') ch -= 32u;
+        if (ch < f->first || ch > f->last) ch = '?';
+        w = f->adv[ch - f->first];
+        if (vis) {                              /* (the glyph's bytes unpacked as they come: 0x00 then how many empty bytes) */
+            uint32_t sc = f->sc, run = 0, bx, k, hs = f->h / sc;
+            bpr = (w + 1u) / 2u;
+            d = f->data + f->off[ch - f->first];
+            for (gy = 0; gy < hs; gy++) for (bx = 0; bx < bpr; bx++) {
+                uint32_t b;
+                if (run) { run--; b = 0; }
+                else if ((b = *d++) == 0u) run = *d++ - 1u;
+                if (!b) continue;
+                for (k = 0; k < 2u * sc * sc; k++) {   /* (each pixel sc x sc) */
+                    uint32_t gx2 = 2u * bx + k / (sc * sc), v = (gx2 & 1u) ? (b & 15u) : (b >> 4);
+                    int32_t px = x + (int32_t)(gx2 * sc + (k % sc)), yy = y + (int32_t)(gy * sc + (k / sc) % sc), py = yy - g_y0;
+                    uint16_t *row;
+                    if (!v || gx2 >= w || (uint32_t)py >= BAND_H || yy < g_cy0 || yy >= g_cy1) continue;
+                    row = &g_buf[(uint32_t)py * 240u];
+                    if (px >= g_cx0 && px < g_cx1) row[px] = v >= 15u ? c : g_mix(row[px], c, v * 17u);
+                    if (g_bold && px + 1 >= g_cx0 && px + 1 < g_cx1) row[px + 1] = v >= 15u ? c : g_mix(row[px + 1], c, v * 17u);
+                }
+            }
+        }
+        x += (int32_t)(w * f->sc);
+    }
+    return x;
+}
+static int32_t g_text_w(const ks_font_t *f, const char *s)
+{
+    int32_t w = 0;
+    for (; *s; s++) {
+        uint32_t ch = (uint8_t)*s;
+        if (ch == 0xB7) ch = f->last;
+        if (ch >= 'a' && ch <= 'z' && f->last < 'a') ch -= 32u;
+        if (ch < f->first || ch > f->last) ch = '?';
+        w += f->adv[ch - f->first] * f->sc;
+    }
+    return w;
+}
+static void g_text_r(const ks_font_t *f, int32_t xr, int32_t y, const char *s, uint16_t c) { g_text(f, xr - g_text_w(f, s), y, s, c); }
+static void g_text_c(const ks_font_t *f, int32_t xc, int32_t y, const char *s, uint16_t c) { g_text(f, xc - g_text_w(f, s) / 2, y, s, c); }
+
+static char *str_cat(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
+static char *str_title(char *p, const char *s)  /* a beat's name as a style: UK Garage, DnB, Four Floor */
+{
+    const char *w = s;
+    for (; *s; s++) {
+        if (s > w && s[-1] == ' ') w = s;
+        *p++ = s == w || *s == ' ' || (w[0] == 'U' && w[1] == 'K') || (w[0] == 'D' && w[1] == 'N' && s == w + 2) ? *s : (char)(*s + 32);
+    }
+    *p = 0;
+    return p;
+}
+static int32_t g_text_w(const ks_font_t *f, const char *s);
+static const ks_font_t *g_fit(const ks_font_t *f, const char *t, int32_t w)   /* f, or the next size down that fits w */
+{
+    int32_t i;
+    for (i = 4; i > 0 && tf[i] != f; i--) {}
+    while (i > 0 && g_text_w(tf[i], t) > w) i--;
+    return tf[i];
+}
+static char *fmt_u(char *p, uint32_t v, uint32_t digits)
+{
+    char t[12];
+    uint32_t n = 0;
+    do { t[n++] = (char)('0' + v % 10u); v /= 10u; } while (v || n < digits);
+    while (n) *p++ = t[--n];
+    *p = 0;
+    return p;
+}
+static char *fmt_s(char *p, int32_t v)          /* with its sign */
+{
+    *p++ = v < 0 ? '-' : '+';
+    return fmt_u(p, (uint32_t)(v < 0 ? -v : v), 0);
+}
+
+/* one frame: draw() for each band, send what changed; poll in between (USB) */
+static void g_frame_send(void (*draw)(void))
+{
+    uint32_t b;
+    for (b = 0; b < NBAND; b++) {
+        uint32_t h = 2166136261u, i, *w = (uint32_t *)g_buf;
+        uint16_t *tx;
+        g_y0 = (int32_t)(b * BAND_H);
+        draw();
+        for (i = 0; i < 240u * BAND_H / 2u; i++) h = (h ^ w[i]) * 16777619u;
+        if (h == g_hash[b] && !g_force) { platform_poll(); continue; }
+        g_hash[b] = h;
+        tx = g_tx ? g_txb : cv_px;
+        g_tx ^= 1u;
+        for (i = 0; i < 240u * BAND_H; i++) { uint16_t c = g_buf[i]; tx[i] = (uint16_t)(c >> 8 | c << 8); }
+        lcd_blit(0, b * BAND_H, 240, BAND_H, tx);
+        platform_poll();
+    }
+    g_force = 0;
+}

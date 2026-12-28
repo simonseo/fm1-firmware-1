@@ -1,5 +1,5 @@
-<title>Install K-WASUB on the FM-1</title>
-<meta name="description" content="Writes K-WASUB to the M-VAVE FM-1 over USB, from Chrome or Edge. The firmware is in the page: it works offline.">
+<title>Install Buoyage on the FM-1</title>
+<meta name="description" content="Writes Buoyage to the M-VAVE FM-1 over USB, from Chrome or Edge. The firmware is in the page: it works offline.">
 <style>
 .inst { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 40px clamp(24px, 5vw, 80px); padding-top: clamp(28px, 4vw, 64px); align-items: start; }
 .inst h1 { grid-column: 1 / -1; font-size: clamp(2.3rem, 6vw, 5.4rem); }
@@ -19,7 +19,7 @@
 </style>
 
 <main id="main" class="wrap inst">
-  <h1 class="lines"><span><span>Install K-WASUB</span></span></h1>
+  <h1 class="lines"><span><span>Install Buoyage</span></span></h1>
   <ol class="steps">
     <li data-in>Use <b>Chrome or Edge</b> on a computer, and close any other MIDI software.</li>
     <li data-in style="--i:1">Switch the FM-1 on and plug it in with a USB <b>data</b> cable.</li>
@@ -27,16 +27,16 @@
     <li data-in style="--i:3"><b>Unplug nothing</b> before “Done”. If the connection drops, plug in again and click Install again: it goes on where it stopped.</li>
   </ol>
   <div class="work" data-in style="--i:1">
-    <div class="go2"><button id="go" class="btn go" type="button">Install K-WASUB __KSUB_VER__</button><button id="probe" class="btn" type="button">What is on my FM-1?</button></div>
+    <div class="go2"><button id="go" class="btn go" type="button">Install Buoyage __BUOYAGE_VER__</button><button id="probe" class="btn" type="button">What is on my FM-1?</button></div>
     <div id="status" role="status"></div>
     <div class="bar2" id="bar" hidden><i id="fill"></i></div>
     <div id="ask" hidden><div id="askText"></div><div class="go2"><button id="yes" class="btn go" type="button">Write to the FM-1</button><button id="no" class="btn" type="button">Cancel</button></div></div>
     <div id="done" hidden></div><div id="err" role="alert" hidden></div><pre id="log" hidden></pre>
-    <label class="other">Another firmware file (KAWA, another version) <input id="file" type="file" accept=".fwsc"></label>
+    <label class="other">Another firmware file (Felucca, another version) <input id="file" type="file" accept=".fwsc"></label>
   </div>
   <div class="notes">
     <section data-in><h2>If it does not start again</h2><p>Hold <kbd>OCT−</kbd> while you switch the FM-1 on. It opens in USB rescue mode; run the installation again from there.</p></section>
-    <section data-in style="--i:1"><h2>To go back</h2><p>Choose KAWA’s .fwsc file above, or reinstall the stock firmware (M-UPGRADE). Before an update, <a href="data.html">back up your sounds</a>.</p></section>
+    <section data-in style="--i:1"><h2>To go back</h2><p>Choose Felucca’s .fwsc file above, or reinstall the stock firmware (M-UPGRADE). Before an update, <a href="data.html">back up your sounds</a>.</p></section>
     <section data-in style="--i:2"><h2>What gets written</h2><p>__PKG_NAME__, identity __PKG_ID__. It is inside this page, so you can save the page and install with no connection.</p></section>
   </div>
   <div class="after"><div data-in="wipe">[[p-home | The Play page: the sound HOOVER DNB and its four settings]]</div>
@@ -48,7 +48,7 @@ __WEBINSTALL_JS__
 </script>
 <script>
 "use strict";
-const K = window.KawaInstall, $ = id => document.getElementById(id);
+const K = window.FM1Install, $ = id => document.getElementById(id);
 const PKG = Uint8Array.from(atob("__PKG_B64__"), c => c.charCodeAt(0)), PKG_NAME = "__PKG_NAME__";
 let busy = false;
 const status = t => { $("status").textContent = t; };

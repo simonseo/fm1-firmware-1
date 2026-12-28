@@ -1,5 +1,5 @@
-<title>K-WASUB data: back up and restore the FM-1</title>
-<meta name="description" content="Back up and restore your K-WASUB sounds and patterns, save a recording as WAV and send a sample to the FM-1, over USB.">
+<title>Buoyage data: back up and restore the FM-1</title>
+<meta name="description" content="Back up and restore your Buoyage sounds and patterns, save a recording as WAV and send a sample to the FM-1, over USB.">
 <style>
 .data { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(24px, 5vw, 80px); padding-top: clamp(28px, 4vw, 64px); align-items: start; }
 .data h1 { grid-column: 1 / -1; font-size: clamp(2.3rem, 6vw, 5.4rem); }
@@ -21,12 +21,12 @@
   <div class="side">
     <p class="lead">Your sounds, samples and recordings, to and from the FM-1 over USB.</p>
     <div class="state"><div id="status" role="status" aria-live="polite"></div><div class="bar2" id="bar" hidden><i id="fill"></i></div></div>
-    <ul><li><b>Chrome or Edge</b> on a computer. Close other MIDI software.</li><li>The FM-1 switched on, with K-WASUB 0.9.28 or later, on a USB <b>data</b> cable.</li><li>Allow MIDI access (with SysEx) when the browser asks.</li></ul>
+    <ul><li><b>Chrome or Edge</b> on a computer. Close other MIDI software.</li><li>The FM-1 switched on, with Buoyage installed, on a USB <b>data</b> cable.</li><li>Allow MIDI access (with SysEx) when the browser asks.</li></ul>
   </div>
   <div class="jobs">
     <section data-in><h2>Back up everything</h2>[[x-save | The Save Patch page]]
-      <p>One <b>.kwsub</b> file holds your 32 sounds, the bass and drum patterns with their locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices. Restoring it replaces all of them on the FM-1; the factory sounds are not touched.</p>
-      <div class="row"><button id="save" class="btn go" type="button">Save a backup</button><label class="btn file"><input id="load" type="file" accept=".kwsub">Restore a backup…</label></div></section>
+      <p>One <b>.buoyage</b> file holds your 32 sounds, the bass and drum patterns with their locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices. Restoring it replaces all of them on the FM-1; the factory sounds are not touched.</p>
+      <div class="row"><button id="save" class="btn go" type="button">Save a backup</button><label class="btn file"><input id="load" type="file" accept=".buoyage">Restore a backup…</label></div></section>
     <section data-in><h2>Save a recording as WAV</h2>[[p-home | The Play page]]
       <p>Record 2 to 4 seconds of the sound on the FM-1 with <b>Bounce to Osc C</b> (<kbd>EDIT</kbd> › Sampler), then save it here: mono, 16 bit, 11 kHz, the quality the FM-1 keeps it in.</p>
       <div class="row"><button id="wav" class="btn" type="button">Save the recording</button><audio id="play" controls hidden></audio></div></section>
@@ -38,7 +38,7 @@
 </main>
 __END__
 <script>
-__KWLINK_JS__
+__LINK_JS__
 </script>
 <script>
 "use strict";
@@ -53,8 +53,8 @@ async function withFm1(job) {
   let t = null;
   try {
     say("Looking for the FM-1…");
-    t = await KWLink.connectMidi();
-    await job(new KWLink.Session(t));
+    t = await BuoyageLink.connectMidi();
+    await job(new BuoyageLink.Session(t));
   } catch (e) {
     say((e && e.message) || String(e), "err");
   } finally {
@@ -71,7 +71,7 @@ function download(bytes, name, type) {
 }
 $("wav").onclick = () => withFm1(async s => {
   say("Reading the recording…");
-  const r = await s.recording(bar), name = `k-wasub-resample-${stamp()}.wav`;
+  const r = await s.recording(bar), name = `buoyage-resample-${stamp()}.wav`;
   download(r.wav, name, "audio/wav");
   const pl = $("play"); pl.src = URL.createObjectURL(new Blob([r.wav], { type: "audio/wav" })); pl.hidden = false;
   say(`Saved: ${name} (${r.seconds.toFixed(1)} s)`, "ok");
@@ -101,7 +101,7 @@ async function smpPrepare() {
       pcm[k] = Math.max(-32767, Math.min(32767, Math.round(part[k] * g * f * 32767)));
     }
     smpPcm = pcm;
-    const pl = $("smpPlay"); pl.src = URL.createObjectURL(new Blob([KWLink.wav16(pcm, RATE)], { type: "audio/wav" })); pl.hidden = false;
+    const pl = $("smpPlay"); pl.src = URL.createObjectURL(new Blob([BuoyageLink.wav16(pcm, RATE)], { type: "audio/wav" })); pl.hidden = false;
     $("smpInfo").textContent = `${smpFile.name}: ${(pcm.length / RATE).toFixed(2)} s ready (listen: it is what Osc C will play)`;
     $("smpGo").disabled = busy;
   } catch (e) {
@@ -118,9 +118,9 @@ $("smpGo").onclick = () => withFm1(async s => {
 $("save").onclick = () => withFm1(async s => {
   say("Reading the FM-1…");
   const { blob, version } = await s.backup(bar);
-  const name = `k-wasub-backup-${stamp()}.kwsub`;
+  const name = `buoyage-backup-${stamp()}.buoyage`;
   download(blob, name, "application/octet-stream");
-  say(`Saved: ${name} (K-WASUB ${version})`, "ok");
+  say(`Saved: ${name} (Buoyage ${version})`, "ok");
 });
 $("load").onchange = e => {
   const f = e.target.files[0];

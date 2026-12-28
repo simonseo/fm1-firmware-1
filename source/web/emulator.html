@@ -1,5 +1,5 @@
-<title>K-WASUB emulator: the FM-1 in your browser</title>
-<meta name="description" content="K-WASUB, compiled for the browser: the whole FM-1, its screen, knobs, buttons and keys. No hardware needed.">
+<title>Buoyage emulator: the FM-1 in your browser</title>
+<meta name="description" content="Buoyage, compiled for the browser: the whole FM-1, its screen, knobs, buttons and keys. No hardware needed.">
 <style>
 /* the FM-1's own panel (M-VAVE's manual), drawn flat in the theme's colours: left controls, the screen, right controls, the keys */
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; padding-block: clamp(14px, 2vw, 28px); }
@@ -39,7 +39,7 @@
 </style>
 
 <main id="main" class="wrap">
-<div class="head"><h1>Play K-WASUB right here</h1>
+<div class="head"><h1>Play Buoyage right here</h1>
   <div><p id="status" role="status"></p><button class="btn" id="midi" type="button">Connect an FM-1 or MIDI keyboard</button></div></div>
 
 <div class="device" id="try">
@@ -88,7 +88,7 @@
 __END__
 <script>
 "use strict";
-const WASM_B64 = "__KSUB_WASM__";
+const WASM_B64 = "__BUOYAGE_WASM__";
 const BTN = { OCT_DOWN: 0, OCT_UP: 1, FX: 2, SEL: 3, ENV: 4, LFO: 5, EDIT: 6, GLO: 7, HOME: 8, SAVE: 9, ARP: 10, SEQ: 11, PLAY: 12, REC: 13 };
 /* the FM-1's own 6x2 button grid, left to right, top row then bottom row (M-VAVE's manual) */
 const BTN_GRID = [["FX", "FX"], ["SEL", "SEL"], ["ENV", "ENV"], ["LFO", "LFO"], ["EDIT", "EDIT"], ["GLO", "GLO"],
@@ -115,48 +115,48 @@ class Engine {
       if (grow > 0) x.memory.grow(Math.ceil(grow / 65536));
       new Uint8Array(x.memory.buffer).set(boot.mem);
     } else {
-      if (boot.store) new Uint8Array(x.memory.buffer, x.ksub_store(), x.ksub_store_size()).set(boot.store);
-      if (boot.settings) new Uint8Array(x.memory.buffer, x.ksub_settings(), 260).set(boot.settings);
-      x.ksub_init();
-      if (boot.theme !== undefined) x.ksub_theme(boot.theme);
+      if (boot.store) new Uint8Array(x.memory.buffer, x.buoyage_store(), x.buoyage_store_size()).set(boot.store);
+      if (boot.settings) new Uint8Array(x.memory.buffer, x.buoyage_settings(), 260).set(boot.settings);
+      x.buoyage_init();
+      if (boot.theme !== undefined) x.buoyage_theme(boot.theme);
     }
-    this.th = x.ksub_theme(-1);
-    this.pos = 256; this.buf = null; this.n = 0; this.sg = -1; this.stg = x.ksub_store_gen(); this.seg = x.ksub_settings_gen(); this.lab = "";
+    this.th = x.buoyage_theme(-1);
+    this.pos = 256; this.buf = null; this.n = 0; this.sg = -1; this.stg = x.buoyage_store_gen(); this.seg = x.buoyage_settings_gen(); this.lab = "";
     this.emit = () => {};
   }
   input(d) {
     const x = this.x;
-    if (d.t === "keys") x.ksub_keys(d.mask >>> 0);
-    else if (d.t === "btn") x.ksub_button(d.id, d.down ? 1 : 0);
-    else if (d.t === "note") x.ksub_note(d.n, d.on ? 1 : 0);
-    else if (d.t === "turn") x.ksub_turn(d.enc, d.steps | 0);
-    else if (d.t === "theme") { this.th = d.v; x.ksub_theme(d.v); }
-    else if (d.t === "master") x.ksub_master(d.v | 0);
-    else if (d.t === "midi") x.ksub_midi(d.st, d.d1, d.d2);
+    if (d.t === "keys") x.buoyage_keys(d.mask >>> 0);
+    else if (d.t === "btn") x.buoyage_button(d.id, d.down ? 1 : 0);
+    else if (d.t === "note") x.buoyage_note(d.n, d.on ? 1 : 0);
+    else if (d.t === "turn") x.buoyage_turn(d.enc, d.steps | 0);
+    else if (d.t === "theme") { this.th = d.v; x.buoyage_theme(d.v); }
+    else if (d.t === "master") x.buoyage_master(d.v | 0);
+    else if (d.t === "midi") x.buoyage_midi(d.st, d.d1, d.d2);
   }
   str(p, n) { const m = new Uint8Array(this.x.memory.buffer, p, n); let s = ""; for (let i = 0; i < n && m[i]; i++) s += String.fromCharCode(m[i]); return s; }
   publish() {
-    const x = this.x, g = x.ksub_screen_gen(), out = { t: "ui" };
-    if (g !== this.sg) { this.sg = g; out.fb = new Uint16Array(x.memory.buffer, x.ksub_screen(), 57600).slice(); }
-    out.leds = new Uint8Array(x.memory.buffer, x.ksub_leds(), 41).slice();
-    if (x.ksub_theme(-1) !== this.th) out.theme = this.th = x.ksub_theme(-1);
-    const lab = [0, 1, 2, 3].map(i => this.str(x.ksub_knob_label(i), 16)).join("|");
+    const x = this.x, g = x.buoyage_screen_gen(), out = { t: "ui" };
+    if (g !== this.sg) { this.sg = g; out.fb = new Uint16Array(x.memory.buffer, x.buoyage_screen(), 57600).slice(); }
+    out.leds = new Uint8Array(x.memory.buffer, x.buoyage_leds(), 41).slice();
+    if (x.buoyage_theme(-1) !== this.th) out.theme = this.th = x.buoyage_theme(-1);
+    const lab = [0, 1, 2, 3].map(i => this.str(x.buoyage_knob_label(i), 16)).join("|");
     if (lab !== this.lab) { this.lab = lab; out.labels = lab.split("|"); }
-    if (x.ksub_store_gen() !== this.stg) { this.stg = x.ksub_store_gen(); out.store = new Uint8Array(x.memory.buffer, x.ksub_store(), x.ksub_store_size()).slice(); }
-    if (x.ksub_settings_gen() !== this.seg) { this.seg = x.ksub_settings_gen(); out.settings = new Uint8Array(x.memory.buffer, x.ksub_settings(), 260).slice(); }
+    if (x.buoyage_store_gen() !== this.stg) { this.stg = x.buoyage_store_gen(); out.store = new Uint8Array(x.memory.buffer, x.buoyage_store(), x.buoyage_store_size()).slice(); }
+    if (x.buoyage_settings_gen() !== this.seg) { this.seg = x.buoyage_settings_gen(); out.settings = new Uint8Array(x.memory.buffer, x.buoyage_settings(), 260).slice(); }
     this.emit(out, out.fb ? [out.fb.buffer] : []);
   }
   render(L, R) {
     const x = this.x;
     for (let i = 0; i < L.length; i++) {
-      if (this.pos >= 256) { this.buf = new Float32Array(x.memory.buffer, x.ksub_audio(), 512); this.pos = 0; x.ksub_step(); }
+      if (this.pos >= 256) { this.buf = new Float32Array(x.memory.buffer, x.buoyage_audio(), 512); this.pos = 0; x.buoyage_step(); }
       L[i] = this.buf[2 * this.pos]; R[i] = this.buf[2 * this.pos + 1]; this.pos++;
     }
     if ((++this.n & 7) === 0) this.publish();
   }
 }`;
 const WORKLET_SRC = ENGINE_SRC + `
-class KsubProc extends AudioWorkletProcessor {
+class BuoyageProc extends AudioWorkletProcessor {
   constructor(o) {
     super();
     this.e = new Engine(o.processorOptions.bytes, o.processorOptions.boot);
@@ -165,7 +165,7 @@ class KsubProc extends AudioWorkletProcessor {
   }
   process(_, outs) { const o = outs[0]; this.e.render(o[0], o[1] || o[0]); return true; }
 }
-registerProcessor("ksub", KsubProc);`;
+registerProcessor("buoyage", BuoyageProc);`;
 const Engine = new Function(ENGINE_SRC + "; return Engine;")();
 
 /* ---- the screen, the LEDs, the knob labels */
@@ -183,16 +183,16 @@ function onUi(m) {
   if (m.fb) drawScreen(m.fb);
   if (m.leds) btnEls.forEach((b, id) => { if (b) { b.el.classList.toggle("l1", m.leds[id] === 1); b.el.classList.toggle("l2", m.leds[id] === 2); } });
   if (m.labels) m.labels.forEach((s, i) => { knobLab[i].textContent = s || " "; });
-  if (m.theme !== undefined) KW.theme(m.theme);
-  if (m.store) LS.set("ksub.store", b64enc(m.store));
-  if (m.settings) LS.set("ksub.settings", b64enc(m.settings));
+  if (m.theme !== undefined) Buoyage.theme(m.theme);
+  if (m.store) LS.set("buoyage.store", b64enc(m.store));
+  if (m.settings) LS.set("buoyage.settings", b64enc(m.settings));
 }
 
 /* ---- one engine runs from the start (screen, LFOs); the first touch or key adds the sound.
    Browsers only open audio inside a gesture, so the context is created and resumed right there, before any await. */
 let send = () => {}, idle = null, eng = null, ac = null;
 function boot() {
-  const b = { theme: KW.now }, s = LS.get("ksub.store"), t = LS.get("ksub.settings");
+  const b = { theme: Buoyage.now }, s = LS.get("buoyage.store"), t = LS.get("buoyage.settings");
   try { if (s) b.store = b64dec(s); if (t) b.settings = b64dec(t); } catch (e) {}
   return b;
 }
@@ -231,7 +231,7 @@ function startAudio() {
       const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: "application/javascript" }));
       await ac.audioWorklet.addModule(url);
       const mem = new Uint8Array(eng.x.memory.buffer).slice();
-      const node = new AudioWorkletNode(ac, "ksub", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { bytes: wasmBytes, boot: { mem } } });
+      const node = new AudioWorkletNode(ac, "buoyage", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { bytes: wasmBytes, boot: { mem } } });
       clearInterval(idle);                          /* same tick as the snapshot: no input lost */
       node.port.onmessage = ev => onUi(ev.data);
       node.onprocessorerror = () => { node.disconnect(); onPage("processor error"); };
@@ -382,7 +382,7 @@ function hookMidi() {
   if (!fm1.length) fmRelease();                     /* unplugged with a key down */
   $("midi").textContent = fm1.length ? "FM-1 connected" : ins.length ? "MIDI in: " + ins.length : "Connect an FM-1 or MIDI keyboard";
   $("midi").title = ins.map(i => i.name).join(", ");
-  $("status").textContent = (fm1.length ? "FM-1 connected: play its keys. Turn its MASTER down to hear only K-WASUB." : ins.length ? "MIDI in: " + ins.map(i => i.name).join(", ") + "." : "No FM-1 or MIDI input found. Plug one in, it connects by itself.")
+  $("status").textContent = (fm1.length ? "FM-1 connected: play its keys. Turn its MASTER down to hear only Buoyage." : ins.length ? "MIDI in: " + ins.map(i => i.name).join(", ") + "." : "No FM-1 or MIDI input found. Plug one in, it connects by itself.")
     + (ac ? "" : " Click anywhere to turn the sound on.");
 }
 async function connectMidi() {
@@ -396,5 +396,5 @@ $("midi").addEventListener("click", connectMidi);
 if (navigator.permissions) navigator.permissions.query({ name: "midi" }).then(p => { if (p.state === "granted") connectMidi(); }, () => {});   /* allowed before: no click needed */
 
 startIdle();
-KW.on(v => send({ t: "theme", v }));               /* the page and the FM-1 on it: one theme, whichever is changed */
+Buoyage.on(v => send({ t: "theme", v }));               /* the page and the FM-1 on it: one theme, whichever is changed */
 </script>

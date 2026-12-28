@@ -155,7 +155,7 @@ def build():
     # 8 data
     data = "data.html"
     chaps.append(("data", "Data page, over USB",
-                  '<p>' + f'<a href="{data}"><b>Data</b></a> (Chrome / Edge): back up and restore your sounds (<code>.kwsub</code>), save a recording made with Bounce to Osc C as WAV, send a sound file of yours to Osc C (until power-off). The backup holds your 32 sounds, the patterns with their locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices.' + '</p>'))
+                  '<p>' + f'<a href="{data}"><b>Data</b></a> (Chrome / Edge): back up and restore your sounds (<code>.buoyage</code>), save a recording made with Bounce to Osc C as WAV, send a sound file of yours to Osc C (until power-off). The backup holds your 32 sounds, the patterns with their locks and automation, the arpeggiator, the macros, the MIDI CC map, the EQ and the Morph choices.' + '</p>'))
 
     # 9 help
     GH = "https://github.com/simonseo/fm1-firmware-1"
@@ -175,7 +175,7 @@ def build():
          "Hold <kbd>GLO</kbd>: Help lists what each button, key and knob does on the page you are on. Any button closes it."),
         ("The installer does not work",
          "Use Chrome or Edge, with a data cable (not a charge-only one), and close other MIDI software. Or run the <code>INSTALL-*</code> script (Python 3) from the install folder."),
-        ("The screen says K-WASUB USB RESCUE",
+        ("The screen says BUOYAGE USB RESCUE",
          "Rescue mode: only USB and the updater run, no sound. Reinstall with <code>installer.html</code> or the <code>INSTALL-*</code> script. You enter it on purpose by holding <kbd>OCT−</kbd> at power-on."),
         ("It restarted or switched off",
          "Read Last Stop at the bottom of the screen as it starts, or later in GLO › Advanced, then use the table below."),
@@ -198,18 +198,18 @@ def build():
                   '<h3>' + "Last Stop: why it restarted" + '</h3>' +
                   table(["Reads", "Means", "Do"], stop) +
                   '<h3>' + "Keep your sounds" + '</h3>' +
-                  '<p>' + f'Back them up on the <a href="{data}"><b>Data</b></a> page (Chrome / Edge) before an update, as <code>.kwsub</code> files.' + '</p>' +
+                  '<p>' + f'Back them up on the <a href="{data}"><b>Data</b></a> page (Chrome / Edge) before an update, as <code>.buoyage</code> files.' + '</p>' +
                   '<h3>' + "Report a problem" + '</h3>' +
-                  '<p>' + f'Send these to the author of this version, on <a href="{GH}" target="_blank" rel="noopener">GitHub</a>:' + '</p>' +
-                  '<ol>' + '<li>The firmware version (press <kbd>GLO</kbd>: it is beside the title, e.g. __KSUB_VER__).</li>'
+                  '<p>' + f'Send these on <a href="{GH}" target="_blank" rel="noopener">GitHub</a>:' + '</p>' +
+                  '<ol>' + '<li>The firmware version (press <kbd>GLO</kbd>: it is beside the title, e.g. __BUOYAGE_VER__).</li>'
                       '<li>The Last Stop line, word for word.</li>'
                       '<li>What you did just before: the page, the keys, whether a sequence was playing.</li>'
                       '<li>A photo of the screen.</li>' + '</ol>'))
 
-    o = [f'<title>K-WASUB manual</title>\n<meta name="description" content="The K-WASUB manual, short: the buttons, the pages, the live tools, the themes, the sound.">\n<style>\n{CSS}</style>',
+    o = [f'<title>Buoyage manual</title>\n<meta name="description" content="The Buoyage manual, short: the buttons, the pages, the live tools, the themes, the sound.">\n<style>\n{CSS}</style>',
          '<div class="wrap book"><aside class="side"><input type="search" id="q" placeholder="Search the manual" aria-label="Search the manual">'
          '<ul id="toc">' + "".join(f'<li><a href="#{a}">{n}</a></li>' for a, n in nav) + '</ul></aside>\n<main class="text" id="main">',
-         '<h1>K-WASUB manual</h1>'
+         '<h1>Buoyage manual</h1>'
          '<p class="lead">The 27 keys play, K1–K4 set what the screen shows, the buttons open the pages. This manual is short on purpose: what you see on the screen is not explained again.</p>'
          '<ul class="feat"><li>9 engines on two oscillators, a sub and a third one for samples</li><li>3 LFOs: hold LFO, turn a knob, and it moves</li>'
          '<li>Effects Pads, Perform, Morph X/Y and A/B</li><li>Bass and drum sequencers, arpeggiator, MIDI</li>'

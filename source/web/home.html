@@ -1,5 +1,5 @@
-<title>K-WASUB: wobble bass firmware for the FM-1</title>
-<meta name="description" content="K-WASUB is a free firmware that turns the M-VAVE FM-1 into a bass synth for DnB, dub, dubstep and techno. Try it in the browser, install it over USB.">
+<title>Buoyage: wobble bass firmware for the FM-1</title>
+<meta name="description" content="Buoyage is a free firmware that turns the M-VAVE FM-1 into a bass synth for DnB, dub, dubstep and techno. Try it in the browser, install it over USB.">
 <style>
 /* the first screen is the firmware's Home page, page-wide: the picture panel, then K1-K4; the real screen sits in it,
    its picture level with the panel, and the wave (the same sound, frame by frame) runs on out of it */
@@ -86,18 +86,16 @@
 .olds { margin-top: 20px; } .olds + p { margin-top: 20px; }
 @media (max-width: 700px) { .news > li { grid-template-columns: minmax(0, 1fr); } }
 
-.ask .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 48px clamp(24px, 5vw, 80px); align-items: start; }
+.ask .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: start; }
 .ask h2 { margin-bottom: 32px; } .ask details p { padding: 6px 20px 22px; max-width: 72ch; }
-.give { background: var(--tile); padding: clamp(24px, 3vw, 44px); display: grid; gap: 22px; justify-items: start; } .give h2 { margin: 0; }
-@media (max-width: 860px) { .ask .wrap { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 <main id="main">
 <section class="home"><div class="wrap">
   <h1 class="lines"><span><span>Wobble bass</span></span> <span><span style="--i:1">for the FM-1</span></span></h1>
-  <p class="lead" data-in style="--i:3">K-WASUB is a free firmware that turns the <span class="nb">M-VAVE FM-1</span> into a bass synth for DnB, dub, dubstep and techno.</p>
+  <p class="lead" data-in style="--i:3">Buoyage is a free firmware that turns the <span class="nb">M-VAVE FM-1</span> into a bass synth for DnB, dub, dubstep and techno.</p>
   <canvas class="wave" id="wave" aria-hidden="true"></canvas>
-  <div class="fm1"><img class="scr" data-screen="p-home" src="docs/screens/daylight/p-home.png" width="240" height="240" alt="The Play page of K-WASUB: the sound HOOVER DNB, its wave moving, and the four settings K1 to K4 change"><canvas id="fm1" width="240" height="240" hidden aria-hidden="true"></canvas></div>
+  <div class="fm1"><img class="scr" data-screen="p-home" src="docs/screens/daylight/p-home.png" width="240" height="240" alt="The Play page of Buoyage: the sound HOOVER DNB, its wave moving, and the four settings K1 to K4 change"><canvas id="fm1" width="240" height="240" hidden aria-hidden="true"></canvas></div>
   <div class="knobs">
     <a class="tile go" href="emulator/index.html" data-in style="--i:2"><span>In your browser <b>Play it now</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
     <a class="tile" href="#install" data-in style="--i:3"><span>On your FM-1 <b>Install</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
@@ -161,11 +159,11 @@
   <div class="side"><h2 data-in>On your FM-1 in three steps</h2><a class="btn go" href="installer.html" data-in style="--i:1">Open the installer</a></div>
   <ol>
     <li data-in><h3>Plug it in</h3><p>Connect the FM-1 to the computer over USB, with a <b>data</b> cable (a charge-only one will not do). Close any other MIDI software.</p></li>
-    <li data-in><h3>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>, on <a href="installer.html">the installer page</a>, click “Install K-WASUB” and confirm. Unplug nothing until it is done.</p></li>
+    <li data-in><h3>Open the installer</h3><p>In <b>Chrome</b> or <b>Edge</b>, on <a href="installer.html">the installer page</a>, click “Install Buoyage” and confirm. Unplug nothing until it is done.</p></li>
     <li data-in><h3>Play</h3><p>The FM-1 restarts on the Play page. The <a href="manual.html">manual</a> starts with a beat and a bassline in one minute, and the <a href="cheatsheet.html">cheat sheet</a> fits on one printed page.</p></li>
   </ol>
   <div class="else" data-in><p>Without Chrome or Edge, run <code>INSTALL-Windows.bat</code>, <code>INSTALL-Mac.command</code> or <code>INSTALL-Linux.sh</code> from the <a href="https://github.com/simonseo/fm1-firmware-1/tree/main/install">install folder</a> (it needs Python 3). The .fwsc files are there too.</p>
-  <p>You can go back to the stock firmware or to KAWA at any time. If something goes wrong, hold <kbd>OCT−</kbd> at power-on for the USB rescue mode.</p></div>
+  <p>You can go back to the stock firmware (M-UPGRADE) or to Felucca at any time. If something goes wrong, hold <kbd>OCT−</kbd> at power-on for the USB rescue mode.</p></div>
 </div></section>
 
 <section class="sec" id="news"><div class="wrap">
@@ -175,11 +173,10 @@ __NEWS__
 
 <section class="sec ask"><div class="wrap">
   <div><h2 data-in>Before you install</h2>
-    <details open><summary>Is it finished?</summary><p>No. K-WASUB is a <b>beta</b> (version __KSUB_VER__). It is tested in the emulator and by automatic tests, not yet on the FM-1 itself, so something may still misbehave. Tell me about any bug you find or anything you would like to see, <a href="https://github.com/simonseo/fm1-firmware-1/issues">on GitHub</a>.</p></details>
+    <details open><summary>Is it finished?</summary><p>No. Buoyage is a <b>beta</b> (version __BUOYAGE_VER__). It is tested in the emulator and by automatic tests, not yet on the FM-1 itself, so something may still misbehave. Tell me about any bug you find or anything you would like to see, <a href="https://github.com/simonseo/fm1-firmware-1/issues">on GitHub</a>.</p></details>
     <details><summary>Do I lose the stock firmware?</summary><p>No. You can reinstall the stock firmware (M-UPGRADE) whenever you like.</p></details>
     <details><summary>No sound on the FM-1?</summary><p>Check the volume: the MASTER knob, then FX › Master Output › Output. If the FM-1 switched itself off, read <b>Last Stop</b> in GLO › Advanced and note what it says.</p></details>
     <details><summary>What does it cost?</summary><p>Nothing. It is free and open source (GPL-3.0), and will stay so.</p></details></div>
-  <div class="give" id="don" data-in><h2>Buy the maker a coffee</h2><p>K-WASUB is free. Donations go to the original project, which this version is built on. Thank you!</p><a class="btn go" href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Donate on Ko-fi</a></div>
 </div></section>
 </main>
 __END__
@@ -191,7 +188,7 @@ __END__
   const wave = document.getElementById("wave"), g = wave.getContext("2d"), scr = document.getElementById("fm1"), s = scr.getContext("2d");
   const frames = new Image(); let k = 0, seen = true, start = 0, ink = {};
   const colours = () => { const c = getComputedStyle(document.documentElement); ink = { line: c.getPropertyValue("--accent"), old: c.getPropertyValue("--track") }; };
-  const load = () => { colours(); frames.src = KW.src("home-frames"); draw(1); };
+  const load = () => { colours(); frames.src = Buoyage.src("home-frames"); draw(1); };
   frames.onload = () => { scr.hidden = false; draw(1); };
   function draw(grown) {
     const d = Math.min(2, devicePixelRatio || 1), w = wave.clientWidth, h = wave.clientHeight;
@@ -205,12 +202,12 @@ __END__
     }
     if (!scr.hidden) s.drawImage(frames, 0, k * 240, 240, 240, 0, 0, 240, 240);
   }
-  load(); KW.on(load); addEventListener("resize", () => draw(1));
+  load(); Buoyage.on(load); addEventListener("resize", () => draw(1));
   new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(wave);
   let last = 0;
   requestAnimationFrame(function tick(t) {
     requestAnimationFrame(tick);
-    if (KW.still.matches || !seen) return;
+    if (Buoyage.still.matches || !seen) return;
     start = start || t; const g1 = Math.min(1, (t - start) / 1100), grown = 1 - Math.pow(1 - g1, 3);
     if (t - last >= 50) { last = t - (t - last) % 50; k = (k + 1) % N; draw(grown); } else if (g1 < 1) draw(grown);
   });
@@ -219,8 +216,8 @@ __END__
   const list = document.getElementById("engines"), pic = document.getElementById("engine");
   const pick = b => { if (!b || b.getAttribute("aria-pressed") === "true") return;
     list.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    pic.dataset.screen = b.dataset.e; pic.src = KW.src(b.dataset.e); pic.alt = "The oscillator page with the " + b.firstChild.textContent + " engine";
-    if (!KW.still.matches) pic.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" }); };
+    pic.dataset.screen = b.dataset.e; pic.src = Buoyage.src(b.dataset.e); pic.alt = "The oscillator page with the " + b.firstChild.textContent + " engine";
+    if (!Buoyage.still.matches) pic.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" }); };
   list.addEventListener("click", e => pick(e.target.closest("button")));
   list.addEventListener("keydown", e => { const b = e.target.closest("button"), n = e.key === "ArrowDown" ? b.nextElementSibling : e.key === "ArrowUp" ? b.previousElementSibling : null; if (n) { e.preventDefault(); n.focus(); pick(n); } });
   list.addEventListener("pointerover", e => { if (e.pointerType === "mouse") pick(e.target.closest("button")); });

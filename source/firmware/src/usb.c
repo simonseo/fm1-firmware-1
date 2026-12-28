@@ -14,7 +14,7 @@
  * fills a ring (uac_render_start, uac_tap); uac_service sends one packet per
  * USB frame from the TIMER5 ISR, nested in the render too (main.c). The
  * update loader leaves both off: MIDI only.
- * SLOOP 2.5, after Felucca 1.1.5: FELUCCA_UAC_48K=1 (the default with FELUCCA_UAC) offers 48 kHz too, for
+ * Felucca 1.1.5: FELUCCA_UAC_48K=1 (the default with FELUCCA_UAC) offers 48 kHz too, for
  * phones and apps that only take 48 kHz: the host picks the rate with SET_CUR (two discrete rates in the one alt
  * setting). The engines stay at 44.1 kHz; at 48 kHz uac_tap48 resamples (a polyphase FIR 160 / 147, uac_fir.h:
  * 12 taps a phase, Q15, Felucca's 24 x Q30 made smaller) into the ring. 44.1 kHz, the rate until a host asks
@@ -70,9 +70,9 @@ static struct {
  * band: ~5.8 ms). Measured under load (65 % CPU): a 64..112 band started renders at
  * 48..119 with no glitch; one render was once seen 29 frames under the floor: a packet (46) must
  * still be in hand then. */
-/* K-WASUB 0.9.56: its renders are long (up to most of the 5.8 ms) and the ring is fed only when one ends, while
+/* Buoyage's renders are long (up to most of the 5.8 ms) and the ring is fed only when one ends, while
  * the nested TIMER5 keeps sending a packet a ms: the low point is the fill at render start minus a whole render
- * (256 frames). KAWA's 80..128 band ran dry on every heavy render (a frame repeated, clicks); the band now holds
+ * (256 frames). An 80..128 band ran dry on heavy renders (a frame repeated, clicks); the band holds
  * more than a render, for ~7 ms more latency. */
 #define UA_N 1024u               /* ring, frames (16-bit L | R << 16); a power of two */
 #define UA_PRIME 300u            /* silence ahead of the first rendered frame */
@@ -242,7 +242,7 @@ static const uint8_t CFG_DESC[] = {
 };
 typedef char cfg_len_ok[sizeof CFG_DESC == CFG_LEN ? 1 : -1];
 #if FELUCCA_CDC
-/* SLOOP 2.4, after Felucca 1.0.3 (#67): menu USB SERIAL. ON presents the serial console as before (the
+/* Felucca 1.0.3 (#67): menu USB SERIAL. ON presents the serial console as before (the
  * descriptors above, byte for byte); OFF, the default, presents the device as a FELUCCA_CDC=0 build does: class 0,
  * no IAD, audio + MIDI only (the same bytes: tests/uac_test.c compares them). With the console, macOS 13-15 let
  * Apple's CDC composite driver take the device and the USB audio input never appears. The console is a developer

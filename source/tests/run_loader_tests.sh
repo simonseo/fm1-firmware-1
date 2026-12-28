@@ -11,14 +11,12 @@ cd "$(dirname "$0")/.."
 OUT=build/loader-tests
 CC="${CC:-cc}"
 export AC79_SDK="${AC79_SDK:-$HOME/fw-AC79_AIoT_SDK}"
-for f in build/k-wasub.fwsc build/ksub.bin build/loader/ota.bin; do
+for f in build/buoyage.fwsc build/buoyage.bin build/loader/ota.bin; do
     [ -f "$f" ] || { echo "run_loader_tests.sh: no $f (run ./build.sh first)"; exit 1; }
 done
 mkdir -p "$OUT"
-# the app installed before: KAWA's (../../source/build/kawa.bin, after its ./build.sh), else the first half of this
-# one, in a package of its own (tools/fm1pkg_make.py)
-if [ -f ../../source/build/kawa.bin ]; then cp ../../source/build/kawa.bin "$OUT/old_app.bin"
-else head -c $(($(wc -c < build/ksub.bin) / 2)) build/ksub.bin > "$OUT/old_app.bin"; fi
+# the app installed before: the first half of this build in a package of its own (tools/fm1pkg_make.py)
+head -c $(($(wc -c < build/buoyage.bin) / 2)) build/buoyage.bin > "$OUT/old_app.bin"
 python3 tools/fm1pkg_make.py "$OUT/old_app.bin" build/loader/ota.bin "$OUT/old.fwsc" >/dev/null
 
 fail=0
@@ -33,8 +31,8 @@ build_and_run() {                               # build_and_run SUFFIX LABEL CFL
     shift 2
     $CC "$@" -O1 -Wall -Wextra -Wno-unused-function -o "$OUT/ota_test$x" tests/ota_test.c
     $CC "$@" -O1 -Wall -Wextra -Wno-unused-function -o "$OUT/ldr_test$x" tests/ldr_test.c
-    run "step 1, ota.c$tag" "$OUT/ota_test$x" build/k-wasub.fwsc
-    run "update loader, ldr_core.c: other app -> this build$tag" "$OUT/ldr_test$x" "$OUT/old.fwsc" build/k-wasub.fwsc
+    run "step 1, ota.c$tag" "$OUT/ota_test$x" build/buoyage.fwsc
+    run "update loader, ldr_core.c: other app -> this build$tag" "$OUT/ldr_test$x" "$OUT/old.fwsc" build/buoyage.fwsc
 }
 build_and_run "" ""
 if echo 'int main(void){return 0;}' | $CC -fsanitize=address,undefined -x c -o "$OUT/san_probe" - 2>/dev/null &&
