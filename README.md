@@ -1,20 +1,41 @@
-<p align="center"><a href="https://ko-fi.com/omnipotard"><img src="https://img.shields.io/badge/Ko--fi-Support%20K--WASUB-FF5E5B?logo=ko-fi&logoColor=white" alt="Support K-WASUB on Ko-fi"></a><br><b>Free firmware.</b> If you use it and like it, a coffee on <a href="https://ko-fi.com/omnipotard">Ko-fi</a> keeps it alive ☕</p>
-<p align="center"><img src="docs/img/promo.png" alt="K-WASUB, a modern bass synth for the M-VAVE FM-1"></p>
-<p align="center"><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/">https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/</a></p>
-
 # K-WASUB · FM1 modern Bass firmware
 
-**A modern bass synth for the M-VAVE FM-1**: DnB, dub, dubstep, techno. Live wobble, reese, sub, 808, an EQ, a morph between four sounds, effects on the keys. Free and open source (GPL-3.0). *Version 1.2.22b **BETA**: tested in the emulator and by automatic tests, not yet on the FM-1 hardware; tell me what you see (Issues tab).*
+**A modern bass synth for the M-VAVE FM-1**: DnB, dub, dubstep, techno. Live wobble, reese, sub, 808, an EQ, a morph between four sounds, effects on the keys. Free and open source (GPL-3.0).
+
+<p align="center">
+<img src="design/screens/nav-home-1.png" width="180" alt="The Play page in CLASSIC mode">
+<img src="design/screens/shift-0.png" width="180" alt="The Play page in SHIFT mode: 12 settings in 3 columns">
+<img src="design/screens/nav-seq-2.png" width="180" alt="The Piano Roll">
+<img src="design/screens/nav-sel-1.png" width="180" alt="The Filter page">
+</p>
+
+> **This is a fork** of [Guizmoh/K-WASUB_Firmware_for_FM1](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1), with a reworked interface. Version **1.2.22b (BETA)**: tested in the emulator and by automatic tests, **not yet on a real FM-1**. For the original firmware, use [Guizmoh's repository](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1) and [site](https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/).
+
+The pages below open in a browser, but GitHub only shows their source: [download the repository](https://github.com/simonseo/K-WASUB_Firmware_for_FM1/archive/refs/heads/main.zip) first, unzip it, then open them from the folder.
 
 | | |
 |---|---|
-| 🎛 **Try it** (browser) | [`emulator/index.html`](emulator/index.html)  |
+| 🎛 **Try it** (browser) | [`emulator/index.html`](emulator/index.html) |
 | ⬇️ **Install** on the FM-1 | [`installer.html`](installer.html) (Chrome or Edge, USB) · or `install/INSTALL-Windows.bat` / `install/INSTALL-Mac.command` / `install/INSTALL-Linux.sh` |
 | 📖 **Manual** (illustrated) | [`manual.html`](manual.html) |
 | 🧾 **Cheat sheet** (one page, printable) | [`cheatsheet.html`](cheatsheet.html) · [PDF](cheatsheet.pdf) |
-| 🏠 **Home page** | [`index.html`](index.html) (with GitHub Pages on: <https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/>) |
+| 💾 **Back up and restore** your sounds | [`data.html`](data.html) (Chrome or Edge, USB) |
 | 🗺 **Specifications** | [`docs/SPECIFICATIONS.md`](docs/SPECIFICATIONS.md): done, to do, ideas |
 | 📜 Technical notes | [`docs/TECHNICAL-NOTES.md`](docs/TECHNICAL-NOTES.md) |
+
+## What this fork changes
+
+Compared with the original 1.2.21b:
+
+- **One job per knob, on every page**: `K1`–`K4` change the settings in view, `SELECT` scrolls to the others, `ALGO` changes tab, `PRESETS` goes through the sounds (on the SEQ pages, the patterns).
+- **SHIFT mode**: the tabs are Play, FX, Filter, Env, LFO and Edit, and each page button opens its own. Hold `HOME` to switch between SHIFT and CLASSIC.
+- **Help that explains**: hold `GLO` for 1 second. It says what the selected setting does and what its current value means.
+- **Simpler holds**: the other timed holds all take 2 seconds. Undo and redo are `SAVE` held + `OCT−` / `OCT+` only. The [cheat sheet](cheatsheet.html) lists them all.
+- **Random patterns**: hold `SEQ` for a new bass line (on Drums a beat, on Groove both). It goes in an empty pattern, never over one of yours.
+- **New look**: one layout in six colour themes, with names in Title Case. No start screen: it opens on Play.
+- **English only**.
+
+The DIODE and BAND 24 filters and the DIODE ACID and TIGHT WOBBLE sounds of the original 1.2.21b are included; its VIOLET palette is not.
 
 ## Key features
 
@@ -28,7 +49,7 @@
 8. **SEQ BASS** (up to 64 steps, probability, trig conditions and note length per step, 30 presets, live REC), **OSC C** samples (attacks, textures; start / end cut, faster or slower, reverse, ping-pong), **DRUMS** (808 / 909 / dub techno / acoustic kits, 8 coloured tracks, rhythm presets: techno, dub, dnb…), **ARP**, **MIDI**.
 9. **Sound design** (1.2.0b): **MUTATE** (a new sound near yours, back to 0 to undo; lock the engines or the filter), **WOBBLE RECIPES** (YOY, WUB, NEURO, TALK), **BOUNCE** to OSC C, **FX PADS** with REVERSE and PITCH DIVE. Fewer, clearer pages: BASS, FILTER, DIRT, SPACE.
 10. Animated oscillator visuals, live.
-11. A visual **EQ**.
+11. **9 filter types** (low pass 24 and 12 dB, band, band 24, high, notch, vowel, comb, diode) and a visual **EQ**.
 12. Six colour **themes** (Daylight, Midnight, Braun Amber, Matcha Paper, Acid Lab, Crimson Tape): one layout, your colours.
 13. **Brightness**, contrast, fonts and size.
 
@@ -48,15 +69,16 @@ cd source
 APP_VER=1.2.22b bash web/make_emulator.sh      # emulator
 bash web/make_installer.sh                    # installer.html with the newest package
 bash tests/run_stress.sh                      # load tests (UBSan)
-bash tests/run_knobs.sh                       # every knob on every page, saved patterns never written over
+bash tests/run_knobs.sh                       # every knob on every page, the holds, saved patterns never written over
+bash tests/run_loader_tests.sh                # the update loader: damaged packages refused
 python3 tests/manual_shots.py                 # the manual's screenshots (docs/img)
 ```
 JieLi toolchain and AC79 SDK: see `source/BUILDING.md` and `source/tools/get_toolchain.sh`.
 
 ## Support
 
-☕ [ko-fi.com/omnipotard](https://ko-fi.com/omnipotard)
+If you like K-WASUB, a coffee on [Ko-fi](https://ko-fi.com/omnipotard) supports the original project, not this fork ☕
 
 ## Credits and license
 
-GPL-3.0. K-WASUB is born from [KAWA](https://github.com/Guizmoh/Kawa-Tracker-Fm1) (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses (boot, USB, audio, screen). See [`LICENSING.md`](LICENSING.md). Not affiliated with M-VAVE.
+GPL-3.0. This fork is based on [K-WASUB](https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1) by Guizmoh, itself born from [KAWA](https://github.com/Guizmoh/Kawa-Tracker-Fm1) (Omnipotard / Leo Kuroshita, Hügelton Instruments), whose FM-1 platform it reuses (boot, USB, audio, screen). See [`LICENSING.md`](LICENSING.md). Not affiliated with M-VAVE.
