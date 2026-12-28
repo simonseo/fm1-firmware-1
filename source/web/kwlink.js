@@ -136,7 +136,7 @@
   Session.prototype.recording = async function (progress) {
     const i = await this.t.ask(0x06, []);
     const len = (i[0] | i[1] << 8 | i[2] << 16 | i[3] << 24) >>> 0, rate = (i[4] | i[5] << 8 | i[6] << 16) >>> 0;
-    if (!len) throw new LinkError("no recording on the FM-1 yet: EDIT, the OSC C SAMPLE view, RESAMPLE (or it is still recording)");
+    if (!len) throw new LinkError("no recording on the FM-1 yet: EDIT, Sampler, Bounce to Osc C (or it is still recording)");
     const tab = await this.mulaw(), mu = new Uint8Array(len);
     for (let off = 0; off < len;) {
       const n = Math.min(128, len - off);
@@ -170,7 +170,7 @@
   Session.prototype.sendSample = async function (pcm, progress) {
     const mu = muEncode(pcm, await this.mulaw());
     let st = (await this.t.ask(0x09, [mu.length & 0xFF, mu.length >> 8]))[0];
-    if (st) throw new LinkError(st === 5 ? "the FM-1 is recording (RESAMPLE): wait for the end, then try again" : "the sample is too long (4 s at most)");
+    if (st) throw new LinkError(st === 5 ? "the FM-1 is recording (Bounce to Osc C): wait for the end, then try again" : "the sample is too long (4 s at most)");
     for (let off = 0; off < mu.length;) {
       const n = Math.min(120, mu.length - off);
       const r = await this.t.ask(0x0A, [off & 0xFF, off >> 8, n, ...mu.subarray(off, off + n)]);
